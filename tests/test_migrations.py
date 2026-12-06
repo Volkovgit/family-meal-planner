@@ -16,11 +16,11 @@ from app.db.session import make_engine
 EXPECTED_TABLES = {
     "ingredients", "tools", "recipes", "stores", "ingredient_map",
     "price_observations", "family_profile", "week_requests", "plans",
-    "shopping_checks", "jobs_log",
+    "shopping_checks", "jobs_log", "recipe_usage",
 }
 
 PRE_PERIOD_REVISION = "4ce821fa9b71"
-HEAD_REVISION = "71d3b6a849c2"
+HEAD_REVISION = "8b1f4c2d7a90"
 UNCHANGED_TABLES = (
     "ingredients", "tools", "recipes", "stores", "ingredient_map", "price_observations",
     "family_profile", "plans", "shopping_checks", "jobs_log",
@@ -258,9 +258,11 @@ def test_period_migration_downgrade_requires_restore_and_keeps_month_requests(tm
     with pytest.raises(RuntimeError, match="восстановите резервную копию"):
         command.downgrade(cfg, PRE_PERIOD_REVISION)
     # Отказ не тронул данные: месячная анкета и её длительность целы.
+    # Откат 8b1f4c2d7a90→71d3b6a849c2 обратим и проходит; падает следующий шаг,
+    # поэтому «текущая» ревизия здесь — 71d3b6a849c2, а не HEAD.
     with closing(sqlite3.connect(db_path)) as connection:
         assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == (
-            HEAD_REVISION
+            "71d3b6a849c2"
         )
         rows = dict(connection.execute(
             "SELECT week_key, document_json FROM week_requests",

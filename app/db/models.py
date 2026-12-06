@@ -154,6 +154,25 @@ class ShoppingCheckRow(Base):
     __table_args__ = (CheckConstraint("bought IN (0,1)"),)
 
 
+class RecipeUsageRow(Base):
+    """Событие: рецепт вошёл в принятый план (спека «статистика использования»)."""
+
+    __tablename__ = "recipe_usage"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    recipe_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("recipes.id"), nullable=False
+    )
+    plan_id: Mapped[int] = mapped_column(Integer, ForeignKey("plans.id"), nullable=False)
+    week_key: Mapped[str] = mapped_column(Text, nullable=False)
+    used_at: Mapped[str] = mapped_column(Text, nullable=False)
+    servings: Mapped[str] = mapped_column(Text, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("plan_id", "recipe_id"),
+        Index("idx_usage_recipe", "recipe_id", "used_at"),
+    )
+
+
 class JobLogRow(Base):
     __tablename__ = "jobs_log"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
