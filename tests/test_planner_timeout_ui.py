@@ -51,6 +51,9 @@ def test_timed_out_screen_says_time_and_partial_count() -> None:
     html = _render()
     assert "Расчёт прерван по времени" in html
     assert "66 из 93" in html
+    # Число приёмов не теряется в заголовке и подписи (R1-приёмка: «из приёма»).
+    assert "из приёма" not in html
+    assert "66 из 93 приёмов" in html
     # Слова «время» пользователь видит явно.
     assert "время" in html.lower()
     # Кнопка повтора и никакого «Принять».
