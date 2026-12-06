@@ -6,7 +6,11 @@ from pathlib import Path
 from typing import Any
 
 from app.services.recipes.service import CatalogService
-from app.services.recipes.vkusvill_import import clean_description, import_vkusvill_dir
+from app.services.recipes.vkusvill_import import (
+    clean_description,
+    import_vkusvill_dir,
+    split_issues,
+)
 
 SECTION = {"slug": "mnogobelka", "title": "Много белка",
            "url": "https://vkusvill.ru/media/recipes/mnogobelka/"}
@@ -23,6 +27,7 @@ def write_recipe_json(
     with_image: bool = True,
     collections: list[dict[str, Any]] | None = None,
     description: str = "Быстрая обжарка.",
+    issues: list[str] | None = None,
 ) -> Path:
     folder = out / "recipes"
     folder.mkdir(parents=True, exist_ok=True)
@@ -59,7 +64,7 @@ def write_recipe_json(
         "image": ({"source_url": "https://vkusvill.ru/x.jpg",
                    "local_path": f"images/{slug}.jpg"} if with_image else None),
         "rating": None,
-        "issues": [],
+        "issues": list(issues or []),
     }
     path = folder / f"{slug}.json"
     path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
@@ -136,6 +141,44 @@ def test_no_grams_leaves_recipe_needs_review(session, tmp_path: Path) -> None:
     report = import_vkusvill_dir(session, tmp_path, approve=True)
     assert report["needs_review"] == 1
     assert report["approved"] == 0
+
+
+def test_image_failure_goes_to_warnings_not_issues(session, tmp_path: Path) -> None:
+    """Нет картинки — проблема доставки контента, а не качества рецепта."""
+    write_recipe_json(tmp_path, with_image=False, issues=["image_download_failed"])
+    report = import_vkusvill_dir(session, tmp_path, approve=True)
+    recipe = CatalogService(session).list_recipes()[0]
+    assert recipe.issues == []
+    assert "image_download_failed" in recipe.import_warnings
+    assert report["approved"] == 1
+    assert recipe.status == "approved"
+
+
+def test_servings_range_stays_blocking(session, tmp_path: Path) -> None:
+    write_recipe_json(tmp_path, issues=["servings_range: 3–4"])
+    report = import_vkusvill_dir(session, tmp_path, approve=True)
+    recipe = CatalogService(session).list_recipes()[0]
+    assert "servings_range: 3–4" in recipe.issues
+    assert "servings_range: 3–4" not in recipe.import_warnings
+    assert report["needs_review"] == 1
+    assert report["approved"] == 0
+
+
+def test_both_kinds_are_split(session, tmp_path: Path) -> None:
+    write_recipe_json(
+        tmp_path,
+        ingredients=[("Креветки", "600", "г")],
+        issues=["image_download_failed", "ingredients_count_mismatch: 5 ≠ 6"],
+    )
+    import_vkusvill_dir(session, tmp_path)
+    recipe = CatalogService(session).list_recipes()[0]
+    assert recipe.issues == ["ingredients_count_mismatch: 5 ≠ 6"]
+    assert recipe.import_warnings == ["image_download_failed"]
+    blocking, warnings = split_issues(
+        ["image_download_failed", "image_thumb_missing", "servings_range: 3–4"]
+    )
+    assert blocking == ["servings_range: 3–4"]
+    assert warnings == ["image_download_failed", "image_thumb_missing"]
 
 
 def test_meal_types_only_from_explicit_collections(session, tmp_path: Path) -> None:

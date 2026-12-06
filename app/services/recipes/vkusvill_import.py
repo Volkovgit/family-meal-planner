@@ -43,6 +43,11 @@ SOURCE = "vkusvill"
 OTHER_DEPARTMENT = "прочее"
 ESTIMATE_NOTE = "КБЖУ на порцию оценены по сумме граммовок рецепта"
 
+# Issues сборщика про доставку контента, а не про данные рецепта: не мешают утверждению.
+# Всё, что начинается с "image_", считается косметическим (спека §5).
+_COSMETIC_ISSUE_PREFIXES: tuple[str, ...] = ("image_",)
+_COSMETIC_ISSUES: frozenset[str] = frozenset({"image_download_failed"})
+
 _UNIT_TO_MODEL: dict[str, tuple[Unit, Decimal]] = {
     "г": ("g", Decimal(1)), "g": ("g", Decimal(1)), "гр": ("g", Decimal(1)),
     "кг": ("g", Decimal(1000)), "kg": ("g", Decimal(1000)),
@@ -187,6 +192,25 @@ class VkusvillRecipeFile(_ReadModel):
     tags: VkusvillTags = Field(default_factory=VkusvillTags)
     image: VkusvillImage | None = None
     issues: list[str] = Field(default_factory=list)
+
+
+def split_issues(payload_issues: list[str]) -> tuple[list[str], list[str]]:
+    """Разделить issues сборщика на блокирующие (blocking) и косметические (warnings).
+
+    Недоступная картинка — проблема доставки контента, а не качества рецепта,
+    поэтому `image_*` уходит в warnings и не мешает утверждению. Всё
+    остальное (`servings_range`, `ingredients_count_mismatch`, …) относится
+    к данным и остаётся блокирующим.
+    """
+    blocking: list[str] = []
+    warnings: list[str] = []
+    for issue in payload_issues:
+        folded = issue.strip().casefold()
+        if folded in _COSMETIC_ISSUES or folded.startswith(_COSMETIC_ISSUE_PREFIXES):
+            warnings.append(issue)
+        else:
+            blocking.append(issue)
+    return blocking, warnings
 
 
 def _decimal(text: str | None) -> Decimal | None:
@@ -351,8 +375,9 @@ def _build_recipe(
     session: Session, catalog: CatalogService, payload: VkusvillRecipeFile,
     index: IngredientIndex,
 ) -> tuple[Recipe, int]:
-    issues = list(payload.issues)
-    warnings: list[str] = []
+    blocking, cosmetic = split_issues(payload.issues)
+    issues = blocking
+    warnings: list[str] = list(cosmetic)
     ingredients, added = _resolve_ingredients(
         session, catalog, payload.ingredients, index, issues, warnings,
     )
