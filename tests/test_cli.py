@@ -11,7 +11,7 @@ from typer.testing import CliRunner
 
 from app.cli import app
 from app.commands.common import money_kopecks
-from tests.test_reprice import reprice_case
+from tests.test_reprice import reprice_case as reprice_case
 
 
 @pytest.fixture(autouse=True)
@@ -247,7 +247,9 @@ def test_prices_reprice_cli_persists_preview_accepts_ready_and_refuses_without_p
     assert "Статус: ready" in preview.output
     assert "Предпросмотр #" in preview.output and "активное меню не изменено" in preview.output
     preview_id = int(preview.output.split("Предпросмотр #")[1].split(";", 1)[0])
-    session.expire_all()
+    # CLI писала в другой сессии: expire_all() не закрывает читающую транзакцию,
+    # поэтому явно завершаем её и перечитываем БД с новым снимком.
+    session.rollback()
     preview_document = service.get_document(preview_id)
     assert isinstance(preview_document, MenuDraft)
     assert preview_document.quote is not None and preview_document.quote.total_kopecks == 30003
@@ -258,7 +260,9 @@ def test_prices_reprice_cli_persists_preview_accepts_ready_and_refuses_without_p
     accepted = runner.invoke(app, ["prices", "reprice", "--plan-id", str(accepted_id), "--accept"])
     assert accepted.exit_code == 0, accepted.output
     assert "Принята новая ревизия #" in accepted.output
-    session.expire_all()
+    # CLI писала в другой сессии: expire_all() не закрывает читающую транзакцию,
+    # поэтому явно завершаем её и перечитываем БД с новым снимком.
+    session.rollback()
     new_active_id = session.scalar(select(PlanRow.id).where(PlanRow.is_active == 1))
     assert new_active_id not in {accepted_id, preview_id}
     new_plan = service.get_document(new_active_id)
@@ -278,7 +282,7 @@ def test_prices_reprice_cli_persists_preview_accepts_ready_and_refuses_without_p
     assert "Статус: no_solution_found" in over.output
     assert "Предпросмотр #" in over.output and "Принята" not in over.output
     over_draft_id = int(over.output.split("Предпросмотр #")[1].split(";", 1)[0])
-    session.expire_all()
+    session.rollback()
     over_draft = service.get_document(over_draft_id)
     assert isinstance(over_draft, MenuDraft)
     assert over_draft.quote is not None and over_draft.quote.total_kopecks == 60000
@@ -300,6 +304,6 @@ def test_prices_reprice_cli_persists_preview_accepts_ready_and_refuses_without_p
         assert refused.exit_code != 0, refused.output
         assert isinstance(refused.exception, ValueError)
         assert message in str(refused.exception)
-    session.expire_all()
+    session.rollback()
     assert session.scalar(select(PlanRow.id).where(PlanRow.is_active == 1)) == new_active_id
     assert service.get_document(accepted_id).model_dump_json() == old_json

@@ -581,10 +581,10 @@ def test_generate_ingredient_wish_guides_search():
     ])
     prices = make_snapshot()
     prices.mappings.append(prices.mappings[0].model_copy(update={"ingredient_id": 2}))
-    result = generate(
-        request, recipes, prices,
-        {1: make_ingredient(), 2: make_ingredient(id=2, name="Яблоки", department="фрукты")},
-    )
+    ingredients_map = {1: make_ingredient(), 2: make_ingredient(id=2, name="Яблоки", department="фрукты")}
+    # Сигнатура generate(): (request, recipes, ingredients, prices=None, ...).
+    # Цены необязательны, поэтому их нельзя ставить третьим позиционным аргументом.
+    result = generate(request, recipes, ingredients_map, prices)
     assert result.status == "ready", result.reasons
     assert sum(entry.recipe_id == 100 for entry in result.plan.entries) == 3
 

@@ -108,7 +108,7 @@ class PlannerService:
         recipes = catalog.list_recipes(status="approved")
         ingredients = {ingredient.id: ingredient for ingredient in catalog.list_ingredients()}
         tools = {tool.id: tool for tool in catalog.list_tools()}
-        prices = None
+        prices: PriceSnapshot | None = None
         if self._pricing_enabled:
             # Предпосылки стоимости уже проверены validate_for_pricing() выше.
             assert request.store_id is not None

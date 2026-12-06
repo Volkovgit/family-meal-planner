@@ -108,14 +108,19 @@ def test_unpriced_menu_persists_replaces_and_exports_without_price_data(
     assert result.plan is not None
     plan = result.plan
     assert plan.price_snapshot is None and plan.basket_quote is None
+    # Бюджет и магазин проверяются независимо: наличие одного не подставляет другой.
     # Старая анкета не очищается и не дополняется новыми ценовыми значениями.
     assert plan.request_snapshot.budget_kopecks == request.budget_kopecks
     assert plan.request_snapshot.store_id == request.store_id
     if with_budget:
         assert plan.request_snapshot.budget_kopecks is not None
         assert plan.request_snapshot.budget_kopecks > 0
+    else:
+        assert plan.request_snapshot.budget_kopecks is None
     if with_store:
         assert plan.request_snapshot.store_id == 1
+    else:
+        assert plan.request_snapshot.store_id is None
     assert not plan.provenance.budget_search_attempted
     assert plan.provenance.budget_search_outcome == "not_attempted"
     assert validate_menu(plan, request).ok
@@ -126,6 +131,8 @@ def test_unpriced_menu_persists_replaces_and_exports_without_price_data(
     preview_id = planner.save_draft(result)
     preview = PlannerService(session).get_result(preview_id)
     assert preview.status == "ready" and preview.plan is not None
+    assert preview.plan.price_snapshot is None and preview.plan.basket_quote is None
+    assert not preview.plan.provenance.budget_search_attempted
     accepted_id = planner.save_plan(preview)
     planner.set_shopping_check(accepted_id, 1, True)
     original_json = session.get(PlanRow, accepted_id).snapshot_json
@@ -135,6 +142,9 @@ def test_unpriced_menu_persists_replaces_and_exports_without_price_data(
     assert isinstance(repeated_plan, MenuPlan)
     assert repeated_plan.price_snapshot is None and repeated_plan.basket_quote is None
     assert not repeated_plan.provenance.budget_search_attempted
+    assert [(item.name, item.quantity, item.unit) for item in shopping_list_for(repeated_plan).items] == [
+        ("Овсянка", Decimal(2625), "g"),
+    ]
     assert planner.shopping_checks(repeated_id) == {1: True}
 
     first = plan.entries[0]
@@ -182,6 +192,32 @@ def test_unpriced_menu_persists_replaces_and_exports_without_price_data(
             CostService(session).reprice(next_id)
     # Полные предпосылки (бюджет и магазин) для явного пути проверяются
     # в tests/test_reprice.py и tests/test_cli.py на настоящих ценах.
+
+
+@pytest.mark.parametrize(
+    ("budget", "store_id", "reason"),
+    [(None, None, "бюджет"), (700000, None, "торговая точка")],
+)
+def test_cost_generation_requires_real_budget_and_store(
+    session: Session, budget: int | None, store_id: int | None, reason: str,
+) -> None:
+    """Явный ценовой вход не превращается молча в меню без цены."""
+    catalog = CatalogService(session)
+    catalog.add_ingredient(make_ingredient())
+    for tool_id in ("stove", "pot"):
+        catalog.add_tool(Tool(id=tool_id, name=tool_id, kind="utensil"))
+    for recipe in _fixed_cost_catalog():
+        catalog.add_recipe(recipe)
+    request = _fixed_request(budget_kopecks=budget, store_id=store_id)
+    ProfileService(session).save_profile(FamilyProfile.model_validate({
+        key: value for key, value in request.model_dump().items()
+        if key in FamilyProfile.model_fields and key != "schema_version"
+    }))
+    ProfileService(session).save_week_request(request)
+    result = CostService(session).generate_for_week(request.week_key)
+    assert result.status == "invalid_request"
+    assert result.plan is None and result.draft is None
+    assert any(reason in problem for problem in result.reasons)
 
 
 @pytest.mark.parametrize("confirmed", [None, Decimal(2500)])
