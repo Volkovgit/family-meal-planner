@@ -6,10 +6,8 @@ from decimal import Decimal
 from typing import cast
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 from sqlalchemy import select
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session
 
 from app.db.models import PlanRow
 from app.services.contracts import (
@@ -29,8 +27,6 @@ from app.services.prices.planning import CostService
 from app.services.prices.service import PricesService
 from app.services.profile.service import ProfileService
 from app.services.recipes.service import CatalogService
-from app.web.routes import pages, revisions
-from app.web.security import LocalOnlyMiddleware
 from tests.factories import make_ingredient, make_observation, make_recipe, make_request, make_store
 
 
@@ -247,36 +243,6 @@ def test_old_preview_and_superseded_plan_cannot_be_repriced(
     for plan_id in (accepted_id, preview_id):
         with pytest.raises(ValueError, match="устаревшая ревизия"):
             reprice(service, plan_id)
-
-
-def test_web_reprice_persists_preview_and_checks_csrf_version(
-    session: Session, session_factory: sessionmaker[Session], reprice_case: tuple[PlannerService, int],
-) -> None:
-    service, accepted_id = reprice_case
-    old = service.get_document(accepted_id)
-    PricesService(session).set_manual_price(1, "100", 10001, None)
-    session.commit()
-    app = FastAPI()
-    app.state.session_factory = session_factory
-    app.add_middleware(LocalOnlyMiddleware)
-    app.include_router(pages.router)
-    app.include_router(revisions.router)
-    with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as http:
-        assert http.get(f"/preview?id={accepted_id}", follow_redirects=False).status_code == 303
-        data = {"plan_id": str(accepted_id), "version": "1"}
-        assert http.post("/reprice", data=data).status_code == 403
-        data["csrf_token"] = http.cookies["mp_csrf"]
-        assert http.post("/reprice", data={**data, "version": "2"}).status_code == 409
-        response = http.post("/reprice", data=data, follow_redirects=False)
-        assert response.status_code == 303, response.text
-        preview_id = int(response.headers["location"].split("id=", 1)[1])
-    session.expire_all()
-    document = service.get_document(preview_id)
-    assert isinstance(document, MenuDraft)
-    assert document.quote is not None and document.quote.total_kopecks == 30003
-    assert document.entries == old.entries
-    assert service.get_document(accepted_id) == old
-    assert session.scalar(select(PlanRow.id).where(PlanRow.is_active == 1)) == accepted_id
 
 
 def test_reprice_historical_demo_menu_cannot_create_ready_plan(

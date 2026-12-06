@@ -365,35 +365,33 @@ def test_real_generation_persisted_preview_accept_shopping_and_pdf(client: TestC
     assert all(f'href="{url}"' in preview.text for url in expected_sources)
     accepted_id = preview_id(post(client, "/accept", fields(client, f"/preview?id={draft_id}", "/accept")))
     accepted = client.get(f"/plan?id={accepted_id}")
-    assert accepted.status_code == 200 and "7000.01" in accepted.text
+    assert accepted.status_code == 200
+    assert "Количество продуктов рассчитано по меню" in accepted.text
+    assert "Стоимость продуктов" not in accepted.text and "Покупка:" not in accepted.text
     assert all(step in accepted.text for step in expected_steps)
     assert all(f'href="{url}"' in accepted.text for url in expected_sources)
+    with session_scope(factory(client)) as session:
+        plan = PlannerService(session).get_document(accepted_id)
+        assert isinstance(plan, MenuPlan)
+        # Новое меню без магазина и цен: количества есть, котировки нет.
+        assert plan.price_snapshot is None and plan.basket_quote is None
+        assert plan.shopping_list is not None
+        quantities = [f"{item.quantity} {item.unit}" for item in plan.shopping_list.items]
+        assert quantities
     shopping = client.get(f"/shopping?id={accepted_id}")
-    assert shopping.status_code == 200 and "399.96" in shopping.text
-    assert "МСК" in shopping.text
+    assert shopping.status_code == 200
+    assert all(quantity in shopping.text for quantity in quantities)
+    assert "Итого" not in shopping.text and "Магазин:" not in shopping.text
+    assert "Снимок цен" not in shopping.text and "₽" not in shopping.text
     assert post(client, "/shopping/check", {"plan_id": str(accepted_id), "ingredient_id": str(ingredient_id),
                 "previous": "0", "bought": "on"}).status_code == 303
     assert post(client, "/shopping/check", {"plan_id": str(accepted_id), "ingredient_id": str(ingredient_id),
                 "previous": "0", "bought": "on"}).status_code == 409
     with session_scope(factory(client)) as session:
-        service = PlannerService(session)
-        assert service.shopping_checks(accepted_id)[ingredient_id]
-        plan = service.get_document(accepted_id)
-        assert isinstance(plan, MenuPlan) and plan.basket_quote.total_kopecks == 39996
+        assert PlannerService(session).shopping_checks(accepted_id)[ingredient_id]
     pdf = client.get(f"/pdf?id={accepted_id}")
     assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"
     assert pdf.content.startswith(b"%PDF-")
-    repriced_id = preview_id(post(
-        client, "/reprice", fields(client, f"/plan?id={accepted_id}", "/reprice"),
-    ))
-    with session_scope(factory(client)) as session:
-        service = PlannerService(session)
-        repriced = service.get_result(repriced_id)
-        assert repriced.plan is not None
-        assert repriced.plan.entries == plan.entries
-        assert repriced.plan.provenance.mode == "reprice"
-        assert repriced.plan.provenance.budget_search_attempted is False
-        assert session.scalar(select(PlanRow.id).where(PlanRow.is_active == 1)) == accepted_id
 
 
 @pytest.mark.parametrize("page", ["preview", "plan"])
@@ -446,7 +444,9 @@ def test_home_confirmation_keeps_saved_entries(client: TestClient) -> None:
         assert [entry.model_dump() for entry in after.entries] == entries
         result = service.get_result(confirmed_id)
         assert result.status == "ready", result.reasons
-        assert result.plan is not None and result.plan.basket_quote.total_kopecks == 0
+        # Подтверждение дома не создаёт котировку: цена и корзина отсутствуют.
+        assert result.plan is not None
+        assert result.plan.price_snapshot is None and result.plan.basket_quote is None
     accepted_id = preview_id(post(
         client, "/accept", fields(client, f"/preview?id={confirmed_id}", "/accept"),
     ))
@@ -715,9 +715,16 @@ def test_survey_generation_without_store_or_prices(
     client: TestClient, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     week, _ = seed_synthetic(client)
-    settings = fields(client, "/setup", "/setup")
-    settings["store_id"] = ""
-    assert post(client, "/setup", settings).status_code == 303
+    # В настройках семьи больше нет выбора магазина: убираем сохранённую точку
+    # ценового инструмента напрямую, чтобы основной поток шёл без магазина.
+    with session_scope(factory(client)) as session:
+        service = ProfileService(session)
+        profile = service.get_profile()
+        assert profile is not None
+        service.save_profile(
+            profile.model_copy(update={"store_id": None}),
+            expected_version=service.get_profile_version(),
+        )
 
     def forbidden(*args: Any, **kwargs: Any) -> None:
         pytest.fail("Основной сценарий не должен обращаться к ценам")
@@ -853,18 +860,29 @@ def test_recalculation_keeps_accepted_menu_until_accept_and_preserves_history(
         client, "/accept", fields(client, f"/preview?id={first_draft}", "/accept"),
     ))
     with session_scope(factory(client)) as session:
-        original = PlannerService(session).get_document(accepted_id)
-    reopened = post(client, "/week", {"week_key": week, "budget_rub": "1"})
+        service = PlannerService(session)
+        original = service.get_document(accepted_id)
+        original_revision = service.get_metadata(accepted_id)["revision"]
+    reopened = post(client, "/week", {"week_key": week})
     assert reopened.status_code == 303 and reopened.headers["location"] == f"/survey?week={week}"
     data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
     data["action"] = "generate"
     second_draft = preview_id(post(client, f"/survey/{week}", data))
-    third_draft = preview_id(post(client, "/generate", {"week": week, "version": "2"}))
+    # Анкета после сохранения шага 3 уже новой версии: следующая генерация
+    # должна идти от актуального номера, без ложного конфликта.
+    with session_scope(factory(client)) as session:
+        current_version = ProfileService(session).get_week_request(week)[1]
+    third_draft = preview_id(post(
+        client, "/generate", {"week": week, "version": str(current_version)},
+    ))
     assert len({first_draft, accepted_id, second_draft, third_draft}) == 4
     for page in ("plan", "shopping"):
         current = client.get(f"/{page}?week={week}", follow_redirects=False)
         assert current.status_code == 200
-        assert "7000.01" in current.text
+        # Принятое меню показывается без цен и бюджета, пока не принят новый вариант.
+        assert "Количество" in current.text
+        assert "Покупка:" not in current.text and "Итого" not in current.text
+        assert "Магазин:" not in current.text
         draft = client.get(f"/{page}?id={third_draft}", follow_redirects=False)
         assert draft.status_code == 303
         assert draft.headers["location"] == f"/preview?id={third_draft}"
@@ -881,15 +899,20 @@ def test_recalculation_keeps_accepted_menu_until_accept_and_preserves_history(
         service = PlannerService(session)
         active = service.get_active_plan(week)
         assert active is not None and active.request_snapshot.budget_kopecks is None
+        assert active.basket_quote is None and active.price_snapshot is None
         assert service.get_document(accepted_id) == original
         assert service.get_metadata(accepted_id)["state"] == "superseded"
         assert service.get_metadata(new_accepted_id)["state"] == "accepted"
+        new_revision = service.get_metadata(new_accepted_id)["revision"]
     for page in ("plan", "shopping"):
         old = client.get(f"/{page}?id={accepted_id}", follow_redirects=False)
         new = client.get(f"/{page}?week={week}", follow_redirects=False)
         assert old.status_code == new.status_code == 200
-        assert "7000.01" in old.text and "7000.01" not in new.text
         assert "Synthetic крупа" in new.text
+    # Новая ревизия отображается на странице меню; архив читается по ID.
+    assert f"Ревизия {original_revision}" in client.get(f"/plan?id={accepted_id}").text
+    assert f"Ревизия {new_revision}" in client.get(f"/plan?week={week}").text
+    assert original_revision != new_revision
 
 
 @pytest.mark.parametrize("path", ["/unknown-route", "/plan?id=999", "/shopping?id=999", "/preview?id=999"])
@@ -1146,9 +1169,18 @@ def test_unpriced_plan_shopping_and_pdf_without_store(client: TestClient) -> Non
         result = service.generate_for_week(survey.week_key)
         assert result.status == "ready", result.reasons
         preview_id = service.save_draft(result)
+    # Обычный поток не требует магазина, бюджета и цен ни на одном шаге.
+    setup = client.get("/setup")
+    assert setup.status_code == 200
+    assert 'name="store_id"' not in setup.text and 'name="budget_rub"' not in setup.text
+    for step in (1, 2, 3):
+        survey_step = client.get(f"/survey?week={survey.week_key}&step={step}")
+        assert survey_step.status_code == 200
+        assert 'name="store_id"' not in survey_step.text and 'name="budget_rub"' not in survey_step.text
     preview = client.get(f"/preview?id={preview_id}")
     assert preview.status_code == 200 and "Принять меню на 7 дней" in preview.text
     assert "Стоимость продуктов" not in preview.text
+    assert "0.00 ₽" not in preview.text and "неизвестный бюджет" not in preview.text.lower()
     accepted = post(client, "/accept", {"plan_id": str(preview_id), "version": "1"})
     assert accepted.status_code == 303
     plan_path = accepted.headers["location"]
@@ -1156,6 +1188,7 @@ def test_unpriced_plan_shopping_and_pdf_without_store(client: TestClient) -> Non
     page = client.get(plan_path)
     assert page.status_code == 200 and "Количество продуктов рассчитано по меню" in page.text
     assert 'action="/reprice"' not in page.text and "Покупка:" not in page.text
+    assert "0.00 ₽" not in page.text and "₽" not in page.text
     shopping = client.get(f"/shopping?id={plan_id}")
     assert shopping.status_code == 200
     assert "Овсянка" in shopping.text and "2625.000 g" in shopping.text
@@ -1168,6 +1201,49 @@ def test_unpriced_plan_shopping_and_pdf_without_store(client: TestClient) -> Non
         assert PlannerService(session).shopping_checks(int(plan_id)) == {1: True}
     pdf = client.get(f"/pdf?id={plan_id}")
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+    # Основная навигация не ведёт к ценовым инструментам: они вне обычного потока.
+    for path in ("/", "/plan?id=" + plan_id, "/shopping?id=" + plan_id):
+        page = client.get(path)
+        assert page.status_code == 200
+        assert 'href="/prices"' not in page.text and 'href="/stores"' not in page.text
+
+
+def test_archived_quote_renders_in_plan_shopping_and_pdf_without_rewriting(
+    client: TestClient,
+) -> None:
+    from app.services.prices.planning import CostService
+
+    week, _ = seed_synthetic(client)
+    with session_scope(factory(client)) as session:
+        profiles = ProfileService(session)
+        profile = profiles.get_profile()
+        assert profile is not None and profile.store_id is not None
+        request, version = profiles.get_week_request(week)
+        # Настоящая архивная котировка: бюджет и магазин задаются явно для ценового входа.
+        priced = request.model_copy(update={
+            "budget_kopecks": 700001, "store_id": profile.store_id,
+        })
+        profiles.save_week_request(priced, expected_version=version)
+        cost = CostService(session)
+        result = cost.generate_for_week(week)
+        assert result.status == "ready", result.reasons
+        plan_id = cost.save_plan(result)
+        plan = cost.get_document(plan_id)
+        assert plan.basket_quote is not None and plan.basket_quote.total_kopecks == 39996
+        original_json = session.get(PlanRow, plan_id).snapshot_json
+
+    page = client.get(f"/plan?id={plan_id}")
+    assert page.status_code == 200
+    assert "Покупка:" in page.text and "399.96" in page.text
+    shopping = client.get(f"/shopping?id={plan_id}")
+    assert shopping.status_code == 200
+    assert "Итого 399.96" in shopping.text and "Магазин:" in shopping.text
+    assert "Synthetic адрес" in shopping.text
+    pdf = client.get(f"/pdf?id={plan_id}")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+    # Просмотр/PDF читают снимок и не переписывают сохранённый JSON.
+    with session_scope(factory(client)) as session:
+        assert session.get(PlanRow, plan_id).snapshot_json == original_json
 
 
 def test_settings_change_refreshes_existing_survey_and_preserves_accepted_snapshot(
@@ -1248,11 +1324,18 @@ def test_direct_generation_retry_uses_refreshed_version_when_profile_is_incomple
     client: TestClient,
 ) -> None:
     week, _ = seed_synthetic(client)
-    settings = fields(client, "/setup", "/setup")
-    settings["store_id"] = ""
-    assert post(client, "/setup", settings).status_code == 303
+    # Настоящая неполнота профиля: нет явного ответа об ограничениях питания.
+    with session_scope(factory(client)) as session:
+        service = ProfileService(session)
+        profile = service.get_profile()
+        assert profile is not None and profile.restrictions_answered
+        service.save_profile(
+            profile.model_copy(update={"restrictions_answered": False}),
+            expected_version=service.get_profile_version(),
+        )
     response = post(client, "/generate", {"week": week, "version": "1"})
-    assert response.status_code == 200 and "не выбрана торговая точка" in response.text
+    assert response.status_code == 200
+    assert "не получен явный ответ об ограничениях питания" in response.text
     reader = FormReader("/generate")
     reader.feed(response.text)
     retry = {name: values[0] for name, values in reader.fields.items()}
@@ -1260,7 +1343,7 @@ def test_direct_generation_retry_uses_refreshed_version_when_profile_is_incomple
     assert post(client, "/generate", retry).status_code == 200
     with session_scope(factory(client)) as session:
         stored = ProfileService(session).get_week_request(week)
-        assert stored[1] == 2 and stored[0].store_id is None
+        assert stored[1] == 2 and not stored[0].restrictions_answered
         assert session.scalar(select(PlanRow)) is None
 
 

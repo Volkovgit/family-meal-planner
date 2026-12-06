@@ -6,10 +6,10 @@
 <section class="card">
 {% if quote %}
 <div class="progress-heading"><h2>Итого {{ quote.total_kopecks | money }} ₽</h2><span>Бюджет {{ quote.budget_kopecks | money }} ₽</span></div>
-<p>Магазин: {{ plan.price_snapshot.store_context.address }}.</p>
+{% if plan.price_snapshot %}<p>Магазин: {{ plan.price_snapshot.store_context.address }}.</p>{% endif %}
 {% if quote.overrun_kopecks %}<p class="warn">Превышение {{ quote.overrun_kopecks | money }} ₽; предел с резервом {{ quote.limit_kopecks | money }} ₽.</p>{% endif %}
 {% include "budget_trace.html" %}
-<p class="small admin-only">Ревизия {{ plan.revision }}; канал {{ plan.price_snapshot.store_context.channel }}. Снимок цен {{ plan.price_snapshot.as_of | moscow_time }}. Карта {{ 'включена' if plan.price_snapshot.loyalty_card_enabled else 'выключена' }}. Статус {{ quote.budget_status }}.</p>
+<p class="small admin-only">Ревизия {{ plan.revision }};{% if plan.price_snapshot %} канал {{ plan.price_snapshot.store_context.channel }}. Снимок цен {{ plan.price_snapshot.as_of | moscow_time }}. Карта {{ 'включена' if plan.price_snapshot.loyalty_card_enabled else 'выключена' }}.{% endif %} Статус {{ quote.budget_status }}.</p>
 {% else %}
 <h2>Продукты для меню</h2>
 <p>Количество без подбора товаров и стоимости.</p>

@@ -245,9 +245,12 @@ def test_render_draft_pdf_marks_unknown(tmp_path: Path) -> None:
 def test_draft_without_quote_preserves_unknown_totals() -> None:
     draft = MenuDraft(request_snapshot=_make_plan().request_snapshot)
     text = render_text(draft)
-    assert "Сумма покупки: неизвестно" in text
-    assert "Известная часть: неизвестно" in text
-    assert "Лимит с резервом: неизвестно" in text
+    # Без котировки ценовых строк в отчёте вообще нет — ни сумм, ни нулей.
+    assert "Сумма покупки" not in text
+    assert "Известная часть" not in text
+    assert "Лимит с резервом" not in text
+    assert "₽" not in text
+    # Неизвестные порции и калории черновика по-прежнему видны как неизвестные.
     assert "Вт 08.12.2026 | неизвестно | неизвестно" in text
 
 
