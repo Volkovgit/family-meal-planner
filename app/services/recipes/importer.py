@@ -53,6 +53,7 @@ _UNITS: dict[str, tuple[Unit, int]] = {
 _COMPARED_FIELDS = (
     "title_ru",
     "description",
+    "image",
     "ingredients",
     "steps",
     "tool_ids",

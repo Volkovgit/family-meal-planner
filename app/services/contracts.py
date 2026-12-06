@@ -195,6 +195,14 @@ class RecipeIngredient(Doc):
     grams_for_nutrition: Dec | None = Field(default=None, gt=0)
 
 
+class RecipeImage(Doc):
+    """Основное фото рецепта: ссылка на источник и локальная копия."""
+
+    source_url: str | None = None
+    local_path: str | None = None
+    alt: str | None = None
+
+
 class RecipeNutrition(Doc):
     per_100g: Nutrients | None = None  # готовое съедобное блюдо
     per_portion: Nutrients | None = None  # стандартная порция готового блюда
@@ -258,6 +266,7 @@ class Recipe(Doc):
     status: Literal["raw", "needs_review", "approved", "hidden"] = "needs_review"
     title_ru: str
     description: str = ""
+    image: RecipeImage | None = None
     source: SourceRef = Field(default_factory=lambda: SourceRef(name="manual", source_id=str(uuid4())))
     ingredients: list[RecipeIngredient] = Field(default_factory=list)
     tool_ids: list[str] | None = None  # None — неизвестно; [] — проверено, не нужны
