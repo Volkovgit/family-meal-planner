@@ -1869,3 +1869,30 @@ def test_month_menu_uses_singular_day_word_in_titles(client: TestClient) -> None
     assert "31 день" in page.text
     assert "31 дней" not in page.text
     assert "Принять меню на 31 день" in page.text
+
+
+# ------------------------------------------------ R1: заголовок страницы ошибки
+
+
+def test_bad_input_error_page_title_is_not_none(client: TestClient) -> None:
+    """R1: 400 BadInputError не печатает литерал «None» в <h1>/<title>."""
+    document = Ingredient(id=0, name="   ", unit="g", department="прочее").model_dump_json()
+    response = post(client, "/catalog/ingredient", {"document": document})
+    assert response.status_code == 400
+    assert "Укажите название продукта" in response.text
+    assert "None" not in response.text
+    assert "<h1>Не удалось выполнить действие</h1>" in response.text
+    assert "<title>Не удалось выполнить действие" in response.text
+
+
+def test_conflict_error_page_title_is_conflict(client: TestClient) -> None:
+    """R1: 409 показывает заголовок «Данные изменились», а не «None»."""
+    week, ingredient_id = seed_synthetic(client)
+    data = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    data["menu_excluded_ingredient_ids"] = str(ingredient_id)
+    assert post(client, f"/survey/{week}", data).status_code == 303
+    response = post(client, f"/survey/{week}", {**data, "menu_excluded_ingredient_ids": []})
+    assert response.status_code == 409
+    assert "None" not in response.text
+    assert "<h1>Данные изменились</h1>" in response.text
+    assert "<title>Данные изменились" in response.text

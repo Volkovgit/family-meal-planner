@@ -49,6 +49,7 @@ from app.services.profile.service import ProfileService
 from app.services.recipes.service import CatalogService
 from app.services.shopping.quote import quote
 from app.services.shopping.requirements import build_shopping_list, ingredient_needs, shopping_list_for
+from app.text import days_word, meals_count_genitive
 
 log = get_logger(__name__)
 
@@ -130,17 +131,12 @@ class PlannerService:
         budget = effective_deadline_s(slot_count)
         requested = max(0.0, deadline_s) if deadline_s is not None else float("inf")
         total_deadline = min(budget, requested) if prices is None else budget
+        # R2: budget_phase_s/beam_width/max_candidates_per_meal не передаём —
+        # generate() сам читает их из config.toml (`load_settings`), когда None.
         result = generate(
             request=request, recipes=recipes, prices=prices, ingredients=ingredients,
             history_recipe_ids=self._history_recipe_ids(request),
             deadline_s=max(0.0, total_deadline - (time.monotonic() - start)),
-            # planner_budget_phase_s — только ценовая фаза; без цен не читается.
-            budget_phase_s=(
-                max(0.0, float(DEFAULTS["planner_budget_phase_s"]) - (time.monotonic() - start))
-                if prices is not None else None
-            ),
-            beam_width=int(DEFAULTS["beam_width"]),
-            max_candidates_per_meal=int(DEFAULTS["max_candidates_per_meal"]),
             tools=tools,
         )
         result.diagnostics.setdefault("deadline_s", f"{total_deadline:.3f}")
@@ -642,11 +638,13 @@ class PlannerService:
                     and draft.provenance.budget_search_outcome == "timed_out"
                 )
                 summary = (
-                    f"Расчёт прерван по времени: собрано {filled} из {request.slot_count} приёмов. "
-                    f"Это черновик, не готовое меню на {request.duration_days} дней."
+                    f"Расчёт прерван по времени: собрано {filled} из "
+                    f"{meals_count_genitive(request.slot_count)}. "
+                    f"Это черновик, не готовое меню на {days_word(request.duration_days)}."
                     if timed_out else
-                    f"Меню не составлено: заполнено {filled} из {request.slot_count} приёма. "
-                    f"Это черновик, не готовое меню на {request.duration_days} дней."
+                    f"Меню не составлено: заполнено {filled} из "
+                    f"{meals_count_genitive(request.slot_count)}. "
+                    f"Это черновик, не готовое меню на {days_word(request.duration_days)}."
                 )
                 catalog = CatalogService(self._session)
                 recipes = catalog.list_recipes(status="approved")

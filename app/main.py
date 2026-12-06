@@ -79,15 +79,28 @@ app.include_router(pages_router)
 app.include_router(prices_refresh_router)
 
 
+# Заголовки страниц ошибки по статусу. Ключа title в контексте нет, если
+# для статуса не задан заголовок: шаблон сам подставляет общий текст. Явный
+# `title: None` не передаём никогда — иначе в <title>/<h1> попадает «None».
+_HTTP_TITLES = {
+    403: "Доступ запрещён",
+    404: "Не найдено",
+    409: "Данные изменились",
+}
+
+
 @app.exception_handler(StarletteHTTPException)
 async def http_error(request: Request, exc: StarletteHTTPException) -> HTMLResponse:
     message = {
         "Not Found": "Страница не найдена",
         "Method Not Allowed": "Такое действие недоступно по этому адресу",
     }.get(exc.detail, exc.detail)
+    context: dict[str, object] = {"message": message}
+    title = _HTTP_TITLES.get(exc.status_code)
+    if title:
+        context["title"] = title
     return templates.TemplateResponse(
-        request, "error.html",
-        {"message": message, "title": "Не найдено" if exc.status_code == 404 else None},
+        request, "error.html", context,
         status_code=exc.status_code, headers=exc.headers,
     )
 
@@ -127,9 +140,14 @@ async def field_error(request: Request, exc: FieldError) -> HTMLResponse:
 async def user_error(request: Request, exc: UserError) -> HTMLResponse:
     """Доменная ошибка с готовым текстом: подробности — только в лог."""
     log.warning("web: %s", exc)
+    context: dict[str, object] = {"message": exc.user_message}
+    # title=None у базового UserError/BadInputError: ключ не передаём, шаблон
+    # подставит «Не удалось выполнить действие» вместо литерала «None».
+    if exc.title:
+        context["title"] = exc.title
     return templates.TemplateResponse(
         request, "error.html",
-        {"message": exc.user_message, "title": exc.title},
+        context,
         status_code=exc.status_code,
     )
 
@@ -144,7 +162,10 @@ async def invalid_input(request: Request, exc: ValueError) -> HTMLResponse:
         if status == 409
         else "Не удалось выполнить действие. Проверьте введённые данные и попробуйте ещё раз."
     )
-    return templates.TemplateResponse(request, "error.html", {"message": message}, status_code=status)
+    context: dict[str, object] = {"message": message}
+    if status == 409:
+        context["title"] = _HTTP_TITLES[409]
+    return templates.TemplateResponse(request, "error.html", context, status_code=status)
 
 
 @app.exception_handler(LookupError)

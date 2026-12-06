@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from typing import cast
 
-from app.config import DEFAULTS
+from app.config import DEFAULTS, load_settings
 from app.log import get_logger
 from app.services.contracts import (
     BasketQuote,
@@ -47,6 +47,7 @@ from app.services.planner.validate import validate_menu
 from app.services.recipes.tool_kinds import INVENTORY_TOOL_IDS
 from app.services.shopping.quote import quote
 from app.services.shopping.requirements import build_shopping_list, ingredient_needs
+from app.text import days_word, meals_count_genitive
 
 log = get_logger(__name__)
 
@@ -408,7 +409,7 @@ def _week_capacity(
                     )
     if reasons:
         diagnostics["week_feasibility"] = "impossible"
-        reasons.insert(0, f"Полное меню на {request.duration_days} дней невозможно при текущих ограничениях.")
+        f"Полное меню на {days_word(request.duration_days)} невозможно при текущих ограничениях."
         reasons.append(
             "Добавьте подходящие рецепты или проверьте список действительно имеющейся техники "
             "в анкете и повторите расчёт. Анкета автоматически не изменяется."
@@ -416,17 +417,30 @@ def _week_capacity(
     return reasons, diagnostics
 
 
+def _settings_value(key: str) -> float:
+    """Фактическое значение ключа planner_* из config.toml (не DEFAULTS).
+
+    R2: раньше бюджет читался из `DEFAULTS`, поэтому правка `config.toml`
+    молча не действовала. `load_settings()` учитывает `MP_CONFIG` и дефолты.
+    """
+    try:
+        return float(load_settings().get(key))
+    except (ValueError, TypeError, KeyError):  # битый config: честный дефолт
+        return float(DEFAULTS[key])
+
+
 def effective_deadline_s(slot_count: int) -> float:
     """Итоговый бюджет времени подбора по числу слотов (07 §3, E2E-02).
 
     Один источник истины — `planner_deadline_s` (базовый минимум). Бюджет
     растёт линейно с числом слотов (`planner_deadline_per_slot_s`) и сверху
-    ограничен `planner_deadline_max_s`. Жёсткого потолка 30 с нет:
+    ограничен `planner_deadline_max_s`. Все три ключа читаются из фактических
+    настроек (`config.toml`/`MP_CONFIG`), а не из `DEFAULTS`.
     21 слот → 31,5 с, 93 слота → 139,5 с (при дефолтах).
     """
-    base = float(DEFAULTS["planner_deadline_s"])
-    per_slot = float(DEFAULTS["planner_deadline_per_slot_s"])
-    limit = float(DEFAULTS["planner_deadline_max_s"])
+    base = _settings_value("planner_deadline_s")
+    per_slot = _settings_value("planner_deadline_per_slot_s")
+    limit = _settings_value("planner_deadline_max_s")
     return min(max(base, per_slot * max(0, slot_count)), limit)
 
 
@@ -454,16 +468,17 @@ def generate(
     history_recipe_ids: dict[int, list[str]] | None = None,
     deadline_s: float | None = None,
     budget_phase_s: float | None = None,
-    beam_width: int = 40,
-    max_candidates_per_meal: int = 20,
+    beam_width: int | None = None,
+    max_candidates_per_meal: int | None = None,
     tools: dict[str, Tool] | None = None,
 ) -> PlanResult:
     """Подбор 21/93 приёмов с порциями и проверками. Детерминирован при
     фиксированных входах и seed; deadline ограничивает общее время.
 
-    `deadline_s=None` — бюджет по числу слотов из конфига
+    `deadline_s=None` — бюджет по числу слотов из фактических настроек
     (`effective_deadline_s`). Явный `deadline_s ≤ 0` значит «бюджет уже
-    исчерпан» и даёт немедленный `timed_out`.
+    исчерпан» и даёт немедленный `timed_out`. `beam_width`/`max_candidates_per_meal`
+    и `budget_phase_s` при `None` берутся из config.toml (R2), иначе — явные.
     """
     start = time.monotonic()
     if deadline_s is None:
@@ -472,7 +487,11 @@ def generate(
     # молча дать полный дефолт: тогда таймаут превращается в скрытый retry.
     deadline = start + max(0.0, deadline_s)
     if budget_phase_s is None:
-        budget_phase_s = float(DEFAULTS["planner_budget_phase_s"])
+        budget_phase_s = _settings_value("planner_budget_phase_s")
+    if beam_width is None:
+        beam_width = max(1, int(_settings_value("beam_width")))
+    if max_candidates_per_meal is None:
+        max_candidates_per_meal = max(1, int(_settings_value("max_candidates_per_meal")))
     tools = tools or {}
     history = history_recipe_ids or {}
 
@@ -943,14 +962,15 @@ def generate(
         if timed_out:
             reasons = [
                 f"Расчёт прерван по времени: собрано {len(draft.entries)} из "
-                f"{request.slot_count} приёмов. Это черновик, не готовое меню "
-                f"на {request.duration_days} дней.",
+                f"{meals_count_genitive(request.slot_count)}. Это черновик, не готовое меню "
+                f"на {days_word(request.duration_days)}.",
                 TIMEOUT_REASON,
             ]
         else:
             reasons = [
-                f"Меню не составлено: заполнено {len(draft.entries)} из {request.slot_count} приёма. "
-                f"Это черновик, не готовое меню на {request.duration_days} дней.",
+                f"Меню не составлено: заполнено {len(draft.entries)} из "
+                f"{meals_count_genitive(request.slot_count)}. "
+                f"Это черновик, не готовое меню на {days_word(request.duration_days)}.",
                 "Ограниченный поиск не нашёл полного меню. "
                 "Это не доказывает, что подходящего меню не существует.",
             ]
@@ -1120,7 +1140,7 @@ def _partial_draft(
         shopping_list=build_shopping_list(ingredient_needs(entries), ingredients, request.on_hand),
         price_snapshot=prices,
         quote=partial_quote,
-        issues=[f"частичное меню: {len(entries)} из {request.slot_count} приёмов"],
+        issues=[f"частичное меню: {len(entries)} из {meals_count_genitive(request.slot_count)}"],
         provenance=Provenance(
             algorithm_version=str(DEFAULTS["algorithm_version"]),
             seed=request.seed,

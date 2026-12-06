@@ -18,7 +18,7 @@
 <p class="status {{ 'ok' if result.status == 'ready' else 'warn' }}">{{ status_labels.get(result.status, 'Черновик меню') }}</p>
 {% if timed_out %}
 <section class="notice" role="alert">
-<h2>Расчёт прерван по времени: собрано {{ filled_slots | length }} из {{ period.slot_count }} приёмов</h2>
+<h2>Расчёт прерван по времени: собрано {{ filled_slots | length }} из {{ plural_ru(period.slot_count, 'приёма', 'приёмов', 'приёмов') }}</h2>
 <p>Это не ошибка в анкете: расчёт на {{ period.duration_days | days_word }} не успел уложиться в отведённое время. Собранная часть — черновик, а не готовое меню.</p>
 <p>Нажмите «Повторить расчёт» ниже: период и ограничения останутся прежними. Если хотите ускорить расчёт, выберите период на 7 дней.</p>
 </section>
@@ -27,7 +27,7 @@
 {% if not complete_week and not timed_out %}
 <section class="notice" role="alert">
 <h2>Готового меню на {{ period.duration_days | days_word }} нет</h2>
-{% if filled_slots %}<p>Удалось подобрать {{ filled_slots | length }} из {{ period.slot_count }} приёма пищи. Это только часть расчёта, а не готовое меню на выбранный период.</p>{% endif %}
+{% if filled_slots %}<p>Удалось подобрать {{ filled_slots | length }} из {{ plural_ru(period.slot_count, 'приёма', 'приёмов', 'приёмов') }} пищи. Это только часть расчёта, а не готовое меню на выбранный период.</p>{% endif %}
 <p>Проверьте причины ниже. Повторы и пищевые ограничения не изменяются автоматически.</p>
 </section>
 {% endif %}
@@ -37,7 +37,7 @@
 {% if complete_week %}
 {% include "menu_grid.html" %}
 {% elif plan %}
-<details class="card admin-only" id="partial-draft"><summary>Частичный черновик: {{ filled_slots | length }} из {{ period.slot_count }} приёма. Не готовое меню</summary>
+<details class="card admin-only" id="partial-draft"><summary>Частичный черновик: {{ filled_slots | length }} из {{ plural_ru(period.slot_count, 'приёма', 'приёмов', 'приёмов') }}. Не готовое меню</summary>
 {% include "menu_grid.html" %}
 </details>
 {% endif %}

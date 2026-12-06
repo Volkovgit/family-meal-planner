@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 
 import pytest
 from sqlalchemy.orm import Session
@@ -28,6 +29,28 @@ def test_effective_deadline_scales_by_slots() -> None:
     assert effective_deadline_s(93) > effective_deadline_s(21) > 30.0
     # Верхний потолок соблюдается.
     assert effective_deadline_s(10_000) == pytest.approx(limit)
+
+
+def test_effective_deadline_uses_actual_settings_not_defaults(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    """R2: бюджет считается из config.toml/MP_CONFIG, а не из DEFAULTS.
+
+    Раньше `effective_deadline_s` читал хостовые `DEFAULTS`, поэтому правка
+    `config.toml` молча игнорировалась (меню собиралось за 2,4 с при бюджете 0,6 с).
+    """
+    path = tmp_path / "config.toml"
+    path.write_text(
+        "planner_deadline_s = 0.3\n"
+        "planner_deadline_per_slot_s = 0.01\n"
+        "planner_deadline_max_s = 0.6\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("MP_CONFIG", str(path))
+    # 93 слота × 0,01 = 0,93 с, ограничено потолком 0,6 с; базовый минимум 0,3 с.
+    assert effective_deadline_s(93) == pytest.approx(0.6)
+    assert effective_deadline_s(21) == pytest.approx(0.3)
+    assert effective_deadline_s(93) < 1.0  # прежние дефолты дали бы 139,5 с
 
 
 def test_configured_deadline_is_not_clipped_to_thirty_seconds(
@@ -69,7 +92,9 @@ def test_timeout_reports_elapsed_budget_and_partial_count(
     assert result.status == "timed_out"
     assert result.draft is not None
     assert any("время" in reason.lower() for reason in result.reasons)
-    assert any("собрано" in reason and "из 21" in reason for reason in result.reasons)
+    assert any("собрано" in reason and "из 21 приёма" in reason for reason in result.reasons)
+    assert any("7 дней" in reason or "21 день" in reason for reason in result.reasons)
+    assert not any("21 дней" in reason for reason in result.reasons)
     assert result.diagnostics["stop_reason"] == "timed_out"
     assert int(result.diagnostics["slot_count"]) == 21
 

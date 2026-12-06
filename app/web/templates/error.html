@@ -1,7 +1,10 @@
 {% extends "base.html" %}
-{% set page_title = title | default('Ошибка', true) %}
+{# title может прийти как None/пустая строка: default(..., true) заменяет и falsy. #}
+{% set _title = title | default('', true) %}
+{% set _fallback = 'Сначала составим меню' if message == 'Нет принятого меню' else 'Не удалось выполнить действие' %}
+{% set page_title = _title or _fallback %}
 {% block content %}
-<h1>{{ title | default('Сначала составим меню' if message == 'Нет принятого меню' else 'Не удалось выполнить действие') }}</h1>
+<h1>{{ _title or _fallback }}</h1>
 <div class="notice warn" role="alert">
   <p>{{ message }}</p>
   {% if validation_issues | default([]) %}<ul>{% for issue in validation_issues %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}
