@@ -23,6 +23,7 @@
 <p class="meal-label">{{ label }}</p>
 {% if entry %}
 {% set snapshot = snapshots[entry.recipe_id] %}
+{% if snapshot.recipe.image and snapshot.recipe.image.local_path %}<img class="meal-photo" src="/recipe-image/{{ snapshot.recipe.id }}" alt="{{ snapshot.recipe.image.alt or snapshot.recipe.title_ru }}" loading="lazy" width="320" height="200">{% endif %}
 <div class="meal-title">{{ snapshot.recipe.title_ru }}</div>
 {% if snapshot.recipe.is_demo %}<p class="warn">Демонстрационное блюдо — не использовать для готовки.</p>{% endif %}
 <details><summary>Ингредиенты и пошаговый рецепт</summary>

@@ -577,6 +577,32 @@ def catalog(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "catalog.html", {"records": records, "examples": examples})
 
 
+@router.get("/recipe-image/{recipe_id}")
+def recipe_image(request: Request, recipe_id: int) -> FileResponse:
+    """Фото рецепта из локальной копии; путь обязан лежать внутри vkusvill_dir/images.
+
+    Сборщик пишет `local_path` относительно `vkusvill_dir` (`images/<slug>.jpg`),
+    поэтому относительные пути разрешаются от него, а не от текущего каталога;
+    абсолютные пути принимаются только если они уже внутри `images/`.
+    """
+    with session_scope(_factory(request)) as session:
+        recipe = CatalogService(session).get_recipe(recipe_id)
+        image = recipe.image
+    if image is None or not image.local_path:
+        raise HTTPException(404, "У рецепта нет фото")
+    vkusvill_dir = load_settings().path("vkusvill_dir")
+    images_dir = (vkusvill_dir / "images").resolve()
+    stored = Path(image.local_path)
+    path = (stored if stored.is_absolute() else vkusvill_dir / stored).resolve()
+    if not path.is_relative_to(images_dir) or not path.is_file():
+        raise HTTPException(404, "Файл фото не найден")
+    media_type = {
+        ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif",
+    }.get(path.suffix.casefold(), "image/jpeg")
+    return FileResponse(path, media_type=media_type,
+                        headers={"Cache-Control": "private, max-age=86400"})
+
+
 @router.post("/catalog/seed-tools")
 def seed_tools(request: Request, form: Posted) -> RedirectResponse:
     with session_scope(_factory(request)) as session:
