@@ -64,3 +64,8 @@ exclude = ["app/db/migrations"]
 [[tool.mypy.overrides]]
 module = ["weasyprint.*", "zstandard"]
 ignore_missing_imports = true
+
+# Playwright — необязательная зависимость группы scraper (tools/vkusvill).
+[[tool.mypy.overrides]]
+module = ["playwright.*", "playwright"]
+ignore_missing_imports = true
