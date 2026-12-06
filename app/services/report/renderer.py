@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -23,6 +23,7 @@ from app.services.contracts import (
     MenuPlan,
     Nutrients,
     PriceObservation,
+    QuoteItem,
     RecipeSnapshot,
 )
 from app.services.shopping.requirements import shopping_list_for
@@ -75,17 +76,36 @@ class Report:
     notices: list[str]
 
 
-def _number(value: Decimal | None) -> str:
+def _number(value: Decimal | None, places: int = 2) -> str:
+    """Число по-русски с запятой; лишние нули срезаются (E2E-11).
+
+    Округление до `places` знаков убирает «хвосты» Decimal (`8.9000000000000000000000000`).
+    """
     if value is None:
         return UNKNOWN
-    return format(value, "f").rstrip("0").rstrip(".") if value % 1 else format(value, ".0f")
+    quantized = value.quantize(Decimal(1).scaleb(-places))
+    text = f"{quantized:f}"
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text.replace(".", ",")
+
+
+_UNIT_SUFFIX = {"g": "г", "ml": "мл", "pcs": "шт."}
+_UNIT_PLACES = {"g": 2, "ml": 2, "pcs": 2}
 
 
 def _fmt_qty(value: Decimal | None, unit: str) -> str:
     if value is None:
         return UNKNOWN
-    suffix = {"g": "г", "ml": "мл", "pcs": "шт"}[unit]
-    return f"{_number(value)} {suffix}"
+    suffix = _UNIT_SUFFIX.get(unit, unit)
+    return f"{_number(value, _UNIT_PLACES.get(unit, 2))} {suffix}"
+
+
+def _purchase_text(item: QuoteItem) -> str:
+    """«4500 г; 5 упак. по 900 г» для фасованного, «400 г; развес; минимум 100 г» для весового (E2E-28)."""
+    if item.sale_kind == "pack":
+        return f"{_fmt_qty(item.purchase_qty, item.unit)}; {item.package_count} упак."
+    return f"{_fmt_qty(item.purchase_qty, item.unit)}; развес"
 
 
 def _fmt_rub(kopecks: int | None) -> str:
@@ -102,6 +122,23 @@ def _time(value: int | None) -> str:
     return UNKNOWN if value is None else f"{value} мин"
 
 
+_DEPARTMENT_NAMES = {
+    "хлеб-выпечка": "Хлеб и выпечка",
+    "овощи-фрукты": "Овощи и фрукты",
+    "мясо-рыба": "Мясо и рыба",
+    "молочка": "Молочные продукты",
+    "бакалея": "Бакалея",
+    "заморозка": "Заморозка",
+    "прочее": "Прочее",
+}
+
+
+def _department_label(department: str) -> str:
+    """Отдел как в интерфейсе: заголовок с прописной первой буквой (E2E-24)."""
+    cleaned = department.strip() or "прочее"
+    return _DEPARTMENT_NAMES.get(cleaned.casefold(), cleaned[:1].upper() + cleaned[1:])
+
+
 def _nutrients(value: Nutrients | None) -> str:
     if value is None:
         return UNKNOWN
@@ -116,11 +153,40 @@ def _date(value: datetime) -> str:
     return value.astimezone(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y %H:%M")
 
 
+def _date_only(value: date) -> str:
+    """Дата без времени по-русски: «06.12.2026» (E2E-28)."""
+    return value.strftime("%d.%m.%Y")
+
+
+def _plural(value: int, one: str, few: str, many: str) -> str:
+    """Русское склонение без фильтра Jinja: «7 дней», «31 день» (E2E-19, E2E-24)."""
+    remainder_100 = abs(value) % 100
+    remainder_10 = abs(value) % 10
+    if 11 <= remainder_100 <= 14:
+        word = many
+    elif remainder_10 == 1:
+        word = one
+    elif 2 <= remainder_10 <= 4:
+        word = few
+    else:
+        word = many
+    return f"{value} {word}"
+
+
+def _portions_text(value: Decimal | None) -> str:
+    """Порции по-русски с единицей и запятой: «1,5 порции», «3 порции», «1 порция» (E2E-24)."""
+    if value is None:
+        return UNKNOWN
+    if value % 1 == 0:
+        return _plural(int(value), "порция", "порции", "порций")
+    return f"{_number(value)} порции"
+
+
 def _portions(entry: MenuEntry, names: dict[str, str]) -> list[str]:
     portions = {portion.member_id: portion for portion in entry.portions or []}
     return [
         (
-            f"{name}: {_number(portions[member_id].servings)} порц., "
+            f"{name}: {_portions_text(portions[member_id].servings)}, "
             f"{_fmt_qty(portions[member_id].weight_g, 'g')}, "
             f"{_fmt_kcal(portions[member_id].nutrients.kcal)} ккал"
         ) if member_id in portions else f"{name}: порция неизвестна"
@@ -171,9 +237,10 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
         return ingredient_names.get(ingredient_id, f"Название неизвестно (ID {ingredient_id})")
 
     summary = [
-        ("Период", f"{request.start_date} — {request.end_date}, {request.duration_days} дней"),
-        ("Ревизия", str(menu.revision) if isinstance(menu, MenuPlan) else "не присвоена"),
-        ("Дата покупки", request.shopping_date.isoformat()),
+        ("Период", f"{_date_only(request.start_date)} — {_date_only(request.end_date)}, "
+                   f"{_plural(request.duration_days, 'день', 'дня', 'дней')}"),
+        ("Версия меню", str(menu.revision) if isinstance(menu, MenuPlan) else "не присвоена"),
+        ("Дата покупки", _date_only(request.shopping_date)),
     ]
     if quote is not None:
         summary.extend([
@@ -247,7 +314,7 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
             entry = slots.get((day, meal))
             snapshot = recipes.get(entry.recipe_id) if entry and entry.recipe_id is not None else None
             if entry is None or snapshot is None:
-                cells.append(("Пустой слот", ["Порции и время: неизвестны"]))
+                cells.append(("Приём пищи не заполнен", ["Порции и время: неизвестны"]))
             else:
                 cells.append((snapshot.recipe.title_ru, [
                     *_portions(entry, names),
@@ -297,7 +364,7 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
         details = [
             _tools(snapshot),
             f"Время: {_time(recipe.metadata.total_min)}; активно: {_time(recipe.metadata.active_min)}",
-            f"Базовый рецепт: {_number(recipe.base_servings)} порц.; "
+            f"Базовый рецепт: {_portions_text(recipe.base_servings)}; "
             f"масса готовой стандартной порции: {_fmt_qty(recipe.portion_weight_g, 'g')}",
             f"КБЖУ на 100 г готового блюда: {_nutrients(recipe.nutrition.per_100g)}",
             f"КБЖУ на стандартную порцию: {_nutrients(recipe.nutrition.per_portion)}",
@@ -323,8 +390,8 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
                 f"масштаб {_number(entry.recipe_scale)}"
             )
             lines = [
-                f"Приготовлено: {_number(entry.cooked_servings)} порц.; "
-                f"нераспределено: {_number(entry.unused_servings)} порц.",
+                f"Приготовлено {_portions_text(entry.cooked_servings)}, "
+                f"{_portions_text(entry.unused_servings)} не использовано",
                 *_portions(entry, names),
                 *(f"{ingredient_name(item.ingredient_id)} — {_fmt_qty(item.quantity, item.unit)}"
                   for item in entry.ingredients),
@@ -355,8 +422,7 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
                 if item.department != department:
                     continue
                 observation = observations.get(item.observation_id) if item.observation_id else None
-                purchase = f"{_fmt_qty(item.purchase_qty, item.unit)}; "
-                purchase += f"{item.package_count} упак." if item.sale_kind == "pack" else "развес"
+                purchase = _purchase_text(item)
                 product = item.product_snapshot
                 if product:
                     if product.sale_kind == "pack":
@@ -373,7 +439,7 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
                     f"{PRICE_KIND[item.price_kind]}; {_price_details(observation)}",
                 ))
             if rows:
-                shopping.append(Table(department, (
+                shopping.append(Table(_department_label(department), (
                     "Продукт", "Нужно", "Купить", "Остаток", "Сумма", "Цена и условия",
                 ), rows))
         unknown_rows = [
@@ -383,7 +449,7 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
             shopping.append(Table("Нужно уточнить", ("Продукт", "Причина"), unknown_rows))
     else:
         for department in sorted({item.department for item in requirements.items}):
-            shopping.append(Table(department, ("Продукт", "Нужно купить"), [
+            shopping.append(Table(_department_label(department), ("Продукт", "Нужно купить"), [
                 (item.name, _fmt_qty(item.quantity, item.unit))
                 for item in requirements.items if item.department == department
             ]))
@@ -401,7 +467,7 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
             ) for item in resources.home_items
         ]))
     if resources.not_purchased:
-        shopping.append(Table("Непокупные ресурсы", ("Ресурс", "Нужно", "Причина"), [
+        shopping.append(Table("Что не покупаем", ("Продукт", "Нужно", "Причина"), [
             (ingredient_name(item.ingredient_id), _fmt_qty(item.needed_qty, item.unit), item.reason)
             for item in resources.not_purchased
         ]))
@@ -411,7 +477,8 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
             for item in requirements.needs if item.ingredient_id in requirements.unresolved
         ]))
     return Report(
-        f"Меню на {request.duration_days} дней: {request.start_date} — {request.end_date}",
+        f"Меню на {_plural(request.duration_days, 'день', 'дня', 'дней')}: "
+        f"{request.start_date} — {request.end_date}",
         not is_plan, summary, grid,
         [request.day_label(day) for day in range(request.duration_days)],
         daily, cards, shopping, notices,
@@ -478,4 +545,129 @@ def render_pdf(menu: MenuDraft | MenuPlan, path: Path) -> Path:
     log.info("report: рендер %s (%s)", path, menu.kind)
     HTML(string=render_html(menu)).write_pdf(path)
     log.info("report: готов %s (%d байт)", path, path.stat().st_size)
+    return path
+
+
+@dataclass(frozen=True)
+class ShoppingSection:
+    title: str
+    headers: tuple[str, ...]
+    rows: Sequence[tuple[str, ...]]
+
+
+@dataclass(frozen=True)
+class ShoppingReport:
+    title: str
+    summary: list[tuple[str, str]]
+    subtotal: list[tuple[str, str]]
+    sections: list[ShoppingSection]
+    notices: list[str]
+
+
+def _shopping_report(menu: MenuPlan, checks: dict[int, bool]) -> ShoppingReport:
+    """Список покупок: только позиции закупки, без меню и без названий блюд (E2E-12)."""
+    request = menu.request_snapshot
+    quote = menu.basket_quote
+    requirements = shopping_list_for(menu)
+    ingredient_names = {
+        ingredient_id: ingredient.name
+        for snapshot in menu.recipe_snapshots
+        for ingredient_id, ingredient in snapshot.ingredients.items()
+    }
+
+    def ingredient_name(ingredient_id: int) -> str:
+        return ingredient_names.get(ingredient_id, f"Название неизвестно (ID {ingredient_id})")
+
+    summary = [
+        ("Период", f"{_date_only(request.start_date)} — {_date_only(request.end_date)}, "
+                   f"{_plural(request.duration_days, 'день', 'дня', 'дней')}"),
+        ("Дата покупки", _date_only(request.shopping_date)),
+        ("Версия меню", str(menu.revision)),
+    ]
+    subtotal: list[tuple[str, str]] = []
+    if quote is not None:
+        if menu.price_snapshot is not None:
+            store = menu.price_snapshot.store_context
+            summary.append(("Магазин", f"{store.chain}, {store.address}; канал: {store.channel}"))
+        subtotal.extend([
+            ("Итого", _fmt_rub(quote.total_kopecks)),
+            ("Бюджет периода", _fmt_rub(quote.budget_kopecks)),
+            ("Лимит с резервом", _fmt_rub(quote.limit_kopecks)),
+        ])
+    notices: list[str] = []
+
+    sections: list[ShoppingSection] = []
+    if quote is not None:
+        departments = list(DEPARTMENT_ORDER)
+        departments.extend(sorted({item.department for item in quote.items} - set(DEPARTMENT_ORDER)))
+        for department in departments:
+            rows: list[tuple[str, ...]] = []
+            for item in quote.items:
+                if item.department != department:
+                    continue
+                bought = "да" if checks.get(item.ingredient_id, False) else "нет"
+                rows.append((
+                    item.name, _purchase_text(item), _fmt_qty(item.leftover_qty, item.unit),
+                    _fmt_rub(item.cost_kopecks), bought,
+                ))
+            if rows:
+                sections.append(ShoppingSection(_department_label(department), (
+                    "Продукт", "Купить", "Остаток", "Сумма", "Куплено",
+                ), rows))
+        if quote.missing or quote.stale:
+            unknown_rows: list[tuple[str, ...]] = [
+                (ingredient_name(item), "нет применимой цены") for item in quote.missing
+            ]
+            unknown_rows += [(ingredient_name(item), "цена устарела") for item in quote.stale]
+            sections.append(ShoppingSection("Нужно уточнить", ("Продукт", "Причина"), unknown_rows))
+    else:
+        for department in sorted({item.department for item in requirements.items}):
+            need_rows: list[tuple[str, ...]] = [
+                (item.name, _fmt_qty(item.quantity, item.unit), "нет" if not checks.get(
+                    item.ingredient_id, False) else "да")
+                for item in requirements.items if item.department == department
+            ]
+            if need_rows:
+                sections.append(ShoppingSection(
+                    _department_label(department), ("Продукт", "Купить", "Куплено"), need_rows,
+                ))
+
+    resources = quote if quote is not None else requirements
+    if resources.home_items:
+        sections.append(ShoppingSection("Есть дома", ("Продукт", "Нужно на период"), [
+            (ingredient_name(item.ingredient_id), _fmt_qty(item.needed_qty, item.unit))
+            for item in resources.home_items
+        ]))
+    if resources.not_purchased:
+        sections.append(ShoppingSection("Не нужно покупать", ("Продукт", "Нужно", "Причина"), [
+            (ingredient_name(item.ingredient_id), _fmt_qty(item.needed_qty, item.unit), item.reason)
+            for item in resources.not_purchased
+        ]))
+    if requirements.unresolved:
+        sections.append(ShoppingSection("Нужно уточнить количество", ("Продукт", "Исходное количество"), [
+            (ingredient_name(item.ingredient_id), _fmt_qty(item.quantity, item.unit))
+            for item in requirements.needs if item.ingredient_id in requirements.unresolved
+        ]))
+    return ShoppingReport("Список покупок", summary, subtotal, sections, notices)
+
+
+def render_shopping_html(menu: MenuPlan, checks: dict[int, bool]) -> str:
+    """HTML списка покупок для PDF: сводка, позиции по отделам, отметки «куплено»."""
+    fonts = Path(__file__).resolve().parents[3] / "fonts"
+    return _env().get_template("shopping.html").render(
+        report=_shopping_report(menu, checks),
+        font_regular=(fonts / "DejaVuSans.ttf").as_uri(),
+        font_bold=(fonts / "DejaVuSans-Bold.ttf").as_uri(),
+    )
+
+
+def render_shopping_pdf(menu: MenuPlan, path: Path, checks: dict[int, bool] | None = None) -> Path:
+    """Отдельный PDF списка покупок (E2E-12): без сетки меню и карточек рецептов."""
+    setup_native_libs(load_settings())
+    from weasyprint import HTML
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    log.info("report: рендер списка покупок %s (ревизия %s)", path, menu.revision)
+    HTML(string=render_shopping_html(menu, checks or {})).write_pdf(path)
+    log.info("report: список покупок готов %s (%d байт)", path, path.stat().st_size)
     return path

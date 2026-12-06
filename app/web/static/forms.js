@@ -13,12 +13,16 @@ function groupInputs(button) {
 }
 
 function updateGroups(form) {
+  const announcements = [];
   form.querySelectorAll("[data-ingredient-group]").forEach((button) => {
     const inputs = groupInputs(button);
     const count = inputs.filter((input) => input.checked).length;
     button.setAttribute("aria-pressed", count === 0 ? "false" : count === inputs.length ? "true" : "mixed");
     button.querySelector("[data-group-state]").textContent = `${count ? "Выбрано" : "Не выбрано"}: ${count}/${inputs.length}`;
+    if (count) announcements.push(`${button.textContent.replace(/:.*$/, "").trim()}: ${count}/${inputs.length}`);
   });
+  const sink = form.querySelector("[data-group-status-sink]");
+  if (sink) sink.textContent = announcements.length ? `Выбрано — ${announcements.join("; ")}` : "Ничего не выбрано";
   form.querySelectorAll("[data-preset]").forEach((button) => {
     const ids = new Set(button.dataset.preset.split(","));
     const inputs = Array.from(form.querySelectorAll('[name="available_tool_ids"]'));
@@ -43,6 +47,8 @@ function assignMemberId(row) {
     id.value = `member_${crypto.randomUUID()}`;
   }
   const started = Boolean(label.value.trim() || kcal.value.trim());
+  // E2E-27: разметка уже помечает первую строку required; JS держит это правило
+  // для добавленных строк, не расходясь с серверной проверкой.
   label.required = started;
   kcal.required = started;
 }

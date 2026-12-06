@@ -1,14 +1,21 @@
 {% extends "base.html" %}
+{% set page_title = 'Каталог рецептов и продуктов' %}
 {% from "recipe_form.html" import recipe_form %}
 {% block content %}
-<section class="notice user-only"><h1>Настройка каталога</h1><p>Это раздел администратора. Для изменения рецептов и справочников переключите режим в шапке. Обычный путь: семья, анкета недели, меню и покупки.</p><a class="btn secondary" href="/">Вернуться к планированию</a></section>
+<section class="notice user-only"><h1>Настройка каталога</h1><p>Это раздел администратора. Для изменения рецептов и справочников переключите режим в шапке. Обычный путь: семья, анкета периода, меню и покупки.</p><a class="btn secondary" href="/">Вернуться к планированию</a></section>
 <section class="admin-only">
 <p class="eyebrow">Администрирование · Каталог</p>
-<h1>Рецепты и продукты</h1>
+<h2>Рецепты и продукты</h2>
 <p>Для рецепта достаточно названия, описания, шагов, ингредиентов, числа порций и калорий на порцию. Время необязательно. Неизвестное не заменяется нулём.</p>
 <form method="post" action="/catalog/seed-tools"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><button>Добавить стандартный справочник инструментов</button></form>
 {% for kind, title in [('ingredient', 'Ингредиенты'), ('tool', 'Инструменты'), ('recipe', 'Карточки рецептов')] %}
 <h2>{{ title }}</h2>
+{% if not records[kind] %}
+<section class="card empty-state" role="status" data-empty="{{ kind }}">
+<p>Пока нет ни одной записи: «{{ title }}» пуст, поэтому меню и закупку собрать не из чего.</p>
+<p class="small">Добавьте первую запись в блоке «Добавить: {{ title }}» ниже{% if kind == 'recipe' %} или нажмите «Добавить стандартный справочник инструментов» вверху страницы{% endif %}. Ингредиенты и рецепты подгружаются из JSON-бандла через <code>mp recipes import-bundle</code>.</p>
+</section>
+{% endif %}
 {% for item in records[kind] %}
 <details class="card"><summary>#{{ item.id }} {{ item.title_ru if kind == 'recipe' else item.name }}{% if kind == 'recipe' %} — {{ item.status }}, редакция {{ item.revision }}{% endif %}</summary>
 {% if kind == 'recipe' and item.approval_issues() %}<ul class="warn">{% for issue in item.approval_issues() %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}

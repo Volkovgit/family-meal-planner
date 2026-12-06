@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set page_title = 'Главная' %}
 {% block content %}
 <section class="card hero">
   <p class="eyebrow">Меню для всей семьи</p>
@@ -22,7 +23,7 @@
     <h2>📝 Новый расчёт</h2>
     {% if period_fallback %}<p class="notice" role="status">Такого периода нет, показан текущий период.</p>{% endif %}
     {% set period = menu_period(week) %}
-    <p>Период <strong>{{ period.start_date }} — {{ period.end_date }}</strong> · {{ period.duration_days }} дней</p>
+    <p>Период <strong>{{ period.start_date }} — {{ period.end_date }}</strong> · {{ period.duration_days | days_word }}</p>
     {% if week_req %}
       <p>Выбор продуктов для этого периода сохранён.</p>
     {% endif %}
@@ -37,7 +38,7 @@
       <form method="post" action="/week">
         <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
         <input type="hidden" name="week_key" value="{{ week }}">
-        <button type="submit">{{ 'Открыть выбор продуктов' if week_req else 'Создать меню' }}</button>
+        <button type="submit">{{ 'Открыть выбор продуктов' if week_req else 'Составить меню' }}</button>
       </form>
     {% else %}
       <p>Чтобы начать расчёт, сначала добавьте участников семьи и укажите привычки.</p>
@@ -48,22 +49,22 @@
 {% if plan %}
 <section class="card">
   <h2>🍽️ Меню готово и принято</h2>
-  <p>{{ plan.request_snapshot.duration_days }} дней в одном месте, а нужные продукты — в списке покупок.</p>
+  <p>{{ plan.request_snapshot.duration_days | days_word }} в одном месте, а нужные продукты — в списке покупок.</p>
   <div class="actions"><a class="btn" href="/plan?week={{ week }}">Смотреть меню</a><a class="btn secondary" href="/shopping?week={{ week }}">🛒 К покупкам</a><a href="/pdf?week={{ week }}">Скачать PDF</a></div>
 </section>
 {% endif %}
 <section class="card" id="saved-weeks">
   <h2>Ваши сохранённые периоды</h2>
-  <ul class="history-list">{% for record in weeks %}{% set saved_period = menu_period(record.week_key) %}<li><strong>{{ saved_period.start_date }} — {{ saved_period.end_date }} · {{ saved_period.duration_days }} дней</strong> · <a href="/survey?week={{ record.week_key }}">Анкета</a> · <a href="/plan?week={{ record.week_key }}">Принятое меню</a><span class="admin-only small"> · версия {{ record.version }}</span></li>{% else %}<li class="muted">Здесь появятся ваши меню. Анкеты и история не теряются.</li>{% endfor %}</ul>
+  <ul class="history-list">{% for record in weeks %}{% set saved_period = menu_period(record.week_key) %}<li><strong>{{ saved_period.start_date }} — {{ saved_period.end_date }} · {{ saved_period.duration_days | days_word }}</strong> · <a href="/survey?week={{ record.week_key }}">Анкета периода</a>{% if record[2] %} · <a href="/plan?id={{ record[2] }}">Принятое меню</a>{% elif record[4] %} · <a href="/preview?week={{ record.week_key }}">Черновик</a>{% endif %}<span class="admin-only small"> · версия {{ record.version }}</span></li>{% else %}<li class="muted">Здесь появятся ваши меню. Анкеты и история не теряются.</li>{% endfor %}</ul>
   <details><summary>Сохранённые меню и черновики</summary>
-    <ul class="history-list">{% for record in documents %}{% set saved_period = menu_period(record.week_key) %}<li><a href="{{ '/preview' if record.state == 'draft' else '/plan' }}?id={{ record.id }}">{{ saved_period.start_date }} — {{ saved_period.end_date }} · {{ 'Черновик' if record.state == 'draft' else 'Принятое меню' }}</a><span class="admin-only"> · ревизия {{ record.revision }}</span></li>{% else %}<li class="muted">Пока нет сохранённых меню.</li>{% endfor %}</ul>
+    <ul class="history-list">{% for record in documents %}{% set saved_period = menu_period(record.week_key) %}<li>{% if record.state == 'draft' %}{% if record.revision == newest_revisions.get(record.week_key) %}<a href="/preview?id={{ record.id }}">{{ saved_period.start_date }} — {{ saved_period.end_date }} · Черновик</a>{% else %}<span class="muted">{{ saved_period.start_date }} — {{ saved_period.end_date }} · Черновик устарел</span>{% endif %}{% elif record.state == 'accepted' %}<a href="/plan?id={{ record.id }}">{{ saved_period.start_date }} — {{ saved_period.end_date }} · Принятое меню</a>{% else %}<a href="/plan?id={{ record.id }}">{{ saved_period.start_date }} — {{ saved_period.end_date }} · Архивная ревизия</a>{% endif %}<span class="admin-only"> · ревизия {{ record.revision }}</span></li>{% else %}<li class="muted">Пока нет сохранённых меню.</li>{% endfor %}</ul>
   </details>
 </section>
 <section class="card admin-only">
   <h2>Состояние каталога</h2>
-  <p>Утверждено: завтрак {{ stats.approved_by_meal.zavtrak }}, обед {{ stats.approved_by_meal.obed }}, ужин {{ stats.approved_by_meal.uzhin }}. Квота: {{ stats.quota_per_meal }} на приём пищи.</p>
-  <p>Дефицит реального каталога: завтрак {{ stats.deficit.zavtrak }}, обед {{ stats.deficit.obed }}, ужин {{ stats.deficit.uzhin }}.</p>
-  {% if stats.synthetic_by_meal.values() | sum %}<p class="warn">Демонстрационные синтетические карточки: завтрак {{ stats.synthetic_by_meal.zavtrak }}, обед {{ stats.synthetic_by_meal.obed }}, ужин {{ stats.synthetic_by_meal.uzhin }}. Не закрывают квоту реального каталога.</p>{% endif %}
+  <p>Утверждено рецептов: завтрак {{ stats.approved_by_meal.zavtrak }}, обед {{ stats.approved_by_meal.obed }}, ужин {{ stats.approved_by_meal.uzhin }}. Нужно по {{ stats.quota_per_meal | plural_ru('рецепту', 'рецепта', 'рецептов') }} на каждый приём пищи.</p>
+  <p>Не хватает настоящих рецептов: завтрак {{ stats.deficit.zavtrak }}, обед {{ stats.deficit.obed }}, ужин {{ stats.deficit.uzhin }}.</p>
+  {% if stats.synthetic_by_meal.values() | sum %}<p class="warn">Демонстрационные заглушки: завтрак {{ stats.synthetic_by_meal.zavtrak }}, обед {{ stats.synthetic_by_meal.obed }}, ужин {{ stats.synthetic_by_meal.uzhin }}. Они не заменяют настоящие рецепты и не годятся для готовки.</p>{% endif %}
   {% if stats.needs_review %}<p class="warn">На проверке: {{ stats.needs_review }}</p>{% endif %}
   <a href="/catalog">Открыть каталог</a>
 </section>

@@ -299,3 +299,60 @@ def test_demo_provenance_consistently_excluded_from_filter_and_real_quota(
     stats = service.stats()
     assert stats["approved_by_meal"] == {"zavtrak": 0, "obed": 1, "uzhin": 0}
     assert stats["synthetic_by_meal"] == {"zavtrak": 0, "obed": 1, "uzhin": 0}
+
+
+# ------------------------------------------------- E2E-07: пустые имена
+
+
+def test_empty_ingredient_name_rejected_with_russian_message(session: Session) -> None:
+    from app.errors import BadInputError
+
+    service = CatalogService(session)
+    with pytest.raises(BadInputError, match="Укажите название продукта"):
+        service.add_ingredient(make_ingredient(1, name="   "))
+    assert service.list_ingredients() == []
+
+
+def test_empty_department_becomes_default(session: Session) -> None:
+    service = CatalogService(session)
+    stored = service.add_ingredient(make_ingredient(1, department="  "))
+    assert stored.department == "прочее"
+
+
+def test_duplicate_ingredient_name_is_bad_input_not_conflict(session: Session) -> None:
+    from app.errors import BadInputError
+
+    service = CatalogService(session)
+    service.add_ingredient(make_ingredient(1, name="Свёкла"))
+    with pytest.raises(BadInputError, match="уже есть в каталоге"):
+        service.add_ingredient(make_ingredient(2, name="свёкла"))
+
+
+def test_empty_recipe_title_rejected(session: Session) -> None:
+    from app.errors import BadInputError
+
+    service = CatalogService(session)
+    service.add_ingredient(make_ingredient(1))
+    seed(session)
+    with pytest.raises(BadInputError, match="Укажите название рецепта"):
+        service.add_recipe(make_recipe(title_ru="   "))
+
+
+def test_zero_portion_kcal_rejected_on_save(session: Session) -> None:
+    from app.errors import BadInputError
+
+    service = CatalogService(session)
+    service.add_ingredient(make_ingredient(1))
+    seed(session)
+    with pytest.raises(BadInputError, match="больше нуля"):
+        service.add_recipe(make_recipe(
+            nutrition=RecipeNutrition(per_portion=Nutrients(kcal=Decimal("0")), precision="manual"),
+        ))
+
+
+def test_empty_tool_name_rejected(session: Session) -> None:
+    from app.errors import BadInputError
+
+    service = CatalogService(session)
+    with pytest.raises(BadInputError, match="Укажите название инструмента"):
+        service.add_tool(Tool(id="grill", name="   ", kind="utensil"))

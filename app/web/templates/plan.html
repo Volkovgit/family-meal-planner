@@ -1,13 +1,16 @@
 {% extends "base.html" %}
+{# Название периода в заголовке вкладки (E2E-26). #}
+{% set page_title = 'Меню на ' ~ (plan.request_snapshot.duration_days | days_word) %}
 {% block content %}
 {% set demo_recipes = plan.recipe_snapshots | selectattr('recipe.is_demo') | list %}
-<p class="eyebrow">Результат · Меню на {{ plan.request_snapshot.duration_days }} дней</p>
+<p class="eyebrow">Результат · Меню на {{ plan.request_snapshot.duration_days | days_word }}</p>
 <h1>Меню {{ plan.request_snapshot.start_date }} — {{ plan.request_snapshot.end_date }}</h1>
-{% if demo_recipes %}<p class="status warn" role="alert">Это старое меню с демонстрационными блюдами, не для готовки. Откройте анкету и составьте новое меню из реальных рецептов. Старый снимок сохранится в истории.</p>{% else %}<p class="status ok">Меню принято · все {{ plan.request_snapshot.duration_days }} дней</p>{% endif %}
+{% if archive_note %}<p class="status warn" role="status">🗂️ {{ archive_note }}. Меню доступно только для чтения.</p>{% endif %}
+{% if demo_recipes %}<p class="status warn" role="alert">Это старое меню с демонстрационными блюдами, не для готовки. Откройте анкету и составьте новое меню из реальных рецептов. Старый снимок сохранится в истории.</p>{% else %}{% if archive_note %}<p class="status ok">Ревизия {{ plan.revision }} сохранена в истории</p>{% else %}<p class="status ok">Меню принято · все {{ plan.request_snapshot.duration_days | days_word }}</p>{% endif %}{% endif %}
 <p><a href="/candidates?week={{ week }}#available-recipes">Посмотреть доступные рецепты</a></p>
 <p class="small admin-only">Ревизия {{ plan.revision }}</p>
-<p class="small">Хотите изменить продукты или период? Начните новый расчёт. Это меню останется принятым, пока вы не примете новый вариант.</p>
-<div class="actions"><a class="btn secondary" href="/survey?week={{ week }}">Новый расчёт</a></div>
+{% if not archive_note %}<p class="small">Хотите изменить продукты или период? Начните новый расчёт. Это меню останется принятым, пока вы не примете новый вариант.</p>
+<div class="actions"><a class="btn secondary" href="/survey?week={{ week }}">Новый расчёт</a></div>{% endif %}
 {% include "menu_grid.html" %}
 <div class="card">
 <h2>🛒 Всё для покупок</h2>
@@ -19,10 +22,10 @@
 {% else %}
 <p>Количество продуктов рассчитано по меню, без подбора товаров и стоимости.</p>
 {% endif %}
-<div class="actions"><a class="btn" href="/shopping?id={{ plan_id }}">🛒 Список покупок</a><a class="btn secondary" href="/pdf?id={{ plan_id }}">Скачать PDF</a></div>
+<div class="actions"><a class="btn" href="/shopping?id={{ plan_id }}">🛒 Список покупок</a><a class="btn secondary" href="/pdf?id={{ plan_id }}">{{ 'PDF архивной ревизии' if archive_note else 'Скачать PDF' }}</a></div>
 </div>
-{% include "replace_form.html" %}
+{% if not archive_note %}{% include "replace_form.html" %}{% endif %}
 <details class="card admin-only"><summary>История снимков</summary>
-<ul>{% for record in history %}<li><a href="{{ '/preview' if record.state == 'draft' else '/plan' }}?id={{ record.id }}">Ревизия {{ record.revision }} — {{ 'Черновик' if record.state == 'draft' else 'Принятое меню' }}</a></li>{% endfor %}</ul>
+<ul>{% for record in history %}<li>{% if record.href %}<a href="{{ record.href }}">Ревизия {{ record.revision }} — {{ record.label }}</a>{% else %}Ревизия {{ record.revision }} — {{ record.label }}{% endif %}</li>{% endfor %}</ul>
 </details>
 {% endblock %}

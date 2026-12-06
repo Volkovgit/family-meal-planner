@@ -1,10 +1,12 @@
 """CLI `mp`: единая точка входа всех команд приложения."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 import typer
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import ensure_dirs, load_settings, setup_native_libs
 from app.log import get_logger, setup_logging
@@ -58,6 +60,46 @@ def bootstrap(context: typer.Context) -> None:
     _bootstrap()
 
 
+def _documents_with_empty_names(factory: sessionmaker[Session]) -> list[str]:
+    """Список сохранённых документов с пустыми именами/названиями (E2E-07).
+
+    Только сообщает о legacy-мусоре; данные не переписываются. Битые документы,
+    которые не читаются как JSON, пропускаются — их видно по журналу.
+    """
+    from sqlalchemy import select
+
+    from app.db.models import IngredientRow, RecipeRow, ToolRow
+
+    found: list[str] = []
+    with factory() as session:
+        ingredients = session.execute(
+            select(IngredientRow.id, IngredientRow.document_json)
+        ).all()
+        for row_id, document_json in ingredients:
+            if not _document_text(document_json, "name"):
+                found.append(f"продукт #{row_id}")
+        tools = session.execute(select(ToolRow.id, ToolRow.document_json)).all()
+        for tool_id, document_json in tools:
+            if not _document_text(document_json, "name") or not _document_text(document_json, "id"):
+                found.append(f"инструмент #{tool_id}")
+        recipes = session.execute(select(RecipeRow.id, RecipeRow.document_json)).all()
+        for row_id, document_json in recipes:
+            if not _document_text(document_json, "title_ru"):
+                found.append(f"рецепт #{row_id}")
+    return found
+
+
+def _document_text(document_json: str, field: str) -> str:
+    """Значение строкового поля из JSON-документа или пустая строка."""
+    try:
+        document = json.loads(document_json)
+    except ValueError:
+        return ""
+    if not isinstance(document, dict):
+        return ""
+    return str(document.get(field) or "").strip()
+
+
 @app.command()
 def doctor() -> None:
     """Проверка окружения: БД, миграции, шрифты, Pango, каталог."""
@@ -104,6 +146,13 @@ def doctor() -> None:
     unknown = unclassified_tool_ids(stored_ids)
     if unknown:
         message = "инструменты без классификации: " + ", ".join(unknown)
+        typer.secho(message, fg=typer.colors.YELLOW)
+        log.warning(message)
+
+    # E2E-07: старый мусор с пустыми именами только показываем, не исправляя.
+    empty_names = _documents_with_empty_names(factory)
+    if empty_names:
+        message = "документы с пустыми именами (исправьте вручную): " + "; ".join(empty_names)
         typer.secho(message, fg=typer.colors.YELLOW)
         log.warning(message)
 

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set page_title = 'Кандидаты для меню' %}
 {% from "recipe_content.html" import recipe_content %}
 {% block content %}
 {% set reason_labels = {
@@ -21,7 +22,7 @@
 {% if failed %}
 <p class="lead user-only">Это не тупик: подходящих рецептов не хватило. Уточните ограничения в анкете или добавьте технику и продукты, затем вернитесь к расчёту.</p>
 {% else %}
-<p class="lead user-only">Кандидаты подобраны для {{ req.duration_days }} дней. Их можно проверить перед составлением меню.</p>
+<p class="lead user-only">Кандидаты подобраны для {{ req.duration_days | days_word }}. Их можно проверить перед составлением меню.</p>
 {% endif %}
 <h2 class="admin-only">Кандидаты периода {{ req.start_date }} — {{ req.end_date }}</h2>
 {% if problems %}
@@ -34,11 +35,10 @@
 <section class="card warn" id="exclusion-reasons">
 <h2>Почему рецепты не подошли</h2>
 {% if reasons %}
-<ul>{% for code, n in reasons.items() %}<li>{{ reason_labels.get(code, code) }} — {{ n }}</li>{% endfor %}</ul>
+<ul>{% for code, n in reasons.items() %}<li>{{ reason_labels.get(code, 'Другая причина, не связанная с продуктами') }} — {{ n }} {{ n | plural_ru('рецепт', 'рецепта', 'рецептов') }}</li>{% endfor %}</ul>
 {% else %}
 <p>В каталоге нет рецептов, подходящих под выбранные приёмы пищи и ограничения.</p>
 {% endif %}
-<p class="small">Коды причин — внутренние; здесь они переведены в понятные подписи.</p>
 </section>
 {% endif %}
 <section class="card" id="recipe-exclusions">
@@ -57,11 +57,9 @@
 {% endif %}
 </section>
 <div class="card admin-only">
-  <p>Кандидатов: завтрак {{ cs.by_meal.get('zavtrak', []) | length }},
-     обед {{ cs.by_meal.get('obed', []) | length }},
-     ужин {{ cs.by_meal.get('uzhin', []) | length }}.</p>
+  <p>Кандидатов: завтрак {{ cs.by_meal.get('zavtrak', []) | length }}, обед {{ cs.by_meal.get('obed', []) | length }}, ужин {{ cs.by_meal.get('uzhin', []) | length }}.</p>
   {% if reasons %}
-    <p class="small">Другие причины исключения: {% for code, n in reasons.items() if code != 'composition_unknown' %}{{ reason_labels.get(code, code) }} — {{ n }}{{ ", " if not loop.last }}{% else %}нет{% endfor %}</p>
+    <p class="small">Другие причины исключения: {% for code, n in reasons.items() if code != 'composition_unknown' %}{{ reason_labels.get(code, 'Другая причина') }} — {{ n }}{{ ", " if not loop.last }}{% else %}нет{% endfor %}</p>
   {% endif %}
 </div>
 
@@ -69,14 +67,16 @@
 <h2>Доступные рецепты</h2>
 <p class="small">Полные инструкции и исходные количества на базовый рецепт. В составленном меню количества будут рассчитаны для семьи.</p>
 {% for meal, title in [('zavtrak', 'Завтрак'), ('obed', 'Обед'), ('uzhin', 'Ужин')] %}
+{% set meal_count = cs.by_meal.get(meal, []) | length %}
 <details>
-<summary>{{ title }} · {{ cs.by_meal.get(meal, []) | length }} рецептов</summary>
+<summary>{{ title }} · {{ meal_count }} {{ meal_count | plural_ru('рецепт', 'рецепта', 'рецептов') }}</summary>
 {% for recipe in cs.by_meal.get(meal, []) %}
 <details>
 <summary>{{ recipe.title_ru }}</summary>
 {{ recipe_content(recipe, ingredients) }}
 <p class="small">Стандартная порция{% if recipe.portion_weight_g is not none %}: {{ recipe.portion_weight_g }} г{% endif %} · {{ recipe.nutrition.per_portion.kcal }} ккал.</p>
-<p class="small admin-only">Инструменты: {{ (recipe.tool_ids or []) | join(', ') }}.</p>
+{% set tool_count = (recipe.tool_ids or []) | length %}
+<p class="small admin-only">Инструментов и посуды: {{ tool_count if tool_count else 'не указаны' }}. Полные названия — в карточке рецепта.</p>
 </details>
 {% else %}<p>Нет подходящих рецептов. Проверьте ограничения и инструменты в <a href="/setup">настройках семьи</a>.</p>{% endfor %}
 </details>
@@ -96,7 +96,7 @@
   <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
   <input type="hidden" name="version" value="{{ version }}">
   <input type="hidden" name="week" value="{{ week }}">
-  <button type="submit">🍽️ Составить меню на {{ req.duration_days }} дней</button>
+  <button type="submit">🍽️ Составить меню на {{ req.duration_days | days_word }}</button>
 </form>
 {% endif %}
 <form class="admin-only" method="post" action="/draft/new">

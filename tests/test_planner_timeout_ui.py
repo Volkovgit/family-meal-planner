@@ -20,6 +20,8 @@ def _render(**extra: object) -> str:
     env = Environment(loader=FileSystemLoader(str(TEMPLATES)), autoescape=True)
     env.filters["money"] = lambda value: "—" if value is None else f"{value / 100:.2f}"
     env.filters["moscow_time"] = lambda value: str(value)
+    env.filters["russian_date"] = lambda value: value.strftime("%d.%m.%Y")
+    env.filters["days_word"] = lambda value: f"{value} {'день' if value == 31 else 'дней'}"
     env.globals["asset_url"] = lambda name: f"/static/{name}"
     template = env.get_template("generate_result.html")
     period = SimpleNamespace(

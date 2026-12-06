@@ -73,7 +73,8 @@ progress::-webkit-progress-value { background: var(--accent); }
 .day-card h2 { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
 .meal-slot { padding: 14px 0; border-bottom: 1px solid var(--cream); }
 .meal-slot:last-child { border-bottom: 0; padding-bottom: 0; }
-.meal-label { color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.meal-label { color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 6px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .meal-title { font-weight: 700; line-height: 1.4; }
 .meal-slot details { font-size: .9rem; margin-bottom: 0; }
 .meal-slot ul, .meal-slot ol { padding-left: 20px; }

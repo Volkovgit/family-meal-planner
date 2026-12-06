@@ -1,19 +1,26 @@
 {% extends "base.html" %}
+{% set page_title = 'Магазины и цены' %}
 {% block content %}
 <section class="notice user-only"><h1>Настройка магазинов</h1><p>Магазины и цены настраиваются здесь; этот раздел нужен только для расчёта стоимости. Для составления меню магазин и цены не требуются — основное меню работает без них.</p><a class="btn secondary" href="/setup">К настройкам семьи</a></section>
 <section class="admin-only">
-<h1>Торговая точка</h1>
-<p>Список содержит только сохранённые и найденные варианты, не все магазины сети. Без расстояний ближайший не определяется. Выбор всегда явный.</p>
+<h2>Торговая точка</h2>
+<p>Список содержит только сохранённые и найденные варианты, не все магазины сети. Без расстояний ближайший не определяется. Выбор всегда явный. Поиск выполняется только по кнопке.</p>
 <form method="post" action="/stores/find" class="card">
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}">
 <label>Адрес <input name="address" value="{{ profile.location_query.address if profile.location_query and profile.location_query.address else '' }}"></label>
 <label>Широта <input name="latitude" type="number" step="any" value="{{ profile.location_query.coordinates.latitude if profile.location_query and profile.location_query.coordinates else '' }}"></label>
 <label>Долгота <input name="longitude" type="number" step="any" value="{{ profile.location_query.coordinates.longitude if profile.location_query and profile.location_query.coordinates else '' }}"></label>
-<button>Найти через MCP</button>
+<button>Найти магазины</button>
 </form>
+{% if not stores %}
+<section class="card empty-state" role="status" data-empty="stores">
+<p>Сохранённых торговых точек пока нет — выбирать не из чего, поэтому расчёт стоимости недоступен.</p>
+<p class="small">Найдите магазин по адресу или координатам кнопкой «Найти через MCP» выше либо добавьте точку вручную в блоке ниже (работает без сети). Для составления меню магазин не требуется.</p>
+</section>
+{% endif %}
 {% for store in stores %}
-<div class="card"><p>#{{ store.id }} {{ store.chain }}: {{ store.address }} / канал {{ store.channel }} / внешний ID {{ store.external_store_id }}</p>
-<p>Расстояние: {% if store.distance_km is not none %}{{ store.distance_km }} км{% else %}неизвестно{% endif %}. Источник: {{ store.resolution_source }}. Проверено: {{ store.resolved_at }}.</p>
+<div class="card"><p>#{{ store.id }} {{ store.chain }}: {{ store.address }} / канал {{ {'lo': 'локальный', 'offline': 'офлайн', 'delivery': 'доставка'}.get(store.channel, 'не указан') }} / номер точки {{ store.external_store_id }}</p>
+<p>Расстояние: {% if store.distance_km is not none %}{{ store.distance_km }} км{% else %}неизвестно{% endif %}. Источник: {{ {'mcp': 'найдено сервисом магазина', 'manual': 'введено вручную'}.get(store.resolution_source, 'не указан') }}. Проверено: {{ store.resolved_at | russian_date }}.</p>
 <form method="post" action="/stores/select"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}"><input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="store_id" value="{{ store.id }}"><button>{% if profile.store_id == store.id %}Выбрана; выбрать снова{% else %}Выбрать{% endif %}</button> <a href="/prices?store_id={{ store.id }}">Товары, фасовки и цены</a></form>
 </div>
 {% endfor %}

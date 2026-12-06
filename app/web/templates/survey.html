@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set page_title = 'Анкета, шаг ' ~ step %}
 {% from "ingredient_picker.html" import ingredient_picker %}
 {% block content %}
 <p class="eyebrow">Создание меню · Шаг {{ step }} из 3</p>

@@ -13,6 +13,21 @@ from starlette.responses import Response
 COOKIE = "mp_csrf"
 
 
+def forbidden_page(request: Request, message: str) -> Response:
+    """403 как страница error.html, а не голый текст (E2E-15).
+
+    Пользовательские middleware стоят снаружи `ExceptionMiddleware`, поэтому
+    `HTTPException` отсюда до HTML-обработчика `main.py` не доходит — шаблон
+    рендерим тем же окружением Jinja, что и остальные страницы.
+    """
+    from app.web.routes.pages import templates
+
+    return templates.TemplateResponse(
+        request, "error.html", {"message": message, "title": "Доступ запрещён"},
+        status_code=403,
+    )
+
+
 class LocalOnlyMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         client = request.client
@@ -21,14 +36,14 @@ class LocalOnlyMiddleware(BaseHTTPMiddleware):
         except ValueError:
             local = False
         if not local:
-            return Response("Доступ разрешён только с этого компьютера", status_code=403)
+            return forbidden_page(request, "Доступ разрешён только с этого компьютера.")
         origin = request.headers.get("origin")
         if origin is not None:
             parsed = urlsplit(origin)
             if parsed.scheme != request.url.scheme or parsed.netloc != request.url.netloc:
-                return Response("Недопустимый Origin", status_code=403)
+                return forbidden_page(request, "Запрос пришёл с другого адреса. Откройте приложение заново.")
         if request.headers.get("sec-fetch-site") == "cross-site":
-            return Response("Межсайтовые запросы запрещены", status_code=403)
+            return forbidden_page(request, "Межсайтовые запросы запрещены.")
         token = request.cookies.get(COOKIE) or secrets.token_urlsafe(32)
         request.state.csrf_token = token
         response = await call_next(request)

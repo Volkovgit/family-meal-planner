@@ -6,9 +6,9 @@
 {% if recipe.description %}<p>{{ recipe.description }}</p>{% endif %}
 {% if recipe.image and recipe.image.local_path %}<img class="meal-photo" src="/recipe-image/{{ recipe.id }}" alt="{{ recipe.image.alt or recipe.title_ru }}" loading="lazy" width="320" height="200">{% endif %}
 <h3>Ингредиенты</h3>
-{% if quantities is none %}<p class="small">Базовый рецепт: {{ recipe.base_servings }} порций.</p>{% endif %}
+{% if quantities is none %}<p class="small">Базовый рецепт: {{ portions_word(recipe.base_servings) }}.</p>{% endif %}
 {% set items = recipe.ingredients if quantities is none else quantities %}
-<ul>{% for ingredient in items %}<li>{{ ingredients[ingredient.ingredient_id].name if ingredient.ingredient_id in ingredients else 'Продукт' }} — {{ ingredient.quantity }} {{ ingredient.unit }}</li>{% endfor %}</ul>
+<ul>{% for ingredient in items %}<li>{{ ingredients[ingredient.ingredient_id].name if ingredient.ingredient_id in ingredients else 'Продукт' }} — {{ ingredient.quantity | quantity(ingredient.unit) }}</li>{% endfor %}</ul>
 <h3>Пошаговый рецепт</h3>
 <ol>{% for step in recipe.steps %}<li>{{ step }}</li>{% else %}<li>Подробные шаги в сохранённой карточке не указаны.</li>{% endfor %}</ol>
 {% endif %}

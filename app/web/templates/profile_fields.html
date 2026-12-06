@@ -4,9 +4,9 @@
 <p class="small">Добавьте каждого участника. Цель калорий вы указываете самостоятельно: приложение её не назначает.</p>
 <div id="members">
 {% for member in profile.members %}
-<div class="member-row"><input type="hidden" name="member_id" value="{{ member.id }}"><label>Имя <input name="member_label" value="{{ member.label }}" autocomplete="off"></label><label>Цель, ккал в день <input name="member_kcal" type="number" step="any" min="0.01" value="{{ member.kcal_target }}"></label><button class="secondary" type="button" data-remove-member aria-label="Удалить участника {{ member.label }}">Убрать</button></div>
+<div class="member-row"><input type="hidden" name="member_id" value="{{ member.id }}"><label>Имя <input name="member_label" value="{{ member.label }}" autocomplete="off"{% if loop.first %} required{% endif %}></label><label>Цель, ккал в день <input name="member_kcal" type="number" step="any" min="0.01" value="{{ member.kcal_target }}"{% if loop.first %} required{% endif %}></label><button class="secondary" type="button" data-remove-member aria-label="Удалить участника {{ member.label }}">Убрать</button></div>
 {% else %}
-<div class="member-row"><input type="hidden" name="member_id"><label>Имя <input name="member_label" placeholder="Например, Маша" autocomplete="off"></label><label>Цель, ккал в день <input name="member_kcal" type="number" step="any" min="0.01"></label><button class="secondary" type="button" data-remove-member aria-label="Удалить участника">Убрать</button></div>
+<div class="member-row"><input type="hidden" name="member_id"><label>Имя <input name="member_label" placeholder="Например, Маша" autocomplete="off" required></label><label>Цель, ккал в день <input name="member_kcal" type="number" step="any" min="0.01" required></label><button class="secondary" type="button" data-remove-member aria-label="Удалить участника">Убрать</button></div>
 {% endfor %}
 </div>
 <button class="secondary" type="button" id="add-member">＋ Добавить участника</button>

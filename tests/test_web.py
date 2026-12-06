@@ -352,8 +352,8 @@ def test_real_generation_persisted_preview_accept_shopping_and_pdf(client: TestC
     assert candidates.status_code == 200
     assert "Доступные рецепты" in candidates.text
     assert "Промойте крупу и залейте водой из таблицы ингредиентов." in candidates.text
-    assert "Базовый рецепт: 4 порций" in candidates.text
-    assert "Synthetic крупа — 200 g" in candidates.text
+    assert "Базовый рецепт: 4\u00a0порции" in candidates.text
+    assert "Synthetic крупа — 200\u00a0г" in candidates.text
     draft_id = preview_id(post(client, "/generate", data))
     with session_scope(factory(client)) as session:
         assert isinstance(PlannerService(session).get_document(draft_id), MenuDraft)
@@ -380,7 +380,7 @@ def test_real_generation_persisted_preview_accept_shopping_and_pdf(client: TestC
         # Новое меню без магазина и цен: количества есть, котировки нет.
         assert plan.price_snapshot is None and plan.basket_quote is None
         assert plan.shopping_list is not None
-        quantities = [f"{item.quantity} {item.unit}" for item in plan.shopping_list.items]
+        quantities = [pages.quantity(item.quantity, item.unit) for item in plan.shopping_list.items]
         assert quantities
     shopping = client.get(f"/shopping?id={accepted_id}")
     assert shopping.status_code == 200
@@ -924,6 +924,121 @@ def test_recalculation_keeps_accepted_menu_until_accept_and_preserves_history(
     assert original_revision != new_revision
 
 
+def _accept_synthetic_plan(client: TestClient, week: str) -> int:
+    draft_id = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    return preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={draft_id}", "/accept"),
+    ))
+
+
+def test_history_offers_accepted_menu_only_for_periods_with_active_plan(client: TestClient) -> None:
+    """E2E-13: «Принятое меню» — только когда есть принятый план недели."""
+    week, _ = seed_synthetic(client)
+    assert post(client, "/week", {"week_key": "2032-W05"}).status_code == 303
+    draft_id = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    # Черновик без активного плана: ссылка «Принятое меню» вела бы в анкету.
+    history = client.get("/?week=2032-W05")
+    assert history.status_code == 200
+    history_list = history.text.split('id="saved-weeks"', 1)[1].split("</section>", 1)[0]
+    assert "Принятое меню" not in history_list
+    assert "Анкета" in history_list
+    assert f'href="/preview?week={week}"' in history_list
+    assert client.get("/plan?week=2032-W05", follow_redirects=False).status_code == 303
+
+    accepted_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={draft_id}", "/accept"),
+    ))
+    with session_scope(factory(client)) as session:
+        assert PlannerService(session).get_metadata(accepted_id)["state"] == "accepted"
+    history = client.get(f"/?week={week}")
+    assert history.status_code == 200
+    assert "Принятое меню" in history.text and f"/plan?id={accepted_id}" in history.text
+    history_list = history.text.split('id="saved-weeks"', 1)[1].split("</section>", 1)[0]
+    assert f'href="/plan?week={week}"' not in history_list
+    # Ссылка из истории открывает именно принятое меню, а не анкету.
+    assert f'href="/plan?id={accepted_id}">Принятое меню</a>' in history_list
+    page = client.get(f"/plan?id={accepted_id}", follow_redirects=False)
+    assert page.status_code == 200 and "Меню принято" in page.text
+
+
+def test_superseded_plan_and_stale_draft_open_read_only_without_conflict(
+    client: TestClient,
+) -> None:
+    """E2E-06: архивная ревизия и устаревший черновик — только чтение, без 409."""
+    week, _ = seed_synthetic(client)
+    first = _accept_synthetic_plan(client, week)
+    reopened = post(client, "/week", {"week_key": week})
+    assert reopened.status_code == 303
+    survey = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    survey["action"] = "generate"
+    stale_draft = preview_id(post(client, f"/survey/{week}", survey))
+    with session_scope(factory(client)) as session:
+        current_version = ProfileService(session).get_week_request(week)[1]
+        stale_revision = PlannerService(session).get_metadata(stale_draft)["revision"]
+    fresh_draft = preview_id(post(client, "/generate", {"week": week, "version": str(current_version)}))
+    current = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={fresh_draft}", "/accept"),
+    ))
+    with session_scope(factory(client)) as session:
+        planner = PlannerService(session)
+        assert planner.get_metadata(first)["state"] == "superseded"
+        active_revision = planner.get_metadata(current)["revision"]
+        assert active_revision > stale_revision
+
+    # Устаревший черновик раньше отдавал 409 «устаревшая ревизия…».
+    stale_preview = client.get(f"/preview?id={stale_draft}", follow_redirects=False)
+    assert stale_preview.status_code == 200
+    assert "Черновик устарел" in stale_preview.text and "только для чтения" in stale_preview.text
+    assert 'action="/accept"' not in stale_preview.text
+    assert '<form method="post" action="/replace"' not in stale_preview.text
+    assert 'action="/generate"' not in stale_preview.text
+    # Черновик с ревизией ниже принятой тоже не пересчитывается: только чтение.
+    fresh_preview = client.get(f"/preview?id={fresh_draft}", follow_redirects=False)
+    assert fresh_preview.status_code == 200 and "только для чтения" in fresh_preview.text
+
+    archive = client.get(f"/plan?id={first}", follow_redirects=False)
+    assert archive.status_code == 200
+    assert "Заменено ревизией" in archive.text and f"Заменено ревизией {active_revision}" in archive.text
+    assert "Меню принято" not in archive.text
+    assert 'action="/replace"' not in archive.text and "<summary>Заменить блюдо</summary>" not in archive.text
+    assert "PDF архивной ревизии" in archive.text
+    assert "PDF архивной ревизии" not in client.get(f"/plan?id={current}").text
+    assert f'href="/plan?id={current}"' not in archive.text
+
+    active = client.get(f"/plan?id={current}", follow_redirects=False)
+    assert active.status_code == 200
+    assert "Меню принято" in active.text and 'action="/replace"' in active.text
+    assert "PDF архивной ревизии" not in active.text and "Заменено ревизией" not in active.text
+    assert "История снимков" in active.text and "Черновик устарел" in active.text
+
+
+@pytest.mark.parametrize("path,title", [
+    ("/unknown-route", "Не найдено"),
+    ("/plan?id=999", "Не найдено"),
+])
+def test_error_page_shows_http_title_and_hides_technical_ids(
+    client: TestClient, path: str, title: str,
+) -> None:
+    """E2E-15: 404 — «Не найдено», id плана в текст для пользователя не попадает."""
+    response = client.get(path, follow_redirects=False)
+    assert response.status_code == 404
+    assert response.headers["content-type"].startswith("text/html")
+    assert f"<h1>{title}</h1>" in response.text
+    assert "Не удалось выполнить действие" not in response.text
+    assert "план id=" not in response.text and "id=999" not in response.text
+
+
+def test_forbidden_middleware_answers_with_html_page(client: TestClient) -> None:
+    """E2E-15: 403 middleware — вёрстка error.html, а не голый текст."""
+    response = client.get("/", headers={"Origin": "https://evil.example"})
+    assert response.status_code == 403
+    assert response.headers["content-type"].startswith("text/html")
+    assert "<h1>Доступ запрещён</h1>" in response.text
+    assert 'href="/#new-calculation"' in response.text and 'href="/setup"' in response.text
+    cross = client.get("/", headers={"Sec-Fetch-Site": "cross-site"})
+    assert cross.status_code == 403 and cross.headers["content-type"].startswith("text/html")
+
+
 @pytest.mark.parametrize("path", ["/unknown-route", "/plan?id=999", "/shopping?id=999", "/preview?id=999"])
 def test_unknown_browser_pages_keep_html_404_with_recovery(client: TestClient, path: str) -> None:
     response = client.get(path, follow_redirects=False)
@@ -1202,7 +1317,7 @@ def test_unpriced_plan_shopping_and_pdf_without_store(client: TestClient) -> Non
     assert "0.00 ₽" not in page.text and "₽" not in page.text
     shopping = client.get(f"/shopping?id={plan_id}")
     assert shopping.status_code == 200
-    assert "Овсянка" in shopping.text and "2625.000 g" in shopping.text
+    assert "Овсянка" in shopping.text and "2\u00a0625\u00a0г" in shopping.text
     assert "Итого" not in shopping.text and "Магазин:" not in shopping.text
     checked = post(client, "/shopping/check", {
         "plan_id": plan_id, "ingredient_id": "1", "previous": "0", "bought": "on",
@@ -1447,7 +1562,7 @@ def test_calendar_period_web_generation_last_day_replacement_and_history(client:
     data.update(start_date="2026-12-29", duration_days=str(duration), action="generate")
     draft_id = preview_id(post(client, "/survey/2026-W50", data))
     preview = client.get(f"/preview?id={draft_id}")
-    assert preview.status_code == 200 and f"Принять меню на {duration} дней" in preview.text
+    assert preview.status_code == 200 and f"Принять меню на {pages.days_word(duration)}" in preview.text
     assert f'max="{duration * 3}"' in preview.text
     accepted_id = preview_id(post(
         client, "/accept", fields(client, f"/preview?id={draft_id}", "/accept"),
@@ -1477,7 +1592,7 @@ def test_calendar_period_web_generation_last_day_replacement_and_history(client:
         assert session.get(PlanRow, accepted_id).snapshot_json == original_json
     assert client.get(f"/plan?id={accepted_id}").status_code == 200
     shopping = client.get(f"/shopping?id={new_id}")
-    assert shopping.status_code == 200 and f"{375 * duration}.000 g" in shopping.text
+    assert shopping.status_code == 200 and pages.quantity(375 * duration, "g") in shopping.text
     pdf = client.get(f"/pdf?id={new_id}")
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
     history = client.get("/?week=2026-W48")
@@ -1705,3 +1820,52 @@ def test_candidates_failure_screen_offers_survey_and_setup_instead_of_retry(
     for code in ("not_approved", "meal_mismatch", "composition_unknown", "tool_missing"):
         assert f">{code}<" not in body
     assert "Нет нужной техники или посуды" in body or "Рецепт не одобрен для меню" in body
+
+
+# ---------------------------------------- E2E-07/19/20/26/27: тексты и разметка
+
+
+def test_catalog_example_documents_are_non_empty_and_copyable(client: TestClient) -> None:
+    """E2E-07: примеры JSON не содержат пустых имён и копируются как осмысленные."""
+    body = client.get("/catalog").text
+    assert "Морковь" in body
+    assert "Морковь с чесноком" in body
+    assert "Сковорода-гриль" in body
+    assert '"name": ""' not in body and '"title_ru": ""' not in body
+
+
+def test_empty_ingredient_through_web_form_returns_400_not_409(client: TestClient) -> None:
+    """E2E-07: пустое имя — понятная ошибка валидации, а не конфликт UNIQUE."""
+    document = Ingredient(id=0, name="   ", unit="g", department="прочее").model_dump_json()
+    response = post(client, "/catalog/ingredient", {"document": document})
+    assert response.status_code == 400
+    assert "Укажите название продукта" in response.text
+
+
+def test_page_titles_are_human_readable(client: TestClient) -> None:
+    """E2E-26: у каждой страницы свой заголовок без «mp»."""
+    week, _ = seed_synthetic(client)
+    for path, title in [
+        ("/", "Главная"),
+        ("/setup", "Настройки семьи"),
+        ("/catalog", "Каталог рецептов и продуктов"),
+        (f"/survey?week={week}", "Анкета, шаг 1"),
+    ]:
+        page = client.get(path)
+        assert page.status_code == 200
+        assert f"<title>{title} —" in page.text, path
+        assert "<title>mp" not in page.text
+
+
+def test_month_menu_uses_singular_day_word_in_titles(client: TestClient) -> None:
+    """E2E-19: «31 день», а не «31 дней» — в тексте и в заголовке вкладки."""
+    week, _ = seed_synthetic(client)
+    data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    data.update(start_date="2026-12-01", duration_days="31", action="generate")
+    preview = post(client, f"/survey/{week}", data)
+    draft_id = preview_id(preview)
+    page = client.get(f"/preview?id={draft_id}")
+    assert page.status_code == 200
+    assert "31 день" in page.text
+    assert "31 дней" not in page.text
+    assert "Принять меню на 31 день" in page.text

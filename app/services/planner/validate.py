@@ -27,6 +27,25 @@ log = get_logger(__name__)
 _ZERO = Decimal(0)
 
 
+def _unresolved_message(menu: MenuDraft | MenuPlan, unresolved: list[int]) -> str:
+    """Названия продуктов вместо сырых id в причине (E2E-25)."""
+    names = {
+        ingredient_id: ingredient.name
+        for snapshot in menu.recipe_snapshots
+        for ingredient_id, ingredient in snapshot.ingredients.items()
+    }
+    known = [names[item] for item in unresolved if names.get(item)]
+    if not known:
+        return "у нескольких продуктов не указаны количества — проверьте состав рецептов"
+    shown = known[:3]
+    suffix = f" и ещё {len(known) - len(shown)}" if len(known) > len(shown) else ""
+    return (
+        "не указаны количества продуктов: "
+        + ", ".join(shown) + suffix
+        + " — проверьте состав рецептов"
+    )
+
+
 def validate_menu(
     menu: MenuDraft | MenuPlan,
     request: MenuRequest,
@@ -357,7 +376,7 @@ def validate_menu(
     if requirements.unresolved:
         issues.append(ValidationIssue(
             code="ingredient_data_missing",
-            message=f"не уточнены количества ингредиентов {requirements.unresolved}",
+            message=_unresolved_message(menu, requirements.unresolved),
         ))
     if requirements.home_confirmation_pending:
         issues.append(ValidationIssue(code="home_unconfirmed", message="домашние запасы не подтверждены"))

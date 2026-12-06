@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% set page_title = 'Цены и товары' %}
 {% block content %}
 <section class="notice user-only"><h1>Настройка цен</h1><p>Цены и связи товаров настраиваются в режиме «Админ». Сохранённые меню и список покупок доступны в обычном режиме.</p><a class="btn secondary" href="/">Вернуться к планированию</a></section>
 <section class="admin-only">
-<h1>Цены и подтверждённые товары</h1>
+<h2>Цены и подтверждённые товары</h2>
 <p class="small">Изменения цен не меняют сохранённые меню. Все прежние наблюдения остаются в истории.</p>
 <form method="get" action="/prices"><label>Точка <select name="store_id" required>{% for option in stores %}<option value="{{ option.id }}" {% if store and store.id == option.id %}selected{% endif %}>#{{ option.id }} {{ option.address }} / {{ option.channel }}</option>{% endfor %}</select></label><button>Открыть</button></form>
 {% if store %}
@@ -17,7 +18,7 @@
 <p>Ручные цены относятся только к этой точке. Цена — целые копейки. Снимок товара обязателен: фасовка либо база/минимум/шаг развеса. Состав и совместимость не подменяются подтверждением связи.</p>
 <form method="post" action="/prices/manual" class="card">
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="store_id" value="{{ store.id }}">
-<label>StoreProduct JSON (введите известную фасовку; null не заменяется догадкой) <textarea name="product" rows="18" required>{{ product | tojson(indent=2) }}</textarea></label>
+<label>Товар (JSON: укажите известную фасовку; неизвестное не заменяется догадкой) <textarea name="product" rows="18" required>{{ product | tojson(indent=2) }}</textarea></label>
 <label>Цена, копейки <input type="number" name="price_kopecks" min="0" required></label>
 <label>Действует до <input type="date" name="valid_until"></label>
 <label><input type="checkbox" name="loyalty_applicable"> Цена применима с картой</label>
@@ -26,7 +27,7 @@
 <label><input type="checkbox" name="confirm_mapping"> Я проверил товар, состав, единицы и подтверждаю соответствие ингредиенту</label>
 <button>Сохранить новое наблюдение и выбранную связь</button>
 </form>
-<h2>Подтверждённые связи товаров</h2><ul>{% for mapping in mappings %}<li>Ингредиент #{{ mapping.ingredient_id }} → SKU {{ mapping.sku }}</li>{% endfor %}</ul>
+<h2>Подтверждённые связи товаров</h2><ul>{% for mapping in mappings %}{% set linked = ingredients | selectattr('id', 'equalto', mapping.ingredient_id) | first %}<li>{{ linked.name if linked else 'Продукт #' ~ mapping.ingredient_id }} → товар {{ mapping.sku }}</li>{% endfor %}</ul>
 <h2>История наблюдений</h2>
 {% for observation in observations %}
 <details class="card"><summary>{{ observation.sku }} — {{ observation.price_kopecks | money }} ₽ / {{ observation.price_kind }} / {{ observation.observed_at | moscow_time }}</summary>

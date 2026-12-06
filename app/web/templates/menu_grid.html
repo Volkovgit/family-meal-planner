@@ -9,9 +9,9 @@
 {% for entry in plan.entries %}{% if entry.recipe_id and entry.recipe_id in snapshots %}{% set _ = slots.update({(entry.day, entry.meal): entry}) %}{% if not snapshots[entry.recipe_id].recipe.is_demo %}{% set _ = usable_slots.update({(entry.day, entry.meal): entry}) %}{% endif %}{% endif %}{% endfor %}
 {% endif %}
 <section class="card" aria-label="Заполнение меню">
-<div class="progress-heading"><h2>Всё меню перед глазами</h2><strong>Заполнено {{ usable_slots | length }} из {{ period.slot_count }}</strong></div>
+<div class="progress-heading"><h2>Всё меню перед глазами</h2><strong role="status" aria-live="polite">Заполнено {{ usable_slots | length }} из {{ period.slot_count }}</strong></div>
 <progress value="{{ usable_slots | length }}" max="{{ period.slot_count }}" aria-label="Заполненные приёмы пищи">{{ usable_slots | length }} из {{ period.slot_count }}</progress>
-{% if usable_slots | length < period.slot_count %}<p class="warn">Это неполный черновик, не готовое меню. Не заполнено реальными рецептами: {{ period.slot_count - usable_slots | length }}. Для полного периода нужен новый расчёт или изменение анкеты.</p>{% else %}<p class="small">{{ period.duration_days }} последовательных дней · три приёма пищи каждый день. Рецепты и порции раскрываются по нажатию.</p>{% endif %}
+{% if usable_slots | length < period.slot_count %}<p class="warn">Это неполный черновик, не готовое меню. Не заполнено реальными рецептами: {{ period.slot_count - usable_slots | length }}. Для полного периода нужен новый расчёт или изменение анкеты.</p>{% else %}<p class="small">{{ period.duration_days | days_word }} подряд · три приёма пищи каждый день. Рецепты и порции раскрываются по нажатию.</p>{% endif %}
 </section>
 <div class="week-grid">
 {% for day in range(period.duration_days) %}
@@ -20,7 +20,7 @@
 {% for meal, label in meal_labels.items() %}
 {% set entry = slots.get((day, meal)) %}
 <article class="meal-slot {{ 'missing-slot' if not entry else '' }}" data-day="{{ day }}" data-meal="{{ meal }}">
-<p class="meal-label">{{ label }}</p>
+<h3 class="meal-label">{{ label }}</h3>
 {% if entry %}
 {% set snapshot = snapshots[entry.recipe_id] %}
 {% if snapshot.recipe.image and snapshot.recipe.image.local_path %}<img class="meal-photo" src="/recipe-image/{{ snapshot.recipe.id }}" alt="{{ snapshot.recipe.image.alt or snapshot.recipe.title_ru }}" loading="lazy" width="320" height="200">{% endif %}
@@ -29,11 +29,11 @@
 <details><summary>Ингредиенты и пошаговый рецепт</summary>
 {{ recipe_content(snapshot.recipe, snapshot.ingredients, entry.ingredients) }}
 {% if not snapshot.recipe.is_demo %}
-<p class="small">Инструменты: {% for tool_id in snapshot.recipe.tool_ids or [] %}{{ snapshot.tools[tool_id].name if tool_id in snapshot.tools else tool_id }}{{ ', ' if not loop.last }}{% else %}не указаны{% endfor %}.</p>
+<p class="small">Инструменты: {% for tool_id in snapshot.recipe.tool_ids or [] %}{{ snapshot.tools[tool_id].name if tool_id in snapshot.tools else 'инструмент из карточки' }}{{ ', ' if not loop.last }}{% else %}не указаны{% endfor %}.</p>
 <details><summary>Пищевая ценность</summary>
-<p class="small">Стандартная порция{% if snapshot.recipe.portion_weight_g is not none %}: {{ snapshot.recipe.portion_weight_g }} г{% endif %}. Калории / белки / жиры / углеводы:</p>
+<p class="small">Стандартная порция{% if snapshot.recipe.portion_weight_g is not none %}: {{ quantity(snapshot.recipe.portion_weight_g, 'g') }}{% endif %}. Калории / белки / жиры / углеводы:</p>
 {% for label, nutrients in [('100 г', snapshot.recipe.nutrition.per_100g), ('Порция', snapshot.recipe.nutrition.per_portion)] %}
-<p class="small">{{ label }}: {% if nutrients %}{{ nutrients.kcal }} ккал / {{ nutrients.protein_g if nutrients.protein_g is not none else 'неизвестно' }} / {{ nutrients.fat_g if nutrients.fat_g is not none else 'неизвестно' }} / {{ nutrients.carbs_g if nutrients.carbs_g is not none else 'неизвестно' }} г{% else %}неизвестно{% endif %}</p>
+<p class="small">{{ label }}: {% if nutrients %}{{ nutrients.kcal | round(0) | int }} ккал / {{ quantity(nutrients.protein_g, 'g') if nutrients.protein_g is not none else 'неизвестно' }} / {{ quantity(nutrients.fat_g, 'g') if nutrients.fat_g is not none else 'неизвестно' }} / {{ quantity(nutrients.carbs_g, 'g') if nutrients.carbs_g is not none else 'неизвестно' }}{% else %}неизвестно{% endif %}</p>
 {% endfor %}
 </details>
 {% endif %}
@@ -42,10 +42,10 @@
 <details><summary>Порции для семьи</summary>
 {% for portion in entry.portions or [] %}
 {% set member = plan.request_snapshot.members | selectattr('id', 'equalto', portion.member_id) | first %}
-<p>{{ member.label if member else portion.member_id }}: {{ portion.servings }} порции{% if portion.weight_g is not none %} · {{ portion.weight_g }} г{% endif %} · {{ portion.nutrients.kcal }} ккал<span class="admin-only">; Б {{ portion.nutrients.protein_g if portion.nutrients.protein_g is not none else 'неизвестно' }} / Ж {{ portion.nutrients.fat_g if portion.nutrients.fat_g is not none else 'неизвестно' }} / У {{ portion.nutrients.carbs_g if portion.nutrients.carbs_g is not none else 'неизвестно' }} г</span>.</p>
+<p>{{ member.label if member else portion.member_id }}: {{ portions_word(portion.servings) }}{% if portion.weight_g is not none %} · {{ quantity(portion.weight_g, 'g') }}{% endif %} · {{ portion.nutrients.kcal | round(0) | int }} ккал<span class="admin-only">; Б {{ quantity(portion.nutrients.protein_g, 'g') if portion.nutrients.protein_g is not none else 'неизвестно' }} / Ж {{ quantity(portion.nutrients.fat_g, 'g') if portion.nutrients.fat_g is not none else 'неизвестно' }} / У {{ quantity(portion.nutrients.carbs_g, 'g') if portion.nutrients.carbs_g is not none else 'неизвестно' }}</span>.</p>
 {% else %}<p class="warn">Порции ещё не рассчитаны.</p>{% endfor %}
 </details>
-<p class="small admin-only">Масштаб {{ entry.recipe_scale }}; приготовлено {{ entry.cooked_servings }} порций; не съедено {{ entry.unused_servings }}.</p>
+<p class="small admin-only">Приготовлено на {{ portions_word(entry.cooked_servings) }}, {{ portions_word(entry.unused_servings) }} не использовано.</p>
 {% endif %}
 {% else %}<div class="meal-title">Пока не подобрано</div><p class="small">Нужен повторный расчёт или уточнение анкеты.</p>{% endif %}
 </article>
@@ -55,9 +55,9 @@
 </div>
 {% if plan %}
 <details class="card admin-only"><summary>Калории по дням и участникам</summary>
-<div class="table-scroll"><table><thead><tr><th>День</th>{% for member in plan.request_snapshot.members %}<th>{{ member.label }} / цель {{ member.kcal_target }}</th>{% endfor %}</tr></thead><tbody>
+<div class="table-scroll"><table><thead><tr><th>День</th>{% for member in plan.request_snapshot.members %}<th>{{ member.label }} / цель {{ member.kcal_target | round(0) | int }} ккал</th>{% endfor %}</tr></thead><tbody>
 {% for day in range(period.duration_days) %}<tr><th>{{ period.day_label(day) }}</th>
-{% for member in plan.request_snapshot.members %}{% set total = namespace(kcal=0, count=0) %}{% for entry in plan.entries if entry.day == day %}{% for portion in entry.portions or [] if portion.member_id == member.id %}{% set total.kcal = total.kcal + portion.nutrients.kcal %}{% set total.count = total.count + 1 %}{% endfor %}{% endfor %}<td>{{ total.kcal if total.count == 3 else 'неполный день' }}</td>{% endfor %}
+{% for member in plan.request_snapshot.members %}{% set total = namespace(kcal=0, count=0) %}{% for entry in plan.entries if entry.day == day %}{% for portion in entry.portions or [] if portion.member_id == member.id %}{% set total.kcal = total.kcal + portion.nutrients.kcal %}{% set total.count = total.count + 1 %}{% endfor %}{% endfor %}<td>{{ (total.kcal | round(0) | int) if total.count == 3 else 'неполный день' }}</td>{% endfor %}
 </tr>{% endfor %}</tbody></table></div>
 </details>
 {% endif %}

@@ -145,16 +145,16 @@ def test_render_plan_pdf(tmp_path: Path) -> None:
     plan = _make_plan()
     text = _pdf_text(render_pdf(plan, tmp_path / "week-2026-W50-r3.pdf"))
     assert "Меню на 7 дней: 2026-12-07 — 2026-12-13" in text
-    assert "Ревизия 3" in text
+    assert "Версия меню 3" in text
     assert "Сумма покупки 499.95 ₽" in text
     assert "3750 г" in text and "4500 г; 5 упак. по 900 г" in text
     assert "750 г" in text
     assert "Пн 07.12.2026 2000 ккал (+11.1%) 2800 ккал (+16.7%)" in text
     assert "Вт 08.12.2026 1800 ккал (+0.0%) 2400 ккал (+0.0%)" in text
-    assert "Соль 37.5 г подтверждено; подтверждённый объём: 37.5 г" in text
+    assert "Соль 37,5 г подтверждено; подтверждённый объём: 37,5 г" in text
     assert "Вода 7500 мл Водопроводная вода" in text
-    assert "Аня: 2 порц., 800 г, 800 ккал" in text
-    assert "Борис: 3 порц., 1200 г, 1200 ккал" in text
+    assert "Аня: 2 порции, 800 г, 800 ккал" in text
+    assert "Борис: 3 порции, 1200 г, 1200 ккал" in text
     assert "КБЖУ на 100 г готового блюда: 100 ккал; Б 5 / Ж 3 / У 13 г" in text
     assert "КБЖУ на стандартную порцию: 400 ккал; Б 20 / Ж 12 / У 52 г" in text
     assert "источник КБЖУ: Расчёт готового блюда" in text
@@ -174,7 +174,7 @@ def test_repeating_nutrients_fit_printable_page_and_daily_table(tmp_path: Path) 
     recipe.nutrition.per_100g = recipe.nutrition.per_portion.scaled(Decimal(1) / 3)
     target = render_pdf(plan, tmp_path / "repeating-nutrients.pdf")
     text = _pdf_text(target)
-    assert "Б 6.7 / Ж 4 / У 17.3 г" in text
+    assert "Б 6,7 / Ж 4 / У 17,3 г" in text
     with pymupdf.open(target) as document:
         daily_pages = [
             page.get_text() for page in document if "Калории участников по дням" in page.get_text()
@@ -189,12 +189,12 @@ def test_repeating_nutrients_fit_printable_page_and_daily_table(tmp_path: Path) 
 def test_repeated_recipe_uses_each_entry_quantities(tmp_path: Path) -> None:
     plan = _make_plan()
     text = _pdf_text(render_pdf(plan, tmp_path / "scales.pdf"))
-    large = text.split("Пн 07.12.2026, Завтрак; масштаб 1.25", 1)[1].split("Пн 07.12.2026, Обед;", 1)[0]
-    small = text.split("Пн 07.12.2026, Обед; масштаб 0.875", 1)[1].split("Пн 07.12.2026, Ужин;", 1)[0]
+    large = text.split("Пн 07.12.2026, Завтрак; масштаб 1,25", 1)[1].split("Пн 07.12.2026, Обед;", 1)[0]
+    small = text.split("Пн 07.12.2026, Обед; масштаб 0,88", 1)[1].split("Пн 07.12.2026, Ужин;", 1)[0]
     assert "Овсянка — 250 г" in large
-    assert "Соль — 2.5 г" in large and "Вода — 500 мл" in large
+    assert "Соль — 2,5 г" in large and "Вода — 500 мл" in large
     assert "Овсянка — 175 г" in small
-    assert "Соль — 1.75 г" in small and "Вода — 350 мл" in small
+    assert "Соль — 1,75 г" in small and "Вода — 350 мл" in small
     assert "Овсянка — 250 г" not in small
 
 
@@ -229,13 +229,14 @@ def test_render_draft_pdf_marks_unknown(tmp_path: Path) -> None:
     assert "Сумма покупки неизвестно" in text
     assert "Известная часть 499.95 ₽" in text
     assert "Фактическое превышение неизвестно" in text
-    assert "Пустой слот" in text
+    assert "Пустой слот" not in text
+    assert "Приём пищи не заполнен" in text
     assert "Пн 07.12.2026 неизвестно неизвестно" in text
     assert "Инструменты: неизвестны" in text
     assert "Время: неизвестно; активно: неизвестно" in text
     assert "КБЖУ на 100 г готового блюда: неизвестно" in text
     assert "КБЖУ на стандартную порцию: неизвестно" in text
-    assert "Соль 37.5 г ожидает подтверждения" in text
+    assert "Соль 37,5 г ожидает подтверждения" in text
     assert "Яблоки нет применимой цены" in text
     assert "missing_price: Неизвестна цена яблок" in text
     assert "None" not in text
@@ -320,11 +321,11 @@ def test_report_ignores_live_data(tmp_path: Path) -> None:
     live.basket_quote.total_kopecks = 1
     assert render_text(snapshot) == before
     pdf = _pdf_text(render_pdf(snapshot, tmp_path / "immutable.pdf"))
-    assert "Каша овсяная" in pdf and "Соль 37.5 г" in pdf
+    assert "Каша овсяная" in pdf and "Соль 37,5 г" in pdf
     assert "499.95 ₽" in pdf
     assert "Другое название" not in pdf and "Живая соль" not in pdf
     html = render_html(snapshot)
-    assert "499.95 ₽" in html and "Аня: 2 порц., 800 г, 800 ккал" in html
+    assert "499.95 ₽" in html and "Аня: 2 порции, 800 г, 800 ккал" in html
 
 
 @pytest.mark.parametrize("is_demo", [True, False], ids=["historical-demo", "real-recipe"])
@@ -383,3 +384,16 @@ def test_long_cards_repeat_heading_and_named_grid_survives_summary_overflow(tmp_
         assert all("Каша овсяная" in page.get_text() for page in recipe_pages)
         assert "Этап 24:" in " ".join(page.get_text() for page in document)
         assert all(len(page.get_text().split()) > 10 for page in document)
+
+
+def test_pdf_uses_human_labels_and_singular_days(tmp_path: Path) -> None:
+    """E2E-19/E2E-24: «Версия меню», «Что не покупаем», «порции», отделы с заглавной."""
+    plan = _make_plan()
+    text = _pdf_text(render_pdf(plan, tmp_path / "cosmetic.pdf"))
+    assert "Версия меню 3" in text
+    assert "Ревизия" not in text
+    assert "Что не покупаем" in text
+    assert "Непокупные ресурсы" not in text
+    assert "порц." not in text
+    assert "Бакалея" in text or "Мясо и рыба" in text or "Овощи и фрукты" in text
+    assert "7 дней" in text

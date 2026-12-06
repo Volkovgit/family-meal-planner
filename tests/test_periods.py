@@ -162,7 +162,7 @@ def test_generate_accept_replace_last_day_shopping_and_pdf(session: Session, tmp
         planner.replace_entry(replacement_id, duration, "zavtrak", replacement.id, {"m1": Decimal(1)})
     text = render_text(after)
     html = render_html(after)
-    assert f"Меню на {duration} дней" in text
+    assert f"Меню на {duration} {'день' if duration == 31 else 'дней'}" in text
     assert request.day_label(duration - 1) in text and request.day_label(duration - 1) in html
     path = render_pdf(after, tmp_path / f"period-{duration}.pdf")
     with pymupdf.open(path) as pdf:

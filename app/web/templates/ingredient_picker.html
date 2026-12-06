@@ -2,6 +2,8 @@
 <fieldset>
 <legend>{{ title }}</legend>
 <p class="small">Нажмите категорию, чтобы выбрать все продукты; повторное нажатие снимает выбор. Пунктир означает частичный выбор. Отдельные продукты доступны ниже.</p>
+{# E2E-27: счётчики групп меняются через JS — сообщаем об этом экранным читалкам. #}
+<p class="visually-hidden" role="status" aria-live="polite" data-group-status-sink></p>
 <div class="chips" role="group" aria-label="{{ title }}">
 {% for group in ingredient_groups %}
 {% set selected = namespace(count=0) %}{% for ingredient in group.ingredients %}{% if ingredient.id in selected_ids %}{% set selected.count = selected.count + 1 %}{% endif %}{% endfor %}

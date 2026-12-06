@@ -8,7 +8,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
@@ -36,9 +36,11 @@ from app.services.contracts import (
     MenuPeriod,
     MenuPlan,
     MenuRequest,
+    Nutrients,
     PlanResult,
     PriceObservation,
     Recipe,
+    RecipeNutrition,
     SourceRef,
     StoreContext,
     StoreProduct,
@@ -80,6 +82,23 @@ def moscow_time(value: datetime) -> str:
     return value.astimezone(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y %H:%M МСК")
 
 
+def _moscow_datetime(value: str | datetime | None) -> datetime | None:
+    """Момент создания ревизии в московском времени; испорченное значение — None."""
+    moment: datetime | None
+    if isinstance(value, datetime):
+        moment = value
+    elif value is None:
+        return None
+    else:
+        try:
+            moment = datetime.fromisoformat(value)
+        except ValueError:
+            return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    return moment.astimezone(ZoneInfo("Europe/Moscow"))
+
+
 def russian_date(value: datetime | date) -> str:
     """Дата по-русски: «06.12.2026» (E2E-28)."""
     return value.strftime("%d.%m.%Y")
@@ -115,7 +134,8 @@ def quantity(value: Decimal | None, unit: str) -> str:
     if amount == amount.to_integral_value():
         number = f"{int(amount):,}".replace(",", "\u00a0")
     else:
-        number = f"{amount.normalize():f}".replace(".", ",")
+        trimmed = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP).normalize()
+        number = f"{trimmed:f}".replace(".", ",")
     return f"{number}\u00a0{_unit_plural(unit, amount)}"
 
 
@@ -161,6 +181,10 @@ templates.env.filters["plural_ru"] = plural_ru
 templates.env.filters["days_word"] = days_word
 templates.env.filters["portions_word"] = portions_word
 templates.env.filters["russian_date"] = russian_date
+# Те же форматтеры доступны как функции: часть шаблонов вызывает их напрямую.
+templates.env.globals.update(
+    quantity=quantity, plural_ru=plural_ru, days_word=days_word, portions_word=portions_word,
+)
 templates.env.globals["fingerprint"] = fingerprint
 templates.env.globals["asset_url"] = _asset_urls(Path(__file__).parent.parent / "static").__getitem__
 templates.env.globals["menu_period"] = MenuPeriod.from_key
@@ -269,16 +293,31 @@ def index(request: Request, week: str | None = None, period_unknown: bool = Fals
     with session_scope(_factory(request)) as session:
         profile = ProfileService(session)
         period_start = func.json_extract(WeekRequestRow.document_json, "$.start_date")
+        # Строка истории: неделя + её активный план (не больше одного — индекс
+        # `idx_active_plan`) + последняя ревизия. Без плана «Принятое меню» не
+        # показываем: переход по такой ссылке вёл бы в анкету (E2E-13).
+        last_revision = (
+            select(func.max(PlanRow.revision))
+            .where(PlanRow.week_request_id == WeekRequestRow.id)
+            .correlate(WeekRequestRow)
+            .scalar_subquery()
+        )
+        weeks = session.execute(
+            select(WeekRequestRow.week_key, WeekRequestRow.version,
+                   PlanRow.id, PlanRow.revision, last_revision)
+            .outerjoin(PlanRow, (PlanRow.week_request_id == WeekRequestRow.id) & (PlanRow.is_active == 1))
+            .order_by(period_start.desc(), WeekRequestRow.week_key.desc()),
+        ).all()
         context = {
             "week": week, "profile": profile.get_profile(),
             "period_fallback": period_fallback,
             "week_req": profile.get_week_request(week),
             "stats": CatalogService(session).stats(),
             "plan": PlannerService(session).get_active_plan(week),
-            "weeks": session.execute(
-                select(WeekRequestRow.week_key, WeekRequestRow.version)
-                .order_by(period_start.desc(), WeekRequestRow.week_key.desc()),
-            ).all(),
+            "weeks": weeks,
+            # Последняя ревизия периода: черновик со старшей ревизией открывается,
+            # остальные в списке показываем текстом «Черновик устарел» (E2E-06).
+            "newest_revisions": {row.week_key: row[4] for row in weeks},
             "documents": session.execute(
                 select(WeekRequestRow.week_key, PlanRow.id, PlanRow.revision, PlanRow.state)
                 .join(WeekRequestRow).order_by(period_start.desc(), PlanRow.revision.desc()),
@@ -471,19 +510,31 @@ def preview(request: Request, id: int) -> Response:
         if metadata["state"] != "draft":
             return _redirect(f"/plan?id={id}")
         _guard_priced_document(document)
-        _, current_version = _request(ProfileService(session), document.request_snapshot.week_key)
-        if current_version != metadata["request_version"]:
+        # Черновик, который уже не последний, открывается только для чтения:
+        # его ревизия пересчитывалась бы по устаревшей анкете (E2E-06).
+        archive = _draft_archive(session, metadata, document)
+        if archive is not None:
             result = PlanResult(
-                status="invalid_request", draft=document if isinstance(document, MenuDraft) else None,
-                reasons=["Анкета изменилась; этот сохранённый черновик доступен только для чтения."],
+                status="invalid_request",
+                draft=document if isinstance(document, MenuDraft) else None,
+                reasons=[archive["note"]],
             )
+            current_version = archive["request_version"]
         else:
-            result = service.get_result(id)
+            _, current_version = _request(ProfileService(session), document.request_snapshot.week_key)
+            if current_version != metadata["request_version"]:
+                result = PlanResult(
+                    status="invalid_request", draft=document if isinstance(document, MenuDraft) else None,
+                    reasons=["Анкета изменилась; этот сохранённый черновик доступен только для чтения."],
+                )
+            else:
+                result = service.get_result(id)
         recipes = CatalogService(session).list_recipes(status="approved")
     return templates.TemplateResponse(request, "generate_result.html", {
         "week": document.request_snapshot.week_key, "result": result, "document": document,
         "plan_id": id, "version": metadata["request_version"], "recipes": recipes,
         "ingredient_names": _snapshot_ingredient_names(document), "current_version": current_version,
+        "archive": archive,
     })
 
 
@@ -525,7 +576,47 @@ def _snapshot_ingredient_names(document: MenuPlan | MenuDraft) -> dict[int, str]
     }
 
 
-def _plan_context(session: Session, week: str | None, plan_id: int | None) -> dict[str, Any]:
+# Порядок и подписи состояний ревизии плана (E2E-06).
+_STATE_LABELS = {"draft": "Черновик", "accepted": "Принятое меню", "superseded": "Заменено"}
+
+
+def _history(
+    session: Session, week: str | None, *, active_id: int | None = None, newest_id: int | None = None,
+) -> list[dict[str, Any]]:
+    """Ревизии периода с подсказкой, какая из них откроется (E2E-06).
+
+    Ссылки ведут только туда, где ревизия действительно откроется: активный
+    план, свежий черновик и архивный план — режим только-чтение. Остальные
+    ревизии показываем текстом («Черновик устарел»), чтобы не было 409.
+    """
+    if week is None:
+        return []
+    meta = session.execute(
+        select(PlanRow.id, PlanRow.revision, PlanRow.state).join(WeekRequestRow)
+        .where(WeekRequestRow.week_key == week).order_by(PlanRow.revision.desc()),
+    ).all()
+    newest_draft = next((row.id for row in meta if row.state == "draft"), None)
+    records: list[dict[str, Any]] = []
+    for row in meta:
+        label = _STATE_LABELS.get(row.state, row.state)
+        href: str | None = None
+        if row.state == "draft":
+            if row.id == newest_draft:
+                href, label = f"/preview?id={row.id}", "Черновик"
+            else:
+                label = "Черновик устарел"
+        elif row.id == active_id:
+            label = "Принятое меню · открыто"
+        elif row.id == newest_id:
+            href = f"/plan?id={row.id}"
+        records.append({"id": row.id, "revision": row.revision, "state": row.state,
+                        "label": label, "href": href})
+    return records
+
+
+def _plan_context(
+    session: Session, week: str | None, plan_id: int | None, *, read_only: bool = False,
+) -> dict[str, Any]:
     service = PlannerService(session)
     if plan_id is None:
         row = session.scalar(select(PlanRow).join(WeekRequestRow).where(
@@ -538,13 +629,16 @@ def _plan_context(session: Session, week: str | None, plan_id: int | None) -> di
     if not isinstance(document, MenuPlan):
         raise HTTPException(409, "Это черновик; откройте предпросмотр")
     week = document.week_key
-    history = session.execute(select(PlanRow.id, PlanRow.revision, PlanRow.state).join(WeekRequestRow).where(
-        WeekRequestRow.week_key == week,
-    ).order_by(PlanRow.revision.desc())).all()
+    active = session.scalar(select(PlanRow).join(WeekRequestRow).where(
+        WeekRequestRow.week_key == week, PlanRow.is_active == 1,
+    ))
+    history = _history(session, week, active_id=active.id if active is not None else None,
+                       newest_id=plan_id)
     shopping_list = shopping_list_for(document)
     return {
         "plan": document, "quote": document.basket_quote, "week": week, "plan_id": plan_id,
         "version": service.get_metadata(plan_id)["request_version"], "history": history,
+        "read_only": read_only,
         "checks": service.shopping_checks(plan_id),
         "ingredient_names": _snapshot_ingredient_names(document),
         "shopping_list": shopping_list,
@@ -559,16 +653,71 @@ def _plan_context(session: Session, week: str | None, plan_id: int | None) -> di
     }
 
 
+def _archive_note(replaced: PlanRow, active: PlanRow | None, when: datetime | None) -> str:
+    """Плашка архивной ревизии: «Заменено ревизией N от <дата>» (E2E-06)."""
+    if active is None or active.revision <= replaced.revision:
+        return "Архивная ревизия"
+    if when is None:
+        return f"Заменено ревизией {active.revision}"
+    return f"Заменено ревизией {active.revision} от {russian_date(when)}"
+
+
+def _draft_archive(
+    session: Session, metadata: dict[str, int | str], document: MenuPlan | MenuDraft,
+) -> dict[str, Any] | None:
+    """Признак устаревшего черновика для режима только-чтение или None (E2E-06)."""
+    week = document.request_snapshot.week_key
+    rows = session.execute(
+        select(PlanRow.id, PlanRow.revision, PlanRow.state, PlanRow.created_at, PlanRow.is_active)
+        .join(WeekRequestRow).where(WeekRequestRow.week_key == week)
+        .order_by(PlanRow.revision.desc()),
+    ).all()
+    plan_id = metadata["plan_id"]
+    later = [row for row in rows if row.id != plan_id and row.revision > metadata["revision"]]
+    active = next((row for row in rows if row.is_active == 1), None)
+    # Черновик устарел, если его перекрывает более новая ревизия — как в
+    # PlannerService.get_result: активный план старшей ревизии уже не пересчитать.
+    superseded = active is not None and metadata["revision"] <= active.revision
+    if not later and not superseded:
+        return None
+    superseder = later[0] if later else None
+    why = "Черновик устарел: анкета или меню уже пересчитывались"
+    if superseder is not None:
+        superseder_label = _STATE_LABELS.get(superseder.state, superseder.state)
+        why += f" (следующая ревизия №{superseder.revision}: {superseder_label})"
+    if active is not None:
+        why += f". Сейчас принято меню ревизии {active.revision}"
+    return {
+        "note": why + "; этот черновик доступен только для чтения.",
+        "request_version": int(metadata["request_version"]),
+        "revision": int(metadata["revision"]),
+        "superseder_revision": superseder.revision if superseder is not None else None,
+        "superseder_date": _moscow_datetime(superseder.created_at) if superseder is not None else None,
+    }
+
+
 def _plan_page_context(
     session: Session, week: str, plan_id: int | None,
 ) -> dict[str, Any] | RedirectResponse:
     if plan_id is not None:
         row = session.get(PlanRow, plan_id)
         if row is None:
-            raise LookupError(f"план id={plan_id} не найден")
+            raise LookupError("Меню не найдено")
         if row.state == "draft":
             return _redirect(f"/preview?id={plan_id}")
-        return _plan_context(session, week, plan_id)
+        # Устаревшая ревизия открывается только для чтения; 409 не бросаем (E2E-06).
+        active = session.scalar(select(PlanRow).where(
+            PlanRow.week_request_id == row.week_request_id, PlanRow.is_active == 1,
+        ))
+        plan_week = session.scalar(
+            select(WeekRequestRow.week_key).where(WeekRequestRow.id == row.week_request_id),
+        )
+        read_only = active is None or active.id != plan_id
+        context = _plan_context(session, plan_week or week, plan_id, read_only=read_only)
+        context["archive_note"] = (
+            _archive_note(row, active, _moscow_datetime(row.created_at)) if read_only else None
+        )
+        return context
     active = session.scalar(select(PlanRow).join(WeekRequestRow).where(
         WeekRequestRow.week_key == week, PlanRow.is_active == 1,
     ))
@@ -687,6 +836,28 @@ def pdf(request: Request, week: str | None = None, id: int | None = None) -> Fil
     return FileResponse(target, media_type="application/pdf", filename=target.name)
 
 
+@router.get("/shopping/pdf")
+def shopping_pdf(request: Request, week: str | None = None, id: int | None = None) -> FileResponse:
+    """PDF списка покупок (E2E-12): отдельный файл, не меню."""
+    from app.services.report import render_shopping_pdf
+
+    week, redirect = _week_or_home(week)
+    if redirect is not None:
+        return redirect  # type: ignore[return-value]
+    with session_scope(_factory(request)) as session:
+        context = _plan_page_context(session, week, id)
+        if isinstance(context, RedirectResponse):
+            return context  # type: ignore[return-value]
+        plan = context["plan"]
+        if not isinstance(plan, MenuPlan):
+            raise HTTPException(409, "Это черновик; скачать список покупок можно только для принятого меню")
+        checks = context["checks"]
+        target = load_settings().path("out_dir") / f"week-{plan.week_key}-r{plan.revision}-shopping.pdf"
+        render_shopping_pdf(plan, target, checks)
+    return FileResponse(target, media_type="application/pdf", filename=target.name)
+
+
+
 @router.get("/catalog", response_class=HTMLResponse)
 def catalog(request: Request) -> HTMLResponse:
     with session_scope(_factory(request)) as session:
@@ -696,10 +867,14 @@ def catalog(request: Request) -> HTMLResponse:
             "tool": service.list_tools(),
         }
     examples = {
-        "ingredient": Ingredient(id=0, name="", unit="g", department="прочее"),
-        "recipe": Recipe(id=0, revision=1, status="needs_review", title_ru="",
-                         source=SourceRef(name="manual", source_id="")),
-        "tool": Tool(id="", name="", kind="utensil"),
+        "ingredient": Ingredient(id=0, name="Морковь", unit="g", department="овощи-фрукты"),
+        "recipe": Recipe(id=0, revision=1, status="needs_review", title_ru="Морковь с чесноком",
+                         source=SourceRef(name="manual", source_id="manual-example-1"),
+                         nutrition=RecipeNutrition(
+                             per_portion=Nutrients(kcal=Decimal("120")),
+                             precision="manual",
+                         )),
+        "tool": Tool(id="grill_pan", name="Сковорода-гриль", kind="utensil"),
     }
     return templates.TemplateResponse(request, "catalog.html", {"records": records, "examples": examples})
 

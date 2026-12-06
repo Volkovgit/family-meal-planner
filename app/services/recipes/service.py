@@ -1,6 +1,9 @@
 """CatalogService: хранение и жизненный цикл карточек Recipe, справочники.
 
 Физического удаления нет: только статус hidden (04 §5).
+
+Валидация пустых имён (E2E-07) выполняется на записи, а не в контрактах:
+старые снимки и пакеты читаются как есть, но новый мусор в каталог не попадает.
 """
 from __future__ import annotations
 
@@ -8,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import IngredientRow, RecipeRow, ToolRow
+from app.errors import BadInputError
 from app.log import get_logger
 from app.services.contracts import (
     MEALS,
@@ -21,6 +25,15 @@ from app.services.recipes.tool_kinds import tool_kind
 log = get_logger(__name__)
 
 QUOTA_PER_MEAL = 20
+DEFAULT_DEPARTMENT = "прочее"
+
+
+def _require_text(value: str, message: str) -> str:
+    """Непустое имя после обрезки пробелов или понятная ошибка (E2E-07)."""
+    cleaned = (value or "").strip()
+    if not cleaned:
+        raise BadInputError(message)
+    return cleaned
 
 
 class CatalogService:
@@ -41,9 +54,21 @@ class CatalogService:
 
     # -------------------------------------------------------- ingredients
 
+    def _clean_ingredient(self, ingredient: Ingredient) -> Ingredient:
+        """Пустое имя отклоняется до БД, пустой отдел становится «прочее» (E2E-07)."""
+        name = _require_text(ingredient.name, "Укажите название продукта")
+        department = ingredient.department.strip() or DEFAULT_DEPARTMENT
+        return ingredient.model_copy(update={"name": name, "department": department})
+
     def add_ingredient(self, ingredient: Ingredient) -> Ingredient:
+        ingredient = self._clean_ingredient(ingredient)
         if self._s.get(IngredientRow, ingredient.id) is not None:
             raise ValueError(f"ingredient id={ingredient.id} уже существует")
+        duplicate = self._find_ingredient_by_name(ingredient.name)
+        if duplicate is not None:
+            raise BadInputError(
+                f"Продукт «{ingredient.name}» уже есть в каталоге — откройте его карточку."
+            )
         row = IngredientRow(id=None, name=ingredient.name, document_json="")
         self._s.add(row)
         self._s.flush()
@@ -53,13 +78,29 @@ class CatalogService:
         return stored
 
     def update_ingredient(self, ingredient: Ingredient) -> Ingredient:
+        ingredient = self._clean_ingredient(ingredient)
         row = self._s.get(IngredientRow, ingredient.id)
         if row is None:
             raise LookupError(f"ingredient id={ingredient.id} не найден")
+        duplicate = self._find_ingredient_by_name(ingredient.name, exclude_id=ingredient.id)
+        if duplicate is not None:
+            raise BadInputError(
+                f"Продукт «{ingredient.name}» уже есть в каталоге — выберите другое название."
+            )
         row.name = ingredient.name
         row.document_json = ingredient.model_dump_json()
         log.info("ingredient updated id=%s", ingredient.id)
         return ingredient
+
+    def _find_ingredient_by_name(self, name: str, exclude_id: int | None = None) -> int | None:
+        """id продукта с тем же именем (до UNIQUE-ограничения, E2E-07)."""
+        rows = self._s.execute(select(IngredientRow.id, IngredientRow.name)).all()
+        target = name.strip().casefold()
+        return next(
+            (row_id for row_id, row_name in rows
+             if row_id != exclude_id and row_name.strip().casefold() == target),
+            None,
+        )
 
     def list_ingredients(self) -> list[Ingredient]:
         rows = self._s.scalars(select(IngredientRow).order_by(IngredientRow.id)).all()
@@ -68,14 +109,30 @@ class CatalogService:
     # -------------------------------------------------------------- tools
 
     def add_tool(self, tool: Tool) -> Tool:
+        tool_id = _require_text(tool.id, "Укажите идентификатор инструмента")
+        name = _require_text(tool.name, "Укажите название инструмента")
+        tool = tool.model_copy(update={"id": tool_id, "name": name})
         if self._s.get(ToolRow, tool.id) is not None:
             raise ValueError(f"tool id={tool.id!r} уже существует")
+        duplicate = self._find_tool_by_name(tool.name)
+        if duplicate is not None:
+            raise BadInputError(
+                f"Инструмент «{tool.name}» уже есть в справочнике — выберите его из списка."
+            )
         # Классификация оборудования/инвентаря — единый источник (E2E-01):
         # даже инструмент из пакета получает `usage` по `tool_kinds`.
         tool = tool.model_copy(update={"usage": tool_kind(tool.id)})
         self._s.add(ToolRow(id=tool.id, name=tool.name, document_json=tool.model_dump_json()))
         log.info("tool added id=%s", tool.id)
         return tool
+
+    def _find_tool_by_name(self, name: str) -> str | None:
+        rows = self._s.execute(select(ToolRow.id, ToolRow.name)).all()
+        target = name.strip().casefold()
+        return next(
+            (row_id for row_id, row_name in rows if row_name.strip().casefold() == target),
+            None,
+        )
 
     def list_tools(self) -> list[Tool]:
         rows = self._s.scalars(select(ToolRow).order_by(ToolRow.id)).all()
@@ -86,7 +143,22 @@ class CatalogService:
 
     # ------------------------------------------------------------ recipes
 
+    def _clean_recipe(self, recipe: Recipe) -> Recipe:
+        """Непустое название и положительная калорийность порции (E2E-07).
+
+        `per_portion=None` допустим: карточка попадает в очередь проверки, но
+        пустое название или ноль калорий на порцию при сохранении отклоняются.
+        """
+        title = _require_text(recipe.title_ru, "Укажите название рецепта")
+        nutrition = recipe.nutrition
+        if nutrition.per_portion is not None and nutrition.per_portion.kcal <= 0:
+            raise BadInputError(
+                "Калорийность порции должна быть больше нуля — укажите реальное значение."
+            )
+        return recipe.model_copy(update={"title_ru": title})
+
     def add_recipe(self, recipe: Recipe) -> Recipe:
+        recipe = self._clean_recipe(recipe)
         recipe = Recipe.model_validate({**recipe.model_dump(), "schema_version": 2})
         problems = recipe.approval_issues() + self._reference_issues(recipe)
         if recipe.status == "approved" and problems:
@@ -112,6 +184,7 @@ class CatalogService:
         return stored
 
     def update_recipe(self, recipe: Recipe) -> Recipe:
+        recipe = self._clean_recipe(recipe)
         recipe = Recipe.model_validate({**recipe.model_dump(), "schema_version": 2})
         row = self._s.get(RecipeRow, recipe.id)
         if row is None:
