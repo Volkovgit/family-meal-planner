@@ -72,6 +72,44 @@ _MEAL_BY_COLLECTION: dict[str, Meal] = {
     "на ужин": "uzhin",
 }
 
+# Служебные хвосты сайта: дублируют timing и nutrition (спека §5).
+_SERVICE_MARKERS: tuple[str, ...] = (
+    "итоговое время приготовления",
+    "активное время готовки",
+    "калорийность на 100 г",
+    "время приготовления",
+)
+
+
+def clean_description(text: str) -> str:
+    """Убрать служебные фразы источника из описания рецепта (спека §5).
+
+    Сайт дописывает к описанию «Итоговое время приготовления…», «Активное
+    время готовки…», «Калорийность на 100 г…» — эти данные уже есть в
+    timing и nutrition. Всё от первого маркера до конца отрезается; пустые
+    строки схлопываются. Если текста не осталось — возвращается пустая
+    строка, догадки не подставляются.
+    """
+    if not text:
+        return ""
+    folded = text.casefold()
+    cut = len(text)
+    for marker in _SERVICE_MARKERS:
+        index = folded.find(marker)
+        if index != -1:
+            cut = min(cut, index)
+    collapsed: list[str] = []
+    for line in text[:cut].splitlines():
+        stripped = line.strip()
+        if not stripped:
+            if collapsed and collapsed[-1]:
+                collapsed.append("")
+            continue
+        collapsed.append(stripped)
+    while collapsed and not collapsed[-1]:
+        collapsed.pop()
+    return "\n".join(collapsed)
+
 
 class _ReadModel(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -327,7 +365,7 @@ def _build_recipe(
     recipe = Recipe(
         id=0, revision=1, status="needs_review",
         title_ru=payload.title.strip(),
-        description=payload.description.strip(),
+        description=clean_description(payload.description),
         image=(RecipeImage(source_url=payload.image.source_url,
                            local_path=payload.image.local_path,
                            alt=payload.title.strip())

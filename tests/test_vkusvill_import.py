@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from app.services.recipes.service import CatalogService
-from app.services.recipes.vkusvill_import import import_vkusvill_dir
+from app.services.recipes.vkusvill_import import clean_description, import_vkusvill_dir
 
 SECTION = {"slug": "mnogobelka", "title": "Много белка",
            "url": "https://vkusvill.ru/media/recipes/mnogobelka/"}
@@ -22,6 +22,7 @@ def write_recipe_json(
     steps: list[str] | None = None,
     with_image: bool = True,
     collections: list[dict[str, Any]] | None = None,
+    description: str = "Быстрая обжарка.",
 ) -> Path:
     folder = out / "recipes"
     folder.mkdir(parents=True, exist_ok=True)
@@ -36,7 +37,7 @@ def write_recipe_json(
         "fetched_at": "2026-12-06T18:00:00+00:00",
         "content_hash": f"sha256:{slug}",
         "title": "Стир-фрай с креветками",
-        "description": "Быстрая обжарка.",
+        "description": description,
         "timing": {"prep_min": 15, "cook_min": None, "total_min": 15},
         "servings": servings or {"min": "4", "max": "4", "base": "4",
                                  "unit_text": "порции", "source_text": "4 порции"},
@@ -161,3 +162,113 @@ def test_broken_file_does_not_stop_import(session, tmp_path: Path) -> None:
     report = import_vkusvill_dir(session, tmp_path)
     assert report["created"] == 1
     assert len(report["errors"]) == 1  # type: ignore[arg-type]
+
+
+SERVICE_TAIL = (
+    "Итоговое время приготовления 6 порций блюда «ПП–чебуреки» —  40 минут. "
+    "Активное время готовки — 15 минут. Калорийность на 100 г около 144.3 kcal."
+)
+
+
+def test_clean_description_only_service_tail_gives_empty() -> None:
+    assert clean_description(SERVICE_TAIL) == ""
+
+
+def test_clean_description_cuts_tail_in_middle() -> None:
+    text = (
+        "Чебуреки по этому рецепту — лёгкая и хрустящая альтернатива "
+        "классической мясной выпечке, где вместо теста используется рисовая бумага.\n"
+        "Идеально для тех, кто следит за питанием.\n\n"
+        + SERVICE_TAIL
+    )
+    cleaned = clean_description(text)
+    assert cleaned == (
+        "Чебуреки по этому рецепту — лёгкая и хрустящая альтернатива "
+        "классической мясной выпечке, где вместо теста используется рисовая бумага.\n"
+        "Идеально для тех, кто следит за питанием."
+    )
+    assert "Итоговое время" not in cleaned
+    assert "Активное время" not in cleaned
+    assert "Калорийность на 100 г" not in cleaned
+
+
+def test_clean_description_without_markers_returns_text_as_is() -> None:
+    text = "Быстрая обжарка креветок в соевом соусе."
+    assert clean_description(text) == text
+
+
+def test_clean_description_empty_stays_empty() -> None:
+    assert clean_description("") == ""
+    assert clean_description("   \n\n  ") == ""
+
+
+def test_clean_description_matches_marker_case_insensitively() -> None:
+    text = "Простое блюдо.\nКАЛОРИЙНОСТЬ НА 100 Г около 100 kcal."
+    assert clean_description(text) == "Простое блюдо."
+
+
+def test_clean_description_each_marker_starts_tail() -> None:
+    body = "Основное описание."
+    for marker in (
+        "Итоговое время приготовления", "Активное время готовки",
+        "Калорийность на 100 г", "Время приготовления",
+    ):
+        assert clean_description(f"{body}\n{marker} — 20 минут.") == body
+
+
+def test_clean_description_collapses_blank_lines() -> None:
+    text = "Первая строка.\n\n\n\nВторая строка.   "
+    assert clean_description(text) == "Первая строка.\n\nВторая строка."
+
+
+def test_import_strips_service_tail_from_real_example(session, tmp_path: Path) -> None:
+    """Содержимое data/vkusvill/recipes/pp-chebureki.json (файлы в .gitignore)."""
+    payload: dict[str, Any] = {
+        "schema_version": 1,
+        "source": "vkusvill",
+        "source_id": "5808041",
+        "slug": "pp-chebureki",
+        "url": "https://vkusvill.ru/media/recipes/pp-chebureki.html",
+        "section": {"slug": "mnogobelka", "title": None,
+                    "url": "https://vkusvill.ru/media/recipes/mnogobelka/"},
+        "fetched_at": "2026-12-06T17:48:27.387616+00:00",
+        "content_hash": "sha256:8bc36aa248e36a0bcfd1196241c62edb6294c463f74613c1b1e6e606ceb59428",
+        "title": "ПП-чебуреки",
+        "description": (
+            "Чебуреки по этому рецепту — лёгкая и хрустящая альтернатива классической "
+            "мясной выпечке, где вместо теста используется рисовая бумага. Идеально для "
+            "тех, кто следит за питанием, но не хочет отказывать себе во вредностях и "
+            "жареной еде.\n\n" + SERVICE_TAIL
+        ),
+        "timing": {"prep_min": 15, "cook_min": 25, "total_min": 40},
+        "servings": {"min": "6", "max": "6", "base": "6", "unit_text": "порции",
+                     "source_text": "6 порций"},
+        "ingredients": [
+            {"name": "Рисовая бумага", "quantity_text": "6 лист.", "quantity": "6",
+             "unit": "лист."},
+            {"name": "Фарш говяжий", "quantity_text": "400 г", "quantity": "400",
+             "unit": "г"},
+        ],
+        "steps": [{"number": 1, "text": "Смочите листы рисовой бумаги в воде."}],
+        "nutrition": {"basis": "per_100g", "calories_kcal": "144.3",
+                      "protein_g": "14.5", "fat_g": "8.8", "carbs_g": "1.6",
+                      "fiber_g": None, "source_text": {}},
+        "tags": {"site": [{"name": "Готовим", "url": None}], "category": "Выпечка",
+                 "collections": [{"name": "Правильное питание", "url": None}],
+                 "breadcrumbs": ["Выпечка"], "all": ["Готовим", "Выпечка"]},
+        "image": {"source_url": "https://vkusvill.ru/x.webp", "local_path": None},
+        "rating": None,
+        "issues": ["image_download_failed"],
+    }
+    folder = tmp_path / "recipes"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "pp-chebureki.json").write_text(
+        json.dumps(payload, ensure_ascii=False), encoding="utf-8"
+    )
+    report = import_vkusvill_dir(session, tmp_path)
+    assert report["created"] == 1
+    recipe = CatalogService(session).list_recipes()[0]
+    assert recipe.description.startswith("Чебуреки по этому рецепту")
+    assert "Итоговое время" not in recipe.description
+    assert "Калорийность на 100 г" not in recipe.description
+    assert "Активное время готовки" not in recipe.description
