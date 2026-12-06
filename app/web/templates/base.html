@@ -2,7 +2,7 @@
 <html lang="ru" data-mode="{{ 'admin' if request.cookies.get('mp_mode') == 'admin' else 'user' }}">
 <head>
 <meta charset="utf-8">
-<title>{% block title %}mp — планировщик питания{% endblock %}</title>
+<title>{% block title %}{{ page_title | default('mp') }} — планировщик питания{% endblock %}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="/static/htmx.min.js" defer></script>
 <script src="{{ asset_url('forms.js') }}" defer></script>

@@ -18,6 +18,7 @@ from app.config import ensure_dirs, load_settings, setup_native_libs
 from app.db.maintenance import application_lock
 from app.db.migrate import database_access
 from app.db.session import make_engine, make_session_factory
+from app.errors import FieldError, UserError
 from app.log import get_logger, setup_logging
 from app.web.routes.pages import router as pages_router
 from app.web.routes.pages import templates
@@ -81,7 +82,8 @@ async def http_error(request: Request, exc: StarletteHTTPException) -> HTMLRespo
         "Method Not Allowed": "Такое действие недоступно по этому адресу",
     }.get(exc.detail, exc.detail)
     return templates.TemplateResponse(
-        request, "error.html", {"message": message},
+        request, "error.html",
+        {"message": message, "title": "Не найдено" if exc.status_code == 404 else None},
         status_code=exc.status_code, headers=exc.headers,
     )
 
@@ -101,16 +103,54 @@ async def invalid_request(request: Request, exc: RequestValidationError) -> HTML
     )
 
 
+@app.exception_handler(FieldError)
+async def field_error(request: Request, exc: FieldError) -> HTMLResponse:
+    """Ошибка валидации формы: показываем её рядом с блоком, не теряя ввод."""
+    log.info("web: ошибка формы: %s", exc.user_message)
+    return templates.TemplateResponse(
+        request, "error.html",
+        {
+            "message": exc.user_message,
+            "field_error": exc.user_message,
+            "field": exc.field,
+            "anchor": exc.anchor,
+        },
+        status_code=exc.status_code,
+    )
+
+
+@app.exception_handler(UserError)
+async def user_error(request: Request, exc: UserError) -> HTMLResponse:
+    """Доменная ошибка с готовым текстом: подробности — только в лог."""
+    log.warning("web: %s", exc)
+    return templates.TemplateResponse(
+        request, "error.html",
+        {"message": exc.user_message, "title": exc.title},
+        status_code=exc.status_code,
+    )
+
+
 @app.exception_handler(ValueError)
 async def invalid_input(request: Request, exc: ValueError) -> HTMLResponse:
-    log.warning("web: %s", exc)
+    """Технический ValueError: пользователь видит общий текст, детали идут в лог."""
+    log.warning("web: ValueError: %s", exc)
     status = 409 if any(word in str(exc).casefold() for word in ("конфликт", "устаревш")) else 400
-    return templates.TemplateResponse(request, "error.html", {"message": str(exc)}, status_code=status)
+    message = (
+        "Данные изменились, пока вы работали со страницей. Обновите её и повторите действие."
+        if status == 409
+        else "Не удалось выполнить действие. Проверьте введённые данные и попробуйте ещё раз."
+    )
+    return templates.TemplateResponse(request, "error.html", {"message": message}, status_code=status)
 
 
 @app.exception_handler(LookupError)
 async def not_found(request: Request, exc: LookupError) -> HTMLResponse:
-    return templates.TemplateResponse(request, "error.html", {"message": str(exc)}, status_code=404)
+    log.info("web: не найдено: %s", exc)
+    return templates.TemplateResponse(
+        request, "error.html",
+        {"message": "Запрошенные данные не найдены.", "title": "Не найдено"},
+        status_code=404,
+    )
 
 
 @app.exception_handler(IntegrityError)

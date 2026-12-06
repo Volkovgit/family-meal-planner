@@ -958,7 +958,9 @@ def test_invalid_document_input_is_escaped_in_browser_error(client: TestClient) 
     response = post(client, "/stores/manual", {"document": json.dumps({"address": value})})
     assert response.status_code == 400
     assert response.headers["content-type"].startswith("text/html")
-    assert value not in response.text and "&lt;script&gt;" in response.text
+    # Технические подробности разбора не попадают в UI (E2E-05): введённый текст не эхом.
+    assert value not in response.text and "&lt;script&gt;" not in response.text
+    assert "Не удалось выполнить действие" in response.text
     assert 'href="/#new-calculation"' in response.text
 
 
@@ -1502,7 +1504,9 @@ def test_priced_documents_cannot_be_accepted_or_replaced_through_ordinary_web(
         accepted_before = session.scalar(select(PlanRow.id).where(PlanRow.is_active == 1))
         snapshot_before = session.get(PlanRow, priced_id).snapshot_json
     preview = client.get(f"/preview?id={priced_id}")
-    assert preview.status_code == 400 and "ценов" in preview.text.casefold()
+    assert preview.status_code == 400
+    # Ценовое меню через обычный веб-поток отклоняется понятным текстом (E2E-14).
+    assert "меню рассчитано с ценами" in preview.text.casefold()
     assert 'action="/accept"' not in preview.text
     accept = post(client, "/accept", {"plan_id": str(priced_id), "version": "1"})
     assert accept.status_code == 400

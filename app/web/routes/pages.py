@@ -24,6 +24,7 @@ from starlette.datastructures import FormData
 from app.config import load_settings
 from app.db.models import PlanRow, PriceObservationRow, StoreRow, WeekRequestRow
 from app.db.session import session_scope
+from app.errors import BadInputError
 from app.log import get_logger
 from app.services.contracts import (
     MEALS,
@@ -79,6 +80,73 @@ def moscow_time(value: datetime) -> str:
     return value.astimezone(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y %H:%M МСК")
 
 
+def russian_date(value: datetime | date) -> str:
+    """Дата по-русски: «06.12.2026» (E2E-28)."""
+    return value.strftime("%d.%m.%Y")
+
+
+_UNITS = {
+    "g": ("г", "г", "г"),
+    "ml": ("мл", "мл", "мл"),
+    "pcs": ("шт.", "шт.", "шт."),
+}
+
+
+def _unit_plural(unit: str, count: Decimal) -> str:
+    forms = _UNITS.get(unit, (unit, unit, unit))
+    if count % 1 != 0:
+        return forms[2]
+    remainder_100 = int(count) % 100
+    if 11 <= remainder_100 <= 14:
+        return forms[2]
+    remainder_10 = int(count) % 10
+    if remainder_10 == 1:
+        return forms[0]
+    if 2 <= remainder_10 <= 4:
+        return forms[1]
+    return forms[2]
+
+
+def quantity(value: Decimal | None, unit: str) -> str:
+    """Количество с единицей и без «хвостов» Decimal: «1,5 кг», «400 г», «2 шт.» (E2E-11)."""
+    if value is None:
+        return "—"
+    amount = Decimal(value)
+    if amount == amount.to_integral_value():
+        number = f"{int(amount):,}".replace(",", "\u00a0")
+    else:
+        number = f"{amount.normalize():f}".replace(".", ",")
+    return f"{number}\u00a0{_unit_plural(unit, amount)}"
+
+
+def plural_ru(value: int, one: str, few: str, many: str) -> str:
+    """Русское склонение: plural_ru(31, 'день', 'дня', 'дней')."""
+    remainder_100 = abs(value) % 100
+    remainder_10 = abs(value) % 10
+    if 11 <= remainder_100 <= 14:
+        return many
+    if remainder_10 == 1:
+        return one
+    if 2 <= remainder_10 <= 4:
+        return few
+    return many
+
+
+def days_word(value: int) -> str:
+    """«7 дней», «31 день» (E2E-19)."""
+    return f"{value} {plural_ru(value, 'день', 'дня', 'дней')}"
+
+
+def portions_word(value: Decimal | None) -> str:
+    """«1 порция», «4 порции», «5 порций» (E2E-20)."""
+    if value is None:
+        return "—"
+    number = f"{Decimal(value).normalize():f}".replace(".", ",")
+    whole = Decimal(value)
+    word = plural_ru(int(whole), "порция", "порции", "порций") if whole % 1 == 0 else "порции"
+    return f"{number}\u00a0{word}"
+
+
 def _asset_urls(static_dir: Path) -> dict[str, str]:
     return {
         name: f"/static/{name}?v={hashlib.sha256((static_dir / name).read_bytes()).hexdigest()}"
@@ -88,6 +156,11 @@ def _asset_urls(static_dir: Path) -> dict[str, str]:
 
 templates.env.filters["money"] = money
 templates.env.filters["moscow_time"] = moscow_time
+templates.env.filters["quantity"] = quantity
+templates.env.filters["plural_ru"] = plural_ru
+templates.env.filters["days_word"] = days_word
+templates.env.filters["portions_word"] = portions_word
+templates.env.filters["russian_date"] = russian_date
 templates.env.globals["fingerprint"] = fingerprint
 templates.env.globals["asset_url"] = _asset_urls(Path(__file__).parent.parent / "static").__getitem__
 templates.env.globals["menu_period"] = MenuPeriod.from_key
@@ -139,9 +212,9 @@ def _guard_priced_document(document: MenuPlan | MenuDraft) -> None:
     иначе основная ветка молча лишила бы его котировки (07 §5, шаг 6).
     """
     if _has_price_data(document):
-        raise ValueError(
-            "Ценовое меню принимается только явно: mp prices reprice --plan-id ID --accept; "
-            "обычный веб-поток работает без цен"
+        raise BadInputError(
+            "Это меню рассчитано с ценами. В обычном режиме его нельзя принять или заменить — "
+            "составьте меню без цен."
         )
 
 
