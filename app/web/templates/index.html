@@ -20,6 +20,7 @@
   </section>
   <section class="card" id="new-calculation">
     <h2>📝 Новый расчёт</h2>
+    {% if period_fallback %}<p class="notice" role="status">Такого периода нет, показан текущий период.</p>{% endif %}
     {% set period = menu_period(week) %}
     <p>Период <strong>{{ period.start_date }} — {{ period.end_date }}</strong> · {{ period.duration_days }} дней</p>
     {% if week_req %}

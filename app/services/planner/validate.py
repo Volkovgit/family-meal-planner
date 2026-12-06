@@ -19,6 +19,7 @@ from app.services.contracts import (
     WishMustServe,
 )
 from app.services.planner.portions import build_entry, scale_allowed
+from app.services.recipes.tool_kinds import INVENTORY_TOOL_IDS
 from app.services.shopping.requirements import shopping_list_for
 
 log = get_logger(__name__)
@@ -36,7 +37,7 @@ def validate_menu(
     issues: list[ValidationIssue] = []
     history = history_recipe_ids or {}
     recipes = {snap.recipe.id: snap.recipe for snap in menu.recipe_snapshots}
-    available_tools = set(request.available_tool_ids)
+    available_tools = set(request.available_tool_ids) | INVENTORY_TOOL_IDS
     allergens = set(request.allergen_exclusions)
     excluded = set(request.excluded_ingredient_ids) | set(request.menu_excluded_ingredient_ids)
     is_plan = isinstance(menu, MenuPlan)

@@ -1,13 +1,19 @@
 """Полные формы профиля и снимка недели без неявных ответов."""
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
 from starlette.datastructures import FormData
 
+from app.errors import FieldError
 from app.services.contracts import FamilyProfile, Ingredient, MenuPeriod, MenuRequest, Recipe, Tool
+from app.services.planner.filtering import filter_recipes
 from app.services.recipes.service import CatalogService
+from app.services.recipes.tool_kinds import EQUIPMENT, tool_kind
+
+_MEAL_LABELS: dict[str, str] = {"zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин"}
 
 
 def text(form: FormData, key: str, default: str = "") -> str:
@@ -78,7 +84,53 @@ def shared_fields(form: FormData, tools: list[Tool], ingredients: list[Ingredien
 def profile_from_form(form: FormData, current: FamilyProfile, catalog: CatalogService) -> FamilyProfile:
     payload = current.model_dump()
     payload.update(shared_fields(form, catalog.list_tools(), catalog.list_ingredients()))
-    return FamilyProfile.model_validate(payload)
+    profile = FamilyProfile.model_validate(payload)
+    _ensure_tools_cover_meals(profile, catalog.list_recipes(status="approved"))
+    return profile
+
+
+def _ensure_tools_cover_meals(profile: FamilyProfile, approved: list[Recipe]) -> None:
+    """Выбранного оборудования должно хватать хотя бы на один рецепт каждого приёма (E2E-01).
+
+    Базовый инвентарь считается доступным всегда, поэтому проверяется только
+    оборудование. Если приём без рецептов — сохранять такой набор нельзя:
+    генерация меню гарантированно провалится.
+    """
+    if not approved:
+        return
+    request = MenuRequest.model_validate({
+        "week_key": "2026-W50",
+        "shopping_date": date(2026, 12, 7),
+        "members": [{"id": "check", "label": "Проверка", "kcal_target": Decimal(2000)}],
+        "available_tool_ids": profile.available_tool_ids,
+        "restrictions_answered": True,
+        "tools_answered": True,
+        "meals": ["zavtrak", "obed", "uzhin"],
+    })
+    candidates = filter_recipes(approved, request)
+    empty = [meal for meal in ("zavtrak", "obed", "uzhin") if not candidates.by_meal.get(meal)]
+    if not empty:
+        return
+    approved_by_id = {recipe.id: recipe for recipe in approved}
+    selected_ids = set(profile.available_tool_ids)
+    unavailable: dict[str, int] = {}
+    for item in candidates.excluded:
+        if not item.reason.startswith("tool_missing:"):
+            continue
+        recipe = approved_by_id[item.recipe_id]
+        for tool_id in recipe.tool_ids or []:
+            if tool_id not in selected_ids and tool_kind(tool_id) == EQUIPMENT:
+                unavailable[tool_id] = unavailable.get(tool_id, 0) + 1
+    suggestions = ", ".join(
+        tool_id for tool_id, _ in sorted(unavailable.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
+    )
+    meals = ", ".join(_MEAL_LABELS[meal] for meal in empty)
+    hint = f": добавьте {suggestions}" if suggestions else ""
+    raise FieldError(
+        f"Этого набора кухонной техники не хватает для {meals}{hint}",
+        field="tools",
+        anchor="tools",
+    )
 
 
 def week_from_form(form: FormData, current: MenuRequest, catalog: CatalogService) -> MenuRequest:
@@ -96,7 +148,10 @@ def week_from_form(form: FormData, current: MenuRequest, catalog: CatalogService
         selected = sorted({int(str(value)) for value in form.getlist(field)})
         if not set(selected).issubset({ingredient.id for ingredient in catalog.list_ingredients()}):
             raise ValueError("Неизвестный ингредиент")
-        payload[field] = [] if text(form, "action") == "skip" else selected
+        # «Пропустить» на шаге 2 означает «ничего не менять», а не «стереть» (E2E-10):
+        # при skip остаётся ранее сохранённый выбор из current.
+        if text(form, "action") != "skip":
+            payload[field] = selected
     if step == 3:
         period = MenuPeriod.model_validate({
             "start_date": text(form, "start_date"),

@@ -8,21 +8,29 @@
 {% if plan %}{% for entry in plan.entries if entry.recipe_id and entry.portions and entry.recipe_id in snapshots and not snapshots[entry.recipe_id].recipe.is_demo %}{% set _ = filled_slots.update({(entry.day, entry.meal): true}) %}{% endfor %}{% endif %}
 {% set period = plan.request_snapshot if plan else req %}
 {% set complete_week = filled_slots | length == period.slot_count %}
+{% set timed_out = result.status == 'timed_out' %}
 <p class="eyebrow">Результат · Расчёт меню</p>
-<h1>{{ 'Меню на ' ~ period.duration_days ~ ' дней' if complete_week else 'Не удалось составить меню на ' ~ period.duration_days ~ ' дней' }}</h1>
+<h1>{% if complete_week %}Меню на {{ period.duration_days }} дней{% elif timed_out %}Расчёт меню на {{ period.duration_days }} дней прерван по времени{% else %}Не удалось составить меню на {{ period.duration_days }} дней{% endif %}</h1>
 <p>{{ period.start_date }} — {{ period.end_date }}</p>
 {% set status_labels = {'ready': 'Меню проверено — можно принять', 'needs_home_confirmation': 'Подтвердите продукты дома', 'needs_data': 'Не хватает данных для готового меню', 'no_solution_found': 'Расчёт меню не завершён', 'timed_out': 'Время расчёта закончилось', 'invalid_request': 'Нужно уточнить анкету'} %}
 <p class="status {{ 'ok' if result.status == 'ready' else 'warn' }}">{{ status_labels.get(result.status, 'Черновик меню') }}</p>
+{% if timed_out %}
+<section class="notice" role="alert">
+<h2>Расчёт прерван по времени: собрано {{ filled_slots | length }} из {{ period.slot_count }} приёмов</h2>
+<p>Это не ошибка в анкете: расчёт на {{ period.duration_days }} дней не успел уложиться в отведённое время. Собранная часть — черновик, а не готовое меню.</p>
+<p>Нажмите «Повторить расчёт» ниже: период и ограничения останутся прежними. Если хотите ускорить расчёт, выберите период на 7 дней.</p>
+</section>
+{% endif %}
 {% if demo_recipes %}<section class="notice" role="alert"><h2>В старом черновике демонстрационные блюда</h2><p>Вместо рецептов в нём сохранены заглушки. Не используйте его для готовки: откройте анкету и составьте новое меню из реальных рецептов. Старый снимок сохранится в истории.</p><a href="/candidates?week={{ week }}#available-recipes">Посмотреть реальные рецепты</a></section>{% endif %}
-{% if not complete_week %}
+{% if not complete_week and not timed_out %}
 <section class="notice" role="alert">
 <h2>Готового меню на {{ period.duration_days }} дней нет</h2>
 {% if filled_slots %}<p>Удалось подобрать {{ filled_slots | length }} из {{ period.slot_count }} приёма пищи. Это только часть расчёта, а не готовое меню на выбранный период.</p>{% endif %}
 <p>Проверьте причины ниже. Повторы и пищевые ограничения не изменяются автоматически.</p>
 </section>
 {% endif %}
-{% if result.reasons %}<section class="card"><h2>{{ 'Что нужно для следующего шага' if complete_week else 'Почему меню не составилось' }}</h2><ul>{% for reason in result.reasons %}<li class="warn">{{ reason }}</li>{% endfor %}</ul></section>{% endif %}
-<div class="actions"><a class="btn {{ 'secondary' if complete_week else '' }}" href="/survey?week={{ week }}">{{ 'Новый расчёт' if complete_week else 'Исправить параметры периода' }}</a>{% if not complete_week %}<a href="/setup#repeat-preferences">Повторы блюд</a><a href="/setup#kitchen-tools">Проверить инструменты</a><a href="/candidates?week={{ week }}#recipe-exclusions">Проверить рецепты и состав</a>{% endif %}</div>
+{% if result.reasons %}<section class="card"><h2>{{ 'Что нужно для следующего шага' if complete_week else ('Почему расчёт остановился' if timed_out else 'Почему меню не составилось') }}</h2><ul>{% for reason in result.reasons %}<li class="warn">{{ reason }}</li>{% endfor %}</ul></section>{% endif %}
+<div class="actions"><a class="btn {{ 'secondary' if complete_week else '' }}" href="/survey?week={{ week }}">{{ 'Новый расчёт' if complete_week else 'Исправить параметры периода' }}</a>{% if not complete_week and not timed_out %}<a href="/setup#repeat-preferences">Повторы блюд</a><a href="/setup#kitchen-tools">Проверить инструменты</a><a href="/candidates?week={{ week }}#recipe-exclusions">Проверить рецепты и состав</a>{% endif %}</div>
 <p class="small">Принятое меню останется прежним до принятия нового варианта.</p>
 {% if complete_week %}
 {% include "menu_grid.html" %}

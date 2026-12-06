@@ -29,10 +29,12 @@
 <legend>🍳 На чём готовим?</legend>
 <label><input type="radio" name="tools_answer" value="specified" required {% if profile.tools_answered and profile.available_tool_ids %}checked{% endif %}> Используем выбранные инструменты</label>
 <label><input type="radio" name="tools_answer" value="none" required {% if profile.tools_answered and not profile.available_tool_ids %}checked{% endif %}> Ничего из перечисленного</label>
+<p class="small">Мерная посуда, нож, доска и другая базовая утварь считаются всегда доступными.</p>
 {% if presets %}<div class="chips" role="group" aria-label="Готовые наборы инструментов">{% for name, ids in presets.items() %}<button class="chip" type="button" data-preset="{{ ids | join(',') }}">🍳 {{ name }}</button>{% endfor %}</div>{% endif %}
 <div class="chips">
-{% for tool in tools %}<label class="chip"><input type="checkbox" name="available_tool_ids" value="{{ tool.id }}" {% if tool.id in profile.available_tool_ids %}checked{% endif %}> {{ tool.name }}</label>{% else %}<p class="muted">Справочник инструментов пока пуст. Можно выбрать «Ничего из перечисленного» и сохранить семью.</p>{% endfor %}
+{% for tool in tools if tool.usage != 'inventory' %}<label class="chip"><input type="checkbox" name="available_tool_ids" value="{{ tool.id }}" {% if tool.id in profile.available_tool_ids %}checked{% endif %}> {{ tool.name }}</label>{% else %}<p class="muted">Справочник оборудования пока пуст. Можно выбрать «Ничего из перечисленного» и сохранить семью.</p>{% endfor %}
 </div>
+{% for tool in tools if tool.usage == 'inventory' %}<input type="hidden" name="available_tool_ids" value="{{ tool.id }}" disabled>{% endfor %}
 <a class="admin-only" href="/catalog">Настроить справочник инструментов</a>
 </fieldset>
 <fieldset id="repeat-preferences">

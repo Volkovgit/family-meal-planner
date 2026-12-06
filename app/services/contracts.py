@@ -2,6 +2,7 @@
 
 Рецепты используют schema_version=2 с чтением версии 1;
 анкеты и меню — версию 3 с чтением 1/2; остальные документы каталога — версию 1.
+Инструменты (`Tool`) — версия 2 с чтением версии 1 (поле `usage`).
 Количества — Decimal (в JSON сериализуются строками). Неизвестное — None,
 никогда не ноль и не догадка.
 """
@@ -15,6 +16,8 @@ from typing import ClassVar, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
+
+from app.errors import BadInputError
 
 SCHEMA_VERSION: Literal[1] = 1
 
@@ -94,11 +97,27 @@ class MenuPeriod(Doc):
 
     @classmethod
     def from_key(cls, key: str) -> MenuPeriod:
+        """Разобрать ключ периода; кривой ключ — понятный текст, а не ошибка Python (E2E-05)."""
+        message = "Ключ периода должен быть вида 2026-W49 или 2026-01-05-P7"
         if re.fullmatch(r"\d{4}-W\d{2}", key):
-            year, week = key.split("-W")
-            return cls(start_date=date.fromisocalendar(int(year), int(week), 1))
-        start, duration = key.rsplit("-P", 1)
-        return cls.model_validate({"start_date": start, "duration_days": int(duration)})
+            year, week = (int(part) for part in key.split("-W"))
+            if not 1 <= week <= 53:
+                raise BadInputError(message)
+            try:
+                start = date.fromisocalendar(year, week, 1)
+            except ValueError:
+                raise BadInputError(message) from None
+            return cls(start_date=start)
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}-P\d+", key):
+            start_text, duration = key.rsplit("-P", 1)
+            try:
+                start = date.fromisoformat(start_text)
+            except ValueError:
+                raise BadInputError(message) from None
+            if int(duration) not in (7, 31):
+                raise BadInputError(message)
+            return cls.model_validate({"start_date": start, "duration_days": int(duration)})
+        raise BadInputError(message)
 
     def day_date(self, day: int) -> date:
         if not 0 <= day < self.duration_days:
@@ -168,10 +187,20 @@ class Ingredient(Doc):
 
 
 class Tool(Doc):
-    schema_version: Literal[1] = SCHEMA_VERSION
+    """Инструмент справочника кухни (E2E-01).
+
+    `usage` отделяет оборудование (выбирается в анкете) от базового инвентаря
+    (доступен всегда). Поле добавлено в версии 2; документы версии 1 без него
+    читаются как `"equipment"`. `kind` — прежняя совместимость, не используется
+    для отбора рецептов.
+    """
+
+    _schema_versions: ClassVar[tuple[int, ...]] = (1, 2)
+    schema_version: Literal[1, 2] = 2
     id: str  # oven, stove, pot, pan, blender, ...
     name: str
     kind: Literal["appliance", "utensil"]
+    usage: Literal["equipment", "inventory"] = "equipment"
 
 
 # ------------------------------------------------------------------- Recipe

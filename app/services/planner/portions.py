@@ -1,12 +1,21 @@
-"""Порции и свежие готовки: чистые функции построения MenuEntry (07 §2)."""
+"""Порции и свежие готовки: чистые функции построения MenuEntry (07 §2).
+
+`choose_portions` подбирает допустимые порции нового блюда при замене:
+целевые порции (из формы или исходного слота) притягиваются к сетке
+`portion_rules`, а сочетание проверяется по `scale_rules`. Выбор
+детерминирован: при одинаковом входе — одинаковый результат.
+"""
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from decimal import Decimal
+from itertools import product
 
 from app.services.contracts import Meal, MenuEntry, MenuEntryIngredient, Portion, Recipe
 
 _ZERO = Decimal(0)
+_MAX_COMBINATIONS = 20_000
 
 
 def portion_grid(recipe: Recipe) -> list[Decimal]:
@@ -111,3 +120,81 @@ def build_entry(
         total_min=recipe.metadata.total_min,
         active_min=recipe.metadata.active_min,
     )
+
+
+def choose_portions(
+    recipe: Recipe, targets: Mapping[str, Decimal], explicit: frozenset[str] = frozenset(),
+) -> dict[str, Decimal] | None:
+    """Допустимые порции нового рецепта, ближайшие к целевым (07 §2).
+
+    Порции, которые пользователь ввёл явно (`explicit`), обязаны попасть в
+    сетку `portion_rules` без изменений: иначе — `None` (значение не годится).
+    Унаследованные от исходного блюда порции притягиваются к сетке `portion_rules`;
+    если явной сетки нет — к шагу 0.25 в пределах 0.25–3. Значение, уже
+    допустимое, сохраняется без изменений. Проверка `scale_rules` — как в
+    `build_entry`: сочетание с недопустимым масштабом пропускается.
+
+    Возвращает `None`, если допустимого сочетания нет (нужен ручной выбор).
+    Перебор ограничен детерминированно, поэтому результат воспроизводим.
+    """
+    if not targets:
+        return None
+    grid = portion_grid(recipe)
+    if not grid:
+        return None
+    candidates: dict[str, list[Decimal]] = {}
+    for member_id, target in targets.items():
+        if target <= _ZERO:
+            return None
+        snapped = _nearest(grid, target)
+        if member_id in explicit:
+            if snapped != target:
+                return None
+            candidates[member_id] = [target]
+        else:
+            candidates[member_id] = [snapped] if snapped == target else [snapped, target]
+    members = list(candidates)
+    best: tuple[Decimal, tuple[Decimal, ...]] | None = None
+    combinations = 1
+    for member_id in members:
+        combinations *= len(candidates[member_id])
+    if combinations > _MAX_COMBINATIONS:
+        return None
+    for combo in product(*(candidates[member_id] for member_id in members)):
+        chosen = dict(zip(members, combo, strict=True))
+        if not _fits_rules(recipe, chosen):
+            continue
+        deviation = sum(
+            (abs(servings - targets[member_id]) for member_id, servings in chosen.items()), _ZERO
+        )
+        key = (deviation, combo)
+        if best is None or key < best:
+            best = key
+    if best is None:
+        return None
+    return dict(zip(members, best[1], strict=True))
+
+
+def portion_bounds(recipe: Recipe) -> tuple[Decimal, Decimal, Decimal]:
+    """Пределы стандартной порции рецепта: (min, max, step) для подсказки."""
+    rules = recipe.portion_rules
+    if rules is not None:
+        return rules.min, rules.max, rules.step
+    grid = portion_grid(recipe)
+    step = grid[1] - grid[0] if len(grid) > 1 else grid[0]
+    return grid[0], grid[-1], step
+
+
+
+def _nearest(grid: list[Decimal], target: Decimal) -> Decimal:
+    """Ближайший к цели элемент сетки; при равенстве — меньший (детерминизм)."""
+    return min(grid, key=lambda value: (abs(value - target), value))
+
+
+def _fits_rules(recipe: Recipe, member_servings: Mapping[str, Decimal]) -> bool:
+    """Сочетание порций допустимо: каждая в сетке, итоговый масштаб — по правилам."""
+    try:
+        build_entry(recipe, 0, "zavtrak", dict(member_servings))
+    except ValueError:
+        return False
+    return True

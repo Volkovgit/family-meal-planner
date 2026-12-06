@@ -1,0 +1,14 @@
+db_path = "data/e2e.db"
+backup_dir = "data/backups-e2e"
+backup_keep = 8
+log_dir = "data/logs-e2e"
+log_level = "INFO"
+out_dir = "out/e2e"
+price_max_age_days = 7
+automatic_price_refresh = false
+planner_deadline_s = 30.0
+planner_deadline_per_slot_s = 1.5
+planner_deadline_max_s = 300.0
+planner_budget_phase_s = 20.0
+beam_width = 40
+max_candidates_per_meal = 20

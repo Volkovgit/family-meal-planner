@@ -9,6 +9,23 @@
 <link rel="stylesheet" href="{{ asset_url('styles.css') }}">
 </head>
 <body>
+{#
+  E2E-22: адреса главных пунктов навигации вычисляются в одном месте.
+  Приоритет: открытый документ (черновик/план) → активное меню недели → выбор периода на главной.
+#}
+{% set has_week = (week | default('')) | string | length > 0 %}
+{% set draft_document = document | default(none) %}
+{% set active_menu = plan | default(none) %}
+{% set known_plan_id = plan_id | default(none) %}
+{% set menu_url = ('/preview?id=' ~ known_plan_id) if draft_document
+  else (('/plan?week=' ~ week) if (active_menu or (has_week and (req | default(none) or week_req | default(none))))
+  else '/') %}
+{% set shopping_available = draft_document or (active_menu and active_menu.kind == 'plan') %}
+{% set shopping_url = ('/shopping?id=' ~ known_plan_id) if (shopping_available and known_plan_id)
+  else (('/shopping?week=' ~ week) if (shopping_available and active_menu and has_week) else '') %}
+{% set survey_url = ('/survey?week=' ~ week) if has_week else '/' %}
+{% set candidates_url = ('/candidates?week=' ~ week)
+  if (has_week and (draft_document or req | default(none) or week_req | default(none))) else '#' %}
 <a class="skip-link" href="#main-content">Перейти к содержимому</a>
 <header>
   <div class="header-top">
@@ -21,13 +38,19 @@
   <nav aria-label="Основная навигация">
     <a href="/">🏠 Главная</a>
     <a href="/setup">👨‍👩‍👧 Семья</a>
-    {% if week | default('') %}<a href="/survey?week={{ week }}">📝 Анкета</a>{% endif %}
-    <a href="{{ '/preview?id=' ~ plan_id if document | default(none) else '/plan?week=' ~ week if plan | default(none) and week | default('') else '/#saved-weeks' }}">🍽️ Меню</a>
-    <a href="{{ '/shopping?id=' ~ plan_id if plan | default(none) and plan.kind == 'plan' and plan_id | default(none) else '/shopping?week=' ~ week if plan | default(none) and plan.kind == 'plan' and week | default('') else '/#saved-weeks' }}">🛒 Покупки</a>
+    <a href="{{ survey_url }}">📝 Анкета</a>
+    <a href="{{ menu_url }}">🍽️ Меню</a>
+    {% if shopping_url %}
+      <a href="{{ shopping_url }}">🛒 Покупки</a>
+    {% else %}
+      <a class="is-empty" href="/" title="Сначала составьте меню">🛒 Покупки: сначала составьте меню</a>
+    {% endif %}
   </nav>
   <nav class="admin-only admin-nav" aria-label="Администрирование">
     <a href="/catalog">Каталог</a>
-    {% if week | default('') %}<a href="/candidates?week={{ week }}">Кандидаты</a>{% endif %}
+    {% if candidates_url != '#' %}<a href="{{ candidates_url }}">Кандидаты</a>{% endif %}
+    {% if request.cookies.get('mp_mode') == 'admin' %}<a href="/stores">Магазины</a>
+    <a href="/prices">Цены</a>{% endif %}
   </nav>
   <p class="admin-only small">Режим администратора показывает дополнительные настройки. Это переключение интерфейса, не защита доступа.</p>
 </header>

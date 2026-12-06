@@ -16,26 +16,31 @@ from sqlalchemy.orm import Session
 
 from app.config import DEFAULTS
 from app.db.models import PlanRow, ShoppingCheckRow, WeekRequestRow
+from app.errors import BadInputError
 from app.log import get_logger
 from app.services.contracts import (
     Meal,
     MenuDraft,
+    MenuEntry,
     MenuPlan,
     MenuRequest,
     PlanResult,
     PriceSnapshot,
     Provenance,
     QuoteItem,
+    Recipe,
     RecipeSnapshot,
     ShoppingItem,
 )
 from app.services.planner.filtering import filter_recipes
-from app.services.planner.portions import build_entry
+from app.services.planner.portions import build_entry, choose_portions, portion_bounds
 from app.services.planner.search import (
+    TIMEOUT_REASON,
     _excluded_ingredients,
     _missing_tools_reason,
     _policy,
     _week_capacity,
+    effective_deadline_s,
     generate,
 )
 from app.services.planner.validate import validate_menu
@@ -46,6 +51,9 @@ from app.services.shopping.quote import quote
 from app.services.shopping.requirements import build_shopping_list, ingredient_needs, shopping_list_for
 
 log = get_logger(__name__)
+
+_MEAL_RU: dict[Meal, str] = {"zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин"}
+_ZERO = Decimal(0)
 
 
 def _now_iso() -> str:
@@ -116,17 +124,30 @@ class PlannerService:
                 request.store_id, request.shopping_date, request.loyalty_card_enabled,
                 max_age_days=int(DEFAULTS["price_max_age_days"]),
             )
-        total_deadline = min(
-            30.0, deadline_s if deadline_s is not None else float(DEFAULTS["planner_deadline_s"]),
-        )
+        # Бюджет времени по числу слотов (E2E-02): planner_deadline_s — базовый
+        # минимум, planner_deadline_per_slot_s — на слот, planner_deadline_max_s — потолок.
+        slot_count = request.slot_count
+        budget = effective_deadline_s(slot_count)
+        requested = max(0.0, deadline_s) if deadline_s is not None else float("inf")
+        total_deadline = min(budget, requested) if prices is None else budget
         result = generate(
             request=request, recipes=recipes, prices=prices, ingredients=ingredients,
             history_recipe_ids=self._history_recipe_ids(request),
             deadline_s=max(0.0, total_deadline - (time.monotonic() - start)),
-            budget_phase_s=max(0.0, float(DEFAULTS["planner_budget_phase_s"]) - (time.monotonic() - start)),
+            # planner_budget_phase_s — только ценовая фаза; без цен не читается.
+            budget_phase_s=(
+                max(0.0, float(DEFAULTS["planner_budget_phase_s"]) - (time.monotonic() - start))
+                if prices is not None else None
+            ),
             beam_width=int(DEFAULTS["beam_width"]),
             max_candidates_per_meal=int(DEFAULTS["max_candidates_per_meal"]),
             tools=tools,
+        )
+        result.diagnostics.setdefault("deadline_s", f"{total_deadline:.3f}")
+        result.diagnostics.setdefault("slot_count", str(slot_count))
+        result.diagnostics.setdefault("elapsed_s", f"{time.monotonic() - start:.3f}")
+        result.diagnostics.setdefault(
+            "stop_reason", "timed_out" if result.status == "timed_out" else result.status,
         )
         active = self._active_row(self._week_request_row(week_key).id)
         result.diagnostics.update(
@@ -375,9 +396,17 @@ class PlannerService:
 
     def replace_entry(
         self, plan_id: int, day: int, meal: Meal, recipe_id: int,
-        member_servings: dict[str, Decimal],
+        member_servings: dict[str, Decimal], explicit_members: frozenset[str] = frozenset(),
     ) -> PlanResult:
-        """Замена — предварительная ревизия; принятие отдельным save_plan."""
+        """Замена — предварительная ревизия; принятие отдельным save_plan.
+
+        Порции нового блюда не берутся у исходного: они притягиваются к
+        допустимой сетке нового рецепта (`choose_portions`). Если порции не
+        заданы в форме, целевыми становятся порции заменяемого слота.
+        Значения, введённые вручную (`explicit_members`), проверяются строго:
+        порция вне правил рецепта — `BadInputError`, без создания ревизии.
+        Структурно непригодный рецепт отклоняется до создания ревизии.
+        """
         original = self.get_document(plan_id)
         if not self._pricing_enabled and (
             original.price_snapshot is not None
@@ -400,7 +429,8 @@ class PlannerService:
             row.state == "draft" and active is not None and row.revision <= active.revision
         ):
             raise ValueError("устаревшая ревизия меню для замены")
-        if not any(entry.day == day and entry.meal == meal for entry in draft.entries):
+        slot = next((entry for entry in draft.entries if entry.day == day and entry.meal == meal), None)
+        if slot is None:
             raise ValueError("слот не найден")
         catalog = CatalogService(self._session)
         replacement_snapshot = next(
@@ -410,7 +440,18 @@ class PlannerService:
             recipe = catalog.get_recipe(recipe_id)
         else:
             recipe = replacement_snapshot.recipe
-        replacement = build_entry(recipe, day, meal, member_servings)
+        recipe = self._replacement_ready(recipe, meal)
+        targets = self._replacement_targets(slot, member_servings)
+        portions = choose_portions(recipe, targets, explicit_members)
+        if portions is None:
+            if explicit_members:
+                low, high, step = portion_bounds(recipe)
+                raise BadInputError(
+                    f"Порция для блюда «{recipe.title_ru}» должна быть от {low} до {high} "
+                    f"с шагом {step}. Укажите порцию в этих пределах или оставьте поле пустым."
+                )
+            return self._replacement_needs_data(recipe, targets, meal, request_row)
+        replacement = build_entry(recipe, day, meal, portions)
         draft.entries = [
             replacement if entry.day == day and entry.meal == meal else entry
             for entry in draft.entries
@@ -444,6 +485,73 @@ class PlannerService:
         )
         return result
 
+    @staticmethod
+    def _replacement_ready(recipe: Recipe, meal: Meal) -> Recipe:
+        """Ранняя проверка пригодности рецепта для слота (до построения черновика).
+
+        Несовместимый приём и незаполненный рецепт отклоняются понятным
+        `BadInputError`, а не поздней ошибкой в предпросмотре. Демо-заглушки и
+        прочие проверки совместимости остаются в `validate_menu`.
+        """
+        if meal not in recipe.meals:
+            raise BadInputError(
+                f"Это блюдо не подходит для приёма «{_MEAL_RU[meal]}»; выберите другое."
+            )
+        if not recipe.ingredients:
+            raise BadInputError("У выбранного блюда нет состава; выберите другое.")
+        if recipe.nutrition.per_portion is None:
+            raise BadInputError(
+                "У выбранного блюда не указана калорийность на порцию; выберите другое."
+            )
+        if recipe.base_servings is None or recipe.base_servings <= 0:
+            raise BadInputError(
+                "У выбранного блюда не указано число базовых порций; выберите другое."
+            )
+        return recipe
+
+    @staticmethod
+    def _replacement_targets(
+        slot: MenuEntry, member_servings: dict[str, Decimal],
+    ) -> dict[str, Decimal]:
+        """Целевые порции: явные из формы, иначе порции заменяемого слота.
+
+        Порции исходного блюда — лишь ориентир по количеству еды: финальные
+        значения всегда притягиваются к правилам нового рецепта. Участники
+        без целевой порции получают ориентир по калорийности приёма.
+        """
+        original = {
+            portion.member_id: portion.servings for portion in (slot.portions or [])
+        }
+        targets: dict[str, Decimal] = {}
+        for member_id, value in member_servings.items():
+            if value is not None and value > _ZERO:
+                targets[member_id] = value
+        for member_id, value in original.items():
+            targets.setdefault(member_id, value)
+        return targets
+
+    def _replacement_needs_data(
+        self, recipe: Recipe, targets: dict[str, Decimal], meal: Meal, request_row: WeekRequestRow,
+    ) -> PlanResult:
+        """Честный отказ: для нового блюда нет допустимых порций.
+
+        Никакой ревизии не создаётся; пользователь видит причину по-русски.
+        """
+        active = self._active_row(request_row.id)
+        return PlanResult(
+            status="needs_data",
+            reasons=[
+                f"Для блюда «{recipe.title_ru}» не удаётся подобрать порции для приёма "
+                f"«{_MEAL_RU[meal]}» при текущем составе семьи. Выберите другое блюдо."
+            ],
+            diagnostics={
+                "request_version": str(request_row.version),
+                "base_active_id": str(active.id if active else 0),
+                "replacement_targets": ",".join(
+                    f"{member_id}={value}" for member_id, value in sorted(targets.items())
+                ),
+            },
+        )
 
     def set_shopping_check(self, plan_id: int, ingredient_id: int, bought: bool) -> None:
         document = self.get_document(plan_id)
@@ -481,8 +589,15 @@ class PlannerService:
             draft.price_snapshot = None
             draft.quote = None
             if draft.provenance is not None:
+                # «timed_out» здесь — метка остановки по времени, а не итог
+                # поиска до бюджета: её нельзя терять при пересохранении
+                # черновика, иначе превью покажет «решения нет» вместо таймаута.
+                outcome = draft.provenance.budget_search_outcome
                 draft.provenance = draft.provenance.model_copy(update={
-                    "budget_search_attempted": False, "budget_search_outcome": "not_attempted",
+                    "budget_search_attempted": False,
+                    "budget_search_outcome": (
+                        "timed_out" if outcome == "timed_out" else "not_attempted"
+                    ),
                     "reserve_reason": None,
                 })
         history = self._history_recipe_ids(request)
@@ -522,7 +637,14 @@ class PlannerService:
                     (entry.day, entry.meal) for entry in draft.entries
                     if entry.recipe_id is not None and entry.portions
                 })
+                timed_out = (
+                    draft.provenance is not None
+                    and draft.provenance.budget_search_outcome == "timed_out"
+                )
                 summary = (
+                    f"Расчёт прерван по времени: собрано {filled} из {request.slot_count} приёмов. "
+                    f"Это черновик, не готовое меню на {request.duration_days} дней."
+                    if timed_out else
                     f"Меню не составлено: заполнено {filled} из {request.slot_count} приёма. "
                     f"Это черновик, не готовое меню на {request.duration_days} дней."
                 )
@@ -544,14 +666,8 @@ class PlannerService:
                     summary, *capacity_reasons,
                     "Для полного периода нужен новый расчёт; принятие этого черновика недоступно.",
                 ]))
-                if (
-                    draft.provenance is not None
-                    and draft.provenance.budget_search_outcome == "timed_out"
-                ):
-                    draft.issues.append(
-                        "Поиск меню до исходного бюджета завершился по времени; "
-                        "для полного периода повторите расчёт."
-                    )
+                if timed_out:
+                    draft.issues.append(TIMEOUT_REASON)
                 draft.issues.extend(
                     issue.message for issue in blocking
                     if issue.code not in {"empty_slot", "kcal_out_of_range"}
@@ -567,11 +683,20 @@ class PlannerService:
                 draft.issues = list(dict.fromkeys(draft.issues))
             else:
                 draft.issues = [issue.message for issue in blocking]
+            status = "timed_out" if (
+                any(issue.code == "empty_slot" for issue in blocking)
+                and draft.provenance is not None
+                and draft.provenance.budget_search_outcome == "timed_out"
+            ) else "no_solution_found"
             return PlanResult(
-                status="no_solution_found", draft=draft, reasons=draft.issues,
-                diagnostics=capacity_diagnostics if any(
-                    issue.code == "empty_slot" for issue in blocking
-                ) else {},
+                status=status, draft=draft, reasons=draft.issues,
+                diagnostics={
+                    **(capacity_diagnostics if any(
+                        issue.code == "empty_slot" for issue in blocking
+                    ) else {}),
+                    "slot_count": str(request.slot_count),
+                    "stop_reason": "timed_out" if status == "timed_out" else "no_solution",
+                },
             )
         if draft.shopping_list.unresolved:
             return PlanResult(

@@ -27,6 +27,7 @@
 <label>Дата начала <input type="date" name="start_date" value="{{ req.start_date.isoformat() }}" required></label>
 <label>Продолжительность <select name="duration_days">{% for duration, label in [(7, 'Неделя — 7 дней'), (31, 'Месяц — ровно 31 день')] %}<option value="{{ duration }}"{% if req.duration_days == duration %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
 <p class="small">7 или ровно 31 последовательный календарный день с выбранной даты, по три приёма пищи в день. Месяц не обрезается по границам календарного месяца.</p>
+<p class="small">Расчёт недели обычно занимает до 30 секунд, месяца (31 день) — до 1–2 минут. Дождитесь результата, не закрывая страницу.</p>
 </fieldset>
 <section class="card"><h2>Ваш выбор</h2>
 <p>Исключения этого меню: {% for id in req.menu_excluded_ingredient_ids %}{{ ingredient_names.get(id, 'Продукт #' ~ id) }}{{ ', ' if not loop.last }}{% else %}нет дополнительных{% endfor %}.</p>

@@ -229,3 +229,23 @@ def test_legacy_accepted_snapshot_can_create_version_three_revision(session: Ses
     assert new.schema_version == 3 and new.request_snapshot.schema_version == 3
     assert new.request_snapshot.start_date == old.request_snapshot.start_date
     assert session.get(PlanRow, accepted_id).snapshot_json == original_json
+
+
+@pytest.mark.parametrize("key", [
+    "2026-49", "2026-W99", "29-W49", "2026-W49-", "2026-13-05-P7", "2026-01-05-P8",
+])
+def test_period_key_rejects_bad_format_with_russian_text(key: str):
+    """E2E-05: кривой ключ — доменная ошибка с понятным текстом, не разбор кода."""
+    with pytest.raises(ValueError, match=r"Ключ периода должен быть вида 2026-W49"):
+        MenuPeriod.from_key(key)
+
+
+@pytest.mark.parametrize(("key", "start", "duration"), [
+    ("2026-W49", "2026-11-30", 7),
+    ("2020-W01", "2019-12-30", 7),
+    ("2026-01-05-P7", "2026-01-05", 7),
+    ("2026-01-05-P31", "2026-01-05", 31),
+])
+def test_period_key_accepts_both_formats(key: str, start: str, duration: int):
+    period = MenuPeriod.from_key(key)
+    assert (period.start_date.isoformat(), period.duration_days) == (start, duration)

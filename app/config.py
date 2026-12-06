@@ -35,7 +35,16 @@ DEFAULTS: dict[str, Any] = {
     "fetch_pause_s": 2.0,
     "price_max_age_days": 7,
     "automatic_price_refresh": False,
+    # Бюджет времени подбора меню (E2E-02). Один источник истины —
+    # planner_deadline_s: базовый минимум. Итоговый бюджет масштабируется
+    # по числу слотов (7 дней = 21 слот, 31 день = 93 слота) и ограничен
+    # planner_deadline_max_s. Жёсткого потолка 30 с больше нет.
     "planner_deadline_s": 30.0,
+    "planner_deadline_per_slot_s": 1.5,
+    "planner_deadline_max_s": 300.0,
+    # Действует ТОЛЬКО в ценовом сценарии (явный CostService, prices is not None):
+    # сколько из общего бюджета отвести на поиск в исходном бюджете B до
+    # перехода к разрешённому резерву. В штатном пути без цен ключ не читается.
     "planner_budget_phase_s": 20.0,
     "beam_width": 40,
     "max_candidates_per_meal": 20,
@@ -67,8 +76,14 @@ def load_settings(config_path: Path | None = None) -> Settings:
     values = dict(DEFAULTS)
     path = config_path or Path(os.environ.get("MP_CONFIG", ROOT / "config.toml"))
     if path.exists():
-        with path.open("rb") as f:
-            user_cfg = tomllib.load(f)
+        # utf-8-sig: «Блокнот» дописывает BOM, и tomllib падает на нём (E2E-08).
+        try:
+            user_cfg = tomllib.loads(path.read_text(encoding="utf-8-sig"))
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+            raise ValueError(
+                f"config.toml: {path}: некорректный TOML или BOM — "
+                "сохраните файл в UTF-8 без BOM"
+            ) from exc
         for key, val in user_cfg.items():
             if key not in DEFAULTS:
                 raise ValueError(f"Неизвестный ключ config.toml: {key}")

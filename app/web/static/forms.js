@@ -116,6 +116,7 @@ document.addEventListener("change", (event) => {
   const input = event.target;
   const form = input.form;
   if (!form) return;
+  if (input.matches("[data-meal-select]")) applyMealFilter(form);
   if (["excluded_ingredient_ids", "dislikes"].includes(input.name)) {
     markRestrictions(form);
     updateGroups(form);
@@ -136,6 +137,25 @@ document.addEventListener("submit", (event) => {
   event.target.querySelectorAll(".member-row").forEach(assignMemberId);
 });
 
+function applyMealFilter(form) {
+  const mealSelect = form.querySelector("[data-meal-select]");
+  const recipeSelect = form.querySelector("[data-recipe-select]");
+  if (!mealSelect || !recipeSelect) return;
+  const meal = mealSelect.value;
+  let firstEnabled = null;
+  Array.from(recipeSelect.options).forEach((option) => {
+    const meals = (option.dataset.meals || "").split(",").map((value) => value.trim());
+    const allowed = meals.length === 0 || meals.includes(meal);
+    option.disabled = !allowed;
+    option.hidden = !allowed;
+    if (allowed && !firstEnabled) firstEnabled = option;
+  });
+  const selected = recipeSelect.selectedOptions[0];
+  if (selected && selected.disabled && firstEnabled) recipeSelect.value = firstEnabled.value;
+  const hint = form.querySelector("[data-meal-hint]");
+  if (hint) hint.hidden = Boolean(firstEnabled);
+}
+
 document.addEventListener("invalid", (event) => {
   const input = event.target;
   let details = input.closest("details");
@@ -150,6 +170,7 @@ document.addEventListener("invalid", (event) => {
 
 window.addEventListener("pageshow", () => {
   document.querySelectorAll("form").forEach(updateGroups);
+  document.querySelectorAll("[data-replace-form]").forEach(applyMealFilter);
 });
 document.querySelectorAll("nav a").forEach((link) => {
   if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");

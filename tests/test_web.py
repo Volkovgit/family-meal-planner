@@ -231,7 +231,7 @@ def test_first_setup_explicit_answers_and_optimistic_profile(client: TestClient)
         assert profile.restrictions_answered and profile.tools_answered
 
 
-def test_menu_product_steps_keep_exclusions_and_skip_desired(client: TestClient) -> None:
+def test_menu_product_steps_keep_exclusions_and_skip_keeps_desired(client: TestClient) -> None:
     week, ingredient_id = seed_synthetic(client)
     with session_scope(factory(client)) as session:
         catalog = CatalogService(session)
@@ -254,6 +254,10 @@ def test_menu_product_steps_keep_exclusions_and_skip_desired(client: TestClient)
     assert data["desired_ingredient_ids"] == str(ingredient_id)
     data["action"] = "skip"
     assert post(client, f"/survey/{week}", data).headers["location"].endswith("&step=3")
+    # E2E-10: «Пропустить» не стирает ранее сохранённый выбор желательных продуктов.
+    with session_scope(factory(client)) as session:
+        skipped, _ = ProfileService(session).get_week_request(week)
+        assert skipped.desired_ingredient_ids == [ingredient_id]
     reader = FormReader(f"/survey/{week}")
     reader.feed(client.get(f"/survey?week={week}").text)
     assert reader.groups[("menu_excluded_ingredient_ids", "fish")]["aria-pressed"] == "true"
@@ -264,7 +268,7 @@ def test_menu_product_steps_keep_exclusions_and_skip_desired(client: TestClient)
     with session_scope(factory(client)) as session:
         document = PlannerService(session).get_document(draft_id)
         assert document.request_snapshot.menu_excluded_ingredient_ids == fish
-        assert document.request_snapshot.desired_ingredient_ids == []
+        assert document.request_snapshot.desired_ingredient_ids == [ingredient_id]
         assert set(document.excluded_ingredients) == set(fish)
         assert document.request_snapshot.budget_kopecks is None
         assert document.price_snapshot is None and document.quote is None
@@ -1568,3 +1572,136 @@ def test_archived_quote_without_snapshot_renders_without_store_line(
     with session_scope(factory(client)) as session:
         assert session.get(PlanRow, plan_id).snapshot_json == legacy_json
         assert session.get(PlanRow, plan_id).snapshot_json != original_json
+
+
+@pytest.mark.parametrize("bad_week", ["2026-W99", "2026-49", "abc", "2026-01-05-P8"])
+def test_bad_week_on_home_shows_current_period_with_notice(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, bad_week: str,
+) -> None:
+    """E2E-05: кривой `?week=` не даёт 400 — подставляем текущий период и плашку."""
+    seed_synthetic(client)
+    current = "2026-W50"
+    monkeypatch.setattr(pages, "_week", lambda: current)
+    response = client.get(f"/?week={bad_week}")
+    assert response.status_code == 200
+    assert "Такого периода нет, показан текущий период" in response.text
+    assert 'name="week_key" value="2026-W50"' in response.text
+    # Валидный ключ плашку не показывает.
+    ok = client.get("/?week=2026-W49")
+    assert ok.status_code == 200
+    assert "Такого периода нет, показан текущий период" not in ok.text
+
+
+@pytest.mark.parametrize("bad_week", ["2026-W99", "2026-49", "abc", "2026-01-05-P8"])
+def test_bad_week_navigation_redirects_home_instead_of_error_page(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, bad_week: str,
+) -> None:
+    """E2E-05: `/plan?week=<плохой>` и соседние страницы уводят на главную."""
+    seed_synthetic(client)
+    monkeypatch.setattr(pages, "_week", lambda: "2026-W50")
+    for page in ("survey", "candidates", "plan", "shopping"):
+        response = client.get(f"/{page}?week={bad_week}", follow_redirects=False)
+        assert response.status_code == 303, page
+        location = response.headers["location"]
+        assert location.startswith("/?week=") and "period_unknown=1" in location, (page, location)
+        followed = client.get(location)
+        assert followed.status_code == 200
+        assert "Такого периода нет, показан текущий период" in followed.text
+
+
+def test_survey_marks_current_step_with_accent_marker(client: TestClient) -> None:
+    """E2E-21: активный шаг анкеты помечен aria-current и получает акцентный стиль."""
+    week, _ = seed_synthetic(client)
+    for step in (1, 2, 3):
+        response = client.get(f"/survey?week={week}&step={step}")
+        assert response.status_code == 200
+        body = response.text
+        assert f'<li aria-current="step">{step}.' in body
+        assert body.count('aria-current="step"') == 1
+    css = client.get(pages.templates.env.globals["asset_url"]("styles.css")).text
+    # Правило для активного шага реально доставляется браузеру вместе со стилями.
+    assert '.step-list li[aria-current="step"]' in css
+    assert "font-weight: 700" in css.split('.step-list li[aria-current="step"]')[1].split('}')[0]
+    assert "var(--accent)" in css.split('.step-list li[aria-current="step"]')[1].split('}')[0]
+
+
+def test_main_navigation_has_no_saved_weeks_duplicate(client: TestClient) -> None:
+    """E2E-22: «Меню» и «Покупки» не ведут в один и тот же якорь, «Анкета» доступна всегда."""
+    week, _ = seed_synthetic(client)
+    home = client.get("/?week=" + week)
+    assert home.status_code == 200
+    nav = home.text.split('aria-label="Основная навигация"', 1)[1].split("</nav>", 1)[0]
+    # Пункты «Меню» и «Покупки» больше не делят якорь /#saved-weeks.
+    assert nav.count('href="/#saved-weeks"') == 0
+    # Нет принятого меню — «Покупки» прямо говорят «сначала составьте меню», а не ведут в тот же якорь.
+    assert "Покупки: сначала составьте меню" in nav
+    # «Анкета» доступна всегда и ведёт на шаг 1 выбранного периода.
+    assert f'href="/survey?week={week}"' in nav
+    # Есть анкета периода — «Меню» ведёт на план этого периода.
+    assert f'href="/plan?week={week}"' in nav
+    # Якорь нового расчёта остаётся только у страницы ошибки.
+    error = client.get("/unknown-route", follow_redirects=False)
+    assert error.status_code == 404
+    assert 'href="/#new-calculation"' in error.text
+
+
+def test_main_navigation_without_week_falls_back_to_home(client: TestClient) -> None:
+    """E2E-22: без недели «Анкета» ведёт на выбор периода, «Меню» — на главную без якоря."""
+    seed_synthetic(client)
+    response = client.get("/setup")
+    assert response.status_code == 200
+    nav = response.text.split('aria-label="Основная навигация"', 1)[1].split("</nav>", 1)[0]
+    assert 'href="/">📝 Анкета' in nav
+    assert 'href="/">🍽️ Меню' in nav
+    assert 'href="/#saved-weeks"' not in nav
+
+
+def test_admin_nav_links_price_tools_only_in_admin_mode(client: TestClient) -> None:
+    """E2E-17: «Магазины» и «Цены» есть в навигации только админ-режима."""
+    seed_synthetic(client)
+    user_page = client.get("/")
+    assert user_page.status_code == 200
+    assert 'href="/stores"' not in user_page.text and 'href="/prices"' not in user_page.text
+    assert 'html lang="ru" data-mode="user"' in user_page.text
+    client.cookies.set("mp_mode", "admin")
+    try:
+        admin_page = client.get("/")
+    finally:
+        client.cookies.delete("mp_mode")
+    assert admin_page.status_code == 200
+    assert 'html lang="ru" data-mode="admin"' in admin_page.text
+    admin_nav = admin_page.text.split('aria-label="Администрирование"', 1)[1].split("</nav>", 1)[0]
+    assert 'href="/stores"' in admin_nav and 'href="/prices"' in admin_nav
+    # Текст раздела магазинов больше не обещает выбор магазина в настройках семьи.
+    stores = client.get("/stores")
+    assert stores.status_code == 200
+    assert "Магазины и цены настраиваются здесь" in stores.text
+    assert "Выбрать уже сохранённый магазин можно в настройках семьи" not in stores.text
+
+
+def test_candidates_failure_screen_offers_survey_and_setup_instead_of_retry(
+    client: TestClient,
+) -> None:
+    """E2E-16: экран «Кандидаты» после неудачи не зацикливает повторную генерацию."""
+    week, _ = seed_synthetic(client)
+    # Убираем технику: ни один рецепт не подойдёт, причина — tool_missing.
+    with session_scope(factory(client)) as session:
+        service = ProfileService(session)
+        profile = service.get_profile()
+        assert profile is not None
+        service.save_profile(profile.model_copy(update={"available_tool_ids": []}))
+    response = client.get(f"/candidates?week={week}")
+    assert response.status_code == 200
+    body = response.text
+    # Заголовок отражает причину, а не «Анкета сохранена».
+    assert "Почему не удалось собрать меню" in body
+    assert "Анкета сохранена" not in body
+    # Повторная генерация не предлагается — вместо неё шаги исправления.
+    assert 'action="/generate"' not in body
+    assert 'href="/survey?week=' + week + '&amp;step=1"' in body
+    assert 'href="/setup#kitchen-tools"' in body
+    # Коды причин заменены русскими подписями.
+    assert "Нет нужной техники или посуды" in body
+    for code in ("not_approved", "meal_mismatch", "composition_unknown", "tool_missing"):
+        assert f">{code}<" not in body
+    assert "Нет нужной техники или посуды" in body or "Рецепт не одобрен для меню" in body

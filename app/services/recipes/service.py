@@ -16,6 +16,7 @@ from app.services.contracts import (
     Recipe,
     Tool,
 )
+from app.services.recipes.tool_kinds import tool_kind
 
 log = get_logger(__name__)
 
@@ -69,13 +70,19 @@ class CatalogService:
     def add_tool(self, tool: Tool) -> Tool:
         if self._s.get(ToolRow, tool.id) is not None:
             raise ValueError(f"tool id={tool.id!r} уже существует")
+        # Классификация оборудования/инвентаря — единый источник (E2E-01):
+        # даже инструмент из пакета получает `usage` по `tool_kinds`.
+        tool = tool.model_copy(update={"usage": tool_kind(tool.id)})
         self._s.add(ToolRow(id=tool.id, name=tool.name, document_json=tool.model_dump_json()))
         log.info("tool added id=%s", tool.id)
         return tool
 
     def list_tools(self) -> list[Tool]:
         rows = self._s.scalars(select(ToolRow).order_by(ToolRow.id)).all()
-        return [Tool.model_validate_json(r.document_json) for r in rows]
+        tools = [Tool.model_validate_json(r.document_json) for r in rows]
+        # Справочник всегда подчиняется классификации `tool_kinds` (E2E-01):
+        # кнопка «залить справочник» обновляет и старые документы в памяти.
+        return [tool.model_copy(update={"usage": tool_kind(tool.id)}) for tool in tools]
 
     # ------------------------------------------------------------ recipes
 

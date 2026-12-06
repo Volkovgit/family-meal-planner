@@ -1,17 +1,46 @@
 {% extends "base.html" %}
 {% from "recipe_content.html" import recipe_content %}
 {% block content %}
+{% set reason_labels = {
+  'not_approved': 'Рецепт не одобрен для меню',
+  'meal_mismatch': 'Не подходит по приёму пищи',
+  'composition_unknown': 'Состав ингредиентов не подтверждён',
+  'tool_missing': 'Нет нужной техники или посуды',
+  'demo_recipe': 'Демонстрационный рецепт',
+  'allergen': 'В составе есть аллерген',
+  'excluded_ingredient': 'В составе есть исключённый продукт',
+  'diet': 'Не подходит под диету',
+  'incomplete': 'В рецепте не хватает данных',
+} %}
+{% set counts = namespace(total=0, empty=0) %}
+{% for meal in req.meals %}{% set n = (cs.by_meal.get(meal, []) | length) %}{% set counts.total = counts.total + n %}{% if n == 0 %}{% set counts.empty = counts.empty + 1 %}{% endif %}{% endfor %}
+{# Меню не собрать, если анкета неполная или для какого-то приёма пищи нет ни одного кандидата. #}
+{% set failed = (problems | length > 0) or counts.total == 0 or counts.empty > 0 %}
 <p class="eyebrow">Расчёт меню</p>
-<h1>Анкета сохранена</h1>
-<p class="lead user-only">Следующий шаг — подобрать завтраки, обеды и ужины на {{ req.duration_days }} дней. Нажмите «Составить меню».</p>
+<h1>{% if failed %}Почему не удалось собрать меню{% else %}Кандидаты для меню{% endif %}</h1>
+{% if failed %}
+<p class="lead user-only">Это не тупик: подходящих рецептов не хватило. Уточните ограничения в анкете или добавьте технику и продукты, затем вернитесь к расчёту.</p>
+{% else %}
+<p class="lead user-only">Кандидаты подобраны для {{ req.duration_days }} дней. Их можно проверить перед составлением меню.</p>
+{% endif %}
 <h2 class="admin-only">Кандидаты периода {{ req.start_date }} — {{ req.end_date }}</h2>
 {% if problems %}
 <div class="card warn">
-  <p>Анкета неполная:</p>
+  <p>Анкета неполная, поэтому расчёт невозможен:</p>
   <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
-  <a class="btn secondary" href="/survey?week={{ week }}">Вернуться к анкете</a>
 </div>
 {% else %}
+{% if failed %}
+<section class="card warn" id="exclusion-reasons">
+<h2>Почему рецепты не подошли</h2>
+{% if reasons %}
+<ul>{% for code, n in reasons.items() %}<li>{{ reason_labels.get(code, code) }} — {{ n }}</li>{% endfor %}</ul>
+{% else %}
+<p>В каталоге нет рецептов, подходящих под выбранные приёмы пищи и ограничения.</p>
+{% endif %}
+<p class="small">Коды причин — внутренние; здесь они переведены в понятные подписи.</p>
+</section>
+{% endif %}
 <section class="card" id="recipe-exclusions">
 {% if composition_blockers %}
 <h2>Не подтверждён состав ингредиентов</h2>
@@ -32,7 +61,7 @@
      обед {{ cs.by_meal.get('obed', []) | length }},
      ужин {{ cs.by_meal.get('uzhin', []) | length }}.</p>
   {% if reasons %}
-    <p class="small">Другие причины исключения: {% for code, n in reasons.items() if code != 'composition_unknown' %}{{ code }} — {{ n }}{{ ", " if not loop.last }}{% else %}нет{% endfor %}</p>
+    <p class="small">Другие причины исключения: {% for code, n in reasons.items() if code != 'composition_unknown' %}{{ reason_labels.get(code, code) }} — {{ n }}{{ ", " if not loop.last }}{% else %}нет{% endfor %}</p>
   {% endif %}
 </div>
 
@@ -54,12 +83,22 @@
 {% endfor %}
 </section>
 
+{# E2E-16: после неудачи не отправляем обратно в тот же расчёт,
+   а предлагаем изменить анкету или технику/продукты. #}
+{% if failed %}
+<div class="actions" id="next-steps">
+  <a class="btn" href="/survey?week={{ week }}&amp;step=1">✏️ Изменить анкету</a>
+  <a class="btn secondary" href="/setup#kitchen-tools">🍳 Настроить технику/продукты</a>
+  <a class="btn secondary" href="/setup#repeat-preferences">Повторы блюд</a>
+</div>
+{% else %}
 <form method="post" action="/generate">
   <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
   <input type="hidden" name="version" value="{{ version }}">
   <input type="hidden" name="week" value="{{ week }}">
   <button type="submit">🍽️ Составить меню на {{ req.duration_days }} дней</button>
 </form>
+{% endif %}
 <form class="admin-only" method="post" action="/draft/new">
   <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
   <input type="hidden" name="version" value="{{ version }}">

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from app.services.contracts import CandidateSet, ExclusionReason, Ingredient, Meal, MenuRequest, Recipe
+from app.services.recipes.tool_kinds import EQUIPMENT, INVENTORY_TOOL_IDS, tool_kind
 
 
 def filter_recipes(
@@ -10,10 +11,12 @@ def filter_recipes(
     """Чистый фильтр каталога по параметрам MenuRequest (04 §5).
 
     В CandidateSet попадают только approved; причины исключения — с кодами.
+    Базовый инвентарь (нож, доска, мерная посуда и т.п.) доступен всегда и
+    не требует выбора в анкете (E2E-01).
     """
     result = CandidateSet()
     requested_meals = set(request.meals)
-    available_tools = set(request.available_tool_ids)
+    available_tools = set(request.available_tool_ids) | INVENTORY_TOOL_IDS
     excluded_ids = set(request.excluded_ingredient_ids) | set(request.menu_excluded_ingredient_ids)
     allergens = set(request.allergen_exclusions)
 
@@ -68,7 +71,10 @@ def _exclusion_reason(
         return f"excluded_ingredient:{min(hit_ids)}"
     if diet is not None and diet not in recipe.metadata.diet_tags:
         return f"diet:{diet}"
-    missing = [t for t in recipe.tool_ids or [] if t not in available_tools]
+    missing = [
+        t for t in recipe.tool_ids or []
+        if t not in available_tools and tool_kind(t) == EQUIPMENT
+    ]
     if missing:
         return f"tool_missing:{missing[0]}"
     if recipe.approval_issues():

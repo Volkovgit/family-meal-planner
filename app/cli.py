@@ -38,7 +38,12 @@ _register_commands()
 
 
 def _bootstrap() -> None:
-    settings = load_settings()
+    try:
+        settings = load_settings()
+    except ValueError as exc:
+        # Кривой config.toml (BOM, синтаксис, неизвестный ключ) — без трейсбека (E2E-08).
+        typer.echo(f"Ошибка конфигурации: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
     ensure_dirs(settings)
     setup_native_libs(settings)
     setup_logging(settings)
@@ -81,7 +86,7 @@ def doctor() -> None:
     except Exception as exc:
         problems.append(f"WeasyPrint не загружается: {exc}")
 
-    from sqlalchemy import text
+    from sqlalchemy import select, text
 
     from app.commands.common import database_factory
 
@@ -90,6 +95,17 @@ def doctor() -> None:
         version = session.execute(text("SELECT sqlite_version()")).fetchone()
         typer.echo(f"SQLite: {version[0] if version else '?'}")
     typer.echo("Миграции: применены")
+
+    from app.db.models import ToolRow
+    from app.services.recipes.tool_kinds import unclassified_tool_ids
+
+    with factory() as session:
+        stored_ids = list(session.scalars(select(ToolRow.id)))
+    unknown = unclassified_tool_ids(stored_ids)
+    if unknown:
+        message = "инструменты без классификации: " + ", ".join(unknown)
+        typer.secho(message, fg=typer.colors.YELLOW)
+        log.warning(message)
 
     if problems:
         for p in problems:

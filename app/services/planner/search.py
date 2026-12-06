@@ -44,10 +44,15 @@ from app.services.contracts import (
 from app.services.planner.filtering import filter_recipes
 from app.services.planner.portions import build_entry, portion_grid, scale_allowed
 from app.services.planner.validate import validate_menu
+from app.services.recipes.tool_kinds import INVENTORY_TOOL_IDS
 from app.services.shopping.quote import quote
 from app.services.shopping.requirements import build_shopping_list, ingredient_needs
 
 log = get_logger(__name__)
+
+# Точная формулировка причины таймаута: по ней оркестратор (_evaluate)
+# отличает прерванный по времени расчёт от честного «решения нет» (E2E-02).
+TIMEOUT_REASON = "Время поиска истекло. Повторите расчёт; ограничения остаются без изменений."
 
 _ZERO = Decimal(0)
 # ширина сетки порций на приём: целевое ±(5 + 40/3)%, точную проверку
@@ -285,6 +290,21 @@ def _recipe_snapshots(
     return snaps
 
 
+def _meal_exclusion_counts(
+    candidates: CandidateSet, recipes: list[Recipe], meal: Meal,
+) -> Counter[str]:
+    """Причины исключения только по рецептам, подходящим для этого приёма (E2E-01).
+
+    Иначе в сообщении «нет рецептов на завтрак» число относилось ко всему
+    каталогу, а не к завтраку.
+    """
+    by_id = {recipe.id: recipe for recipe in recipes}
+    return Counter(
+        item.reason.split(":")[0] for item in candidates.excluded
+        if item.recipe_id in by_id and meal in by_id[item.recipe_id].meals
+    )
+
+
 def _missing_tools_reason(
     candidates: CandidateSet, recipes: list[Recipe], request: MenuRequest, tools: dict[str, Tool],
 ) -> str | None:
@@ -293,7 +313,7 @@ def _missing_tools_reason(
     }
     if not excluded:
         return None
-    available = set(request.available_tool_ids)
+    available = set(request.available_tool_ids) | INVENTORY_TOOL_IDS
     missing = Counter(
         tool_id for recipe in recipes if recipe.id in excluded
         for tool_id in recipe.tool_ids or [] if tool_id not in available
@@ -396,22 +416,63 @@ def _week_capacity(
     return reasons, diagnostics
 
 
+def effective_deadline_s(slot_count: int) -> float:
+    """Итоговый бюджет времени подбора по числу слотов (07 §3, E2E-02).
+
+    Один источник истины — `planner_deadline_s` (базовый минимум). Бюджет
+    растёт линейно с числом слотов (`planner_deadline_per_slot_s`) и сверху
+    ограничен `planner_deadline_max_s`. Жёсткого потолка 30 с нет:
+    21 слот → 31,5 с, 93 слота → 139,5 с (при дефолтах).
+    """
+    base = float(DEFAULTS["planner_deadline_s"])
+    per_slot = float(DEFAULTS["planner_deadline_per_slot_s"])
+    limit = float(DEFAULTS["planner_deadline_max_s"])
+    return min(max(base, per_slot * max(0, slot_count)), limit)
+
+
+def _record_budget(
+    diagnostics: dict[str, str], *, deadline_s: float, elapsed_s: float,
+    slot_count: int, stop_reason: str,
+) -> None:
+    """Зафиксировать бюджет и фактическое время расчёта (E2E-02).
+
+    Попадает в `PlanResult.diagnostics`, а не в контракт `Provenance`:
+    словарь расширяемый и не меняет снапшоты/схему. `stop_reason`:
+    completed | timed_out | exhausted | infeasible.
+    """
+    diagnostics["deadline_s"] = f"{deadline_s:.3f}"
+    diagnostics["elapsed_s"] = f"{elapsed_s:.3f}"
+    diagnostics["slot_count"] = str(slot_count)
+    diagnostics["stop_reason"] = stop_reason
+
+
 def generate(
     request: MenuRequest,
     recipes: list[Recipe],
     ingredients: dict[int, Ingredient],
     prices: PriceSnapshot | None = None,
     history_recipe_ids: dict[int, list[str]] | None = None,
-    deadline_s: float = 30.0,
-    budget_phase_s: float = 20.0,
+    deadline_s: float | None = None,
+    budget_phase_s: float | None = None,
     beam_width: int = 40,
     max_candidates_per_meal: int = 20,
     tools: dict[str, Tool] | None = None,
 ) -> PlanResult:
     """Подбор 21/93 приёмов с порциями и проверками. Детерминирован при
-    фиксированных входах и seed; deadline ограничивает общее время."""
+    фиксированных входах и seed; deadline ограничивает общее время.
+
+    `deadline_s=None` — бюджет по числу слотов из конфига
+    (`effective_deadline_s`). Явный `deadline_s ≤ 0` значит «бюджет уже
+    исчерпан» и даёт немедленный `timed_out`.
+    """
     start = time.monotonic()
-    deadline = start + min(30.0, max(0.0, deadline_s))
+    if deadline_s is None:
+        deadline_s = effective_deadline_s(request.slot_count)
+    # Отрицательный/нулевой бюджет — это «время уже вышло», а не повод
+    # молча дать полный дефолт: тогда таймаут превращается в скрытый retry.
+    deadline = start + max(0.0, deadline_s)
+    if budget_phase_s is None:
+        budget_phase_s = float(DEFAULTS["planner_budget_phase_s"])
     tools = tools or {}
     history = history_recipe_ids or {}
 
@@ -446,7 +507,7 @@ def generate(
                 f"Нет подходящих рецептов на {_MEAL_LABELS[meal]}; причины исключения: "
                 + (", ".join(
                     f"{_EXCLUSION_LABELS.get(key, 'другие ограничения')} — {count}"
-                    for key, count in sorted(exclusion_counts.items())
+                    for key, count in sorted(_meal_exclusion_counts(candidates, recipes, meal).items())
                 ) or "нет")
             ]
             return PlanResult(status="no_solution_found", reasons=reasons, diagnostics=diagnostics)
@@ -471,6 +532,7 @@ def generate(
         draft = _partial_draft(
             _State(), request, prices, {recipe.id: recipe for recipe in recipes},
             ingredients, tools, start, diagnostics, history,
+            stop_reason="infeasible", deadline_s=deadline_s,
         )
         draft.issues = capacity_reasons
         return PlanResult(
@@ -839,7 +901,7 @@ def generate(
 
     budget = request.budget_kopecks if prices is not None else None
     allowance_limit = budget * (100 + request.budget_overrun_pct) // 100 if budget is not None else None
-    budget_deadline = min(start + budget_phase_s, deadline) if prices is not None else deadline
+    budget_deadline = min(start + max(0.0, budget_phase_s), deadline) if prices is not None else deadline
 
     solution, best_state, timed_out = search(budget, budget_deadline)
     budget_outcome: BudgetSearchOutcome = "not_attempted"
@@ -875,18 +937,23 @@ def generate(
 
     if solution is None:
         draft = _partial_draft(best_state, request, prices, recipes_by_id, ingredients, tools,
-                               start, diagnostics, history)
-        reasons = [
-            f"Меню не составлено: заполнено {len(draft.entries)} из {request.slot_count} приёма. "
-            f"Это черновик, не готовое меню на {request.duration_days} дней.",
-        ]
+                               start, diagnostics, history,
+                               stop_reason="timed_out" if timed_out else "exhausted",
+                               deadline_s=deadline_s)
         if timed_out:
-            reasons.append("Время поиска истекло. Повторите расчёт; ограничения остаются без изменений.")
+            reasons = [
+                f"Расчёт прерван по времени: собрано {len(draft.entries)} из "
+                f"{request.slot_count} приёмов. Это черновик, не готовое меню "
+                f"на {request.duration_days} дней.",
+                TIMEOUT_REASON,
+            ]
         else:
-            reasons.append(
+            reasons = [
+                f"Меню не составлено: заполнено {len(draft.entries)} из {request.slot_count} приёма. "
+                f"Это черновик, не готовое меню на {request.duration_days} дней.",
                 "Ограниченный поиск не нашёл полного меню. "
-                "Это не доказывает, что подходящего меню не существует."
-            )
+                "Это не доказывает, что подходящего меню не существует.",
+            ]
         if "stalled_day" in diagnostics:
             reasons.append(
                 f"Не удалось продолжить подбор: день {diagnostics['stalled_day']}, "
@@ -912,6 +979,11 @@ def generate(
                 "Проверьте доступные рецепты и параметры расчёта, затем повторите расчёт. "
                 "Аллергии и пищевые ограничения автоматически не снимаются."
             )
+        if timed_out:
+            reasons.append(
+                f"Бюджет времени {deadline_s:.1f} с, затрачено {time.monotonic() - start:.1f} с; "
+                "предел времени достигнут."
+            )
         draft.issues = reasons
         return PlanResult(
             status="timed_out" if timed_out else "no_solution_found",
@@ -933,6 +1005,10 @@ def generate(
         duration_ms=duration_ms,
         mode="search", budget_search_attempted=prices is not None,
         budget_search_outcome=budget_outcome, reserve_reason=reserve_reason,
+    )
+    _record_budget(
+        diagnostics, deadline_s=deadline_s, elapsed_s=duration_ms / 1000,
+        slot_count=request.slot_count, stop_reason="completed",
     )
 
     if solution.shopping_list.unresolved or (
@@ -1021,12 +1097,21 @@ def _partial_draft(
     start: float,
     diagnostics: dict[str, str],
     history: dict[int, list[str]],
+    *,
+    stop_reason: str = "exhausted",
+    deadline_s: float | None = None,
 ) -> MenuDraft:
     entries = list(state.entries)
     partial_quote = (
         quote(ingredient_needs(entries), prices, _policy(request), ingredients)
         if entries and prices is not None else None
     )
+    budget_outcome = cast(
+        BudgetSearchOutcome, diagnostics.get("budget_search_outcome", "not_attempted"),
+    )
+    if stop_reason == "timed_out":
+        budget_outcome = "timed_out"
+    duration_ms = int((time.monotonic() - start) * 1000)
     draft = MenuDraft(
         request_snapshot=request,
         entries=entries,
@@ -1040,14 +1125,18 @@ def _partial_draft(
             algorithm_version=str(DEFAULTS["algorithm_version"]),
             seed=request.seed,
             input_hash=_input_hash(request, list(recipes_by_id.values()), prices, ingredients, tools, {}),
-            duration_ms=int((time.monotonic() - start) * 1000),
+            duration_ms=duration_ms,
             mode="search",
             budget_search_attempted=diagnostics.get("budget_search_attempted") == "true",
-            budget_search_outcome=cast(
-                BudgetSearchOutcome, diagnostics.get("budget_search_outcome", "not_attempted"),
-            ),
+            budget_search_outcome=budget_outcome,
             reserve_reason=diagnostics.get("reserve_reason"),
         ),
+    )
+    _record_budget(
+        diagnostics,
+        deadline_s=deadline_s if deadline_s is not None else effective_deadline_s(request.slot_count),
+        elapsed_s=duration_ms / 1000,
+        slot_count=request.slot_count, stop_reason=stop_reason,
     )
     draft.validation = validate_menu(draft, request, history)
     return draft

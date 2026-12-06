@@ -30,7 +30,11 @@ log = get_logger(__name__)
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-    settings = load_settings()
+    try:
+        settings = load_settings()
+    except ValueError as exc:
+        log.error("app: не удалось прочитать config.toml — %s", exc)
+        raise ValueError(f"Ошибка конфигурации: {exc}") from exc
     ensure_dirs(settings)
     setup_native_libs(settings)
     setup_logging(settings)

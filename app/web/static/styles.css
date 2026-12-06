@@ -22,6 +22,7 @@ h3 { font-size: 1.05rem; }
 nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 nav a { padding: 9px 16px; border-radius: 12px; text-decoration: none; font-weight: 600; }
 nav a:hover, nav a[aria-current="page"] { background: var(--cream); }
+nav a.is-empty { color: var(--muted); font-weight: 500; }
 .admin-nav { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 .skip-link { position: absolute; top: -80px; left: 16px; padding: 10px 20px; background: var(--surface); z-index: 20; }
 .skip-link:focus { top: 8px; }
@@ -94,6 +95,7 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 .history-list { list-style: none; padding: 0; }
 .history-list li { padding: 12px 0; border-bottom: 1px solid var(--border); }
 .step-list { display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; padding: 0; color: var(--muted); font-size: .9rem; }
+.step-list li[aria-current="step"] { color: var(--accent); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 @media (max-width: 900px) { .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { body > header, main, body > footer { padding: 16px; } .header-top { align-items: flex-start; flex-direction: column; gap: 14px; } nav { gap: 3px; } nav a { padding: 9px 10px; font-size: .9rem; } .card, fieldset { padding: 18px; } .hero { padding: 24px; } .week-grid { grid-template-columns: minmax(0, 1fr); } .member-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } .member-row button { grid-column: 1 / -1; justify-self: start; margin-bottom: 0; min-height: 36px; } .shopping-item { grid-template-columns: auto minmax(0, 1fr); gap: 12px; } .shopping-price { grid-column: 2; } .actions > .btn, .actions > button { flex: 1 1 auto; } }
 @media print { header, footer, button, .admin-only, .actions { display: none !important; } body { background: white; } main { width: 100%; padding: 0; } .day-card, .shopping-item { break-inside: avoid; box-shadow: none; } }

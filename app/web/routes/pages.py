@@ -175,6 +175,29 @@ def _week() -> str:
     return f"{iso.year}-W{iso.week:02d}"
 
 
+def _period_or_current(week: str | None, unknown: bool = False) -> tuple[str, bool]:
+    """Проверить ключ периода до рендера (E2E-05).
+
+    Возвращает (ключ, подставили_ли_текущий). Кривой `?week=` не должен давать
+    400 или страницу ошибки: показываем текущий период и плашку.
+    """
+    if week:
+        try:
+            return MenuPeriod.from_key(week).key, unknown
+        except ValueError:
+            log.info("web: неизвестный период %r, показан текущий", week)
+            return _week(), True
+    return _week(), unknown
+
+
+def _week_or_home(week: str | None) -> tuple[str, RedirectResponse | None]:
+    """Валидный ключ периода либо редирект на главную с текущим периодом (E2E-05)."""
+    key, fallback = _period_or_current(week)
+    if fallback:
+        return key, _redirect(f"/?{urlencode({'week': key, 'period_unknown': 1})}#new-calculation")
+    return key, None
+
+
 def _redirect(path: str) -> RedirectResponse:
     return RedirectResponse(path, status_code=303)
 
@@ -241,13 +264,14 @@ def _draft_version(service: PlannerService, plan_id: int, expected: int) -> None
 
 
 @router.get("/", response_class=HTMLResponse)
-def index(request: Request, week: str | None = None) -> HTMLResponse:
-    week = week or _week()
+def index(request: Request, week: str | None = None, period_unknown: bool = False) -> HTMLResponse:
+    week, period_fallback = _period_or_current(week, period_unknown)
     with session_scope(_factory(request)) as session:
         profile = ProfileService(session)
         period_start = func.json_extract(WeekRequestRow.document_json, "$.start_date")
         context = {
             "week": week, "profile": profile.get_profile(),
+            "period_fallback": period_fallback,
             "week_req": profile.get_week_request(week),
             "stats": CatalogService(session).stats(),
             "plan": PlannerService(session).get_active_plan(week),
@@ -303,6 +327,10 @@ def create_week(request: Request, form: Posted) -> RedirectResponse:
 def survey(request: Request, week: str | None = None, step: int = 1) -> Response:
     if step not in {1, 2, 3}:
         raise ValueError("Неизвестный шаг создания меню")
+    if week:
+        week, redirect = _week_or_home(week)
+        if redirect is not None:
+            return redirect
     with session_scope(_factory(request)) as session:
         service = ProfileService(session)
         found = service.get_week_request(week) if week else None
@@ -353,6 +381,10 @@ def save_survey(request: Request, week: str, form: Posted) -> Response:
 
 @router.get("/candidates", response_class=HTMLResponse)
 def candidates(request: Request, week: str | None = None) -> Response:
+    if week:
+        week, redirect = _week_or_home(week)
+        if redirect is not None:
+            return redirect
     with session_scope(_factory(request)) as session:
         service = ProfileService(session)
         found = service.get_week_request(week) if week else None
@@ -557,8 +589,11 @@ def _plan_page_context(
 
 @router.get("/plan", response_class=HTMLResponse)
 def plan_view(request: Request, week: str | None = None, id: int | None = None) -> Response:
+    week, redirect = _week_or_home(week)
+    if redirect is not None:
+        return redirect
     with session_scope(_factory(request)) as session:
-        context = _plan_page_context(session, week or _week(), id)
+        context = _plan_page_context(session, week, id)
         if isinstance(context, RedirectResponse):
             return context
         context["recipes"] = CatalogService(session).list_recipes(status="approved")
@@ -574,35 +609,54 @@ def replace(request: Request, form: Posted) -> RedirectResponse:
         document = service.get_document(plan_id)
         day = integer(form, "day")
         meal = text(form, "meal")
+        if meal not in MEALS:
+            raise BadInputError("Неизвестный приём пищи")
+        recipe_id = integer(form, "recipe_id")
         original = next(
             (entry for entry in document.entries if entry.day == day and entry.meal == meal), None,
         )
+        # Порции слота — только ориентир; правила нового блюда применяет сервис.
         original_servings = {
             portion.member_id: portion.servings for portion in (original.portions or [])
         } if original is not None else {}
-        servings = {}
+        servings: dict[str, Decimal] = {}
+        explicit: set[str] = set()
         for member in document.request_snapshot.members:
             value = text(form, f"servings_{member.id}")
             if value:
-                servings[member.id] = Decimal(value)
+                try:
+                    parsed = Decimal(value.replace(",", ".").strip())
+                except ArithmeticError as exc:
+                    raise BadInputError(
+                        f"Порция для {member.label} указана не числом; укажите число."
+                    ) from exc
+                if parsed <= 0:
+                    raise BadInputError(f"Порция для {member.label} должна быть больше нуля.")
+                servings[member.id] = parsed
+                explicit.add(member.id)
             elif member.id in original_servings:
                 servings[member.id] = original_servings[member.id]
             else:
-                raise ValueError(f"Укажите порцию для {member.label}: исходное блюдо ещё не заполнено")
-        if meal not in MEALS:
-            raise ValueError("Неизвестный приём пищи")
-        result = service.replace_entry(plan_id, day, meal,
-                                       integer(form, "recipe_id"), servings)
+                raise BadInputError(
+                    f"Укажите порцию для {member.label}: исходное блюдо ещё не заполнено."
+                )
+        result = service.replace_entry(
+            plan_id, day, meal, recipe_id, servings, frozenset(explicit),
+        )
         draft_id = _persist_result(service, result, integer(form, "version"))
         if draft_id is None:
-            raise ValueError("; ".join(result.reasons))
+            reason = "; ".join(result.reasons) or "Не удалось применить замену; выберите другое блюдо."
+            raise BadInputError(reason)
     return _redirect(f"/preview?id={draft_id}")
 
 
 @router.get("/shopping", response_class=HTMLResponse)
 def shopping(request: Request, week: str | None = None, id: int | None = None) -> Response:
+    week, redirect = _week_or_home(week)
+    if redirect is not None:
+        return redirect
     with session_scope(_factory(request)) as session:
-        context = _plan_page_context(session, week or _week(), id)
+        context = _plan_page_context(session, week, id)
         if isinstance(context, RedirectResponse):
             return context
     return templates.TemplateResponse(request, "shopping.html", context)
