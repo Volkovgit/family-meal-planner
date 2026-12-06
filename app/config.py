@@ -27,6 +27,7 @@ DEFAULTS: dict[str, Any] = {
     "imports_dir": "data/imports",
     "seed_dir": "data/seed",
     "source_checks_dir": "data/source-checks",
+    "vkusvill_dir": "data/vkusvill",
     "fonts_dir": "fonts",
     "gtk_bin_dir": "gtk/bin",
     "http_timeout_s": 15.0,

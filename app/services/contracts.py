@@ -278,6 +278,7 @@ class Recipe(Doc):
     portion_rules: PortionRules | None = None
     scale_rules: ScaleRules | None = None
     issues: list[str] = Field(default_factory=list)
+    import_warnings: list[str] = Field(default_factory=list)
     manual_overrides: list[ManualOverride] = Field(default_factory=list)
 
     @property

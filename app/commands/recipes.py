@@ -135,3 +135,42 @@ def import_bundle_file(file: Path = typer.Option(..., "--file", "-f", exists=Tru
     with session_scope(_factory()) as session:
         report = import_bundle(session, bundle)
     typer.echo(json.dumps(report, ensure_ascii=False, indent=2))
+
+
+@recipes_app.command("import-vkusvill")
+def import_vkusvill(
+    directory: Path = typer.Option(None, "--dir", help="Каталог data/vkusvill"),
+    approve: bool = typer.Option(False, "--approve", help="Утвердить полные карточки"),
+) -> None:
+    """Импорт собранных рецептов ВкусВилл (JSON сборщика) в каталог."""
+    from app.config import load_settings
+    from app.services.recipes.vkusvill_import import import_vkusvill_dir
+
+    target = directory or load_settings().path("vkusvill_dir")
+    if not target.is_dir():
+        typer.secho(f"Нет каталога {target}: сначала запустите сборщик", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+    with session_scope(_factory()) as session:
+        report = import_vkusvill_dir(session, target, approve=approve)
+    typer.echo(json.dumps(report, ensure_ascii=False, indent=2))
+    if report["errors"]:
+        raise typer.Exit(code=1)
+
+
+@recipes_app.command("usage")
+def usage(top: int = typer.Option(20, "--top", help="Сколько строк показать")) -> None:
+    """Статистика использования рецептов в принятых меню."""
+    from app.services.recipes.service import CatalogService
+    from app.services.recipes.usage import RecipeUsageService
+
+    with session_scope(_factory()) as session:
+        catalog = CatalogService(session)
+        stats = RecipeUsageService(session).stats()
+        rows = sorted(stats.values(), key=lambda item: (-item.times_used, item.recipe_id))[:top]
+        titles = {recipe.id: recipe.title_ru for recipe in catalog.list_recipes()}
+    if not rows:
+        typer.echo("Рецепты ещё не использовались")
+        return
+    for row in rows:
+        title = titles.get(row.recipe_id, f"#{row.recipe_id}")
+        typer.echo(f"{row.times_used:>3}×  {title}  (последний раз: {row.last_used_at})")
