@@ -161,6 +161,15 @@ class PlannerService:
         -> superseded. Всё в одной транзакции. Возвращает id строки плана."""
         if result.status != "ready" or result.plan is None:
             raise ValueError("принять можно только PlanResult со status='ready'")
+        if not self._pricing_enabled and (
+            result.plan.price_snapshot is not None or result.plan.basket_quote is not None
+        ):
+            # Принятие ценового меню возможно только явным ценовым сервисом:
+            # иначе _evaluate() молча снял бы котировку с принимаемой ревизии.
+            raise ValueError(
+                "Ценовое меню принимается только явным ценовым сервисом; "
+                "основной планировщик работает без цен"
+            )
         with self._session.begin_nested():
             request_row = self._week_request_row(result.plan.week_key)
             expected = self._expected_version(result, expected_request_version)
@@ -225,6 +234,9 @@ class PlannerService:
             self._session.flush()
             if reset:
                 result.diagnostics["shopping_checks_reset"] = ",".join(map(str, reset))
+            from app.services.recipes.usage import RecipeUsageService
+
+            RecipeUsageService(self._session).record(new_row.id, plan)
             log.info("план принят: неделя %s, ревизия %d", plan.week_key, revision)
             return new_row.id
 
@@ -241,6 +253,12 @@ class PlannerService:
             draft = _as_draft(document)
         else:
             draft = _as_draft(draft)
+        if not self._pricing_enabled and (draft.price_snapshot is not None or draft.quote is not None):
+            # Ценовой черновик создаётся и сохраняется явным ценовым сервисом.
+            raise ValueError(
+                "Ценовой черновик сохраняется только явным ценовым сервисом; "
+                "основной планировщик работает без цен"
+            )
         if any(
             item.ingredient_id in draft.request_snapshot.dislikes
             for entry in draft.entries for item in entry.ingredients
@@ -308,6 +326,15 @@ class PlannerService:
     def get_result(self, plan_id: int) -> PlanResult:
         row = self._plan_row(plan_id)
         draft = _as_draft(self.get_document(plan_id))
+        if not self._pricing_enabled and (
+            draft.price_snapshot is not None or draft.quote is not None
+        ):
+            # Ценовой документ пересчитывается только явным ценовым сервисом:
+            # иначе основная ветка молча лишила бы его котировки (07 §5).
+            raise ValueError(
+                "Ценовое меню пересчитывается только явным ценовым сервисом; "
+                "основной планировщик работает без цен"
+            )
         request_row = self._week_request_row(draft.request_snapshot.week_key)
         self._check_version(request_row, row.request_version)
         self._check_request(request_row, draft.request_snapshot)
@@ -352,6 +379,17 @@ class PlannerService:
     ) -> PlanResult:
         """Замена — предварительная ревизия; принятие отдельным save_plan."""
         original = self.get_document(plan_id)
+        if not self._pricing_enabled and (
+            original.price_snapshot is not None
+            or (isinstance(original, MenuPlan) and original.basket_quote is not None)
+            or (isinstance(original, MenuDraft) and original.quote is not None)
+        ):
+            # Замена архивного ценового меню идёт только через явный ценовой сервис,
+            # иначе новая ревизия потеряла бы котировку и ценовую трассу (07 §5).
+            raise ValueError(
+                "Архивное ценовое меню заменяется только явным ценовым сервисом; "
+                "основной планировщик работает без цен"
+            )
         draft = _as_draft(original)
         row = self._plan_row(plan_id)
         request_row = self._week_request_row(draft.request_snapshot.week_key)
