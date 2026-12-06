@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from urllib.parse import urljoin
 
-from tools.vkusvill.browser import BrowserSession, SourceBlocked
+from tools.vkusvill.browser import BrowserSession, SourceBlocked, _is_network_failure
 
 BASE_URL = "https://vkusvill.ru/"
 
@@ -24,13 +24,21 @@ def _extension(body: bytes) -> str:
 def download_image(
     session: BrowserSession, url: str, images_dir: Path, slug: str,
 ) -> str | None:
-    """Сохранить картинку как images/<slug>.<ext>; вернуть относительный путь."""
+    """Сохранить картинку как images/<slug>.<ext>; вернуть относительный путь.
+
+    Блокировка/недоступность источника пробрасывается как SourceBlocked: прогон
+    должен остановиться, а не считать картинку «просто битой». Ответ 404 и
+    битые байты не фатальны — None, рецепт сохраняется с issue.
+    """
     absolute = urljoin(BASE_URL, url.strip())
     try:
         body, _content_type = session.fetch_bytes(absolute)
     except SourceBlocked:
         raise
-    except Exception:
+    except Exception as exc:
+        if _is_network_failure(exc):
+            raise SourceBlocked(f"сеть недоступна для картинки {absolute}: "
+                                f"{str(exc).splitlines()[0][:300]}") from exc
         return None
     if not body:
         return None

@@ -40,8 +40,10 @@ def scraped() -> ScrapedRecipe:
     })
 
 
-def _run(cards: int = 1) -> dict[str, object]:
-    return {"mode": "full", "cards_found": cards, "skipped": [], "failed": []}
+def _run(cards: int = 1, **extra: object) -> dict[str, object]:
+    payload: dict[str, object] = {"mode": "full", "cards_found": cards, "skipped": [], "failed": []}
+    payload.update(extra)
+    return payload
 
 
 def test_save_and_rebuild_index(tmp_path: Path, scraped: ScrapedRecipe) -> None:
@@ -98,3 +100,32 @@ def test_recipe_file_contains_servings_and_issues(tmp_path: Path, scraped: Scrap
     payload = json.loads(path.read_text(encoding="utf-8"))
     assert payload["servings"]["base"] == "4"
     assert payload["issues"] == []
+
+
+def test_run_counters_are_reported_as_is(tmp_path: Path, scraped: ScrapedRecipe) -> None:
+    save_recipe(tmp_path, scraped)
+    run = _run(3, cards_planned=3, cards_fetched=2, cards_written=1, resumed=1,
+               stopped_by="blocked")
+    index = rebuild_index(tmp_path, SECTION, run)
+    stored = index["run"]
+    assert isinstance(stored, dict)
+    assert stored["cards_planned"] == 3
+    assert stored["cards_found"] == 3  # синоним для уже записанных index.json
+    assert stored["cards_fetched"] == 2
+    assert stored["cards_written"] == 1
+    assert stored["resumed"] == 1
+    assert stored["stopped_by"] == "blocked"
+
+
+def test_legacy_run_without_new_counters_still_readable(
+    tmp_path: Path, scraped: ScrapedRecipe,
+) -> None:
+    """index.json, записанный до правки, читается как есть: cards_found без новых полей."""
+    save_recipe(tmp_path, scraped)
+    rebuild_index(tmp_path, SECTION, _run(cards=7))
+    stored = load_index(tmp_path)
+    assert stored is not None
+    run = stored["run"]
+    assert isinstance(run, dict)
+    assert run["cards_found"] == 7
+    assert "cards_planned" not in run

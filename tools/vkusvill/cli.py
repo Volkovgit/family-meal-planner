@@ -1,6 +1,8 @@
 """CLI сборщика: scrape / reparse / index (спека §7).
 
 Браузер запускается только в scrape; index и reparse работают офлайн.
+Блокировка или недоступность источника (403/429/капча/таймаут/обрыв сети)
+останавливает прогон: сохраняется честный index.json и код выхода 2.
 """
 from __future__ import annotations
 
@@ -12,6 +14,8 @@ from typing import Annotated, Any
 
 import typer
 
+from tools.vkusvill.browser import BrowserSession, SourceBlocked
+from tools.vkusvill.images import download_image
 from tools.vkusvill.models import SectionRef
 from tools.vkusvill.parse import card_links, parse_pager_max, parse_recipe
 from tools.vkusvill.storage import (
@@ -50,6 +54,23 @@ def _slug_from_url(url: str) -> str:
     return url.rsplit("/", 1)[-1].removesuffix(".html")
 
 
+def _reason(exc: BaseException) -> str:
+    """Причина для index.json: только первая строка, не длиннее 300 символов.
+
+    Playwright прикладывает многострочный call log (сотни байт на карточку) —
+    в отчёт он не нужен, подробности остаются в консоли.
+    """
+    text = str(exc).strip()
+    if not text:
+        return exc.__class__.__name__
+    return text.splitlines()[0][:300]
+
+
+def _blocked_failure(url: str, exc: BaseException) -> dict[str, Any]:
+    """Запись о блокировке/недоступности: короткая причина и первая строка деталей."""
+    return {"url": url, "reason": "blocked", "detail": _reason(exc)}
+
+
 @app.command()
 def index(out: Annotated[Path, typer.Option("--out", help="Каталог данных")] = DEFAULT_OUT,
           section: Annotated[str, typer.Option("--section")] = DEFAULT_SECTION) -> None:
@@ -82,7 +103,7 @@ def reparse(out: Annotated[Path, typer.Option("--out")] = DEFAULT_OUT,
                                   fetched_at=datetime.now(UTC),
                                   content_hash=f"sha256:{hashlib.sha256(html.encode()).hexdigest()}")
         except Exception as exc:
-            failures.append(f"{path.name}: {exc}")
+            failures.append(f"{path.name}: {_reason(exc)}")
             continue
         if recipe is None:
             failures.append(f"{path.name}: нет JSON-LD Recipe")
@@ -122,93 +143,137 @@ def scrape(
         typer.secho(str(exc), fg=typer.colors.RED)
         raise typer.Exit(code=1) from exc
 
-    from tools.vkusvill.browser import BrowserSession, SourceBlocked
-    from tools.vkusvill.images import download_image
-
     started_at = datetime.now(UTC).isoformat()
     skipped: list[dict[str, Any]] = []
     failed: list[dict[str, Any]] = []
+    planned = 0
+    fetched = 0
     written = 0
     resumed = 0
+    stopped_by: str | None = None
 
     with BrowserSession(headless=not show, delay=delay) as session:
-        first = session.open(ref.url)
-        pager_max = parse_pager_max(first.html)
-        last_page = min(pager_max, max_pages) if max_pages else pager_max
         links: list[str] = []
-        for page_number in range(1, last_page + 1):
-            html = first.html if page_number == 1 else session.open(
-                f"{ref.url}?PAGEN_1={page_number}"
-            ).html
-            page_links = card_links(html)
-            new_links = [link for link in page_links if link not in links]
-            if not new_links:
-                typer.secho(f"страница {page_number}: новых карточек нет, остановка",
-                            fg=typer.colors.YELLOW)
-                break
-            links.extend(new_links)
-            if limit is not None and len(links) >= limit:
-                break
-        cards_found = len(links[:limit] if limit is not None else links)
-        targets = links[:limit] if limit is not None else links
-
-        for url in targets:
-            slug = _slug_from_url(url)
-            if not force and has_recipe(out, slug):
-                resumed += 1
-                continue
-            try:
-                page = None
-                for attempt in range(1, retries + 1):
-                    try:
-                        page = session.open(url)
-                        break
-                    except SourceBlocked:
-                        raise
-                    except Exception as exc:
-                        if attempt == retries:
-                            raise
-                        typer.secho(f"повтор {attempt}/{retries}: {exc}",
-                                    fg=typer.colors.YELLOW)
-                assert page is not None
-                if keep_html:
-                    raw_dir = out / "raw"
-                    raw_dir.mkdir(parents=True, exist_ok=True)
-                    (raw_dir / f"{slug}.html").write_text(page.html, encoding="utf-8")
-                recipe = parse_recipe(
-                    page.html, url=url, section=ref, fetched_at=datetime.now(UTC),
-                    content_hash=f"sha256:{hashlib.sha256(page.body).hexdigest()}",
-                )
-            except SourceBlocked as exc:
-                typer.secho(f"Источник заблокирован: {exc}", fg=typer.colors.RED)
-                failed.append({"url": url, "reason": "blocked"})
-                raise typer.Exit(code=2) from exc
-            except Exception as exc:
-                failed.append({"url": url, "reason": str(exc)})
-                continue
-            if recipe is None:
-                skipped.append({"url": url, "reason": "not_a_recipe"})
-                continue
-            if not no_images and recipe.image is not None and recipe.image.source_url:
-                relative = download_image(session, recipe.image.source_url, out / "images", slug)
-                if relative is None:
-                    recipe.issues.append("image_download_failed")
+        try:
+            first = session.open(ref.url)
+        except SourceBlocked as exc:
+            typer.secho(f"Источник недоступен: {_reason(exc)} — обход не начат",
+                        fg=typer.colors.RED)
+            failed.append(_blocked_failure(ref.url, exc))
+            stopped_by = "blocked"
+        else:
+            pager_max = parse_pager_max(first.html)
+            last_page = min(pager_max, max_pages) if max_pages else pager_max
+            for page_number in range(1, last_page + 1):
+                page_url = ref.url if page_number == 1 else f"{ref.url}?PAGEN_1={page_number}"
+                if page_number == 1:
+                    html = first.html
                 else:
-                    recipe.image.local_path = relative
-            save_recipe(out, recipe)
-            written += 1
-            typer.echo(f"[{written + resumed}/{cards_found}] {recipe.title}")
+                    try:
+                        html = session.open(page_url).html
+                    except SourceBlocked as exc:
+                        typer.secho(f"Источник недоступен: {_reason(exc)} — обход списка "
+                                    f"остановлен на странице {page_number}", fg=typer.colors.RED)
+                        failed.append(_blocked_failure(page_url, exc))
+                        stopped_by = "blocked"
+                        break
+                page_links = card_links(html)
+                new_links = [link for link in page_links if link not in links]
+                if not new_links:
+                    typer.secho(f"страница {page_number}: новых карточек нет, остановка",
+                                fg=typer.colors.YELLOW)
+                    break
+                links.extend(new_links)
+                if limit is not None and len(links) >= limit:
+                    break
+
+        targets = links[:limit] if limit is not None else links
+        planned = len(targets)
+
+        if stopped_by is None:
+            for url in targets:
+                slug = _slug_from_url(url)
+                if not force and has_recipe(out, slug):
+                    resumed += 1
+                    continue
+                try:
+                    page = None
+                    for attempt in range(1, retries + 1):
+                        try:
+                            page = session.open(url)
+                            break
+                        except SourceBlocked:
+                            raise
+                        except Exception as exc:
+                            if attempt == retries:
+                                raise
+                            typer.secho(f"повтор {attempt}/{retries}: {_reason(exc)}",
+                                        fg=typer.colors.YELLOW)
+                    assert page is not None
+                    fetched += 1
+                    if keep_html:
+                        raw_dir = out / "raw"
+                        raw_dir.mkdir(parents=True, exist_ok=True)
+                        (raw_dir / f"{slug}.html").write_text(page.html, encoding="utf-8")
+                    recipe = parse_recipe(
+                        page.html, url=url, section=ref, fetched_at=datetime.now(UTC),
+                        content_hash=f"sha256:{hashlib.sha256(page.body).hexdigest()}",
+                    )
+                except SourceBlocked as exc:
+                    typer.secho(f"Источник недоступен: {_reason(exc)} — остановка, "
+                                f"следующие карточки не скачиваются", fg=typer.colors.RED)
+                    failed.append(_blocked_failure(url, exc))
+                    stopped_by = "blocked"
+                    break
+                except Exception as exc:
+                    failed.append({"url": url, "reason": _reason(exc)})
+                    continue
+                if recipe is None:
+                    skipped.append({"url": url, "reason": "not_a_recipe"})
+                    continue
+                if not no_images and recipe.image is not None and recipe.image.source_url:
+                    try:
+                        relative = download_image(
+                            session, recipe.image.source_url, out / "images", slug,
+                        )
+                    except SourceBlocked as exc:
+                        # Рецепт уже разобран: сохраняем его без картинки и выходим.
+                        recipe.issues.append("image_download_failed")
+                        save_recipe(out, recipe)
+                        written += 1
+                        typer.secho(
+                            f"Источник недоступен на картинке: {_reason(exc)} — остановка, "
+                            f"рецепт сохранён без фото", fg=typer.colors.RED,
+                        )
+                        failed.append(_blocked_failure(recipe.image.source_url, exc))
+                        stopped_by = "blocked"
+                        break
+                    if relative is None:
+                        recipe.issues.append("image_download_failed")
+                    else:
+                        recipe.image.local_path = relative
+                save_recipe(out, recipe)
+                written += 1
+                typer.echo(f"[{written + resumed}/{planned}] {recipe.title}")
 
     payload = rebuild_index(out, ref, {
         "mode": "partial" if limit is not None or max_pages is not None else "full",
         "started_at": started_at,
-        "cards_found": cards_found,
+        "cards_planned": planned,
+        "cards_found": planned,
+        "cards_fetched": fetched,
+        "cards_written": written,
+        "resumed": resumed,
+        "stopped_by": stopped_by,
         "skipped": skipped,
         "failed": failed,
     })
     typer.echo(
-        f"Готово: записано {written}, resume {resumed}, карточек {cards_found}, "
-        f"ошибок {len(failed)}, всего в index {payload['recipes_written']}"
+        f"Готово: найдено {planned}, открыто {fetched}, записано {written}, "
+        f"resume {resumed}, ошибок {len(failed)}, всего в index {payload['recipes_written']}"
+        + (f", остановлено: {stopped_by}" if stopped_by else "")
     )
+    if stopped_by is not None:
+        raise typer.Exit(code=2)
     if failed:
         raise typer.Exit(code=1)

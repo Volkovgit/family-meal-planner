@@ -91,6 +91,19 @@ def _entry(recipe: ScrapedRecipe) -> dict[str, Any]:
     }
 
 
+def _normalize_run(run: dict[str, Any]) -> dict[str, Any]:
+    """Счётчики прогона: `cards_found` — синоним `cards_planned`.
+
+    Новый scrape пишет оба поля, чтобы старые читатели `cards_found` не
+    сломались. Уже записанный index.json без `cards_planned` читается как есть:
+    недостающие ключи не додумываются.
+    """
+    normalized = dict(run)
+    if "cards_planned" in normalized:
+        normalized["cards_found"] = normalized["cards_planned"]
+    return normalized
+
+
 def rebuild_index(
     out_dir: Path, section: SectionRef, run: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -98,11 +111,11 @@ def rebuild_index(
     previous = load_index(out_dir) or {}
     recipes = load_recipes(out_dir)
     if run:
-        run_payload: dict[str, Any] = dict(run)
+        run_payload: dict[str, Any] = _normalize_run(run)
         run_payload.setdefault("started_at", datetime.now(UTC).isoformat())
     else:
         stored_run = previous.get("run")
-        run_payload = dict(stored_run) if isinstance(stored_run, dict) else {}
+        run_payload = _normalize_run(stored_run) if isinstance(stored_run, dict) else {}
 
     index: dict[str, Any] = {
         "schema_version": 1,
