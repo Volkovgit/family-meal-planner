@@ -909,9 +909,14 @@ def test_recalculation_keeps_accepted_menu_until_accept_and_preserves_history(
         new = client.get(f"/{page}?week={week}", follow_redirects=False)
         assert old.status_code == new.status_code == 200
         assert "Synthetic крупа" in new.text
-    # Новая ревизия отображается на странице меню; архив читается по ID.
-    assert f"Ревизия {original_revision}" in client.get(f"/plan?id={accepted_id}").text
-    assert f"Ревизия {new_revision}" in client.get(f"/plan?week={week}").text
+        assert "Количество" in old.text and "Количество" in new.text
+    # Меню показывает номер ревизии: у архива и у активного он свой.
+    # История снимков перечисляет обе ревизии, поэтому берём часть до неё.
+    old_body = client.get(f"/plan?id={accepted_id}").text.split("История снимков")[0]
+    new_body = client.get(f"/plan?week={week}").text.split("История снимков")[0]
+    assert f"Ревизия {original_revision}" in old_body
+    assert f"Ревизия {new_revision}" in new_body
+    assert f"Ревизия {new_revision}" not in old_body
     assert original_revision != new_revision
 
 
@@ -1471,3 +1476,91 @@ def test_calendar_period_web_generation_last_day_replacement_and_history(client:
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
     history = client.get("/?week=2026-W48")
     assert history.text.index(plan.request_snapshot.end_date.isoformat()) < history.text.index("2026-12-13")
+
+def test_priced_documents_cannot_be_accepted_or_replaced_through_ordinary_web(
+    client: TestClient,
+) -> None:
+    """Обычный веб-поток не принимает и не заменяет ценовое меню.
+
+    Ценовой черновик создаётся явно (`mp prices reprice`). Если бы /preview или
+    /accept пересчитывали его через PlannerService, котировка молча исчезла бы
+    и непроверенная по цене ревизия стала бы активной (шаг 6, план C.1).
+    """
+    from app.services.prices.planning import CostService
+
+    week, _ = seed_synthetic(client)
+    draft_id = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    with session_scope(factory(client)) as session:
+        cost = CostService(session)
+        result = cost.reprice(draft_id, PricesService(session).build_snapshot(
+            1, cost.get_document(draft_id).request_snapshot.shopping_date, True,
+        ))
+        priced_id = cost.save_draft(result)
+        priced = cost.get_document(priced_id)
+        quote = priced.basket_quote if isinstance(priced, MenuPlan) else priced.quote
+        assert priced.price_snapshot is not None and quote is not None
+        accepted_before = session.scalar(select(PlanRow.id).where(PlanRow.is_active == 1))
+        snapshot_before = session.get(PlanRow, priced_id).snapshot_json
+    preview = client.get(f"/preview?id={priced_id}")
+    assert preview.status_code == 400 and "ценов" in preview.text.casefold()
+    assert 'action="/accept"' not in preview.text
+    accept = post(client, "/accept", {"plan_id": str(priced_id), "version": "1"})
+    assert accept.status_code == 400
+    with session_scope(factory(client)) as session:
+        active = session.scalar(select(PlanRow.id).where(PlanRow.is_active == 1))
+        assert active == accepted_before
+        assert session.get(PlanRow, priced_id).snapshot_json == snapshot_before
+    replacement = post(client, "/replace", {
+        "plan_id": str(priced_id), "day": "0", "meal": "zavtrak", "recipe_id": "1", "version": "1",
+    })
+    assert replacement.status_code in {400, 409}
+    with session_scope(factory(client)) as session:
+        assert session.scalar(select(PlanRow.id).where(PlanRow.is_active == 1)) == accepted_before
+        assert session.get(PlanRow, priced_id).snapshot_json == snapshot_before
+
+def test_archived_quote_without_snapshot_renders_without_store_line(
+    client: TestClient,
+) -> None:
+    """Архивная котировка без снимка цен не падает и не выдумывает магазин.
+
+    Старый JSON мог сохранить basket_quote без price_snapshot; шаблон обязан
+    отрисовать суммы и не ссылаться на отсутствующий снимок.
+    """
+    from app.services.prices.planning import CostService
+
+    week, _ = seed_synthetic(client)
+    with session_scope(factory(client)) as session:
+        profiles = ProfileService(session)
+        profile = profiles.get_profile()
+        assert profile is not None and profile.store_id is not None
+        request, version = profiles.get_week_request(week)
+        priced = request.model_copy(update={
+            "budget_kopecks": 700001, "store_id": profile.store_id,
+        })
+        profiles.save_week_request(priced, expected_version=version)
+        cost = CostService(session)
+        result = cost.generate_for_week(week)
+        assert result.status == "ready", result.reasons
+        plan_id = cost.save_plan(result)
+        document = cost.get_document(plan_id)
+        assert isinstance(document, MenuPlan) and document.basket_quote is not None
+        legacy = document.model_copy(deep=True)
+        legacy.price_snapshot = None
+        original_json = session.get(PlanRow, plan_id).snapshot_json
+        # Имитируем именно архивный документ: котировка есть, снимка цен нет.
+        legacy_json = legacy.model_dump_json()
+        session.get(PlanRow, plan_id).snapshot_json = legacy_json
+        session.flush()
+    page = client.get(f"/plan?id={plan_id}")
+    assert page.status_code == 200
+    assert "399.96" in page.text
+    assert "Магазин:" not in page.text
+    shopping = client.get(f"/shopping?id={plan_id}")
+    assert shopping.status_code == 200
+    assert "399.96" in shopping.text
+    assert "Магазин:" not in shopping.text
+    pdf = client.get(f"/pdf?id={plan_id}")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+    with session_scope(factory(client)) as session:
+        assert session.get(PlanRow, plan_id).snapshot_json == legacy_json
+        assert session.get(PlanRow, plan_id).snapshot_json != original_json

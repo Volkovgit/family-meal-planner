@@ -126,6 +126,25 @@ def _week_start(service: ProfileService, week: str) -> RedirectResponse:
     return _redirect(f"/?{urlencode({'week': week})}#new-calculation")
 
 
+def _has_price_data(document: MenuPlan | MenuDraft) -> bool:
+    """Документ пришёл из явного ценового пути (архивная котировка или снимок)."""
+    quote = document.basket_quote if isinstance(document, MenuPlan) else document.quote
+    return document.price_snapshot is not None or quote is not None
+
+
+def _guard_priced_document(document: MenuPlan | MenuDraft) -> None:
+    """Обычный веб-поток не принимает и не переоценивает ценовые документы.
+
+    Ценовой черновик создаётся явно (`mp prices reprice`); принятие — тоже явно,
+    иначе основная ветка молча лишила бы его котировки (07 §5, шаг 6).
+    """
+    if _has_price_data(document):
+        raise ValueError(
+            "Ценовое меню принимается только явно: mp prices reprice --plan-id ID --accept; "
+            "обычный веб-поток работает без цен"
+        )
+
+
 def _stores(session: Session) -> list[StoreContext]:
     prices = PricesService(session)
     return [prices.get_store(row.id) for row in session.scalars(select(StoreRow).order_by(StoreRow.id))]
@@ -346,6 +365,7 @@ def preview(request: Request, id: int) -> Response:
         metadata = service.get_metadata(id)
         if metadata["state"] != "draft":
             return _redirect(f"/plan?id={id}")
+        _guard_priced_document(document)
         _, current_version = _request(ProfileService(session), document.request_snapshot.week_key)
         if current_version != metadata["request_version"]:
             result = PlanResult(
@@ -383,6 +403,7 @@ def accept(request: Request, form: Posted) -> RedirectResponse:
         plan_id = integer(form, "plan_id")
         version = integer(form, "version")
         _draft_version(service, plan_id, version)
+        _guard_priced_document(service.get_document(plan_id))
         result = service.get_result(plan_id)
         if result.status != "ready":
             raise HTTPException(

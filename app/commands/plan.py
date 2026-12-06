@@ -124,7 +124,7 @@ def report_pdf(
     plan_id: int | None = typer.Option(None, "--plan-id"),
     out: Path = typer.Option(Path("out"), "--out"),
 ) -> None:
-    """PDF активного плана: out/week-YYYY-Wnn-rREV.pdf."""
+    """PDF активного плана: out/week-{week_key}-rREV.pdf."""
     from app.services.planner.service import PlannerService
     from app.services.report import render_pdf
 
