@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "campbells-robots.txt",
+  "url": "https://www.campbells.com/robots.txt",
+  "fetched_at": "2026-12-03T19:13:43.419581+00:00",
+  "content_hash": "4db7d1c0f2b0f518218df4de9acce4a40b4045f5c62ba7976b586001a57bc5ca",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/plain",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/campbells-robots.txt"
+}

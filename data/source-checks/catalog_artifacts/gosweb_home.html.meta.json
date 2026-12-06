@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "gosweb_zernyshko",
+  "source_id": "home-terms-check",
+  "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/",
+  "fetched_at": "2026-12-03T15:15:58.541922+00:00",
+  "content_hash": "6338dd1e34af0e13bb3df7b6dbf5bff7b674466ae16ecb421f3217a6fa0bfa26",
+  "parser_version": "manual-source-assessment-1",
+  "content_type": "text/html; charset=utf-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/catalog_artifacts/gosweb_home.html"
+}

@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-04",
+  "bundle_path": "data/seed/initial_breakfast_extra.json",
+  "raw_path": "data/imports/initial_breakfast_extra_raw.jsonl",
+  "target_extra": 7,
+  "approved_extra": 7,
+  "previous_approved_breakfasts": 12,
+  "additional_approved_total": 19,
+  "existing_spanish_tortilla": 1,
+  "breakfast_total": 20,
+  "source_network_requests": 0,
+  "source_basis": "Ранее сохранённые первичные RecipeTinEats HTML и их .meta.json; никаких новых сетевых запросов, выдуманных URL, плотностей, готовых масс или масел.",
+  "raw_policy": "Оригинальные recipeIngredient строки сохранены буквально в name/original_display, без догадки о выделении количества на этапе Raw. Полные исходные английские инструкции взяты из JSON-LD без изменения текста (HTML entities декодированы); исходные JSON-LD, группы, рецептурные заметки и SourceArtifact лежат в неизменном HTML+metadata. Сопоставление количеств делается явно в CatalogBundle, включая количественную воду из инструкции McMuffin.",
+  "measurement_evidence": [
+    "data/source-checks/household-gov-artifacts/nist-cooking-equivalencies.html",
+    "data/source-checks/household-rte-artifacts/measurement-qa-comment-page-18.html"
+  ],
+  "measurement_rules": {
+    "cup_ml": "240",
+    "tablespoon_ml": "15",
+    "teaspoon_ml": "5",
+    "source_metric_priority": true,
+    "invented_densities": false,
+    "invented_piece_masses": false
+  },
+  "nutrition_policy": "Прямые опубликованные КБЖУ готового целого блюда и готовые массы порций; per100g вычислен Decimal. Точность estimated, в том числе source-оценки слива жира. Ингредиентные КБЖУ неизвестны и не заменяются нулём. Порция casserole рассчитана источником для8, несмотря на заголовок6–8. Источники прямо исключённых топпингов/тостов зафиксированы в manual_overrides.",
+  "composition_policy": "Непроверенные смеси, бульон, консервированные смеси/соусы, колбаски, сыры, тесто, бекон и рыба имеют composition_reviewed=false. diet_tags пусты. Ни одна safety/free-from/vegan совместимость не обещана. Яйца используют канонические id3/nameЯйца, aliasesЯйца куриные, известный аллергенeggs, nutrition_per100gNone; синтетические демо-КБЖУ не скопированы.",
+  "time_policy": "Фиксированная исходная партия scale1. active=total — консервативная верхняя оценка, не измерение. Roll-ups: исходные Prep20/Cook15/Total35 и Bake15–20; до-печная подготовительная фаза20 плюс верхняя граница финального запекания20 дают40. Время неизвестной дополнительной операции не выдумано.",
+  "tool_policy": "Для McMuffin требуется two_frying_pans: две одновременно используемые сковороды. Наличие обычного pan этого не подтверждает; исходное время не переносится на одну сковороду.",
+  "validation": {
+    "method": "CatalogBundle.model_validate, each Recipe.approval_issues(), each RawRecipe.model_validate",
+    "exit_code": 0,
+    "approved": 7,
+    "raw": 7,
+    "approval_issues": {},
+    "sha256_matches": 7,
+    "sha256_total": 7,
+    "tests_run": false
+  },
+  "approved": [
+    {
+      "recipe_id": 86000,
+      "source_id": "caprese-baked-eggs",
+      "url": "https://www.recipetineats.com/caprese-baked-eggs/",
+      "content_hash": "2d53953f38b4e3b212c552ce946841dec394795e99e38a68b4e9505f8fe00567",
+      "raw_ref": "data/source-checks/household-au-artifacts/rte-caprese-baked-eggs.html",
+      "base_servings": "4",
+      "portion_weight_g": "409",
+      "published_nutrition": {
+        "kcal": "404",
+        "protein_g": "25",
+        "fat_g": "18.7",
+        "carbs_g": "31.9"
+      },
+      "total_min": 40,
+      "active_min": 40,
+      "approval_issues": [],
+      "choices_and_basis": "Источник Note5: nutrition per serving assuming4, excluding toast. Поэтому ненормированные тосты явно исключены как подача, не входящая в готовые КБЖУ. Бальзамический сироп сохранён полностью с количественными ингредиентами; соль/перец по вкусу и соль сиропа исключены по requirements/04 §2. Выбраны куриный бульон и боккончини; необязательный сахар включён. Даны source metric400g томатов,200g черри,180g сыра. Каннеллини — одна банка400g; слитая масса не предполагается.",
+      "publisher_recipe_notes": "Recipe Notes: 1. If you don’t have mixed Italian herbs on hand, make up your own quick one using a mix of dried thyme, parsley, basil, pinch of red pepper flakes plus a dash of garlic and/or onion powder if you have it. 2. You might need a touch of sweet if your canned tomatoes are a bit sour. 3. I used baby bocconcini called “cherry bocconcini”, about the same size as the cherry tomatoes. So cute! 4. You can actually make this on the stove – and it’s faster too. Plus you can control how much the eggs are cooked more easily. Just place the lid on and leave it on medium heat for 5 minutes or so, or until the eggs are cooked. You can peek to check! Using this method is easier but the cherry tomatoes don’t get as blistered and the eggs will form more of a translucent white skin over the yolk. No difference in flavor, just a personal preference to bake this in the oven! 5. Nutrition per serving, assuming 4 servings, excluding toast. "
+    },
+    {
+      "recipe_id": 86001,
+      "source_id": "huevos-rancheros-tortilla-bowls",
+      "url": "https://www.recipetineats.com/huevos-rancheros-tortilla-bowls/",
+      "content_hash": "266644ec687a1df12cecb45dd53fe15c45e2ff167d0b70da74751ca4f64b02c1",
+      "raw_ref": "data/source-checks/household-au-artifacts/rte-huevos-rancheros-tortilla-bowls.html",
+      "base_servings": "3",
+      "portion_weight_g": "352",
+      "published_nutrition": {
+        "kcal": "405",
+        "protein_g": "21.1",
+        "fat_g": "11.1",
+        "carbs_g": "60"
+      },
+      "total_min": 25,
+      "active_min": 25,
+      "approval_issues": [],
+      "choices_and_basis": "Соль выбрана по нижней опубликованной границе1/2tsp, не выдумана. Ненормированный перец явно исключён. Авокадо, сметана, тёртый сыр находятся в группе Garnishes(optional), явно исключены по requirements/04 §2. Основная тортилья, яйца, фасоль, все масла и овощи сохранены. Томаты400g взяты по метрике; фасоль180ml после слива, без фиктивной массы.",
+      "publisher_recipe_notes": "Recipe Notes: 1. Nutrition per serving. "
+    },
+    {
+      "recipe_id": 86002,
+      "source_id": "homemade-sausage-egg-mcmuffin",
+      "url": "https://www.recipetineats.com/homemade-sausage-egg-mcmuffin/",
+      "content_hash": "309833f8b672a6ab1c66ea58f21c0650c56af05bd08a36e54076431050080bf5",
+      "raw_ref": "data/source-checks/household-au-artifacts/rte-homemade-sausage-egg-mcmuffin.html",
+      "base_servings": "4",
+      "portion_weight_g": "189",
+      "published_nutrition": {
+        "kcal": "453",
+        "protein_g": "14.6",
+        "fat_g": "14.9",
+        "carbs_g": "67.3"
+      },
+      "total_min": 25,
+      "active_min": 25,
+      "approval_issues": [],
+      "choices_and_basis": "Выбран свиной фарш500g из source metric и луковый порошок из разрешённых альтернатив. Сыр — processed cheese slices по Note3, штуки без придуманной массы. Source Note2 прямо разрешает жарить яйцо без колец и подгибать края; поэтому ненормированное опрыскивание колец не применяется, основной жир30ml полностью сохранён и поровну распределён между двумя сковородами. Вода30ml внесена из точного указания around2tbsp в методе, не выдумана. КБЖУ опубликованы per McMuffin.",
+      "publisher_recipe_notes": "Recipe Notes: 1. Meat – The meat used in McDonald’s sausage patties differs around the world! Pork is used in the US and Canada, and beef is used in Australia. To be honest, with the seasonings, I think many people can’t tell! Pork is juicier and patties are more tender so reheats better, but I use both happily. OR use chicken, turkey or veal – the seasoning works great for all! For lamb, increase the spices slightly. 2. Cooking the eggs – Here are other ways to cook eggs so they are nice and round: – tuna can: take both ends off, wash (well!) and use as the ring. GENIUS idea from Dorothy in Tennessee, a RecipeTin Eats regular reader! – in a well sprayed muffin tin(baked); or – in onion rings (just cut a 1/3″ slice and use the outer ring). Otherwise, just crack the eggs into the skillet then as it starts to cook, fold the edges in to make a (albeit rough!) round shape. OR just scramble them, or make a large omelette and cut to fit onto each. 3. Cheese – I used processed cheese to mimic McDonald’s. 4. MAKE AHEAD: Refrigerate up to 4 days, reheat on low in the microwave for a couple of minutes, or cover with foil and reheat in oven. Freezer – scramble eggs or make omelette and cut up into 4. Do not freeze sunny side up eggs – I find the whites can go rubbery. 5. Nutrition per McMuffin. "
+    },
+    {
+      "recipe_id": 86003,
+      "source_id": "smoked-salmon-and-egg-breakfast-mille-feuille",
+      "url": "https://www.recipetineats.com/smoked-salmon-and-egg-breakfast-mille-feuille/",
+      "content_hash": "4ed4ac3bcf32a67c9ea590d83d6b412a44a00c6b9d9818af4d3ef71c308e2435",
+      "raw_ref": "data/source-checks/household-rte-artifacts/rte-smoked-salmon-and-egg-breakfast-mille-feuille.html",
+      "base_servings": "8",
+      "portion_weight_g": "103",
+      "published_nutrition": {
+        "kcal": "213",
+        "protein_g": "11.1",
+        "fat_g": "15.7",
+        "carbs_g": "7"
+      },
+      "total_min": 30,
+      "active_min": 30,
+      "approval_issues": [],
+      "choices_and_basis": "Количества выбраны внутри исходных вариантов: сливки1/4cup без необязательного удвоения, соль1/2tsp, основной крем-фреш2/3cup и шнитт-лук2tbsp. Ненормированный перец, дополнительная подача и необязательное яичное смазывание теста явно исключены. Вместо разрешённого oil spray использована прямо разрешённая бумага для выпечки: дополнительный жир не нужен. Лосось200g взят по метрике, не по неточному6oz. Note3 даёт КБЖУ per BreakfastMille-feuille. Небольшая стандартная слойка103g: практично2–3 на человека, без выдуманного изменения выхода.",
+      "publisher_recipe_notes": "Recipe Notes: 1. If you like your eggs really creamy and wet, then double the cream / milk. This will make scrambled eggs that are almost like a thick porridge. 2. Crème fraîche is like a richer, less tangy version of sour cream. You can substitute with sour cream, or a really thick, full fat yoghurt. I find that this recipe really needs that extra bit of moisture from the crème fraîche. You can serve it on the side if you prefer, rather than inside the Mille-feuille. 3. Nutrition per Breakfast Mille-feuille. "
+    },
+    {
+      "recipe_id": 86004,
+      "source_id": "mexican-breakfast-tacos-chorizo-and-egg",
+      "url": "https://www.recipetineats.com/mexican-breakfast-tacos-chorizo-and-egg/",
+      "content_hash": "b019a92600b2133cf6389c49cbe10504c66ca6ea4ead9407c1a1ae83424fa8b4",
+      "raw_ref": "data/source-checks/household-rte-artifacts/rte-mexican-breakfast-tacos-chorizo-and-egg.html",
+      "base_servings": "4",
+      "portion_weight_g": "220",
+      "published_nutrition": {
+        "kcal": "413",
+        "protein_g": "20.1",
+        "fat_g": "31.7",
+        "carbs_g": "12.7"
+      },
+      "total_min": 30,
+      "active_min": 30,
+      "approval_issues": [],
+      "choices_and_basis": "Source Note2: nutrition per taco, excludes toppings; также жир чоризо при сливе не вычтен, поэтому реальная калорийность может быть ниже. Это прямо сохранённая оценка estimated, не придуманное уменьшение. Дополнительные сыр/авокадо/кинза для garnish явно исключены: основной кинзы2tbsp достаточно и она сохранена. Оба ненормированных чёрных перца исключены. Соль1/2+3/4tsp сведена в6.25ml с долями2/5 в сальсу и3/5 в яйца. Оливковое масло1+1tbsp сведено в30ml с половиной для каждого этапа. Чоризо сырой, не подменён готовой колбасой; яйца выбраны4large, тортильи пшеничные из разрешённой альтернативы corn/flour.",
+      "publisher_recipe_notes": "Recipe Notes: 1. Be sure to get raw Chorizo that are like sausages which can be removed from their casing and cooked, like you would with mince (ground meat). The more common Spanish Chorizo is cured and can be sliced and eaten as is, like salami / pepperoni. Mexican Chorizo is the authentic option but we can't get that here in Australia (as far as I know), so I make this with spicy Spanish chorizo. If you want to make this with cured chorizo (i.e. the one you get that you can eat without cooking), then dice it as finely as you can and cook for a shorter period of time, just to brown it. 2. The nutrition is per taco and it does not take into account the fat from the chorizo that is drained so the actual calories will be lower. It also does not include the toppings No, it's not the healthiest breakfast in the world. But if you're making these to cure a hangover, then you shouldn't care! "
+    },
+    {
+      "recipe_id": 86005,
+      "source_id": "sausage-bacon-country-breakfast-casserole",
+      "url": "https://www.recipetineats.com/sausage-bacon-country-breakfast-casserole/",
+      "content_hash": "8bc1e99056a5ad309335a14995e5e5b3f7ac9880b4c4dd200e564d88a6c1a3c4",
+      "raw_ref": "data/source-checks/household-rte-artifacts/rte-sausage-bacon-country-breakfast-casserole.html",
+      "base_servings": "8",
+      "portion_weight_g": "260",
+      "published_nutrition": {
+        "kcal": "645",
+        "protein_g": "39.3",
+        "fat_g": "43.3",
+        "carbs_g": "22.7"
+      },
+      "total_min": 60,
+      "active_min": 60,
+      "approval_issues": [],
+      "choices_and_basis": "Source Note3 прямо считает nutrition assuming8 servings: base_servings=8, несмотря на заголовок6–8; стандартная масса260g относится именно к8 порциям. Автор не вычитает слитый жир бекона/колбасок; исходные значения сохранены как estimated, не выдаются за лабораторное измерение. Выбрано цельное молоко и включено количественное необязательное сливочное масло1tbsp; петрушка явно исключена. Багет задан источником80cm:1pcs означает ровно такой багет, не произвольную длину и не выдуманную массу. Вода для краткого отваривания картофеля — сливаемая технологическая среда, не переносимый питательный ингредиент; источник не задаёт её количество, оно не придумано.",
+      "publisher_recipe_notes": "Recipe Notes: 1. You can use any sausage you like. In Australia, I recommend avoiding the very cheap BBQ sausages you can purchase at supermarkets (the pale pink ones). They are mostly fillers, not meat. 2. If making ahead, stop after assembling the casserole before baking it. Cover and refrigerate overnight. 3. Nutrition per serving assuming 8 servings. This does not take into account the fat that is drained from the bacon and sausage. "
+    },
+    {
+      "recipe_id": 86006,
+      "source_id": "spicy-italian-breakfast-roll-ups-breakfast-go-mini-taquitos",
+      "url": "https://www.recipetineats.com/spicy-italian-breakfast-roll-ups-breakfast-go-mini-taquitos/",
+      "content_hash": "3941bc7b14348fcb5f2f385597fc88d0d2225c695cd8c9b609807e81b515452b",
+      "raw_ref": "data/source-checks/household-rte-artifacts/rte-spicy-italian-breakfast-roll-ups-breakfast-go-mini-taquitos.html",
+      "base_servings": "8",
+      "portion_weight_g": "120",
+      "published_nutrition": {
+        "kcal": "298",
+        "protein_g": "13.7",
+        "fat_g": "21.6",
+        "carbs_g": "12.5"
+      },
+      "total_min": 40,
+      "active_min": 40,
+      "approval_issues": [],
+      "choices_and_basis": "Выбраны обычные исходные острые итальянские колбаски300g, свежий базилик1/4cup и пшеничные тортильи. Основные жиры1/2tbsp оливкового масла и1tbsp сливочного масла сохранены. Бумага для выпечки прямо разрешена вместо spray; финальное смазывание оливковым маслом явно optional и исключено. Ненормированный перец исключён. Основные nutrition per roll up298kcal и120g не подменены отдельной иллюстрацией облегчённого варианта LeanTurkey. Верхняя оценка времени исправлена до40 минут: источник Prep20/Cook15/Total35 и финальное Bake15–20. До печи выполняется опубликованная подготовительная фаза20 минут, верхняя граница финального запекания20 минут;20+20=40. Отдельная выдуманная длительность обжаривания колбасок не вводится, длительности не масштабируются.",
+      "publisher_recipe_notes": "Recipe Notes: 1. The tastiness of this depends on the sausages you get. Real Italian sausages are \"chunky\" in texture, you can see white bits of fat and they have great flavour which is used as the \"seasoning\" in this. Better value sausages have fillings to bulk it out so you won't get the same result. If you use the cheaper sausages, I suggest upping the flavours by adding some extra flavours like chilli, paprika and Italian seasoning. 2. The spiciness of the chilli reduces if you freeze it so if you like spicy, add more chillies. 3. Nutrition per roll up. You can reduce the calories by using lean Italian Sausages - see below. Nutrition per roll up assuming you make this using Lean Turkey Italian Sausages. "
+    }
+  ],
+  "rejected": [
+    {
+      "source_id": "italian-sausage-quiche",
+      "url": "https://www.recipetineats.com/italian-sausage-quiche/",
+      "content_hash": "158fcc581b1eab4d23d2ddf6640f427347b9bec6d84a22f4e71a303a34647ae7",
+      "raw_ref": "data/source-checks/household-au-artifacts/rte-italian-sausage-quiche.html",
+      "reasons": [
+        "Обязательные Oil spray и смазывание формы не имеют количества. Единственное количественное оливковое масло идёт целиком на начинку; нельзя повторно выделить его на форму. Метрическая готовая порция167g и КБЖУ сохранены как полезное свидетельство, но не достаточны для approved."
+      ]
+    },
+    {
+      "source_id": "hash-brown-crust-quiche-lorraine",
+      "url": "https://www.recipetineats.com/hash-brown-crust-quiche-lorraine/",
+      "content_hash": "e8ec11ebd2bdcd8678ec885c720c9169698332b9908697e4e602bdfad48777ce",
+      "raw_ref": "data/source-checks/household-au-artifacts/rte-hash-brown-crust-quiche-lorraine.html",
+      "reasons": [
+        "Не заданы количества Butter for greasing и Oil spray(or olive oil) для коржа. Нельзя молча пропустить материальный жир либо взять его из2tbsp, полностью требуемых смесью картофеля. Готовая масса174g не снимает блокер."
+      ]
+    },
+    {
+      "source_id": "no-washing-up-ham-egg-cheese-bread-bowl",
+      "url": "https://www.recipetineats.com/no-washing-up-ham-egg-cheese-bread-bowl/",
+      "content_hash": "28003f1f80f94aac7069abf64f163656f669ecfcad4325f8c09623a2367b3c07",
+      "raw_ref": "data/source-checks/household-au-artifacts/rte-no-washing-up-ham-egg-cheese-bread-bowl.html",
+      "reasons": [
+        "Источник даёт готовую массу194g и415kcal, но не публикует белки, жиры и углеводы. Нельзя выдумывать отсутствующие макронутриенты или считать их нулевыми."
+      ]
+    },
+    {
+      "source_id": "mini-strawberry-french-toast",
+      "url": "https://www.recipetineats.com/mini-strawberry-french-toast/",
+      "content_hash": "c2dacd9ea9b0a3ea5b8fec6b55cd6fca7c18d5f54238b26ebfaab8d5602ec21e",
+      "raw_ref": "data/source-checks/household-rte-artifacts/rte-mini-strawberry-french-toast.html",
+      "reasons": [
+        "Кленовый сироп прямо помечен not optional, количество не дано; источник Nutrition excludes toppings. Полный рецепт с требуемым сиропом не имеет количественной/питательной основы. Он не урезан молча до базы ради квоты."
+      ]
+    },
+    {
+      "source_id": "cheese-and-bacon-breakfast-strata-cake-bread-bake",
+      "url": "https://www.recipetineats.com/cheese-and-bacon-breakfast-strata-cake-bread-bake/",
+      "content_hash": "1d03f677c37ae2d2e1bca3f5d5b838bbde691cbfb6355719887f715aeae56f08",
+      "raw_ref": "data/source-checks/household-rte-artifacts/rte-cheese-and-bacon-breakfast-strata-cake-bread-bake.html",
+      "reasons": [
+        "Generously grease cake tin with butter требует дополнительного количества сливочного масла, которого нет в таблице. Количественные бекон/молоко/сыр не дают основания придумать масло."
+      ]
+    },
+    {
+      "source_id": "chorizo-bacon-smashed-potato-breakfast-hash",
+      "url": "https://www.recipetineats.com/chorizo-bacon-smashed-potato-breakfast-hash/",
+      "content_hash": "ffa3c52058b04074ef5cbb6699e5fcaed40b813ad25bb31b96287e146a589159",
+      "raw_ref": "data/source-checks/household-rte-artifacts/rte-chorizo-bacon-smashed-potato-breakfast-hash.html",
+      "reasons": [
+        "Основной метод требует хлеб/crusty bread to serve без количества, а source notes не уточняют его исключение из nutrition. Вариант не выбран вместо полностью обеспеченных рецептов; не выдуманы масса хлеба и дополнительное масло для постного бекона."
+      ]
+    }
+  ],
+  "source_hash_checks": [
+    {
+      "source_id": "caprese-baked-eggs",
+      "preserved_hash": "2d53953f38b4e3b212c552ce946841dec394795e99e38a68b4e9505f8fe00567",
+      "actual_hash": "2d53953f38b4e3b212c552ce946841dec394795e99e38a68b4e9505f8fe00567"
+    },
+    {
+      "source_id": "huevos-rancheros-tortilla-bowls",
+      "preserved_hash": "266644ec687a1df12cecb45dd53fe15c45e2ff167d0b70da74751ca4f64b02c1",
+      "actual_hash": "266644ec687a1df12cecb45dd53fe15c45e2ff167d0b70da74751ca4f64b02c1"
+    },
+    {
+      "source_id": "homemade-sausage-egg-mcmuffin",
+      "preserved_hash": "309833f8b672a6ab1c66ea58f21c0650c56af05bd08a36e54076431050080bf5",
+      "actual_hash": "309833f8b672a6ab1c66ea58f21c0650c56af05bd08a36e54076431050080bf5"
+    },
+    {
+      "source_id": "smoked-salmon-and-egg-breakfast-mille-feuille",
+      "preserved_hash": "4ed4ac3bcf32a67c9ea590d83d6b412a44a00c6b9d9818af4d3ef71c308e2435",
+      "actual_hash": "4ed4ac3bcf32a67c9ea590d83d6b412a44a00c6b9d9818af4d3ef71c308e2435"
+    },
+    {
+      "source_id": "mexican-breakfast-tacos-chorizo-and-egg",
+      "preserved_hash": "b019a92600b2133cf6389c49cbe10504c66ca6ea4ead9407c1a1ae83424fa8b4",
+      "actual_hash": "b019a92600b2133cf6389c49cbe10504c66ca6ea4ead9407c1a1ae83424fa8b4"
+    },
+    {
+      "source_id": "sausage-bacon-country-breakfast-casserole",
+      "preserved_hash": "8bc1e99056a5ad309335a14995e5e5b3f7ac9880b4c4dd200e564d88a6c1a3c4",
+      "actual_hash": "8bc1e99056a5ad309335a14995e5e5b3f7ac9880b4c4dd200e564d88a6c1a3c4"
+    },
+    {
+      "source_id": "spicy-italian-breakfast-roll-ups-breakfast-go-mini-taquitos",
+      "preserved_hash": "3941bc7b14348fcb5f2f385597fc88d0d2225c695cd8c9b609807e81b515452b",
+      "actual_hash": "3941bc7b14348fcb5f2f385597fc88d0d2225c695cd8c9b609807e81b515452b"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "recipe_content.html" import recipe_content %}
+{% block content %}
+<p class="eyebrow">Расчёт меню</p>
+<h1>Анкета сохранена</h1>
+<p class="lead user-only">Следующий шаг — подобрать завтраки, обеды и ужины на {{ req.duration_days }} дней. Нажмите «Составить меню».</p>
+<h2 class="admin-only">Кандидаты периода {{ req.start_date }} — {{ req.end_date }}</h2>
+{% if problems %}
+<div class="card warn">
+  <p>Анкета неполная:</p>
+  <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  <a class="btn secondary" href="/survey?week={{ week }}">Вернуться к анкете</a>
+</div>
+{% else %}
+<section class="card" id="recipe-exclusions">
+{% if composition_blockers %}
+<h2>Не подтверждён состав ингредиентов</h2>
+<p><strong>Заблокированных рецептов: {{ composition_blockers | length }}</strong>. Это число рецептов, не ингредиентов и не код ошибки.</p>
+<p>Для некоторых продуктов не проверены компоненты и аллергены. При обязательных исключениях или диете приложение не может подтвердить совместимость этих рецептов. Это не означает, что продукт вреден: данных недостаточно.</p>
+<p>Если продукт просто не нравится, используйте «Не люблю». При аллергии сохраняйте обязательное ограничение. В режиме «Админ» состав подтверждают только после проверки источника или этикетки.</p>
+<details><summary>Какие рецепты и продукты требуют проверки</summary>
+<div class="table-scroll"><table><thead><tr><th>Рецепт</th><th>Непроверенный ингредиент</th></tr></thead><tbody>
+{% for blocker in composition_blockers %}<tr><td>{{ blocker.recipe }}</td><td>{{ blocker.ingredient }}</td></tr>{% endfor %}
+</tbody></table></div>
+</details>
+{% else %}
+<p class="small user-only">Нет рецептов, заблокированных из-за неподтверждённого состава ингредиентов.</p>
+{% endif %}
+</section>
+<div class="card admin-only">
+  <p>Кандидатов: завтрак {{ cs.by_meal.get('zavtrak', []) | length }},
+     обед {{ cs.by_meal.get('obed', []) | length }},
+     ужин {{ cs.by_meal.get('uzhin', []) | length }}.</p>
+  {% if reasons %}
+    <p class="small">Другие причины исключения: {% for code, n in reasons.items() if code != 'composition_unknown' %}{{ code }} — {{ n }}{{ ", " if not loop.last }}{% else %}нет{% endfor %}</p>
+  {% endif %}
+</div>
+
+<section class="card" id="available-recipes">
+<h2>Доступные рецепты</h2>
+<p class="small">Полные инструкции и исходные количества на базовый рецепт. В составленном меню количества будут рассчитаны для семьи.</p>
+{% for meal, title in [('zavtrak', 'Завтрак'), ('obed', 'Обед'), ('uzhin', 'Ужин')] %}
+<details>
+<summary>{{ title }} · {{ cs.by_meal.get(meal, []) | length }} рецептов</summary>
+{% for recipe in cs.by_meal.get(meal, []) %}
+<details>
+<summary>{{ recipe.title_ru }}</summary>
+{{ recipe_content(recipe, ingredients) }}
+<p class="small">Стандартная порция{% if recipe.portion_weight_g is not none %}: {{ recipe.portion_weight_g }} г{% endif %} · {{ recipe.nutrition.per_portion.kcal }} ккал.</p>
+<p class="small admin-only">Инструменты: {{ (recipe.tool_ids or []) | join(', ') }}.</p>
+</details>
+{% else %}<p>Нет подходящих рецептов. Проверьте ограничения и инструменты в <a href="/setup">настройках семьи</a>.</p>{% endfor %}
+</details>
+{% endfor %}
+</section>
+
+<form method="post" action="/generate">
+  <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+  <input type="hidden" name="version" value="{{ version }}">
+  <input type="hidden" name="week" value="{{ week }}">
+  <button type="submit">🍽️ Составить меню на {{ req.duration_days }} дней</button>
+</form>
+<form class="admin-only" method="post" action="/draft/new">
+  <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+  <input type="hidden" name="version" value="{{ version }}">
+  <input type="hidden" name="week" value="{{ week }}">
+  <button>Выбрать блюда и порции вручную</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "pasta-caprese.html",
+  "url": "https://medlineplus.gov/recipes/pasta-caprese/",
+  "fetched_at": "2026-12-03T19:07:40.488392+00:00",
+  "content_hash": "ae0365be021ace35e70f7cf1c6b3a15844358b51440a27f3faa16df0a7d90d0f",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/pasta-caprese.html"
+}

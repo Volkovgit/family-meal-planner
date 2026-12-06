@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "corn-pancakes.html",
+  "url": "https://medlineplus.gov/recipes/corn-pancakes/",
+  "fetched_at": "2026-12-03T19:07:05.769972+00:00",
+  "content_hash": "791b437e5b883306c3f4cec907bb953216e1c7de34d0864e171f5c0f5a5abf8a",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/corn-pancakes.html"
+}

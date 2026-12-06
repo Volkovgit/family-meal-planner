@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "beef-and-broccoli.html",
+  "url": "https://medlineplus.gov/recipes/beef-and-broccoli/",
+  "fetched_at": "2026-12-03T19:09:54.569945+00:00",
+  "content_hash": "de89ae7c76e64cec2d19c10ab827eb77692841a054c3991e60129c1c8919d5e4",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/beef-and-broccoli.html"
+}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "ingredient_picker.html" import ingredient_picker %}
+{% block content %}
+<p class="eyebrow">Создание меню · Шаг {{ step }} из 3</p>
+<ol class="step-list"><li{% if step == 1 %} aria-current="step"{% endif %}>1. Исключения</li><li{% if step == 2 %} aria-current="step"{% endif %}>2. Желательные продукты</li><li{% if step == 3 %} aria-current="step"{% endif %}>3. Период и генерация</li></ol>
+<h1>{{ {1: 'Какие продукты исключить?', 2: 'Какие продукты хотелось бы видеть?', 3: 'На какой период составить меню?'}[step] }}</h1>
+<p class="lead">Семья и дневные калории автоматически берутся из <a href="/setup">настроек семьи</a>. Повторно вводить их не нужно.</p>
+<form method="post" action="/survey/{{ week }}">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<input type="hidden" name="version" value="{{ version }}">
+<input type="hidden" name="step" value="{{ step }}">
+{% if step == 1 %}
+<p>Дополнительные исключения только для этого меню. Можно ничего не выбирать.</p>
+{% if req.excluded_ingredient_ids or req.allergen_exclusions or req.diet %}
+<section class="notice"><h2>Постоянные ограничения семьи действуют всегда</h2>
+<ul>{% for id in req.excluded_ingredient_ids %}<li>{{ ingredient_names.get(id, 'Продукт #' ~ id) }}</li>{% endfor %}{% for allergen in req.allergen_exclusions %}<li>Аллерген: {{ allergen }}</li>{% endfor %}{% if req.diet %}<li>Диета: {{ req.diet }}</li>{% endif %}</ul>
+<p class="small">Изменить их можно только в настройках. Пустой выбор ниже их не отменяет.</p></section>
+{% endif %}
+{{ ingredient_picker('menu_excluded_ingredient_ids', 'Полностью исключить из этого меню', req.menu_excluded_ingredient_ids, ingredients, ingredient_groups) }}
+<div class="actions"><button name="action" value="next">Далее: желательные продукты</button><button class="secondary" name="action" value="save">Сохранить выбор</button></div>
+{% elif step == 2 %}
+<p>Необязательно. По возможности выберем блюда с этими продуктами. Это не обязательное условие; строгие исключения важнее.</p>
+{{ ingredient_picker('desired_ingredient_ids', 'Желательные продукты', req.desired_ingredient_ids, ingredients, ingredient_groups) }}
+<div class="actions"><button name="action" value="next">Далее: период</button><button class="secondary" name="action" value="skip">Пропустить желательные продукты</button><button class="secondary" name="action" value="back">Назад к исключениям</button></div>
+{% else %}
+<fieldset><legend>Период меню</legend>
+<label>Дата начала <input type="date" name="start_date" value="{{ req.start_date.isoformat() }}" required></label>
+<label>Продолжительность <select name="duration_days">{% for duration, label in [(7, 'Неделя — 7 дней'), (31, 'Месяц — ровно 31 день')] %}<option value="{{ duration }}"{% if req.duration_days == duration %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<p class="small">7 или ровно 31 последовательный календарный день с выбранной даты, по три приёма пищи в день. Месяц не обрезается по границам календарного месяца.</p>
+</fieldset>
+<section class="card"><h2>Ваш выбор</h2>
+<p>Исключения этого меню: {% for id in req.menu_excluded_ingredient_ids %}{{ ingredient_names.get(id, 'Продукт #' ~ id) }}{{ ', ' if not loop.last }}{% else %}нет дополнительных{% endfor %}.</p>
+<p>Желательные продукты: {% for id in req.desired_ingredient_ids %}{{ ingredient_names.get(id, 'Продукт #' ~ id) }}{{ ', ' if not loop.last }}{% else %}не выбраны{% endfor %}.</p>
+<h2>Семья из настроек</h2><ul>{% for member in req.members %}<li>{{ member.label }}: {{ member.kcal_target }} ккал в день</li>{% endfor %}</ul>
+</section>
+<p class="notice">Магазин, бюджет и цены для расчёта не нужны. Принятое меню останется прежним до принятия нового варианта.</p>
+<div class="actions"><button name="action" value="generate">Рассчитать меню</button><button class="secondary" name="action" value="back">Назад к желательным продуктам</button></div>
+{% endif %}
+</form>
+{% endblock %}

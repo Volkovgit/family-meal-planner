@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "lentil-confetti-salad.html",
+  "url": "https://medlineplus.gov/recipes/lentil-confetti-salad/",
+  "fetched_at": "2026-12-03T19:08:11.862996+00:00",
+  "content_hash": "2022f05815d08c6cfec77176306d4b76f9be0f4ce3df39947824977f60a64aa6",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/lentil-confetti-salad.html"
+}

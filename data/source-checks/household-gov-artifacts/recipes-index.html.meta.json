@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "recipes-index.html",
+  "url": "https://medlineplus.gov/recipes/",
+  "fetched_at": "2026-12-03T19:06:06.064958+00:00",
+  "content_hash": "f019dbc5db799b83bbfdb3cbc4d69ddd78513545b07c46fd37bfa606d6cea898",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/recipes-index.html"
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "easy-cheesy-enchiladas.html",
+  "url": "https://medlineplus.gov/recipes/easy-cheesy-enchiladas/",
+  "fetched_at": "2026-12-03T19:10:13.571858+00:00",
+  "content_hash": "8747d384c2d04de732a8a1e523a2a10e48bba2f40507f3900867e1319c18118f",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/easy-cheesy-enchiladas.html"
+}

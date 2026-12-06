@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "grilled-tuna-with-chickpea-and-spinach-salad.html",
+  "url": "https://medlineplus.gov/recipes/grilled-tuna-with-chickpea-and-spinach-salad/",
+  "fetched_at": "2026-12-03T19:09:01.278249+00:00",
+  "content_hash": "57097aa4c13b9e68c5443ec80986c7a1699dfa13528064d9d989bff9878ffa0b",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/grilled-tuna-with-chickpea-and-spinach-salad.html"
+}

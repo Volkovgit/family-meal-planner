@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "gosweb_zernyshko",
+  "source_id": "additional-technological-cards",
+  "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+  "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+  "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+  "parser_version": "manual-source-assessment-1",
+  "content_type": "application/pdf",
+  "http_status": 200,
+  "local_path": "data/source-checks/catalog_artifacts/gosweb_cards.pdf"
+}

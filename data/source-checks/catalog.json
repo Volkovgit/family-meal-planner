@@ -1,0 +1,1359 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-03T15:17:08.722086+00:00",
+  "scope": "Локальная исследовательская выборка. Пользовательская DB не изменялась. Не утверждение о невозможности найти подходящие источники вообще.",
+  "sources": [
+    {
+      "source": "icn_usda",
+      "primary_status": "PDF USDA Standardized Recipes Project; ICN distribution host. Grab-and-go cards are the publisher collection, not assumed nutritionally complete.",
+      "robots_url": "https://theicn.org/robots.txt",
+      "robots_status": 200,
+      "robots_allowed_paths": [
+        "/cnrb/",
+        "/cicn/"
+      ],
+      "robots_disallowed_paths": [
+        "/wp-admin/",
+        "/kitchen/"
+      ],
+      "terms_artifact": "data/source-checks/catalog_artifacts/icn_recipe_collection.html",
+      "terms_observed": "Copyright Institute of Child Nutrition | All Rights Reserved",
+      "redistribution_authorized": false,
+      "conclusion": "Есть хотя бы один явный cooked yield по массе (Macaroni and Cheese). Не вся коллекция даёт массу и КБЖУ; домашний масштаб/время и некоторые количества не подтверждены."
+    },
+    {
+      "source": "edu_by",
+      "primary_status": "Подписанная технологическая карта разработчика Межотраслевого центра Солигорского района, 2023; официальный хост Министерства образования Республики Беларусь.",
+      "robots_url": "https://edu.gov.by/robots.txt",
+      "robots_status": 200,
+      "robots_allowed_paths": [
+        "/pitanie/"
+      ],
+      "terms_artifact": "data/source-checks/catalog_artifacts/belarus_home.html",
+      "terms_observed": "© 2011–2026 Министерство образования Республики Беларусь. Все права защищены.",
+      "redistribution_authorized": false,
+      "conclusion": "Есть 100 г готового выхода и КБЖУ 100 г изделия, но количество яиц пустое; домашний размер партии/полное время не подтверждены."
+    },
+    {
+      "source": "gosweb_zernyshko",
+      "primary_status": "Официальный документ учреждения питания, но переиздание сборника Могильного/Тутельяна 2011 года. Не доказательство первичного авторства или независимого анализа состава.",
+      "robots_url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/robots.txt",
+      "robots_status": 200,
+      "robots_allowed_paths": [
+        "/netcat_files/"
+      ],
+      "robots_disallowed_paths": [
+        "/install/"
+      ],
+      "terms_artifact": "data/source-checks/catalog_artifacts/gosweb_home.html",
+      "terms_observed": "Явная открытая лицензия на сборник не обнаружена в проверенных PDF и главной странице; права на воспроизводимый сборник не установлены.",
+      "redistribution_authorized": false,
+      "conclusion": "Массы готового выхода и КБЖУ присутствуют, но найдено несколько конкретных конфликтов названия/шагов/нутриентов и нераскрытых соусов. Автоматический approved недопустим."
+    }
+  ],
+  "unavailable_sources": [
+    {
+      "url": "https://www.fns.usda.gov/robots.txt",
+      "observed_http_status": 403,
+      "method": "functions.read",
+      "raw_artifact": null,
+      "content_hash": null,
+      "action": "Хост остановлен после 403; карточки на этом хосте не запрашивались, обход не применялся."
+    },
+    {
+      "url": "https://www.myplate.gov/robots.txt",
+      "observed_http_status": null,
+      "method": "functions.read",
+      "error": "getaddrinfo ENOTFOUND www.myplate.gov",
+      "raw_artifact": null,
+      "content_hash": null,
+      "action": "Robots не получен; страницы рецептов не запрашивались."
+    }
+  ],
+  "transport_notes": [
+    "Все сохранённые загрузки выполнялись последовательно с паузой не менее 2,1 с между запросами; timeout 40/60 с.",
+    "urllib отверг цепочку сертификата Gosweb: CERTIFICATE_VERIFY_FAILED, self-signed certificate in certificate chain. curl с Schannel успешно проверил сертификат системным хранилищем Windows; --insecure и отключение проверки TLS не применялись.",
+    "Предварительный reader получил данные PDF/robots; локальные оригиналы затем сохранены отдельными разрешёнными запросами. SourceArtifact описывает именно сохранённые байты, время UTC и SHA-256, не текст результата reader.",
+    "403 от fns.usda.gov не обходился доступом к тому же хосту. ICN — независимо проверенный общедоступный хост издателя с собственными robots/условиями."
+  ],
+  "fetches": [
+    {
+      "schema_version": 1,
+      "source": "icn_usda",
+      "source_id": "robots",
+      "url": "https://theicn.org/robots.txt",
+      "fetched_at": "2026-12-03T15:07:29.101065+00:00",
+      "content_hash": "6e396286853fb5ecb8703c403e8ca3edc9df83c7d76e6575d93c05aaa6c6e45e",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "text/plain",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/icn_robots.txt",
+      "final_url": "https://theicn.org/robots.txt",
+      "bytes": 95
+    },
+    {
+      "schema_version": 1,
+      "source": "edu_by",
+      "source_id": "robots",
+      "url": "https://edu.gov.by/robots.txt",
+      "fetched_at": "2026-12-03T15:07:32.229059+00:00",
+      "content_hash": "b5b767e38bc241e2d0b1da783dc860372dd0f2f1120665d7bf50addf2b65f713",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "text/plain; charset=UTF-8",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/belarus_robots.txt",
+      "final_url": "https://edu.gov.by/robots.txt",
+      "bytes": 1324
+    },
+    {
+      "schema_version": 1,
+      "source": "icn_usda",
+      "source_id": "breakfast-bowl-50-100",
+      "url": "https://theicn.org/cnrb/pdfs/schools/11-06-2024/breakfast-bowl-schools-50-100-servings-v1.pdf",
+      "fetched_at": "2026-12-03T15:07:55.128650+00:00",
+      "content_hash": "dbd4d518e56ba7f654a3b6be96b61c4dfee640ccbdc1b8e4f8a400375398167b",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "application/pdf",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/icn_breakfast_bowl.pdf",
+      "final_url": "https://theicn.org/cnrb/pdfs/schools/11-06-2024/breakfast-bowl-schools-50-100-servings-v1.pdf",
+      "bytes": 592403
+    },
+    {
+      "schema_version": 1,
+      "source": "edu_by",
+      "source_id": "mannik-polosatik-v2",
+      "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+      "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+      "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "application/pdf",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+      "final_url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+      "bytes": 753773
+    },
+    {
+      "schema_version": 1,
+      "source": "gosweb_zernyshko",
+      "source_id": "robots",
+      "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/robots.txt",
+      "fetched_at": "2026-12-03T15:08:32.204116+00:00",
+      "content_hash": "ab6a929f25f79823d73ce63b8957287a1a7a87fd7e7cf0515143a23c5f02e647",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "text/plain;charset=UTF-8",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/gosweb_robots.txt",
+      "final_url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/robots.txt",
+      "bytes": 127
+    },
+    {
+      "schema_version": 1,
+      "source": "gosweb_zernyshko",
+      "source_id": "additional-technological-cards",
+      "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+      "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+      "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "application/pdf",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+      "final_url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+      "bytes": 2760188
+    },
+    {
+      "schema_version": 1,
+      "source": "icn_usda",
+      "source_id": "collection-grab-go",
+      "url": "https://theicn.org/cicn/grab-and-go-recipes/",
+      "fetched_at": "2026-12-03T15:08:55.296744+00:00",
+      "content_hash": "ef248dd20dd6bf035969759f0d687838c88cc814f0caedb42e11fa4b9769fc33",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "text/html; charset=UTF-8",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/icn_recipe_collection.html",
+      "final_url": "https://theicn.org/cicn/grab-and-go-recipes/",
+      "bytes": 157204
+    },
+    {
+      "schema_version": 1,
+      "source": "edu_by",
+      "source_id": "home-terms-check",
+      "url": "https://edu.gov.by/",
+      "fetched_at": "2026-12-03T15:09:02.085422+00:00",
+      "content_hash": "0902da99e4cac7105176e76571228e7901be45378d89d319ca3e5bc479583455",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "text/html; charset=UTF-8",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/belarus_home.html",
+      "final_url": "https://edu.gov.by/",
+      "bytes": 69987
+    },
+    {
+      "schema_version": 1,
+      "source": "icn_usda",
+      "source_id": "overnight-oats-with-berries",
+      "url": "https://theicn.org/cicn/resources/116/grab-and-go-recipes/109468/overnight-oats-with-berries.pdf",
+      "fetched_at": "2026-12-03T15:09:33.407608+00:00",
+      "content_hash": "55d0429ca17ff83e2d5b688366fd1f4bea8c6013bc21b2293c6fff3f604da443",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "application/pdf",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/icn_overnight_oats.pdf",
+      "final_url": "https://theicn.org/cicn/resources/116/grab-and-go-recipes/109468/overnight-oats-with-berries.pdf",
+      "bytes": 1153406
+    },
+    {
+      "schema_version": 1,
+      "source": "icn_usda",
+      "source_id": "backyard-bbq-chicken-salad",
+      "url": "https://theicn.org/cicn/resources/116/grab-and-go-recipes/109460/backyard-bbq-chicken-salad.pdf",
+      "fetched_at": "2026-12-03T15:09:41.298433+00:00",
+      "content_hash": "884a4dcb787b069284fb17b08652b0ea64e89565f2295b174d4ae7d12362b656",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "application/pdf",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/icn_chicken_salad.pdf",
+      "final_url": "https://theicn.org/cicn/resources/116/grab-and-go-recipes/109460/backyard-bbq-chicken-salad.pdf",
+      "bytes": 756222
+    },
+    {
+      "schema_version": 1,
+      "source": "icn_usda",
+      "source_id": "macaroni-and-cheese-50-100",
+      "url": "https://theicn.org/cnrb/pdfs/schools/Macaroni-and-Cheese.pdf",
+      "fetched_at": "2026-12-03T15:10:57.510948+00:00",
+      "content_hash": "c2cf4cdfdd80beee6eadefd472b1386d50c56f87246d737d3e0cfe40389a92d4",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "application/pdf",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/icn_macaroni_cheese.pdf",
+      "final_url": "https://theicn.org/cnrb/pdfs/schools/Macaroni-and-Cheese.pdf",
+      "bytes": 370795
+    },
+    {
+      "schema_version": 1,
+      "source": "gosweb_zernyshko",
+      "source_id": "home-terms-check",
+      "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/",
+      "fetched_at": "2026-12-03T15:15:58.541922+00:00",
+      "content_hash": "6338dd1e34af0e13bb3df7b6dbf5bff7b674466ae16ecb421f3217a6fa0bfa26",
+      "parser_version": "manual-source-assessment-1",
+      "content_type": "text/html; charset=utf-8",
+      "http_status": 200,
+      "local_path": "data/source-checks/catalog_artifacts/gosweb_home.html",
+      "final_url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/",
+      "bytes": 222790
+    }
+  ],
+  "derived_artifacts": [
+    {
+      "path": "data/source-checks/catalog_artifacts/belarus_mannik_page1.png",
+      "parent": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+      "operation": "PyMuPDF page 1 render, scale 1.7; visual transcription, no OCR invention"
+    },
+    {
+      "path": "data/source-checks/catalog_artifacts/gosweb_cards.txt",
+      "parent": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+      "operation": "PyMuPDF text extraction with 1-based PDF page markers; original PDF remains authoritative"
+    }
+  ],
+  "cards": [
+    {
+      "source": "gosweb_zernyshko",
+      "source_id": "168",
+      "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+      "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+      "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+      "pdf_pages": [
+        49,
+        50
+      ],
+      "title_ru": "Каша гречневая рассыпчатая",
+      "status": "needs_review",
+      "normalized_recipe_id": 41001,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Греча",
+            "quantity_text": "45",
+            "unit_text": "г"
+          },
+          {
+            "name": "Масло сливочное",
+            "quantity_text": "5",
+            "unit_text": "г"
+          },
+          {
+            "name": "Сахар",
+            "quantity_text": "5",
+            "unit_text": "г"
+          }
+        ],
+        "servings_raw": "1 порция, колонка 3–7 лет",
+        "cooked_yield_g_raw": "155 или 160",
+        "portion_weight_g_raw": "155 с маслом ИЛИ сахаром; 160 с маслом И сахаром",
+        "nutrition_raw": [],
+        "tools_raw": {
+          "names": null,
+          "mention": null
+        },
+        "time_raw": null
+      },
+      "blockers": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.49–50: название гречневой рассыпчатой каши, но таблицы КБЖУ подписаны овсяной и ячневой вязкой кашей. Эти КБЖУ не сопоставлены гречневой.",
+        "С.50: брутто гречи 45 г, нетто 150 г; вода/молоко/соль из шагов не количественно заданы; инструкция относится к вязким, а не рассыпчатым кашам.",
+        "Масло/сахар альтернативны. Вариант не выбран; обе строки raw не означают одновременное добавление."
+      ]
+    },
+    {
+      "source": "gosweb_zernyshko",
+      "source_id": "179",
+      "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+      "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+      "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+      "pdf_pages": [
+        55,
+        56
+      ],
+      "title_ru": "Каша манная с изюмом и яблоками",
+      "status": "needs_review",
+      "normalized_recipe_id": 41002,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Крупа манная",
+            "quantity_text": "22",
+            "unit_text": "г"
+          },
+          {
+            "name": "Молоко",
+            "quantity_text": "106",
+            "unit_text": "г"
+          },
+          {
+            "name": "Вода",
+            "quantity_text": "53",
+            "unit_text": "г"
+          },
+          {
+            "name": "Изюм",
+            "quantity_text": "4",
+            "unit_text": "г"
+          },
+          {
+            "name": "Яблоки свежие",
+            "quantity_text": "37",
+            "unit_text": "г"
+          },
+          {
+            "name": "Сахар",
+            "quantity_text": "5",
+            "unit_text": "г"
+          },
+          {
+            "name": "Масло сливочное",
+            "quantity_text": "5",
+            "unit_text": "г"
+          }
+        ],
+        "servings_raw": "1 порция, колонка 3–7 лет",
+        "cooked_yield_g_raw": "205",
+        "portion_weight_g_raw": "205",
+        "nutrition_raw": [
+          {
+            "values": {
+              "kcal": "194.00",
+              "protein_g": "5.52",
+              "fat_g": "5.92",
+              "carbs_g": "29.63"
+            },
+            "basis": "per_portion",
+            "basis_text": "Химический состав данного блюда на 205 г., с.56",
+            "reference_mass_g": "205",
+            "reference_servings": "1"
+          }
+        ],
+        "tools_raw": {
+          "names": null,
+          "mention": null
+        },
+        "time_raw": null
+      },
+      "blockers": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.55–56: в ингредиентах крупа манная, а инструкция говорит «муку»; конфликт не исправлен догадкой.",
+        "Вода для замачивания изюма не количественно задана; 53 г относятся к варке каши."
+      ]
+    },
+    {
+      "source": "gosweb_zernyshko",
+      "source_id": "180-variant-1",
+      "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+      "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+      "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+      "pdf_pages": [
+        56,
+        57
+      ],
+      "title_ru": "Каша из смеси круп с яблоками (вариант 1)",
+      "status": "needs_review",
+      "normalized_recipe_id": 41003,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Крупа пшено",
+            "quantity_text": "42",
+            "unit_text": "г"
+          },
+          {
+            "name": "Молоко",
+            "quantity_text": "108",
+            "unit_text": "г"
+          },
+          {
+            "name": "Вода",
+            "quantity_text": "26",
+            "unit_text": "г"
+          },
+          {
+            "name": "Сахар",
+            "quantity_text": "4",
+            "unit_text": "г"
+          },
+          {
+            "name": "Вода",
+            "quantity_text": "18",
+            "unit_text": "г"
+          },
+          {
+            "name": "Яблоки свежие",
+            "quantity_text": "26",
+            "unit_text": "г"
+          },
+          {
+            "name": "Масло сливочное",
+            "quantity_text": "6",
+            "unit_text": "г"
+          },
+          {
+            "name": "Сметана",
+            "quantity_text": "6",
+            "unit_text": "г"
+          }
+        ],
+        "servings_raw": "1 порция, колонка 3–7 лет",
+        "cooked_yield_g_raw": "200",
+        "portion_weight_g_raw": "200 (таблица выхода); 205 (заголовок КБЖУ)",
+        "nutrition_raw": [
+          {
+            "values": {
+              "kcal": "273.00",
+              "protein_g": "8.14",
+              "fat_g": "9.68",
+              "carbs_g": "38.39"
+            },
+            "basis": "per_portion",
+            "basis_text": "Химический состав данного блюда на 205г.; выход таблицы 200 г, с.57",
+            "reference_mass_g": "205",
+            "reference_servings": "1"
+          }
+        ],
+        "tools_raw": {
+          "names": null,
+          "mention": null
+        },
+        "time_raw": null
+      },
+      "blockers": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.56–57: готовый выход колонки 3–7 лет 200 г, но КБЖУ подписаны «на 205 г». Связь между выходом и нутриентами требует проверки.",
+        "Заголовок «смесь круп», но вариант 1 содержит только пшено; другие крупы не добавлены."
+      ]
+    },
+    {
+      "source": "gosweb_zernyshko",
+      "source_id": "250-hake",
+      "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+      "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+      "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+      "pdf_pages": [
+        76,
+        77
+      ],
+      "title_ru": "Рыба, запеченная с картофелем (хек)",
+      "status": "needs_review",
+      "normalized_recipe_id": 41004,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Хек тихоокеанский, филе промышленного изготовления",
+            "quantity_text": "37",
+            "unit_text": "г"
+          },
+          {
+            "name": "Картофель",
+            "quantity_text": "55",
+            "unit_text": "г"
+          },
+          {
+            "name": "Соус №352, 366",
+            "quantity_text": "27",
+            "unit_text": "г"
+          },
+          {
+            "name": "Сухари",
+            "quantity_text": "1.5",
+            "unit_text": "г"
+          },
+          {
+            "name": "Масло сливочное",
+            "quantity_text": "3",
+            "unit_text": "г"
+          }
+        ],
+        "servings_raw": "1 порция, колонка 3–7 лет",
+        "cooked_yield_g_raw": "80",
+        "portion_weight_g_raw": "80",
+        "nutrition_raw": [
+          {
+            "values": {
+              "kcal": "103.00",
+              "protein_g": "6.35",
+              "fat_g": "5.10",
+              "carbs_g": "7.87"
+            },
+            "basis": "per_portion",
+            "basis_text": "Химический состав данного блюда на 80 г.(хек), с.76",
+            "reference_mass_g": "80",
+            "reference_servings": "1"
+          }
+        ],
+        "tools_raw": {
+          "names": [
+            "противень",
+            "жарочный шкаф"
+          ],
+          "mention": "с.76, технология приготовления"
+        },
+        "time_raw": null
+      },
+      "blockers": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.76: соус указан ссылками №352, 366; состав, выбранный вариант и количества его компонентов не раскрыты в этой карточке.",
+        "Соль присутствует в инструкции, но отсутствует количественно в таблице.",
+        "Нет температуры и длительности запекания. 80 г — детская порция, не подтверждённая взрослая порция."
+      ]
+    },
+    {
+      "source": "gosweb_zernyshko",
+      "source_id": "274",
+      "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+      "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+      "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+      "pdf_pages": [
+        77,
+        78
+      ],
+      "title_ru": "Голубцы с мясом говядины (ленивые)",
+      "status": "needs_review",
+      "normalized_recipe_id": 41005,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Говядина (покромка, лопаточная часть, грудинка)",
+            "quantity_text": "100",
+            "unit_text": "г"
+          },
+          {
+            "name": "Морковь",
+            "quantity_text": "10",
+            "unit_text": "г"
+          },
+          {
+            "name": "Капуста",
+            "quantity_text": "100",
+            "unit_text": "г"
+          },
+          {
+            "name": "Яйцо",
+            "quantity_text": "1/6",
+            "unit_text": "шт."
+          },
+          {
+            "name": "Масло растительное",
+            "quantity_text": "7",
+            "unit_text": "г"
+          },
+          {
+            "name": "Рис",
+            "quantity_text": "15",
+            "unit_text": "г"
+          },
+          {
+            "name": "Лук репчатый",
+            "quantity_text": "10",
+            "unit_text": "г"
+          },
+          {
+            "name": "Масло сливочное",
+            "quantity_text": "5",
+            "unit_text": "г"
+          },
+          {
+            "name": "Овощной отвар или вода",
+            "quantity_text": "57",
+            "unit_text": "г"
+          }
+        ],
+        "servings_raw": "1 порция, колонка 3–7 лет",
+        "cooked_yield_g_raw": "160",
+        "portion_weight_g_raw": "160",
+        "nutrition_raw": [
+          {
+            "values": {
+              "kcal": "296.00",
+              "protein_g": "21.71",
+              "fat_g": "16.55",
+              "carbs_g": "15.02"
+            },
+            "basis": "per_portion",
+            "basis_text": "Химический состав данного блюда на 160 г., с.77",
+            "reference_mass_g": "160",
+            "reference_servings": "1"
+          }
+        ],
+        "tools_raw": {
+          "names": null,
+          "mention": null
+        },
+        "time_raw": null
+      },
+      "blockers": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.77–78: инструкция содержит картофель и белый/томатный соус, отсутствующие в таблице; не описывает использование риса/яйца и формование голубцов. Конфликт самой карточки, не ошибка парсера.",
+        "Альтернатива овощной отвар/вода не выбрана."
+      ]
+    },
+    {
+      "source": "gosweb_zernyshko",
+      "source_id": "331",
+      "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+      "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+      "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+      "pdf_pages": [
+        100,
+        101
+      ],
+      "title_ru": "Рагу овощное с мясом",
+      "status": "needs_review",
+      "normalized_recipe_id": 41006,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Мясо (покромка, лопаточная часть, грудинка)",
+            "quantity_text": "40",
+            "unit_text": "г"
+          },
+          {
+            "name": "Картофель",
+            "quantity_text": "80",
+            "unit_text": "г"
+          },
+          {
+            "name": "Капуста белокочанная",
+            "quantity_text": "80",
+            "unit_text": "г"
+          },
+          {
+            "name": "Морковь",
+            "quantity_text": "20",
+            "unit_text": "г"
+          },
+          {
+            "name": "Лук репчатый",
+            "quantity_text": "10",
+            "unit_text": "г"
+          },
+          {
+            "name": "Масло сливочное",
+            "quantity_text": "5",
+            "unit_text": "г"
+          },
+          {
+            "name": "Масло растительное",
+            "quantity_text": "5",
+            "unit_text": "г"
+          },
+          {
+            "name": "Мука пшеничная",
+            "quantity_text": "5",
+            "unit_text": "г"
+          }
+        ],
+        "servings_raw": "1 порция по таблице",
+        "cooked_yield_g_raw": "220",
+        "portion_weight_g_raw": "220",
+        "nutrition_raw": [
+          {
+            "values": {
+              "kcal": "124.44",
+              "protein_g": "1.89",
+              "fat_g": "5.97",
+              "carbs_g": "15.77"
+            },
+            "basis": "per_portion",
+            "basis_text": "Химический состав данного блюда на 220 г., с.101",
+            "reference_mass_g": "220",
+            "reference_servings": "1"
+          }
+        ],
+        "tools_raw": {
+          "names": null,
+          "mention": null
+        },
+        "time_raw": null
+      },
+      "blockers": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.100–101: в таблице мясо, но инструкция не описывает его обработку; инструкция добавляет молочный соус, сахар и воду без соответствующего состава в таблице.",
+        "КБЖУ 1,89 г белка на 220 г при наличии 33 г нетто мяса требуют проверки; значения сохранены как напечатаны, не исправлены."
+      ]
+    },
+    {
+      "source": "edu_by",
+      "source_id": "11-mannik-polosatik-v2",
+      "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+      "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+      "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+      "pdf_pages": [
+        1
+      ],
+      "title_ru": "Манник «Полосатик» (вариант 2)",
+      "status": "needs_review",
+      "normalized_recipe_id": 41007,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Крупа манная",
+            "quantity_text": "40.0",
+            "unit_text": "г"
+          },
+          {
+            "name": "Кефир",
+            "quantity_text": "29.3",
+            "unit_text": "г"
+          },
+          {
+            "name": "Сметана",
+            "quantity_text": "13.3",
+            "unit_text": "г"
+          },
+          {
+            "name": "Яйца",
+            "quantity_text": null,
+            "unit_text": null
+          },
+          {
+            "name": "Сахар",
+            "quantity_text": "14.1",
+            "unit_text": "г"
+          },
+          {
+            "name": "Соль",
+            "quantity_text": "0.5",
+            "unit_text": "г"
+          },
+          {
+            "name": "Какао порошок",
+            "quantity_text": "2.0",
+            "unit_text": "г"
+          },
+          {
+            "name": "Сода пищевая",
+            "quantity_text": "0.7",
+            "unit_text": "г"
+          },
+          {
+            "name": "Масло растительное",
+            "quantity_text": "3.3",
+            "unit_text": "г"
+          },
+          {
+            "name": "Сухари панировочные",
+            "quantity_text": "2.3",
+            "unit_text": "г"
+          },
+          {
+            "name": "Масло растительное для смазки противня",
+            "quantity_text": "1.7",
+            "unit_text": "г"
+          },
+          {
+            "name": "Повидло или сметана",
+            "quantity_text": "13",
+            "unit_text": "г"
+          }
+        ],
+        "servings_raw": "1 порция готовой продукции по заголовку таблицы",
+        "cooked_yield_g_raw": "100 без подачи",
+        "portion_weight_g_raw": "100 без подачи; 100/13 с повидлом или сметаной",
+        "nutrition_raw": [
+          {
+            "values": {
+              "kcal": "180.7",
+              "protein_g": "4.3",
+              "fat_g": "5.9",
+              "carbs_g": "27.6"
+            },
+            "basis": "per_100g_cooked",
+            "basis_text": "Сведения о пищевой ценности 100 г изделия: 180,7 ккал / 757,1 кДж; скан, правая колонка",
+            "reference_mass_g": "100",
+            "reference_servings": null
+          }
+        ],
+        "tools_raw": {
+          "names": [
+            "сито",
+            "противень",
+            "жарочный шкаф",
+            "пароконвектомат (альтернатива)"
+          ],
+          "mention": "скан, технология приготовления: просеивают, противень, жарочный шкаф / пароконвектомат"
+        },
+        "time_raw": null
+      },
+      "blockers": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Карточка разработчика (Межотраслевой центр Солигорского района), утверждена 16.05.2023, дата введения 22.05.2023; размещена Министерством образования.",
+        "Строка яиц без количества: существенный вклад нельзя считать нулём или восстанавливать из КБЖУ.",
+        "Кипяток для гашения соды указан без количества.",
+        "Есть два режима выпечки и две нормы смазки; домашний масштаб, размер формы и масса партии не указаны.",
+        "Подготовка яиц приведена дословно как исходный технологический текст, не является обновлённой бытовой санитарной рекомендацией.",
+        "На сайте © Министерство образования, «Все права защищены»; лицензии на распространение не найдено. Только локальный материал."
+      ]
+    },
+    {
+      "source": "icn_usda",
+      "source_id": "breakfast-bowl-50-100",
+      "url": "https://theicn.org/cnrb/pdfs/schools/11-06-2024/breakfast-bowl-schools-50-100-servings-v1.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/icn_breakfast_bowl.pdf",
+      "content_hash": "dbd4d518e56ba7f654a3b6be96b61c4dfee640ccbdc1b8e4f8a400375398167b",
+      "fetched_at": "2026-12-03T15:07:55.128650+00:00",
+      "pdf_pages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "title_ru": "Завтрак с картофелем, чёрной фасолью и яйцами (Breakfast Bowl)",
+      "status": "needs_review",
+      "normalized_recipe_id": null,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Potatoes, white, diced, no salt added, frozen, thawed",
+            "quantity_text": "12",
+            "unit_text": "lb"
+          },
+          {
+            "name": "Salt-free seasoning",
+            "quantity_text": "1/2",
+            "unit_text": "cup"
+          },
+          {
+            "name": "Garlic, granulated",
+            "quantity_text": "2 Tbsp 2 tsp",
+            "unit_text": "US measures"
+          },
+          {
+            "name": "Black pepper, ground",
+            "quantity_text": "1",
+            "unit_text": "tsp"
+          },
+          {
+            "name": "Salt",
+            "quantity_text": "1",
+            "unit_text": "tsp"
+          },
+          {
+            "name": "Oil, olive",
+            "quantity_text": "1",
+            "unit_text": "cup"
+          },
+          {
+            "name": "Beans, black, canned, low-sodium, rinsed, drained",
+            "quantity_text": "7 lb 8 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Cumin, ground",
+            "quantity_text": "2",
+            "unit_text": "tsp"
+          },
+          {
+            "name": "Garlic, granulated",
+            "quantity_text": "1",
+            "unit_text": "tsp"
+          },
+          {
+            "name": "Onion powder",
+            "quantity_text": "1",
+            "unit_text": "tsp"
+          },
+          {
+            "name": "Whole eggs, liquid, frozen, thawed",
+            "quantity_text": "3 lb 8 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Non-fat milk",
+            "quantity_text": "2",
+            "unit_text": "cups"
+          },
+          {
+            "name": "Salt",
+            "quantity_text": "1",
+            "unit_text": "tsp"
+          },
+          {
+            "name": "Cheese, cheddar, low-fat, shredded",
+            "quantity_text": "12 1/2",
+            "unit_text": "oz"
+          },
+          {
+            "name": "Salsa, low sodium, canned",
+            "quantity_text": "1 lb 12 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Pan-release spray",
+            "quantity_text": null,
+            "unit_text": null
+          }
+        ],
+        "servings_raw": "50 (выбрана левая колонка); 100 — альтернативный размер партии",
+        "cooked_yield_g_raw": null,
+        "portion_weight_g_raw": null,
+        "nutrition_raw": [
+          {
+            "values": {
+              "kcal": "267",
+              "protein_g": "12",
+              "fat_g": "9",
+              "carbs_g": "34"
+            },
+            "basis": "per_portion",
+            "basis_text": "NUTRITION INFORMATION For 1 bowl, p.4",
+            "reference_mass_g": null,
+            "reference_servings": "1"
+          }
+        ],
+        "tools_raw": {
+          "names": [
+            "oven",
+            "full-size steam table pans",
+            "small bowl",
+            "saucepan",
+            "mixing bowl",
+            "4 oz spoodle",
+            "#24 scoop",
+            "#12 scoop"
+          ],
+          "mention": "Directions pp.1–3; steamer is alternative to oven, not additional mandatory appliance"
+        },
+        "time_raw": "Preparation Time: 25 minutes; Cook Time: 30 minutes (not totalTime)"
+      },
+      "blockers": [
+        "ICN: Copyright Institute of Child Nutrition | All Rights Reserved. Публикация/распространение PDF, фотографий и текста не разрешены автоматически; материалы локальны.",
+        "Школьная партия 50/100 порций не подтверждает время и выход домашней партии. Масштаб не уменьшен догадкой.",
+        "Часть ингредиентов дана в cup/Tbsp/tsp, без граммовых эквивалентов; плотности сухих специй и готовых смесей не придуманы.",
+        "Состав смесей и аллергенность конкретных товаров требуют проверки.",
+        "С.4: выход «About 50 bowls» / «About 100 bowls»; масса готовой порции/выхода не дана. oz spoodle — мерный инвентарь, не доказательство массы всего блюда.",
+        "Pan-release spray имеет неизвестное количество.",
+        "Preparation Time 25 minutes и Cook Time 30 minutes сохранены раздельно; total_min/active_min не объявлены источником."
+      ]
+    },
+    {
+      "source": "icn_usda",
+      "source_id": "overnight-oats-with-berries",
+      "url": "https://theicn.org/cicn/resources/116/grab-and-go-recipes/109468/overnight-oats-with-berries.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/icn_overnight_oats.pdf",
+      "content_hash": "55d0429ca17ff83e2d5b688366fd1f4bea8c6013bc21b2293c6fff3f604da443",
+      "fetched_at": "2026-12-03T15:09:33.407608+00:00",
+      "pdf_pages": [
+        1,
+        2
+      ],
+      "title_ru": "Овсянка с ягодами на ночь (Overnight Oats with Berries)",
+      "status": "needs_review",
+      "normalized_recipe_id": null,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Strawberries, sliced, IQF",
+            "quantity_text": "5 lb 5 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Blueberries, frozen, wild, IQF",
+            "quantity_text": "4 lb 11 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Milk, fluid, nonfat",
+            "quantity_text": "3 qt 1 1/4 cups 2 Tbsp",
+            "unit_text": "US measures"
+          },
+          {
+            "name": "Honey",
+            "quantity_text": "10",
+            "unit_text": "oz"
+          },
+          {
+            "name": "Cinnamon, ground",
+            "quantity_text": "3",
+            "unit_text": "Tbsp"
+          },
+          {
+            "name": "Oats, rolled (old fashioned), dry",
+            "quantity_text": "5",
+            "unit_text": "lb"
+          },
+          {
+            "name": "Yogurt, vanilla, nonfat",
+            "quantity_text": "7 lb 3 oz",
+            "unit_text": "US weight"
+          }
+        ],
+        "servings_raw": "50 (левая колонка); 100 — альтернативная партия",
+        "cooked_yield_g_raw": null,
+        "portion_weight_g_raw": null,
+        "nutrition_raw": [],
+        "tools_raw": {
+          "names": [
+            "refrigerator",
+            "perforated pans",
+            "mixing bowl",
+            "whisk",
+            "non-reactive pan",
+            "portion container",
+            "scoops"
+          ],
+          "mention": "Directions, pp.1–2"
+        },
+        "time_raw": "At least 24 hours thawing, then refrigerate overnight; no exact total"
+      },
+      "blockers": [
+        "ICN: Copyright Institute of Child Nutrition | All Rights Reserved. Публикация/распространение PDF, фотографий и текста не разрешены автоматически; материалы локальны.",
+        "Школьная партия 50/100 порций не подтверждает время и выход домашней партии. Масштаб не уменьшен догадкой.",
+        "Часть ингредиентов дана в cup/Tbsp/tsp, без граммовых эквивалентов; плотности сухих специй и готовых смесей не придуманы.",
+        "Состав смесей и аллергенность конкретных товаров требуют проверки.",
+        "Готовая масса не дана: 12 oz — вместимость контейнера, а не вес готовой порции. Ягодный сок сливают; сырые массы нельзя сложить как готовый выход.",
+        "В PDF отсутствуют КБЖУ; crediting oz eq — вклад пищевых групп, не граммы белка/нутриенты.",
+        "At least 24 hours thawing и overnight не задают проверенного верхнего total_min или active_min."
+      ]
+    },
+    {
+      "source": "icn_usda",
+      "source_id": "backyard-bbq-chicken-salad",
+      "url": "https://theicn.org/cicn/resources/116/grab-and-go-recipes/109460/backyard-bbq-chicken-salad.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/icn_chicken_salad.pdf",
+      "content_hash": "884a4dcb787b069284fb17b08652b0ea64e89565f2295b174d4ae7d12362b656",
+      "fetched_at": "2026-12-03T15:09:41.298433+00:00",
+      "pdf_pages": [
+        1,
+        2
+      ],
+      "title_ru": "Салат с курицей барбекю (Backyard BBQ Chicken Salad)",
+      "status": "needs_review",
+      "normalized_recipe_id": null,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Chicken strips, unseasoned, frozen",
+            "quantity_text": "9 lb 6 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Sauce, barbecue",
+            "quantity_text": "3",
+            "unit_text": "cups"
+          },
+          {
+            "name": "Lettuce, fresh, Romaine, sliced",
+            "quantity_text": "6 lb 4 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Cabbage, fresh, green, shredded",
+            "quantity_text": "2 lb 6 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Salad dressing, ranch, reduced-fat, commercially purchased",
+            "quantity_text": "3 qt 1/2 cup",
+            "unit_text": "US measures"
+          },
+          {
+            "name": "Corn, whole kernel, low-sodium, canned, drained",
+            "quantity_text": "5 lb 8 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Beans, black, low-sodium, canned, drained, rinsed",
+            "quantity_text": "4 lb 15 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Tomatoes, fresh, cherry, halved",
+            "quantity_text": "2 lb 6 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Onions, fresh, red, diced",
+            "quantity_text": "2 lb 12 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Cheese, cheddar, yellow, reduced-fat, shredded",
+            "quantity_text": "1 lb 9 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Tortilla strips, tri-color, whole grain",
+            "quantity_text": "1 lb 9 oz",
+            "unit_text": "US weight"
+          }
+        ],
+        "servings_raw": "50 (левая колонка); 100 — альтернативная партия",
+        "cooked_yield_g_raw": null,
+        "portion_weight_g_raw": null,
+        "nutrition_raw": [],
+        "tools_raw": {
+          "names": [
+            "refrigerator",
+            "mixing bowl",
+            "portion cups",
+            "serving containers"
+          ],
+          "mention": "Directions pp.1–2"
+        },
+        "time_raw": "At least 24 hours thawing; preparation total not specified"
+      },
+      "blockers": [
+        "ICN: Copyright Institute of Child Nutrition | All Rights Reserved. Публикация/распространение PDF, фотографий и текста не разрешены автоматически; материалы локальны.",
+        "Школьная партия 50/100 порций не подтверждает время и выход домашней партии. Масштаб не уменьшен догадкой.",
+        "Часть ингредиентов дана в cup/Tbsp/tsp, без граммовых эквивалентов; плотности сухих специй и готовых смесей не придуманы.",
+        "Состав смесей и аллергенность конкретных товаров требуют проверки.",
+        "PDF не содержит КБЖУ; crediting таблица не является Nutrition Facts.",
+        "Масса всего салата не дана; часть порционных компонентов в cup, общий вес из отдельных мер не выведен.",
+        "Товар chicken strips в списке не обозначен явно как cooked, а инструкция No Cook не включает тепловую обработку. Нужна проверка безопасного готового продукта; сырой курицей заменять нельзя.",
+        "At least 24 hours thawing не задаёт верхнее общее/активное время."
+      ]
+    },
+    {
+      "source": "icn_usda",
+      "source_id": "macaroni-and-cheese-50-100",
+      "url": "https://theicn.org/cnrb/pdfs/schools/Macaroni-and-Cheese.pdf",
+      "artifact_path": "data/source-checks/catalog_artifacts/icn_macaroni_cheese.pdf",
+      "content_hash": "c2cf4cdfdd80beee6eadefd472b1386d50c56f87246d737d3e0cfe40389a92d4",
+      "fetched_at": "2026-12-03T15:10:57.510948+00:00",
+      "pdf_pages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "title_ru": "Макароны с сыром и цветной капустой (Macaroni and Cheese)",
+      "status": "needs_review",
+      "normalized_recipe_id": null,
+      "fields": {
+        "ingredients_quantitative": [
+          {
+            "name": "Water",
+            "quantity_text": "1 qt 2 cups",
+            "unit_text": "US measures"
+          },
+          {
+            "name": "Fresh cauliflower florets",
+            "quantity_text": "1 lb 4 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Water",
+            "quantity_text": "1 gal 1 qt 2 cups",
+            "unit_text": "US measures"
+          },
+          {
+            "name": "Whole-grain elbow macaroni",
+            "quantity_text": "3 lb 2 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Low-fat (1%) milk",
+            "quantity_text": "2",
+            "unit_text": "qt"
+          },
+          {
+            "name": "Low-fat cheddar cheese, shredded",
+            "quantity_text": "3 lb 12 oz",
+            "unit_text": "US weight"
+          },
+          {
+            "name": "Low-fat sour cream",
+            "quantity_text": "1",
+            "unit_text": "lb"
+          },
+          {
+            "name": "Nonfat sour cream",
+            "quantity_text": "1",
+            "unit_text": "lb"
+          },
+          {
+            "name": "Ground black or white pepper",
+            "quantity_text": "1/4",
+            "unit_text": "tsp"
+          },
+          {
+            "name": "Garlic powder",
+            "quantity_text": "1 Tbsp 1 tsp",
+            "unit_text": "US measures"
+          },
+          {
+            "name": "Dried onion flakes",
+            "quantity_text": "1/4",
+            "unit_text": "cup"
+          },
+          {
+            "name": "Salt",
+            "quantity_text": "1",
+            "unit_text": "tsp"
+          },
+          {
+            "name": "Lemon pepper",
+            "quantity_text": "2",
+            "unit_text": "Tbsp"
+          },
+          {
+            "name": "Pan-release spray",
+            "quantity_text": null,
+            "unit_text": null
+          }
+        ],
+        "servings_raw": "50 (левая колонка); 100 — альтернативная партия",
+        "cooked_yield_g_raw": "About 18 lb 2 oz for 50 servings; About 36 lb 4 oz for 100 servings",
+        "portion_weight_g_raw": null,
+        "nutrition_raw": [
+          {
+            "values": {
+              "kcal": "208",
+              "protein_g": "15",
+              "fat_g": "4",
+              "carbs_g": "27"
+            },
+            "basis": "per_portion",
+            "basis_text": "NUTRITION INFORMATION For 1 piece, p.4; cooked batch YIELD/VOLUME About 18 lb 2 oz / 50 servings",
+            "reference_mass_g": null,
+            "reference_servings": "1"
+          }
+        ],
+        "tools_raw": {
+          "names": [
+            "food processor",
+            "large bowl",
+            "steam table pans",
+            "oven"
+          ],
+          "mention": "Directions pp.1–3; stovetop boiling in steps 1–4 supports manual stove/pot mapping, not explicit tool list"
+        },
+        "time_raw": "Bake 30–35 minutes conventional / 25–30 convection; other preparation not totalled"
+      },
+      "blockers": [
+        "ICN: Copyright Institute of Child Nutrition | All Rights Reserved. Публикация/распространение PDF, фотографий и текста не разрешены автоматически; материалы локальны.",
+        "Школьная партия 50/100 порций не подтверждает время и выход домашней партии. Масштаб не уменьшен догадкой.",
+        "Часть ингредиентов дана в cup/Tbsp/tsp, без граммовых эквивалентов; плотности сухих специй и готовых смесей не придуманы.",
+        "Состав смесей и аллергенность конкретных товаров требуют проверки.",
+        "Есть пригодное основание КБЖУ: с.4, cooked YIELD/VOLUME About 18 lb 2 oz на 50 порций и Nutrition For 1 piece. Это не сумма сырых масс и не 9 lb 2 oz смеси до выпечки.",
+        "Выход приблизительный; точность «About» должна сохраняться при пересчёте в граммы.",
+        "Pan-release spray без количества; lemon pepper и молочные продукты требуют состава.",
+        "Общее и активное время не заданы; 30–35 минут относятся только к выпечке."
+      ]
+    }
+  ],
+  "outputs": {
+    "raw_recipes": "data/imports/real_catalog.raw.jsonl",
+    "documents": "data/seed/real_catalog.documents.json",
+    "manifest": "data/seed/real_catalog.manifest.json",
+    "report": "data/source-checks/catalog.md"
+  },
+  "counts": {
+    "new_unique_real_candidates": 11,
+    "review_recipe_documents": 7,
+    "ingredient_candidates": 28,
+    "tool_candidates": 11,
+    "approved_added": 0,
+    "quota_target": {
+      "zavtrak": 20,
+      "obed": 20,
+      "uzhin": 20
+    },
+    "new_approved_by_primary_meal": {
+      "zavtrak": 0,
+      "obed": 0,
+      "uzhin": 0
+    },
+    "remaining_from_documented_food_ru_baseline": {
+      "zavtrak": 20,
+      "obed": 20,
+      "uzhin": 20
+    }
+  },
+  "publication": {
+    "automatic_publication": false,
+    "redistribution_authorized": false,
+    "notes": "Исходные PDF/HTML/PNG, извлечённый текст и локальные транскрипции не публикуются автоматически. Права на распространение не установлены; не превращать артефакты в публичные fixtures."
+  },
+  "verification": {
+    "database_import_performed": false,
+    "tests_run": false,
+    "linters_run": false,
+    "new_adapter_added": false,
+    "reason": "Это ручная документированная выборка; пригодного полного источника для автоматического нового адаптера не подтверждено. Импорт и проверка контрактов остаются главному агенту."
+  }
+}

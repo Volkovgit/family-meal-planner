@@ -1,0 +1,32 @@
+{
+  "url": "https://www.recipetineats.com/smoked-salmon-and-egg-breakfast-mille-feuille/",
+  "final_url": "https://www.recipetineats.com/smoked-salmon-and-egg-breakfast-mille-feuille/",
+  "fetched_at": "2026-12-03T19:18:58.683137+00:00",
+  "status": 200,
+  "sha256": "4ed4ac3bcf32a67c9ea590d83d6b412a44a00c6b9d9818af4d3ef71c308e2435",
+  "bytes": 496040,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:17:46 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:17:43 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Hit from cloudfront",
+    "Via": "1.1 f70373d97f2d306404ed91c1aa24307c.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "TeZlNRLMS9P0iEu2F0n2tmS1iL9CbRRlIIMhSIDLKSAQ1MlZLOQV_Q==",
+    "Age": "71"
+  },
+  "raw_ref": "data/source-checks/household-rte-artifacts/rte-smoked-salmon-and-egg-breakfast-mille-feuille.html"
+}

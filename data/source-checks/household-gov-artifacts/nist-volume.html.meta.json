@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "nist-volume.html",
+  "url": "https://www.nist.gov/pml/owm/si-units-volume",
+  "fetched_at": "2026-12-03T19:11:50.641734+00:00",
+  "content_hash": "0d6f6596ee0bbf39a9324931a2078c2a56abbe7865644629b2980c79e0c8b961",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html; charset=UTF-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/nist-volume.html"
+}

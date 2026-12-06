@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/omelette/",
+  "final_url": "https://www.recipetineats.com/omelette/",
+  "fetched_at": "2026-12-03T19:13:24.585432+00:00",
+  "status": 200,
+  "sha256": "c1694f43cfee1c200f5d6b9275e5e183f673126232826d3a9e8bd181aeec771c",
+  "bytes": 523982,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:13:23 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:13:23 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 10a6624f4fad72aa8dec483940cdef8a.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "xRBBjltYLxIleN02WemCDToI6qhNgnEFC6uxRxA0adoc9mGAbzzGKA=="
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/rte-omelette.html"
+}

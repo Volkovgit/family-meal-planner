@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "baked-tilapia-with-tomatoes.html",
+  "url": "https://medlineplus.gov/recipes/baked-tilapia-with-tomatoes/",
+  "fetched_at": "2026-12-03T19:11:08.044994+00:00",
+  "content_hash": "477448fe387dcfc42baf4c39016f02ea2a6408df5ef0cc9a4f24f5bfe09ebcd9",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/baked-tilapia-with-tomatoes.html"
+}

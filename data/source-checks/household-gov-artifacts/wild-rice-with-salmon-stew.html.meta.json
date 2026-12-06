@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "wild-rice-with-salmon-stew.html",
+  "url": "https://medlineplus.gov/recipes/wild-rice-with-salmon-stew/",
+  "fetched_at": "2026-12-03T19:10:44.461849+00:00",
+  "content_hash": "c997daec85b26808b602a5647652b27685f21d2693fb53028294a6fcf154c712",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/wild-rice-with-salmon-stew.html"
+}

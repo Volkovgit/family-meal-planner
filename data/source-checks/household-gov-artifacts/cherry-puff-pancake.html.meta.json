@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "cherry-puff-pancake.html",
+  "url": "https://medlineplus.gov/recipes/cherry-puff-pancake/",
+  "fetched_at": "2026-12-03T19:07:02.733233+00:00",
+  "content_hash": "5426a6dd6468cf5292bf2a28cb643dd8a19306784940eb8251a0d3f41ee73706",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/cherry-puff-pancake.html"
+}

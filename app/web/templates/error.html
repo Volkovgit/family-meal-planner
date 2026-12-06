@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Сначала составим меню' if message == 'Нет принятого меню' else 'Не удалось выполнить действие' }}</h1>
+<div class="notice warn" role="alert">
+  <p>{{ message }}</p>
+  {% if validation_issues | default([]) %}<ul>{% for issue in validation_issues %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% if message == 'Нет принятого меню' %}<p class="lead">Откройте анкету недели, составьте меню и примите проверенный вариант. После этого появится список покупок.</p>{% endif %}
+<div class="actions"><a class="btn" href="/#new-calculation">К новому расчёту</a><a class="btn secondary" href="/setup">Семья и привычки</a></div>
+{% endblock %}

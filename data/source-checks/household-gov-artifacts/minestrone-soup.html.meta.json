@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "minestrone-soup.html",
+  "url": "https://medlineplus.gov/recipes/minestrone-soup/",
+  "fetched_at": "2026-12-03T19:11:00.122518+00:00",
+  "content_hash": "f03e81128cb145269677b8d039b8b6a19ff61c98e890e3a40df01ebd3a6ca64e",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/minestrone-soup.html"
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "mccormick-chili-powder.html",
+  "url": "https://www.mccormick.com/products/mccormick-chili-powder-2-5-oz",
+  "fetched_at": "2026-12-03T19:17:51.227803+00:00",
+  "content_hash": "fa2dd01ed96d38758e89e354653c39f366bc7a34e485772c8aa2174b53a465d3",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/plain",
+  "http_status": 429,
+  "local_path": "data/source-checks/household-gov-artifacts/mccormick-chili-powder.html"
+}

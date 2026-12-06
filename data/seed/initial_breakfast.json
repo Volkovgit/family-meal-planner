@@ -1,0 +1,3369 @@
+{
+  "schema_version": 1,
+  "ingredients": [
+    {
+      "schema_version": 1,
+      "id": 2,
+      "name": "Молоко",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 3,
+      "name": "Яйца",
+      "unit": "pcs",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "eggs"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 4,
+      "name": "Мука",
+      "unit": "g",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 8,
+      "name": "Морковь",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 9,
+      "name": "Лук репчатый",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 13,
+      "name": "Масло растительное",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 14,
+      "name": "Соль",
+      "unit": "g",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81000,
+      "name": "Хлопья овсяные традиционные",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [
+        "gluten"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81001,
+      "name": "Разрыхлитель теста",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81002,
+      "name": "Корица молотая",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81003,
+      "name": "Сахар коричневый",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81004,
+      "name": "Экстракт ванили",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81005,
+      "name": "Молоко 1%",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81006,
+      "name": "Масло сливочное",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. В запечённой овсянке источник прямо требует растопленное масло; в вишнёвом блине оно растапливается в форме по шагам. Состояние сохранено в original_display и методе, плотность не используется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81007,
+      "name": "Малина свежая",
+      "unit": "ml",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81008,
+      "name": "Орехи грецкие рубленые",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [
+        "tree_nuts"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81009,
+      "name": "Банан небольшой",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81010,
+      "name": "Гранола готовая",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81011,
+      "name": "Йогурт ванильный нежирный",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81012,
+      "name": "Мёд",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81013,
+      "name": "Ананас консервированный кусочками без жидкости",
+      "unit": "ml",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81014,
+      "name": "Тортилья пшеничная диаметром 25,4 см",
+      "unit": "pcs",
+      "department": "хлеб-выпечка",
+      "aliases": [],
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81015,
+      "name": "Фасоль обжаренная протёртая обезжиренная",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81016,
+      "name": "Сыр чеддер тёртый",
+      "unit": "g",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81017,
+      "name": "Помидор",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81018,
+      "name": "Бульон куриный с пониженным содержанием натрия",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81019,
+      "name": "Овёс дроблёный (steel cut oats)",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [
+        "gluten"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81020,
+      "name": "Сыр чеддер пониженной жирности тёртый",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81021,
+      "name": "Лук зелёный",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81022,
+      "name": "Тофу экстра-твёрдый",
+      "unit": "g",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [
+        "soy"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81023,
+      "name": "Перец сладкий",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81024,
+      "name": "Шпинат замороженный рубленый",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81025,
+      "name": "Чеснок сушёный молотый",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81026,
+      "name": "Перец чёрный молотый",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81027,
+      "name": "Фасоль чёрная консервированная (банка 15 oz)",
+      "unit": "pcs",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81028,
+      "name": "Сок лимонный",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81029,
+      "name": "Кумин молотый",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81030,
+      "name": "Грудка куриная без кожи и костей",
+      "unit": "pcs",
+      "department": "мясо-птица",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81031,
+      "name": "Приправа чили молотая",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81032,
+      "name": "Тортилья пшеничная диаметром 22,86 см",
+      "unit": "pcs",
+      "department": "хлеб-выпечка",
+      "aliases": [],
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81034,
+      "name": "Чеснок (зубчик)",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81035,
+      "name": "Молоко сухое",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81036,
+      "name": "Семена подсолнечника очищенные",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81037,
+      "name": "Изюм",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81038,
+      "name": "Цветки тыквенных",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81039,
+      "name": "Перец серрано небольшой",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81040,
+      "name": "Эпазот (лист)",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81041,
+      "name": "Тортилья кукурузная среднего размера",
+      "unit": "pcs",
+      "department": "хлеб-выпечка",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81042,
+      "name": "Сыр моцарелла",
+      "unit": "g",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81043,
+      "name": "Тунец консервированный в воде (банка 5 oz)",
+      "unit": "pcs",
+      "department": "рыба",
+      "aliases": [],
+      "allergens": [
+        "fish"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81044,
+      "name": "Сельдерей стеблевой",
+      "unit": "ml",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81045,
+      "name": "Майонез",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [
+        "eggs"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81046,
+      "name": "Маффин английский цельнозерновой",
+      "unit": "pcs",
+      "department": "хлеб-выпечка",
+      "aliases": [],
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81047,
+      "name": "Миндаль нарезанный лепестками",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [
+        "tree_nuts"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81048,
+      "name": "Сахар",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81049,
+      "name": "Йогурт натуральный",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81050,
+      "name": "Йогурт нежирный",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81051,
+      "name": "Яблоко",
+      "unit": "ml",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81052,
+      "name": "Черешня свежая без косточек половинками",
+      "unit": "ml",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    }
+  ],
+  "tools": [
+    {
+      "schema_version": 1,
+      "id": "airtight_container",
+      "name": "Герметичная ёмкость для хранения",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "baking_dish",
+      "name": "Форма для запекания",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "baking_tray",
+      "name": "Противень",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "board",
+      "name": "Доска разделочная",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "bowl",
+      "name": "Миска",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "broiler",
+      "name": "Верхний гриль для доведения омлета",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "can_opener",
+      "name": "Консервный нож",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "colander",
+      "name": "Дуршлаг",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "foil",
+      "name": "Пищевая фольга",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "food_thermometer",
+      "name": "Пищевой термометр",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "grater",
+      "name": "Тёрка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "knife",
+      "name": "Нож",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "lid",
+      "name": "Крышка для сковороды",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "measuring_cup",
+      "name": "Мерный стакан",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "measuring_spoons",
+      "name": "Мерные ложки",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "oven",
+      "name": "Духовка",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "pan",
+      "name": "Сковорода",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "pot",
+      "name": "Кастрюля",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "refrigerator",
+      "name": "Холодильник",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "spatula",
+      "name": "Лопатка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "spoon",
+      "name": "Ложка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "stove",
+      "name": "Плита",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "towel",
+      "name": "Чистое кухонное полотенце",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "whisk",
+      "name": "Венчик",
+      "kind": "utensil"
+    }
+  ],
+  "recipes": [
+    {
+      "schema_version": 1,
+      "id": 82000,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Запечённая овсянка с малиной и грецкими орехами",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "baked-berry-oatmeal.html",
+        "url": "https://medlineplus.gov/recipes/baked-berry-oatmeal/",
+        "fetched_at": "2026-12-03T19:06:53.339678Z",
+        "content_hash": "2da653dd4c7463f56d3c8fa4103950d0b8524ff96c595dfef8511abc4751b822",
+        "parser_version": "1",
+        "raw_ref": "data/source-checks/household-gov-artifacts/baked-berry-oatmeal.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 81000,
+          "quantity": "480",
+          "unit": "ml",
+          "original_display": "2 cups old fashioned rolled oats",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81001,
+          "quantity": "5",
+          "unit": "ml",
+          "original_display": "1 teaspoon baking powder",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81002,
+          "quantity": "5",
+          "unit": "ml",
+          "original_display": "1 teaspoon cinnamon",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 14,
+          "quantity": "1.25",
+          "unit": "ml",
+          "original_display": "1/4 teaspoon salt",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 3,
+          "quantity": "2",
+          "unit": "pcs",
+          "original_display": "2 eggs",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81003,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup packed brown sugar",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81004,
+          "quantity": "7.5",
+          "unit": "ml",
+          "original_display": "1 1/2 teaspoons vanilla",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81005,
+          "quantity": "480",
+          "unit": "ml",
+          "original_display": "2 cups 1% or nonfat milk",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81006,
+          "quantity": "20",
+          "unit": "ml",
+          "original_display": "4 teaspoons margarine or butter, melted",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81007,
+          "quantity": "480",
+          "unit": "ml",
+          "original_display": "2 cups cane berries, fresh or frozen (raspberries, blackberries, marionberries)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81008,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "1/4 cup chopped walnuts (optional)",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "oven",
+        "baking_dish",
+        "bowl",
+        "whisk",
+        "spoon",
+        "measuring_cup",
+        "measuring_spoons",
+        "refrigerator"
+      ],
+      "steps": [
+        "Вымойте руки водой с мылом. Разогрейте духовку до 375 °F (около 191 °C).",
+        "В средней миске смешайте овсяные хлопья, разрыхлитель, корицу и соль из таблицы ингредиентов.",
+        "В другой миске взбейте яйца до однородности. Вмешайте коричневый сахар, ваниль, молоко и растопленное сливочное масло.",
+        "Влейте жидкую смесь в сухую и перемешайте до равномерного соединения.",
+        "Добавьте малину и осторожно распределите её в смеси. Переложите в форму вместимостью 2 американские кварты. Посыпьте рублеными грецкими орехами.",
+        "Запекайте 20–30 минут, пока верх не станет золотистым.",
+        "Уберите остатки в холодильник не позднее чем через 2 часа."
+      ],
+      "base_servings": "6",
+      "portion_weight_g": "189",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "148.1481481481481481481481481",
+          "protein_g": "4.761904761904761904761904762",
+          "fat_g": "3.703703703703703703703703704",
+          "carbs_g": "24.33862433862433862433862434"
+        },
+        "per_portion": {
+          "kcal": "280",
+          "protein_g": "9",
+          "fat_g": "7",
+          "carbs_g": "46"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 1 cup (189g); 6 стандартных порций. Масса стандартной готовой порции 189 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 189 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Из разрешённых вариантов выбраны молоко 1%, сливочное масло, свежая малина. Количественно заданные необязательные грецкие орехи включены. Вариантность опубликованного КБЖУ отражена estimated."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 45,
+        "active_min": 45,
+        "allergens": [
+          "eggs",
+          "gluten",
+          "milk",
+          "tree_nuts"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.25"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Из разрешённых вариантов выбраны молоко 1%, сливочное масло, свежая малина. Количественно заданные необязательные грецкие орехи включены. Вариантность опубликованного КБЖУ отражена estimated. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 45 минут. Опубликованный Total45 для исходной партии: active≤total, консервативная верхняя оценка, не измерение.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованный Total45 для исходной домашней партии; не экстраполирован на другую посуду или размер.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Запечённая каша с яйцами, молоком, ягодами и орехами — самостоятельный завтрак. Опубликованная масса 189 g; диапазон 1–2 стандартных порций (189–378 g), шаг 0.25. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 6 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82001,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Банан с гранолой, йогуртом и ананасом",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "breakfast-banana-split.html",
+        "url": "https://medlineplus.gov/recipes/breakfast-banana-split/",
+        "fetched_at": "2026-12-03T19:06:56.483525Z",
+        "content_hash": "9152e93684e6bc77bdf2c858b67b505cc0b9a39708b5589a85886c11b0b532e6",
+        "parser_version": "1",
+        "raw_ref": "data/source-checks/household-gov-artifacts/breakfast-banana-split.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 81009,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1 small banana",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81010,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup oat, corn, or granola cereal",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81011,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup low-fat vanilla or strawberry yogurt",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81012,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 teaspoon honey, optional (skip for children under the age of one)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81013,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup canned pineapple tidbits or chunks (drained)",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "bowl",
+        "knife",
+        "board",
+        "spoon",
+        "measuring_cup",
+        "measuring_spoons",
+        "refrigerator"
+      ],
+      "steps": [
+        "Очистите банан и разрежьте вдоль. Положите по половине в две отдельные миски для завтрака.",
+        "Распределите йогурт между половинками банана, посыпьте гранолой и полейте мёдом из таблицы ингредиентов.",
+        "Сверху распределите ананас без жидкости. Подавайте сразу. Этот вариант с мёдом не подходит детям младше одного года; источник также предупреждает об опасности крупных и твёрдых кусочков фруктов для маленьких детей.",
+        "Уберите остатки в холодильник не позднее чем через 2 часа."
+      ],
+      "base_servings": "2",
+      "portion_weight_g": "177",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "129.9435028248587570621468927",
+          "protein_g": "3.389830508474576271186440678",
+          "fat_g": "2.542372881355932203389830508",
+          "carbs_g": "24.85875706214689265536723164"
+        },
+        "per_portion": {
+          "kcal": "230",
+          "protein_g": "6",
+          "fat_g": "4.5",
+          "carbs_g": "44"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 1/2 banana split (177g); 2 стандартных порций. Масса стандартной готовой порции 177 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 177 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Выбраны разрешённые гранола и нежирный ванильный йогурт. Количественно заданный необязательный мёд включён; предупреждение о возрасте сохранено. Состав гранолы, йогурта и консервированного ананаса не подтверждён; diet_tags пусты."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 5,
+        "active_min": 5,
+        "allergens": [
+          "milk"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Выбраны разрешённые гранола и нежирный ванильный йогурт. Количественно заданный необязательный мёд включён; предупреждение о возрасте сохранено. Состав гранолы, йогурта и консервированного ананаса не подтверждён; diet_tags пусты. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 5 минут. Опубликованный Total5 для исходной партии: active≤total, консервативная верхняя оценка, не измерение.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованный Total5 для исходной домашней партии; не экстраполирован на другую посуду или размер.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Источник прямо называет блюдо завтраком; полная миска из зернового продукта, кисломолочного продукта и фруктов. Опубликованная масса 177 g; диапазон 1–2 стандартных порций (177–354 g), шаг 0.5. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 2 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82002,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Буррито на завтрак с яйцами и фасолью",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "breakfast-burritos.html",
+        "url": "https://medlineplus.gov/recipes/breakfast-burritos/",
+        "fetched_at": "2026-12-03T19:06:59.561566Z",
+        "content_hash": "be88000724f6886d55cbd6212148b3f04c6d3a5171aaab803cee7ef5b38b8e42",
+        "parser_version": "1",
+        "raw_ref": "data/source-checks/household-gov-artifacts/breakfast-burritos.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 3,
+          "quantity": "4",
+          "unit": "pcs",
+          "original_display": "4 eggs",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81005,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "1/4 cup nonfat or 1% milk",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 13,
+          "quantity": "5",
+          "unit": "ml",
+          "original_display": "1 teaspoon vegetable oil",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81014,
+          "quantity": "4",
+          "unit": "pcs",
+          "original_display": "4 (10-inch) flour tortillas",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81015,
+          "quantity": "240",
+          "unit": "ml",
+          "original_display": "1 cup fat-free refried beans",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81016,
+          "quantity": "56.699046250",
+          "unit": "g",
+          "original_display": "1/2 cup (2 ounces) grated cheddar cheese",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81017,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1 tomato, chopped",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "stove",
+        "pan",
+        "pot",
+        "bowl",
+        "whisk",
+        "spatula",
+        "knife",
+        "board",
+        "grater",
+        "measuring_cup",
+        "measuring_spoons",
+        "refrigerator"
+      ],
+      "steps": [
+        "Вымойте руки водой с мылом. В миске смешайте яйца и молоко из таблицы ингредиентов. Неопределённые приправы по вкусу редакторски исключены.",
+        "Разогрейте растительное масло в сковороде на средне-сильном огне; для электрической сковороды источник указывает 350 °F (около 177 °C).",
+        "Влейте яичную смесь. Готовьте, перемешивая, пока яйца не станут плотными.",
+        "Подогрейте тортильи на сухой сковороде. Фасоль разогрейте отдельно в небольшой кастрюле.",
+        "На каждую тортилью выложите по четверти фасоли, яиц, тёртого чеддера и нарезанного помидора из таблицы ингредиентов.",
+        "Сверните буррито, разрежьте каждый пополам и подавайте. Стандартная порция источника — половина буррито.",
+        "Уберите остатки в холодильник не позднее чем через 2 часа."
+      ],
+      "base_servings": "8",
+      "portion_weight_g": "121",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "173.5537190082644628099173554",
+          "protein_g": "7.438016528925619834710743802",
+          "fat_g": "6.611570247933884297520661157",
+          "carbs_g": "19.00826446280991735537190083"
+        },
+        "per_portion": {
+          "kcal": "210",
+          "protein_g": "9",
+          "fat_g": "8",
+          "carbs_g": "23"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 1/2 burrito (121g); 8 стандартных порций. Масса стандартной готовой порции 121 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 121 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Выбрано молоко 1%. Соль, перец и приправа чили без количества явно исключены по requirements/04 §2. Чеддер взят по опубликованному эквиваленту 2 oz, а не по плотности объёма. Выбран способ разогрева тортильи на сковороде, без духовки и фольги."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 25,
+        "active_min": 25,
+        "allergens": [
+          "eggs",
+          "gluten",
+          "milk",
+          "wheat"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "2",
+        "max": "3",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Выбрано молоко 1%. Соль, перец и приправа чили без количества явно исключены по requirements/04 §2. Чеддер взят по опубликованному эквиваленту 2 oz, а не по плотности объёма. Выбран способ разогрева тортильи на сковороде, без духовки и фольги. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 25 минут. Опубликованный Total25 для исходной партии: active≤total, консервативная верхняя оценка, не измерение.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованный Total25 для исходной домашней партии; не экстраполирован на другую посуду или размер.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Полноценный яично-фасолевый буррито; практичная порция 1–1,5 целого буррито, а не половинка для квоты. Опубликованная масса 121 g; диапазон 2–3 стандартных порций (242–363 g), шаг 0.5. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 8 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82003,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Несладкая овсяная каша с чеддером и помидорами",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "savory-oatmeal.html",
+        "url": "https://medlineplus.gov/recipes/savory-oatmeal/",
+        "fetched_at": "2026-12-03T19:07:20.978053Z",
+        "content_hash": "f4b00fbc279fb07afcb33a0a4b8225a71a260ce8d3c750ce545ef39f1e0092ce",
+        "parser_version": "1",
+        "raw_ref": "data/source-checks/household-gov-artifacts/savory-oatmeal.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 81005,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup nonfat or 1% milk",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81018,
+          "quantity": "360",
+          "unit": "ml",
+          "original_display": "1 1/2 cups reduced-sodium chicken broth",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81019,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup steel cut oats",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81020,
+          "quantity": "80",
+          "unit": "ml",
+          "original_display": "1/3 cup reduced-fat cheddar cheese, shredded",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81021,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "1/4 cup green onion, diced",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81017,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup tomatoes, diced",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "stove",
+        "pot",
+        "spoon",
+        "knife",
+        "board",
+        "grater",
+        "measuring_cup",
+        "refrigerator"
+      ],
+      "steps": [
+        "Соедините молоко и куриный бульон в средней кастрюле на сильном огне. Нагревайте до начала кипения.",
+        "Вмешайте дроблёный овёс из таблицы ингредиентов и уменьшите нагрев до слабого кипения. Варите 25–30 минут, периодически помешивая, пока жидкость не впитается, а крупа не станет мягкой и полностью готовой.",
+        "Вмешайте тёртый чеддер пониженной жирности и нарезанный зелёный лук. Сверху разложите нарезанные помидоры.",
+        "Уберите остатки в холодильник не позднее чем через 2 часа."
+      ],
+      "base_servings": "5",
+      "portion_weight_g": "142",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "77.46478873239436619718309859",
+          "protein_g": "3.521126760563380281690140845",
+          "fat_g": "2.464788732394366197183098592",
+          "carbs_g": "9.859154929577464788732394366"
+        },
+        "per_portion": {
+          "kcal": "110",
+          "protein_g": "5",
+          "fat_g": "3.5",
+          "carbs_g": "14"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 1/2 cup (142g); 5 стандартных порций. Масса стандартной готовой порции 142 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 142 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Выбрано молоко 1%. Куриный бульон и сыр имеют непроверенный состав: отсутствуют безаллергенные, вегетарианские и другие диетические заявления."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 45,
+        "active_min": 45,
+        "allergens": [
+          "gluten",
+          "milk"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Выбрано молоко 1%. Куриный бульон и сыр имеют непроверенный состав: отсутствуют безаллергенные, вегетарианские и другие диетические заявления. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 45 минут. Опубликованный Total45 для исходной партии: active≤total, консервативная верхняя оценка, не измерение.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованный Total45 для исходной домашней партии; не экстраполирован на другую посуду или размер.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Несладкая готовая овсяная каша с молоком и сыром; самостоятельный зерновой завтрак. Опубликованная масса 142 g; диапазон 1–2 стандартных порций (142–284 g), шаг 0.5. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 5 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82004,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Скрамбл из тофу со шпинатом и чеддером",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "tofu-scramble.html",
+        "url": "https://medlineplus.gov/recipes/tofu-scramble/",
+        "fetched_at": "2026-12-03T19:07:24.991856Z",
+        "content_hash": "8d7007579d1ef00951efda75ed8d09c83365f6d61ce49fd7703719b1047864de",
+        "parser_version": "1",
+        "raw_ref": "data/source-checks/household-gov-artifacts/tofu-scramble.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 81022,
+          "quantity": "396.893323750",
+          "unit": "g",
+          "original_display": "14 ounces extra firm tofu",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 9,
+          "quantity": "240",
+          "unit": "ml",
+          "original_display": "1 cup onion, chopped",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81023,
+          "quantity": "240",
+          "unit": "ml",
+          "original_display": "1 cup bell pepper, chopped (any color)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 13,
+          "quantity": "5",
+          "unit": "ml",
+          "original_display": "1 teaspoon oil",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81024,
+          "quantity": "283.495231250",
+          "unit": "g",
+          "original_display": "10 ounces frozen chopped spinach, thawed/drained",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81025,
+          "quantity": "5",
+          "unit": "ml",
+          "original_display": "1 teaspoon garlic powder or 4 garlic cloves, minced",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 14,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 teaspoon salt",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81026,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 teaspoon pepper",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81016,
+          "quantity": "28.349523125",
+          "unit": "g",
+          "original_display": "1 ounce (1/4 cup) cheddar cheese",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "stove",
+        "pan",
+        "bowl",
+        "spoon",
+        "spatula",
+        "knife",
+        "board",
+        "grater",
+        "colander",
+        "measuring_cup",
+        "measuring_spoons",
+        "refrigerator"
+      ],
+      "steps": [
+        "Слейте жидкость из тофу и отожмите его, чтобы удалить избыток влаги. Раскрошите и отставьте. Шпинат разморозьте и дайте жидкости стечь.",
+        "В средней сковороде на среднем огне обжаривайте нарезанные репчатый лук и сладкий перец в масле из таблицы ингредиентов 5–7 минут, до мягкости.",
+        "Добавьте шпинат, сушёный чеснок, соль и чёрный перец. Перемешайте.",
+        "Добавьте тофу и готовьте, помешивая, пока всё блюдо не прогреется. Посыпьте тёртым чеддером и подавайте горячим.",
+        "Уберите остатки в холодильник не позднее чем через 2 часа."
+      ],
+      "base_servings": "5",
+      "portion_weight_g": "206",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "67.96116504854368932038834951",
+          "protein_g": "5.339805825242718446601941748",
+          "fat_g": "3.398058252427184466019417476",
+          "carbs_g": "4.854368932038834951456310680"
+        },
+        "per_portion": {
+          "kcal": "140",
+          "protein_g": "11",
+          "fat_g": "7",
+          "carbs_g": "10"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 1 cup (206g); 5 стандартных порций. Масса стандартной готовой порции 206 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 206 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Из исходной альтернативы выбран чесночный порошок. Массы 14 oz тофу, 10 oz замороженного шпината и 1 oz чеддера переведены точно: 1 oz = 28.349523125 g. Тофу не подменён сырьём, шпинат остаётся замороженным продуктом с размораживанием и сливом жидкости."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 20,
+        "active_min": 20,
+        "allergens": [
+          "milk",
+          "soy"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Из исходной альтернативы выбран чесночный порошок. Массы 14 oz тофу, 10 oz замороженного шпината и 1 oz чеддера переведены точно: 1 oz = 28.349523125 g. Тофу не подменён сырьём, шпинат остаётся замороженным продуктом с размораживанием и сливом жидкости. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 20 минут. Опубликованный Total20 для исходной партии: active≤total, консервативная верхняя оценка, не измерение.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованный Total20 для исходной домашней партии; не экстраполирован на другую посуду или размер.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Скрамбл — цельное белково-овощное блюдо для завтрака. Опубликованная масса 206 g; диапазон 1–2 стандартных порций (206–412 g), шаг 0.5. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 5 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82005,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Пышный запечённый блин с черешней и миндалём",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "cherry-puff-pancake.html",
+        "url": "https://medlineplus.gov/recipes/cherry-puff-pancake/",
+        "fetched_at": "2026-12-03T19:07:02.733233Z",
+        "content_hash": "5426a6dd6468cf5292bf2a28cb643dd8a19306784940eb8251a0d3f41ee73706",
+        "parser_version": "1",
+        "raw_ref": "data/source-checks/household-gov-artifacts/cherry-puff-pancake.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 3,
+          "quantity": "3",
+          "unit": "pcs",
+          "original_display": "3 eggs",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81005,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup nonfat or 1% milk",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81004,
+          "quantity": "5",
+          "unit": "ml",
+          "original_display": "1 teaspoon vanilla",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 4,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup all-purpose flour",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81048,
+          "quantity": "15",
+          "unit": "ml",
+          "original_display": "1 Tablespoon sugar",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81006,
+          "quantity": "30",
+          "unit": "ml",
+          "original_display": "2 Tablespoons margarine or butter",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81052,
+          "quantity": "480",
+          "unit": "ml",
+          "original_display": "2 cups halved, pitted sweet cherries, fresh or frozen, thawed and drained",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81047,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "1/4 cup sliced almonds (optional)",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "oven",
+        "baking_dish",
+        "bowl",
+        "whisk",
+        "spoon",
+        "knife",
+        "board",
+        "measuring_cup",
+        "measuring_spoons",
+        "refrigerator"
+      ],
+      "steps": [
+        "Вымойте руки водой с мылом. Разогрейте духовку до 450 °F (около 232 °C).",
+        "В средней миске взбейте яйца, молоко и ваниль до однородности.",
+        "Отдельно смешайте муку и сахар. Ненормированная щепотка корицы редакторски исключена. Всыпьте сухую смесь в жидкую и перемешайте, чтобы не осталось комков.",
+        "Положите сливочное масло из таблицы ингредиентов в жаропрочную форму вместимостью 2,5–3 американские кварты. Поставьте в горячую духовку до растапливания масла и появления пузырьков. Осторожно выньте горячую форму и быстро распределите черешню по дну.",
+        "Вылейте тесто на черешню и посыпьте миндальными лепестками.",
+        "Верните в духовку и выпекайте 15–20 минут: края должны подрумяниться, а вздувшиеся участки в середине стать золотистыми. Немного остудите перед делением на равные порции. При остывании середина осядет — это нормально.",
+        "Уберите остатки в холодильник не позднее чем через 2 часа."
+      ],
+      "base_servings": "4",
+      "portion_weight_g": "172",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "139.5348837209302325581395349",
+          "protein_g": "4.651162790697674418604651163",
+          "fat_g": "5.813953488372093023255813953",
+          "carbs_g": "16.86046511627906976744186047"
+        },
+        "per_portion": {
+          "kcal": "240",
+          "protein_g": "8",
+          "fat_g": "10",
+          "carbs_g": "29"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 1 piece (172g); 4 стандартных порций. Масса стандартной готовой порции 172 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 172 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Выбраны молоко 1%, сливочное масло и свежая черешня. Количественно заданный необязательный миндаль включён. Ненормированная щепотка корицы явно исключена по requirements/04 §2. Верхняя оценка времени исправлена: опубликованные Prep5 + верхняя граница Bake20 = 25 минут; заголовок Cook15/Total20 оптимистичен."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 25,
+        "active_min": 25,
+        "allergens": [
+          "eggs",
+          "gluten",
+          "milk",
+          "tree_nuts",
+          "wheat"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Выбраны молоко 1%, сливочное масло и свежая черешня. Количественно заданный необязательный миндаль включён. Ненормированная щепотка корицы явно исключена по requirements/04 §2. Верхняя оценка времени исправлена: опубликованные Prep5 + верхняя граница Bake20 = 25 минут; заголовок Cook15/Total20 оптимистичен. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 25 минут. Опубликованные Prep5 + верхняя граница Bake20 дают total upper25; active≤total. Это не измеренное активное время.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Выбраны молоко 1%, сливочное масло и свежая черешня. Количественно заданный необязательный миндаль включён. Ненормированная щепотка корицы явно исключена по requirements/04 §2. Верхняя оценка времени исправлена: опубликованные Prep5 + верхняя граница Bake20 = 25 минут; заголовок Cook15/Total20 оптимистичен.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Цельный яично-молочный запечённый блин с фруктами и орехами, а не отдельный топпинг. Опубликованная масса 172 g; диапазон 1–2 стандартных порций (172–344 g), шаг 0.5. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 4 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82006,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Ночная овсянка с йогуртом и яблоком на одну порцию",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "overnight-oats-for-one.html",
+        "url": "https://medlineplus.gov/recipes/overnight-oats-for-one/",
+        "fetched_at": "2026-12-03T19:07:17.930377Z",
+        "content_hash": "b11659c8273f62740429b143dee685ffc073ad9b45d3fcb5148e449d5fee99e3",
+        "parser_version": "1",
+        "raw_ref": "data/source-checks/household-gov-artifacts/overnight-oats-for-one.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 81000,
+          "quantity": "80",
+          "unit": "ml",
+          "original_display": "1/3 cup old fashioned rolled oats",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81049,
+          "quantity": "80",
+          "unit": "ml",
+          "original_display": "1/3 cup yogurt",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 2,
+          "quantity": "80",
+          "unit": "ml",
+          "original_display": "1/3 cup milk",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81035,
+          "quantity": "30",
+          "unit": "ml",
+          "original_display": "2 Tablespoons dry milk",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81051,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup bite-sized cut fruit (fresh, canned or frozen)",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "bowl",
+        "lid",
+        "spoon",
+        "knife",
+        "board",
+        "measuring_cup",
+        "measuring_spoons",
+        "refrigerator"
+      ],
+      "steps": [
+        "В небольшой миске смешайте овсяные хлопья, йогурт, молоко и сухое молоко из таблицы ингредиентов. Ненормированная щепотка корицы или других специй редакторски исключена.",
+        "Нарежьте яблоко небольшими кусочками. Добавьте его сейчас или непосредственно перед едой.",
+        "Накройте миску и поставьте в холодильник на 6–12 часов.",
+        "Уберите остатки после подачи в холодильник не позднее чем через 2 часа."
+      ],
+      "base_servings": "1",
+      "portion_weight_g": "281",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "103.2028469750889679715302491",
+          "protein_g": "5.338078291814946619217081851",
+          "fat_g": "1.779359430604982206405693950",
+          "carbs_g": "16.37010676156583629893238434"
+        },
+        "per_portion": {
+          "kcal": "290",
+          "protein_g": "15",
+          "fat_g": "5",
+          "carbs_g": "46"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 1 cup (281g); 1 стандартных порций. Масса стандартной готовой порции 281 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 281 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Из разрешённых свежих нарезанных фруктов выбрано яблоко. Ненормированная щепотка корицы или другой специи явно исключена. Опубликованные Prep15 и Chill6–12h дают независимую верхнюю оценку 735 минут; заголовок Total6–12h не включает подготовку. Активная работа ограничена Prep15; выдержка полностью пассивна."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 735,
+        "active_min": 15,
+        "allergens": [
+          "gluten",
+          "milk"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "1.5",
+        "step": "0.25"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Из разрешённых свежих нарезанных фруктов выбрано яблоко. Ненормированная щепотка корицы или другой специи явно исключена. Опубликованные Prep15 и Chill6–12h дают независимую верхнюю оценку 735 минут; заголовок Total6–12h не включает подготовку. Активная работа ограничена Prep15; выдержка полностью пассивна. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 15 минут. Источник Prep15; дальнейшая выдержка 6–12 часов полностью пассивна. Общее время ограничено 15+720=735 минут.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Из разрешённых свежих нарезанных фруктов выбрано яблоко. Ненормированная щепотка корицы или другой специи явно исключена. Опубликованные Prep15 и Chill6–12h дают независимую верхнюю оценку 735 минут; заголовок Total6–12h не включает подготовку. Активная работа ограничена Prep15; выдержка полностью пассивна.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Источник прямо предусматривает ночную овсянку для завтрака; полное зерновое блюдо с молочными продуктами и фруктом. Опубликованная масса 281 g; диапазон 1–1.5 стандартных порций (281–421.5 g), шаг 0.25. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 1 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82007,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Ночная овсянка с ягодами и яблоком",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "overnight-oatmeal",
+        "url": "https://medlineplus.gov/recipes/overnight-oatmeal/",
+        "fetched_at": "2026-12-03T20:20:46.308564Z",
+        "content_hash": "c1e468e6aec61ca7d967ebfb20b3c2536ebcef08b334dfca4ab29737e9aa859f",
+        "parser_version": "1",
+        "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\overnight-oatmeal.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 81000,
+          "quantity": "240",
+          "unit": "ml",
+          "original_display": "1 cup uncooked old fashioned rolled oats",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81050,
+          "quantity": "240",
+          "unit": "ml",
+          "original_display": "1 cup low-fat yogurt",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81005,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup nonfat or 1% milk",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81007,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup berries, fresh or frozen",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81051,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup chopped apple (about 1/3 of a medium apple [3\" diameter])",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "bowl",
+        "lid",
+        "spoon",
+        "knife",
+        "board",
+        "measuring_cup",
+        "refrigerator"
+      ],
+      "steps": [
+        "В средней миске смешайте овсяные хлопья, нежирный йогурт и молоко из таблицы ингредиентов.",
+        "Добавьте малину и нарезанное яблоко сейчас или непосредственно перед едой.",
+        "Накройте и поставьте в холодильник на 6–12 часов. Для завтрака с собой разложите смесь по небольшим ёмкостям с крышками.",
+        "Уберите остатки после подачи в холодильник не позднее чем через 2 часа."
+      ],
+      "base_servings": "4",
+      "portion_weight_g": "150",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "106.6666666666666666666666667",
+          "protein_g": "5.333333333333333333333333333",
+          "fat_g": "2",
+          "carbs_g": "18"
+        },
+        "per_portion": {
+          "kcal": "160",
+          "protein_g": "8",
+          "fat_g": "3",
+          "carbs_g": "27"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size almost 1 cup (150g); 4 стандартных порций. Масса стандартной готовой порции 150 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 150 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Выбраны молоко 1% и свежая малина. Заголовок Prep15+Chill6h/Total375 охватывает только короткую выдержку; метод разрешает 6–12h. Верхняя оценка для полного опубликованного диапазона — Prep15+Chill720=735 минут. Активная работа ограничена Prep15; выдержка полностью пассивна."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 735,
+        "active_min": 15,
+        "allergens": [
+          "gluten",
+          "milk"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Выбраны молоко 1% и свежая малина. Заголовок Prep15+Chill6h/Total375 охватывает только короткую выдержку; метод разрешает 6–12h. Верхняя оценка для полного опубликованного диапазона — Prep15+Chill720=735 минут. Активная работа ограничена Prep15; выдержка полностью пассивна. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 15 минут. Источник Prep15; дальнейшая выдержка 6–12 часов полностью пассивна. Общее время ограничено 15+720=735 минут.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Выбраны молоко 1% и свежая малина. Заголовок Prep15+Chill6h/Total375 охватывает только короткую выдержку; метод разрешает 6–12h. Верхняя оценка для полного опубликованного диапазона — Prep15+Chill720=735 минут. Активная работа ограничена Prep15; выдержка полностью пассивна.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Готовая ночная овсянка с кисломолочным продуктом и фруктами; самостоятельный завтрак. Опубликованная масса 150 g; диапазон 1–2 стандартных порций (150–300 g), шаг 0.5. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 4 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82008,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Буррито с куриной грудкой, чёрной фасолью и сыром",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "chicken-and-black-bean-salsa-burritos",
+        "url": "https://medlineplus.gov/recipes/chicken-and-black-bean-salsa-burritos/",
+        "fetched_at": "2026-12-03T20:20:04.094270Z",
+        "content_hash": "6a5b508f008ddc5558b3836092c5bc735e6c63d896a8f0b9299fb97627eae580",
+        "parser_version": "1",
+        "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\chicken-and-black-bean-salsa-burritos.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 81027,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1 can (15 ounces) black beans, drained and rinsed",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81021,
+          "quantity": "2",
+          "unit": "pcs",
+          "original_display": "2 green onions, chopped",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81028,
+          "quantity": "15",
+          "unit": "ml",
+          "original_display": "1 Tablespoon lemon juice",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81029,
+          "quantity": "1.25",
+          "unit": "ml",
+          "original_display": "1/4 teaspoon ground cumin",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 14,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 teaspoon salt, divided",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81030,
+          "quantity": "4",
+          "unit": "pcs",
+          "original_display": "4 boneless, skinless chicken breasts",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81031,
+          "quantity": "1.25",
+          "unit": "ml",
+          "original_display": "1/4 teaspoon chili powder",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81026,
+          "quantity": "1.25",
+          "unit": "ml",
+          "original_display": "1/4 teaspoon pepper",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81016,
+          "quantity": "240",
+          "unit": "ml",
+          "original_display": "1 cup shredded cheese (try cheddar, pepper jack, or Mexican blend)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81032,
+          "quantity": "4",
+          "unit": "pcs",
+          "original_display": "4 (9-inch) flour tortillas",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "oven",
+        "stove",
+        "pan",
+        "bowl",
+        "spoon",
+        "knife",
+        "board",
+        "grater",
+        "can_opener",
+        "colander",
+        "food_thermometer",
+        "foil",
+        "baking_tray",
+        "measuring_cup",
+        "measuring_spoons",
+        "refrigerator"
+      ],
+      "steps": [
+        "Разогрейте духовку до 350 °F (около 177 °C). Слейте жидкость с консервированной чёрной фасоли и промойте её.",
+        "В небольшой миске смешайте фасоль, нарезанный зелёный лук, лимонный сок, кумин и половину соли из таблицы ингредиентов.",
+        "Натрите куриные грудки приправой чили, чёрным перцем и оставшейся половиной соли.",
+        "Готовьте курицу в сковороде на средне-сильном огне; для электрической сковороды источник указывает 350 °F (около 177 °C). Обжаривайте 5–7 минут, переверните и готовьте ещё примерно 5–7 минут, пока температура в самой толстой части грудки не достигнет 165 °F (около 74 °C). Проверьте пищевым термометром.",
+        "Дайте курице остыть, затем нарежьте полосками или кусочками.",
+        "Поровну распределите тёртый сыр между тортильями. Сверху выложите равные доли курицы и фасолевой смеси.",
+        "Сверните буррито и заверните каждый в фольгу. Положите на противень и запекайте около 15 минут, пока сыр не расплавится.",
+        "Стандартная порция источника — половина буррито. Уберите остатки в холодильник не позднее чем через 2 часа."
+      ],
+      "base_servings": "8",
+      "portion_weight_g": "161",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "161.4906832298136645962732919",
+          "protein_g": "13.66459627329192546583850932",
+          "fat_g": "4.968944099378881987577639752",
+          "carbs_g": "14.90683229813664596273291925"
+        },
+        "per_portion": {
+          "kcal": "260",
+          "protein_g": "22",
+          "fat_g": "8",
+          "carbs_g": "24"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 1/2 burrito (161g); 8 стандартных порций. Масса стандартной готовой порции 161 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 161 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Из разрешённых сыров выбран чеддер. Фасоль сохранена как одна банка 15 oz со сливом жидкости, не как выдуманная масса готовой фасоли. Четыре грудки остаются штуками без предположения массы. Дополнительное масло не вводится: источник готовит курицу в сковороде без масла."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 50,
+        "active_min": 50,
+        "allergens": [
+          "gluten",
+          "milk",
+          "wheat"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Из разрешённых сыров выбран чеддер. Фасоль сохранена как одна банка 15 oz со сливом жидкости, не как выдуманная масса готовой фасоли. Четыре грудки остаются штуками без предположения массы. Дополнительное масло не вводится: источник готовит курицу в сковороде без масла. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 50 минут. Опубликованный Total50 для исходной партии: active≤total, консервативная верхняя оценка, не измерение.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованный Total50 для исходной домашней партии; не экстраполирован на другую посуду или размер.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Существенный начинённый буррито — полноценный переносной завтрак, не отдельный гарнир. Опубликованная масса 161 g; диапазон 1–2 стандартных порций (161–322 g), шаг 0.5. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 8 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82009,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Гранола на сковороде с семечками и изюмом",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "skillet-granola",
+        "url": "https://medlineplus.gov/recipes/skillet-granola/",
+        "fetched_at": "2026-12-03T20:21:23.968463Z",
+        "content_hash": "bfc0cd87d626ec777a1141c52181418f231f6494b09016d36480b53a536885d8",
+        "parser_version": "1",
+        "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\skillet-granola.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 13,
+          "quantity": "80",
+          "unit": "ml",
+          "original_display": "1/3 cup vegetable oil",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81012,
+          "quantity": "45",
+          "unit": "ml",
+          "original_display": "3 Tablespoons honey* or brown sugar",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81035,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "1/4 cup powdered milk",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81004,
+          "quantity": "5",
+          "unit": "ml",
+          "original_display": "1 teaspoon vanilla",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81000,
+          "quantity": "960",
+          "unit": "ml",
+          "original_display": "4 cups old fashioned rolled oats",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81036,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup sunflower seeds",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81037,
+          "quantity": "240",
+          "unit": "ml",
+          "original_display": "1 cup raisins",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "stove",
+        "pan",
+        "spoon",
+        "spatula",
+        "airtight_container",
+        "measuring_cup",
+        "measuring_spoons"
+      ],
+      "steps": [
+        "Вымойте руки водой с мылом.",
+        "Нагревайте растительное масло и мёд в сковороде одну минуту на среднем огне; для электрической сковороды источник указывает 300 °F (около 149 °C). Добавьте сухое молоко и ваниль.",
+        "Вмешайте овсяные хлопья и семечки, чтобы они равномерно покрылись масляно-медовой смесью. Нагревайте на среднем огне, помешивая, пока хлопья слегка не подрумянятся.",
+        "Снимите с огня и вмешайте изюм. Остудите и храните в герметичной ёмкости.",
+        "В этом варианте есть мёд: источник не рекомендует его детям младше одного года. Дополнительные молоко, йогурт, мороженое и фрукты для подачи в карточку не включены."
+      ],
+      "base_servings": "15",
+      "portion_weight_g": "52",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "423.0769230769230769230769231",
+          "protein_g": "9.615384615384615384615384615",
+          "fat_g": "17.30769230769230769230769231",
+          "carbs_g": "61.53846153846153846153846154"
+        },
+        "per_portion": {
+          "kcal": "220",
+          "protein_g": "5",
+          "fat_g": "9",
+          "carbs_g": "32"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 1/3 cup (52g); 15 стандартных порций. Масса стандартной готовой порции 52 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 52 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Выбран мёд из разрешённой альтернативы мёд/коричневый сахар. Сухое молоко сохранено; вариант без молока не заявляется. Использован только исходный способ на сковороде; дополнительные варианты подачи и выпекания не включены."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 20,
+        "active_min": 20,
+        "allergens": [
+          "gluten",
+          "milk"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Выбран мёд из разрешённой альтернативы мёд/коричневый сахар. Сухое молоко сохранено; вариант без молока не заявляется. Использован только исходный способ на сковороде; дополнительные варианты подачи и выпекания не включены. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 20 минут. Опубликованный Total20 для исходной партии: active≤total, консервативная верхняя оценка, не измерение.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованный Total20 для исходной домашней партии; не экстраполирован на другую посуду или размер.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Готовый зерновой завтрак с семенами, изюмом и сухим молоком. Порция сухой гранолы 52–104 г практична для этого вида блюда. Опубликованная масса 52 g; диапазон 1–2 стандартных порций (52–104 g), шаг 0.5. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 15 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82010,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Кесадильи с цветками тыквенных и моцареллой",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "squash-blossom-quesadilla",
+        "url": "https://medlineplus.gov/recipes/squash-blossom-quesadilla/",
+        "fetched_at": "2026-12-03T20:21:26.477186Z",
+        "content_hash": "51b15a04d5deaeb897ea746b930d8d9508584f6fb0f01cfd3e0c2656f831d147",
+        "parser_version": "1",
+        "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\squash-blossom-quesadilla.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 81038,
+          "quantity": "12",
+          "unit": "pcs",
+          "original_display": "12 squash blossoms (any type)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 13,
+          "quantity": "15",
+          "unit": "ml",
+          "original_display": "1 Tablespoon vegetable oil",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 9,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "1/4 cup finely chopped onion",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81034,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1 clove garlic, minced",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 14,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 teaspoon salt",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81039,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1 small serrano pepper, chopped (optional)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81040,
+          "quantity": "2",
+          "unit": "pcs",
+          "original_display": "2 epazote leaves, chopped or torn (optional)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81041,
+          "quantity": "6",
+          "unit": "pcs",
+          "original_display": "6 medium corn tortillas",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81042,
+          "quantity": "85.048569375",
+          "unit": "g",
+          "original_display": "3/4 cup (3 ounces) shredded or sliced cheese (try Oaxaca, Monterrey Jack or mozzarella)",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "stove",
+        "pan",
+        "spatula",
+        "knife",
+        "board",
+        "grater",
+        "towel",
+        "measuring_cup",
+        "measuring_spoons"
+      ],
+      "steps": [
+        "Вымойте руки водой с мылом. Удалите стебли цветков, осторожно промойте цветки прохладной проточной водой и положите на полотенце, чтобы убрать лишнюю влагу. Разорвите или разрежьте каждый цветок на несколько частей.",
+        "Налейте масло из таблицы ингредиентов в небольшую сковороду и нагрейте на среднем огне. Добавьте нарезанный лук и соль, готовьте, помешивая, около 3 минут.",
+        "Добавьте измельчённые чеснок и серрано, готовьте ещё 2–3 минуты. Добавьте цветки и осторожно перемешивайте 1–2 минуты, только до увядания. Снимите с огня и вмешайте нарезанный или порванный эпазот.",
+        "Нагрейте вторую сковороду на среднем огне. Прогрейте тортилью с обеих сторон около 30 секунд, пока на ней не начнут появляться пузырьки.",
+        "На одну половину тортильи положите соответствующую равную долю моцареллы и начинки из цветков из таблицы ингредиентов.",
+        "Лопаткой сложите тортилью пополам и слегка прижмите. Готовьте до расплавления сыра и лёгкого подрумянивания тортильи. При желании переверните, чтобы подрумянить другую сторону. Повторите с остальными тортильями.",
+        "Для подачи разрежьте готовые кесадильи на половинки или треугольники. Ненормированные необязательные кинза, сальса и другие топпинги не включены."
+      ],
+      "base_servings": "6",
+      "portion_weight_g": "61",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "196.7213114754098360655737705",
+          "protein_g": "8.196721311475409836065573770",
+          "fat_g": "8.196721311475409836065573770",
+          "carbs_g": "22.95081967213114754098360656"
+        },
+        "per_portion": {
+          "kcal": "120",
+          "protein_g": "5",
+          "fat_g": "5",
+          "carbs_g": "14"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 1 quesadilla (61g); 6 стандартных порций. Масса стандартной готовой порции 61 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 61 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Выбрана моцарелла из исходных альтернатив Oaxaca/Monterrey Jack/mozzarella. Количественные необязательные серрано и эпазот включены; ненормированные необязательные кинза/сальса/прочие топпинги явно исключены по requirements/04 §2. 3 oz сыра переведены точно, в шагах сыр и начинка распределены поровну между тортильями."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 25,
+        "active_min": 25,
+        "allergens": [
+          "milk"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "2",
+        "max": "4",
+        "step": "1"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Выбрана моцарелла из исходных альтернатив Oaxaca/Monterrey Jack/mozzarella. Количественные необязательные серрано и эпазот включены; ненормированные необязательные кинза/сальса/прочие топпинги явно исключены по requirements/04 §2. 3 oz сыра переведены точно, в шагах сыр и начинка распределены поровну между тортильями. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 25 минут. Опубликованный Total25 для исходной партии: active≤total, консервативная верхняя оценка, не измерение.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованный Total25 для исходной домашней партии; не экстраполирован на другую посуду или размер.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Цельная кукурузная кесадилья с сыром и овощной начинкой — завтрак; практическая порция 2–4 небольшие кесадильи. Опубликованная масса 61 g; диапазон 2–4 стандартных порций (122–244 g), шаг 1. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 6 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 82011,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Горячие цельнозерновые маффины с тунцом, овощами и сыром",
+      "source": {
+        "name": "medlineplus",
+        "source_id": "tuna-veggie-melt",
+        "url": "https://medlineplus.gov/recipes/tuna-veggie-melt/",
+        "fetched_at": "2026-12-03T20:21:33.921396Z",
+        "content_hash": "35b6900f4a0c13476cac8d66c6e22d2782482a72480daaab7dcbfef259cb858d",
+        "parser_version": "1",
+        "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\tuna-veggie-melt.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 81043,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1 can (5 ounces) tuna in water, drained",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81044,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "1/4 cup chopped celery (about 1 stalk)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81021,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1 green onion, sliced",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 8,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "1/2 cup grated carrot",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81045,
+          "quantity": "15",
+          "unit": "ml",
+          "original_display": "1 Tablespoon mayonnaise",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81026,
+          "quantity": "1.25",
+          "unit": "ml",
+          "original_display": "1/4 teaspoon pepper",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81046,
+          "quantity": "3",
+          "unit": "pcs",
+          "original_display": "3 whole-wheat English muffins",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81016,
+          "quantity": "56.699046250",
+          "unit": "g",
+          "original_display": "1/2 cup (2 ounces) grated cheddar cheese",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "broiler",
+        "baking_tray",
+        "bowl",
+        "spoon",
+        "knife",
+        "board",
+        "grater",
+        "can_opener",
+        "colander",
+        "measuring_cup",
+        "measuring_spoons",
+        "refrigerator"
+      ],
+      "steps": [
+        "Вымойте руки водой с мылом. Слейте жидкость из банки тунца. Нарежьте сельдерей и зелёный лук, натрите морковь и чеддер.",
+        "В небольшой миске смешайте тунец, сельдерей, лук, морковь, майонез и чёрный перец из таблицы ингредиентов.",
+        "Разделите английские маффины на половинки. Положите на противень и равномерно распределите по ним тунцовую смесь и тёртый сыр.",
+        "Поставьте под верхний гриль примерно на 3 минуты, пока сыр не расплавится. Стандартная порция источника — две половинки маффина.",
+        "Уберите остатки в холодильник не позднее чем через 2 часа."
+      ],
+      "base_servings": "3",
+      "portion_weight_g": "174",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "172.4137931034482758620689655",
+          "protein_g": "11.49425287356321839080459770",
+          "fat_g": "6.896551724137931034482758621",
+          "carbs_g": "17.24137931034482758620689655"
+        },
+        "per_portion": {
+          "kcal": "300",
+          "protein_g": "20",
+          "fat_g": "12",
+          "carbs_g": "30"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованные КБЖУ целого ГОТОВОГО блюда: Serving size 2 muffin halves (174g); 3 стандартных порций. Масса стандартной готовой порции 174 g, а не сумма сырья. Значения per_portion сохранены буквально; per_100g = per_portion × 100 / 174 вычислены Decimal без раннего округления. Ингредиентные вклады, плотности и съедобная масса штуки не выдуманы. Точность estimated: источник округляет данные и допускает продуктовые варианты. Сохранён исходный тунец, не заменён предложенным в примечании лососем. Консерва остаётся одной банкой 5 oz со сливом жидкости; масса слитого тунца не выдумана. Чеддер взят по явному эквиваленту 2 oz."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 20,
+        "active_min": 20,
+        "allergens": [
+          "eggs",
+          "fish",
+          "gluten",
+          "milk",
+          "wheat"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Сохранён исходный тунец, не заменён предложенным в примечании лососем. Консерва остаётся одной банкой 5 oz со сливом жидкости; масса слитого тунца не выдумана. Чеддер взят по явному эквиваленту 2 oz. Объёмы: cup=240 ml, tablespoon=15 ml, teaspoon=5 ml по сохранённому NIST; преобразования только объём→объём либо масса→масса. Единица RecipeIngredient отражает исходную меру даже при иной единице справочника; плотность не предполагается.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "Верхняя оценка активного времени 20 минут. Опубликованный Total20 для исходной партии: active≤total, консервативная верхняя оценка, не измерение.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованный Total20 для исходной домашней партии; не экстраполирован на другую посуду или размер.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Полноценный горячий сэндвич на английском маффине с рыбой, овощами и сыром подходит для завтрака; начинка отдельно не засчитывается. Опубликованная масса 174 g; диапазон 1–2 стандартных порций (174–348 g), шаг 0.5. Не подогнан под калорийную цель.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на 3 стандартных порций. fixed scale=1; произвольное масштабирование посуды и времени не разрешено.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Инструменты явно перечислены по реальным операциям исходных шагов: смешивание, отмеривание, подготовка продуктов, выбранный нагрев и хранение. Нож, доска, тёрка, мерная посуда, сито, противень и термометр добавлены только там, где соответствующая операция нужна. При нескольких мисках/сковородах нужен указанный в инструкции набор; один Tool.id обозначает тип, не число предметов. Размеры формы сохранены в шагах.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полный перевод исходного метода на русский. Абсолютные количества еды заменены ссылками на таблицу или равными/относительными долями; температура, время, состояние готовности и предупреждения сохранены. Исходные английские шаги неизменны в RawRecipe и HTML.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "Диетические гарантии отсутствуют. Для промышленных смесей, приправ, бульона, готовых хлебных изделий, сыра и других продуктов с непроверенным составом composition_reviewed=false; список известных аллергенов не исчерпывает возможный состав.",
+          "date": "2026-12-04"
+        }
+      ]
+    }
+  ]
+}

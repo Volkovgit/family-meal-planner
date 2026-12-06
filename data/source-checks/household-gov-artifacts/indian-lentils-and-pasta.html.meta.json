@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "indian-lentils-and-pasta.html",
+  "url": "https://medlineplus.gov/recipes/indian-lentils-and-pasta/",
+  "fetched_at": "2026-12-03T19:08:30.477199+00:00",
+  "content_hash": "63b38f8c3d56ee36b71aa5a31720e151d10eabd723212fb8273f054a4ea20711",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/indian-lentils-and-pasta.html"
+}

@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "ingredients": [
+    {
+      "schema_version": 1,
+      "id": 71000,
+      "name": "Картофель",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: 750 g potatoes; цельный картофель."
+    },
+    {
+      "schema_version": 1,
+      "id": 71001,
+      "name": "Лук репчатый",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: 1 onion; масса штуки не предполагалась."
+    },
+    {
+      "schema_version": 1,
+      "id": 71002,
+      "name": "Масло оливковое",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: 1/2 cup / 125 ml olive oil; объём опубликован явно."
+    },
+    {
+      "schema_version": 1,
+      "id": 71003,
+      "name": "Яйца",
+      "unit": "pcs",
+      "department": "молочные-яйца",
+      "aliases": ["Яйца куриные"],
+      "allergens": [
+        "eggs"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: 8 eggs; масса штуки не предполагалась."
+    }
+  ],
+  "tools": [
+    {
+      "schema_version": 1,
+      "id": "stove",
+      "name": "Плита",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "broiler",
+      "name": "Верхний гриль для доведения омлета",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "pan",
+      "name": "Жаростойкая сковорода с антипригарным покрытием",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "lid",
+      "name": "Крышка для сковороды",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "knife",
+      "name": "Нож",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "board",
+      "name": "Разделочная доска",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "bowl",
+      "name": "Миска",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "whisk",
+      "name": "Венчик",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "spatula",
+      "name": "Лопатка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "slotted_spoon",
+      "name": "Шумовка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "colander",
+      "name": "Дуршлаг",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "serving_plate",
+      "name": "Большое блюдо для переворачивания омлета",
+      "kind": "utensil"
+    }
+  ],
+  "recipes": [
+    {
+      "schema_version": 1,
+      "id": 71000,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Испанская тортилья с картофелем и луком",
+      "source": {
+        "name": "recipetineats",
+        "source_id": "spanish-tortilla-omelette",
+        "url": "https://www.recipetineats.com/spanish-tortilla-omelette/",
+        "fetched_at": "2026-12-03T19:14:52.711576Z",
+        "content_hash": "c2b4a643cdb60a3f682e03324d99ad4f0c1183bf3198ca6021fc12aaecc07252",
+        "parser_version": "household-rte-manual-1",
+        "raw_ref": "data/source-checks/household-au-artifacts/rte-spanish-tortilla-omelette.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 71000,
+          "quantity": "750",
+          "unit": "g",
+          "original_display": "750 g / 1.5 lb   potatoes ((Note 1), peeled and cut into 0.5cm / 1/5\" thick slices)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 71001,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1  onion (, sliced)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 71002,
+          "quantity": "125",
+          "unit": "ml",
+          "original_display": "1/2 cup / 125 ml  olive oil",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 71003,
+          "quantity": "8",
+          "unit": "pcs",
+          "original_display": "8  eggs",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "stove",
+        "broiler",
+        "pan",
+        "lid",
+        "knife",
+        "board",
+        "bowl",
+        "whisk",
+        "spatula",
+        "slotted_spoon",
+        "colander",
+        "serving_plate"
+      ],
+      "steps": [
+        "Разогрейте масло из таблицы ингредиентов в антипригарной сковороде на среднем огне. Добавьте нарезанные лук и картофель, перемешайте. Накройте крышкой и томите примерно 20 минут, переворачивая картофель лопаткой 3–4 раза, до мягкости. Если картофель начинает шипеть и румяниться, убавьте огонь.",
+        "Пока готовится картофель, взбейте яйца в миске.",
+        "Готовый картофель переложите шумовкой в дуршлаг, чтобы стекло лишнее масло.",
+        "Слейте большую часть оставшегося масла из сковороды; для дальнейшего приготовления оставьте примерно пятую часть исходного объёма масла из таблицы ингредиентов.",
+        "Увеличьте нагрев плиты до средне-сильного. Включите верхний гриль на сильный нагрев.",
+        "Верните картофель в сковороду и залейте взбитыми яйцами. Готовьте 5 минут или до лёгкого золотистого цвета снизу.",
+        "Если середина ещё не готова, поставьте сковороду под верхний гриль на пару минут, пока середина только не схватится.",
+        "Снимите и оставьте на несколько минут. Накройте сковороду большим сервировочным блюдом и переверните омлет на него. Подавайте тёплым или комнатной температуры."
+      ],
+      "base_servings": "6",
+      "portion_weight_g": "211",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "118.4834123222748815165876777",
+          "protein_g": "4.597156398104265402843601896",
+          "fat_g": "6.824644549763033175355450237",
+          "carbs_g": "10.33175355450236966824644550"
+        },
+        "per_portion": {
+          "kcal": "250",
+          "protein_g": "9.7",
+          "fat_g": "14.4",
+          "carbs_g": "21.8"
+        },
+        "precision": "estimated",
+        "source_notes": "Опубликованная готовая стандартная порция Serving: 211 g; источник Nutrition per serving, assuming 6 servings. Автор прямо отмечает оценку: из исходного масла 1/4 cup выбрасывается. КБЖУ 250 kcal, protein 9.7 g, fat 14.4 g, carbs 21.8 g на готовую порцию взяты без подмены; на 100 г вычислено Decimal ×100/211. Масса не выводилась из сырых ингредиентов или калорий; готовый выход 6×211=1266 г получен только из опубликованной массы порции. Соль, перец по вкусу и декоративная петрушка редакторски исключены."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak",
+          "obed",
+          "uzhin"
+        ],
+        "tags": [
+          "картофель",
+          "омлет"
+        ],
+        "total_min": 60,
+        "active_min": 60,
+        "allergens": [
+          "eggs"
+        ],
+        "diet_tags": [
+          "vegetarian"
+        ]
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.25"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "metadata.active_min",
+          "basis": "Источник публикует totalTime PT60M для бытовой партии на 6 стандартных порций. active_min=60 — консервативная верхняя оценка active≤total, не измеренное активное время; scale фиксирован 1.",
+          "date": "2026-12-03"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия: картофель 750 г, яйца 8 шт., 6 стандартных порций. Произвольное масштабирование не проверено; min=max=1.",
+          "date": "2026-12-03"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Готовая стандартная порция 211 г, картофельно-яичный омлет — самостоятельный завтрак. Практический диапазон 1–2 стандартных порции (211–422 г), шаг 1/4 порции. Не выбран по целевой калорийности.",
+          "date": "2026-12-03"
+        },
+        {
+          "field": "ingredients",
+          "basis": "Редакторское исключение соли и перца по вкусу по requirements/04 §2: исходное количество не указано. Ненормированный fresh parsley исключён как декоративная добавка: ни один опубликованный шаг не требует его добавления. Основной состав и питательные компоненты не заменены.",
+          "date": "2026-12-03"
+        },
+        {
+          "field": "steps",
+          "basis": "Исходный остаток масла в сковороде 1.5–2 tbsp нормализован до приблизительно 1/5 исходного объёма: 125 мл × 1/5=25 мл, внутри 22.5–30 мл по опубликованному ответу Nagi 15 мл/tbsp. Длительности сохранены, количества ингредиентов из шагов удалены.",
+          "date": "2026-12-03"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Источник прямо требует stove, non-stick fry pan, lid, egg flip, whisking bowl, slotted spoon, colander, grill/broiler, serving platter; knife и board добавлены по операциям очистки/нарезки картофеля и лука по requirements/04:27–30. Сковорода должна выдерживать верхний гриль.",
+          "date": "2026-12-03"
+        }
+      ]
+    }
+  ]
+}

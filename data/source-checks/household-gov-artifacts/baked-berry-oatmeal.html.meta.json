@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "baked-berry-oatmeal.html",
+  "url": "https://medlineplus.gov/recipes/baked-berry-oatmeal/",
+  "fetched_at": "2026-12-03T19:06:53.339678+00:00",
+  "content_hash": "2da653dd4c7463f56d3c8fa4103950d0b8524ff96c595dfef8511abc4751b822",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/baked-berry-oatmeal.html"
+}

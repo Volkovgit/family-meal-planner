@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/salmon-quiche/",
+  "final_url": "https://www.recipetineats.com/salmon-quiche/",
+  "fetched_at": "2026-12-03T19:15:01.724260+00:00",
+  "status": 200,
+  "sha256": "7e857ccd7c3974b84c02e796229a07a2622cc92e6bd01b895f7cae0c7ffc548f",
+  "bytes": 503826,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:15:00 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:15:00 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 724d267d2791c7b6ba8c74de3db4cbb2.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "LgWrACBmQThy2jGRRHI1jJptqT9Y40nl-wxY8NjPbHeYPhUu7Gc_Gg=="
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/rte-salmon-quiche.html"
+}

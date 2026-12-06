@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "favorite-pancakes-without-eggs.html",
+  "url": "https://medlineplus.gov/recipes/favorite-pancakes-without-eggs/",
+  "fetched_at": "2026-12-03T19:07:08.804344+00:00",
+  "content_hash": "22b8b6488f918754e1dc2f4a0f83467e80c0c54d853b03005437011f8496bfbd",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/favorite-pancakes-without-eggs.html"
+}

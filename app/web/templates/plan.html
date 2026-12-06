@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+{% set demo_recipes = plan.recipe_snapshots | selectattr('recipe.is_demo') | list %}
+<p class="eyebrow">Результат · Меню на {{ plan.request_snapshot.duration_days }} дней</p>
+<h1>Меню {{ plan.request_snapshot.start_date }} — {{ plan.request_snapshot.end_date }}</h1>
+{% if demo_recipes %}<p class="status warn" role="alert">Это старое меню с демонстрационными блюдами, не для готовки. Откройте анкету и составьте новое меню из реальных рецептов. Старый снимок сохранится в истории.</p>{% else %}<p class="status ok">Меню принято · все {{ plan.request_snapshot.duration_days }} дней</p>{% endif %}
+<p><a href="/candidates?week={{ week }}#available-recipes">Посмотреть доступные рецепты</a></p>
+<p class="small admin-only">Ревизия {{ plan.revision }}</p>
+<p class="small">Хотите изменить продукты или период? Начните новый расчёт. Это меню останется принятым, пока вы не примете новый вариант.</p>
+<div class="actions"><a class="btn secondary" href="/survey?week={{ week }}">Новый расчёт</a></div>
+{% include "menu_grid.html" %}
+<div class="card">
+<h2>🛒 Всё для покупок</h2>
+{% if quote %}
+<p>Покупка: <strong>{{ quote.total_kopecks | money }} ₽</strong> · бюджет {{ quote.budget_kopecks | money }} ₽.</p>
+{% if quote.overrun_kopecks %}<p class="warn">С резервом бюджета: превышение {{ quote.overrun_kopecks | money }} ₽, предел {{ quote.limit_kopecks | money }} ₽.</p>{% endif %}
+{% include "budget_trace.html" %}
+<p class="admin-only small">Статус бюджета: {{ quote.budget_status }}; предел {{ quote.limit_kopecks | money }} ₽.</p>
+{% else %}
+<p>Количество продуктов рассчитано по меню, без подбора товаров и стоимости.</p>
+{% endif %}
+<div class="actions"><a class="btn" href="/shopping?id={{ plan_id }}">🛒 Список покупок</a><a class="btn secondary" href="/pdf?id={{ plan_id }}">Скачать PDF</a></div>
+</div>
+{% include "replace_form.html" %}
+<details class="card admin-only"><summary>История снимков</summary>
+<ul>{% for record in history %}<li><a href="{{ '/preview' if record.state == 'draft' else '/plan' }}?id={{ record.id }}">Ревизия {{ record.revision }} — {{ 'Черновик' if record.state == 'draft' else 'Принятое меню' }}</a></li>{% endfor %}</ul>
+</details>
+{% endblock %}

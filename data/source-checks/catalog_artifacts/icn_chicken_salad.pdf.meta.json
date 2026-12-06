@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "icn_usda",
+  "source_id": "backyard-bbq-chicken-salad",
+  "url": "https://theicn.org/cicn/resources/116/grab-and-go-recipes/109460/backyard-bbq-chicken-salad.pdf",
+  "fetched_at": "2026-12-03T15:09:41.298433+00:00",
+  "content_hash": "884a4dcb787b069284fb17b08652b0ea64e89565f2295b174d4ae7d12362b656",
+  "parser_version": "manual-source-assessment-1",
+  "content_type": "application/pdf",
+  "http_status": 200,
+  "local_path": "data/source-checks/catalog_artifacts/icn_chicken_salad.pdf"
+}

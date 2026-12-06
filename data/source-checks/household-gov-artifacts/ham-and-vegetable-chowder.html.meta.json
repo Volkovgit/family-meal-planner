@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "ham-and-vegetable-chowder.html",
+  "url": "https://medlineplus.gov/recipes/ham-and-vegetable-chowder/",
+  "fetched_at": "2026-12-03T19:10:56.841535+00:00",
+  "content_hash": "ff6ee05670c33e0e8e457a034e9814ee0f5205e3b74fbd409fc3ef6fac6df136",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/ham-and-vegetable-chowder.html"
+}

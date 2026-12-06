@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "chicken-creole.html",
+  "url": "https://medlineplus.gov/recipes/chicken-creole/",
+  "fetched_at": "2026-12-03T19:10:10.544989+00:00",
+  "content_hash": "386a062eece01c986b0442e919a63a0275c897eb2eb98ab4ab6490fe97f7c7b0",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/chicken-creole.html"
+}

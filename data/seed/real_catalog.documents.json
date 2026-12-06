@@ -1,0 +1,1436 @@
+{
+  "schema_version": 1,
+  "review_status": "needs_review",
+  "provenance_report": "data/source-checks/catalog.json",
+  "local_only": true,
+  "namespace_note": "IDs 41001+ are staging document IDs, not user DB assignments. Resolve canonical ingredient/tool identities before DB import.",
+  "ingredients": [
+    {
+      "schema_version": 1,
+      "id": 41001,
+      "name": "Греча",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41002,
+      "name": "Крупа манная",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41003,
+      "name": "Молоко",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41004,
+      "name": "Вода водопроводная",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "not_purchased",
+        "reason": "Только водопроводная вода, выбранная из явной альтернативы источника; не бутилированная вода."
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41005,
+      "name": "Изюм",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41006,
+      "name": "Яблоки свежие",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41007,
+      "name": "Сахар",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41008,
+      "name": "Масло сливочное",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41009,
+      "name": "Крупа пшено",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41010,
+      "name": "Сметана",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41011,
+      "name": "Хек тихоокеанский, филе промышленного изготовления",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41012,
+      "name": "Картофель",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41013,
+      "name": "Соус №352 или №366, не раскрыт",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41014,
+      "name": "Сухари",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41015,
+      "name": "Говядина (покромка, лопаточная часть, грудинка)",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41016,
+      "name": "Морковь",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41017,
+      "name": "Капуста белокочанная",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41018,
+      "name": "Яйцо, съедобная часть",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41019,
+      "name": "Масло растительное",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41020,
+      "name": "Рис",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41021,
+      "name": "Лук репчатый",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41022,
+      "name": "Мясо, вид не установлен",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41023,
+      "name": "Мука пшеничная",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41024,
+      "name": "Кефир",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41025,
+      "name": "Соль",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41026,
+      "name": "Какао порошок",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41027,
+      "name": "Сода пищевая",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    },
+    {
+      "schema_version": 1,
+      "id": 41028,
+      "name": "Сухари панировочные",
+      "unit": "g",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "Кандидат справочника из локальной реальной карточки. Состав и аллергенность не проверены. См. data/imports/real_catalog.raw.jsonl и SourceRef рецепта; это не подтверждение доступного товара."
+    }
+  ],
+  "tools": [
+    {
+      "schema_version": 1,
+      "id": "oven",
+      "name": "Духовка",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "stove",
+      "name": "Плита",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "refrigerator",
+      "name": "Холодильник",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "food_processor",
+      "name": "Кухонный комбайн",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "baking_tray",
+      "name": "Противень",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "pot",
+      "name": "Кастрюля",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "mixing_bowl",
+      "name": "Миска для смешивания",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "sieve",
+      "name": "Сито",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "knife",
+      "name": "Нож",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "board",
+      "name": "Разделочная доска",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "whisk",
+      "name": "Венчик",
+      "kind": "utensil"
+    }
+  ],
+  "recipes": [
+    {
+      "schema_version": 1,
+      "id": 41001,
+      "revision": 1,
+      "status": "needs_review",
+      "title_ru": "Каша гречневая рассыпчатая",
+      "source": {
+        "name": "gosweb_zernyshko",
+        "source_id": "168",
+        "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+        "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+        "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+        "parser_version": "manual-source-assessment-1",
+        "raw_ref": "data/source-checks/catalog_artifacts/gosweb_cards.pdf"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 41001,
+          "quantity": "45",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Греча 45 г",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": null,
+      "steps": [
+        "Вязкие каши готовят на воде, молоке и молоке с добавлением воды. Из 1 кг крупы получается от 4 до 5 кг готовой каши.",
+        "Подготовленные крупы всыпают в кипящую жидкость, добавляют соль, сахар и варят, периодически помешивая, пока каша не загустеет.",
+        "Отпускают в горячем виде с сахаром или поливают прокипяченным сливочным маслом."
+      ],
+      "base_servings": "1",
+      "portion_weight_g": null,
+      "nutrition": {
+        "per_100g": null,
+        "per_portion": null,
+        "precision": "unknown",
+        "source_notes": "Исходные значения и конфликтующие заголовки сохранены в RawRecipe и PDF; до разрешения конфликта не назначены готовому блюду."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [
+          "real-source",
+          "local-only",
+          "unapproved"
+        ],
+        "total_min": null,
+        "active_min": null,
+        "allergens": [],
+        "diet_tags": []
+      },
+      "portion_rules": null,
+      "scale_rules": null,
+      "issues": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.49–50: название гречневой рассыпчатой каши, но таблицы КБЖУ подписаны овсяной и ячневой вязкой кашей. Эти КБЖУ не сопоставлены гречневой.",
+        "С.50: брутто гречи 45 г, нетто 150 г; вода/молоко/соль из шагов не количественно заданы; инструкция относится к вязким, а не рассыпчатым кашам.",
+        "Масло/сахар альтернативны. Вариант не выбран; обе строки raw не означают одновременное добавление.",
+        "Список ингредиентов нормализован только для однозначных численных строк; неколичественные и альтернативные строки остаются в RawRecipe, не считаются нулём.",
+        "tool_ids=null: полного проверенного домашнего процесса нет; явные упоминания инвентаря сохранены в RawRecipe, кандидаты Tool не означают доступность кухни.",
+        "Не выбран вариант масло/сахар; ни один из этих ингредиентов пока не включён в нормализованную таблицу."
+      ],
+      "manual_overrides": [
+        {
+          "field": "metadata.primary_meal",
+          "basis": "Предварительная редакторская категория по типу блюда; не исходное указание приёма пищи и не подтверждение полноценного домашнего приёма. Квоту не заполняет.",
+          "date": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 41002,
+      "revision": 1,
+      "status": "needs_review",
+      "title_ru": "Каша манная с изюмом и яблоками",
+      "source": {
+        "name": "gosweb_zernyshko",
+        "source_id": "179",
+        "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+        "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+        "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+        "parser_version": "manual-source-assessment-1",
+        "raw_ref": "data/source-checks/catalog_artifacts/gosweb_cards.pdf"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 41002,
+          "quantity": "22",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Крупа манная 22 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41003,
+          "quantity": "106",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Молоко 106 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41004,
+          "quantity": "53",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Вода водопроводная 53 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41005,
+          "quantity": "4",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Изюм 4 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41006,
+          "quantity": "37",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Яблоки свежие 37 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41007,
+          "quantity": "5",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Сахар 5 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41008,
+          "quantity": "5",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Масло сливочное 5 г",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": null,
+      "steps": [
+        "Предварительно просеянную муку засыпают в кипящую воду с молоком, добавляют сахар при непрерывном помешивании и варят до готовности 20 минут при температуре 80–85 °С.",
+        "Изюм перебирают, моют и замачивают в воде при температуре 30 °С в течение 20 минут. Яблоки очищают от кожуры и семенного гнезда, нарезают мелкими кубиками.",
+        "Подготовленный изюм и яблоки смешивают с готовой кашей. Доводят до готовности при температуре 95–105 °С в течение 10–15 минут.",
+        "При подаче поливают прокипяченным сливочным маслом."
+      ],
+      "base_servings": "1",
+      "portion_weight_g": "205",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "94.63414634146341463414634146",
+          "protein_g": "2.692682926829268292682926829",
+          "fat_g": "2.887804878048780487804878049",
+          "carbs_g": "14.45365853658536585365853659"
+        },
+        "per_portion": {
+          "kcal": "194.00",
+          "protein_g": "5.52",
+          "fat_g": "5.92",
+          "carbs_g": "29.63"
+        },
+        "precision": "source",
+        "source_notes": "Химический состав данного блюда на 205 г., с.56; вторую форму вычислили Decimal по подтверждённой массе порции, без округления исходных данных. Только КБЖУ; статус остаётся needs_review."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [
+          "real-source",
+          "local-only",
+          "unapproved"
+        ],
+        "total_min": null,
+        "active_min": null,
+        "allergens": [],
+        "diet_tags": []
+      },
+      "portion_rules": null,
+      "scale_rules": null,
+      "issues": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.55–56: в ингредиентах крупа манная, а инструкция говорит «муку»; конфликт не исправлен догадкой.",
+        "Вода для замачивания изюма не количественно задана; 53 г относятся к варке каши.",
+        "Список ингредиентов нормализован только для однозначных численных строк; неколичественные и альтернативные строки остаются в RawRecipe, не считаются нулём.",
+        "tool_ids=null: полного проверенного домашнего процесса нет; явные упоминания инвентаря сохранены в RawRecipe, кандидаты Tool не означают доступность кухни."
+      ],
+      "manual_overrides": [
+        {
+          "field": "metadata.primary_meal",
+          "basis": "Предварительная редакторская категория по типу блюда; не исходное указание приёма пищи и не подтверждение полноценного домашнего приёма. Квоту не заполняет.",
+          "date": "2026-12-03"
+        },
+        {
+          "field": "ingredients.water",
+          "basis": "Для приготовления локальной карточки выбрана водопроводная вода; not_purchased относится только к ней. Для №274 выбрана явная альтернатива «вода», не неизвестный овощной отвар.",
+          "date": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 41003,
+      "revision": 1,
+      "status": "needs_review",
+      "title_ru": "Каша из смеси круп с яблоками (вариант 1)",
+      "source": {
+        "name": "gosweb_zernyshko",
+        "source_id": "180-variant-1",
+        "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+        "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+        "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+        "parser_version": "manual-source-assessment-1",
+        "raw_ref": "data/source-checks/catalog_artifacts/gosweb_cards.pdf"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 41009,
+          "quantity": "42",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Крупа пшено 42 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41003,
+          "quantity": "108",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Молоко 108 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41004,
+          "quantity": "44",
+          "unit": "g",
+          "original_display": "Вода водопроводная: 26 г для каши + 18 г для сиропа = 44 г; обе исходные строки сохранены в RawRecipe.",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41007,
+          "quantity": "4",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Сахар 4 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41006,
+          "quantity": "26",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Яблоки свежие 26 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41008,
+          "quantity": "6",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Масло сливочное 6 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41010,
+          "quantity": "6",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Сметана 6 г",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": null,
+      "steps": [
+        "Яблоки очищают от кожуры, удаляют семенное гнездо, нарезают мелкими кубиками. Из сахара и воды готовят сироп, в котором припускают подготовленные яблоки.",
+        "На смеси молока и воды варят вязкую кашу. Введение крупы зависит от времени ее варки.",
+        "В готовую вязкую кашу добавляют подготовленные яблоки с сиропом, масло сливочное и сметану, перемешивают и доводят до готовности."
+      ],
+      "base_servings": "1",
+      "portion_weight_g": "200",
+      "nutrition": {
+        "per_100g": null,
+        "per_portion": null,
+        "precision": "unknown",
+        "source_notes": "Исходные значения и конфликтующие заголовки сохранены в RawRecipe и PDF; до разрешения конфликта не назначены готовому блюду."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [
+          "real-source",
+          "local-only",
+          "unapproved"
+        ],
+        "total_min": null,
+        "active_min": null,
+        "allergens": [],
+        "diet_tags": []
+      },
+      "portion_rules": null,
+      "scale_rules": null,
+      "issues": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.56–57: готовый выход колонки 3–7 лет 200 г, но КБЖУ подписаны «на 205 г». Связь между выходом и нутриентами требует проверки.",
+        "Заголовок «смесь круп», но вариант 1 содержит только пшено; другие крупы не добавлены.",
+        "Список ингредиентов нормализован только для однозначных численных строк; неколичественные и альтернативные строки остаются в RawRecipe, не считаются нулём.",
+        "tool_ids=null: полного проверенного домашнего процесса нет; явные упоминания инвентаря сохранены в RawRecipe, кандидаты Tool не означают доступность кухни."
+      ],
+      "manual_overrides": [
+        {
+          "field": "metadata.primary_meal",
+          "basis": "Предварительная редакторская категория по типу блюда; не исходное указание приёма пищи и не подтверждение полноценного домашнего приёма. Квоту не заполняет.",
+          "date": "2026-12-03"
+        },
+        {
+          "field": "ingredients.water",
+          "basis": "Для приготовления локальной карточки выбрана водопроводная вода; not_purchased относится только к ней. Для №274 выбрана явная альтернатива «вода», не неизвестный овощной отвар.",
+          "date": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 41004,
+      "revision": 1,
+      "status": "needs_review",
+      "title_ru": "Рыба, запеченная с картофелем (хек)",
+      "source": {
+        "name": "gosweb_zernyshko",
+        "source_id": "250-hake",
+        "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+        "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+        "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+        "parser_version": "manual-source-assessment-1",
+        "raw_ref": "data/source-checks/catalog_artifacts/gosweb_cards.pdf"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 41011,
+          "quantity": "37",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Хек тихоокеанский, филе промышленного изготовления 37 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41012,
+          "quantity": "55",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Картофель 55 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41013,
+          "quantity": "27",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Соус №352 или №366, не раскрыт 27 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41014,
+          "quantity": "1.5",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Сухари 1.5 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41008,
+          "quantity": "3",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Масло сливочное 3 г",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": null,
+      "steps": [
+        "Филе рыбы нарезают на порционные куски, выкладывают на смазанный сливочным маслом противень, посыпают солью, сверху кладут ломтики вареного картофеля, заливают молочным соусом, посыпают сухарями, сбрызгивают растопленным сливочным маслом.",
+        "Запекают в жарочном шкафу. Отпускают вместе с картофелем."
+      ],
+      "base_servings": "1",
+      "portion_weight_g": "80",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "128.75",
+          "protein_g": "7.9375",
+          "fat_g": "6.375",
+          "carbs_g": "9.8375"
+        },
+        "per_portion": {
+          "kcal": "103.00",
+          "protein_g": "6.35",
+          "fat_g": "5.10",
+          "carbs_g": "7.87"
+        },
+        "precision": "source",
+        "source_notes": "Химический состав данного блюда на 80 г.(хек), с.76; вторую форму вычислили Decimal по подтверждённой массе порции, без округления исходных данных. Только КБЖУ; статус остаётся needs_review."
+      },
+      "metadata": {
+        "primary_meal": "uzhin",
+        "meal_types": [
+          "uzhin"
+        ],
+        "tags": [
+          "real-source",
+          "local-only",
+          "unapproved"
+        ],
+        "total_min": null,
+        "active_min": null,
+        "allergens": [],
+        "diet_tags": []
+      },
+      "portion_rules": null,
+      "scale_rules": null,
+      "issues": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.76: соус указан ссылками №352, 366; состав, выбранный вариант и количества его компонентов не раскрыты в этой карточке.",
+        "Соль присутствует в инструкции, но отсутствует количественно в таблице.",
+        "Нет температуры и длительности запекания. 80 г — детская порция, не подтверждённая взрослая порция.",
+        "Список ингредиентов нормализован только для однозначных численных строк; неколичественные и альтернативные строки остаются в RawRecipe, не считаются нулём.",
+        "tool_ids=null: полного проверенного домашнего процесса нет; явные упоминания инвентаря сохранены в RawRecipe, кандидаты Tool не означают доступность кухни."
+      ],
+      "manual_overrides": [
+        {
+          "field": "metadata.primary_meal",
+          "basis": "Предварительная редакторская категория по типу блюда; не исходное указание приёма пищи и не подтверждение полноценного домашнего приёма. Квоту не заполняет.",
+          "date": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 41005,
+      "revision": 1,
+      "status": "needs_review",
+      "title_ru": "Голубцы с мясом говядины (ленивые)",
+      "source": {
+        "name": "gosweb_zernyshko",
+        "source_id": "274",
+        "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+        "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+        "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+        "parser_version": "manual-source-assessment-1",
+        "raw_ref": "data/source-checks/catalog_artifacts/gosweb_cards.pdf"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 41015,
+          "quantity": "100",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Говядина (покромка, лопаточная часть, грудинка) 100 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41016,
+          "quantity": "10",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Морковь 10 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41017,
+          "quantity": "100",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Капуста белокочанная 100 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41018,
+          "quantity": "7",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Яйцо, съедобная часть 7 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41019,
+          "quantity": "7",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Масло растительное 7 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41020,
+          "quantity": "15",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Рис 15 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41021,
+          "quantity": "10",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Лук репчатый 10 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41008,
+          "quantity": "5",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Масло сливочное 5 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41004,
+          "quantity": "57",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Вода водопроводная 57 г",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": null,
+      "steps": [
+        "Овощи нарезают мелкими кубиками, отваривают до полуготовности. На овощном отваре готовят соус белый или томатный.",
+        "Отварное мясо мелко нарезают, заливают горячей водой, добавляют картофель, нарезанный кубиками, варят до полуготовности картофеля, соединяют с отварными овощами и соусом, тушат до готовности, в конце приготовления добавляют масло сливочное.",
+        "Отпускают с овощами и соусом, в котором тушилось мясо."
+      ],
+      "base_servings": "1",
+      "portion_weight_g": "160",
+      "nutrition": {
+        "per_100g": null,
+        "per_portion": null,
+        "precision": "unknown",
+        "source_notes": "Исходные значения и конфликтующие заголовки сохранены в RawRecipe и PDF; до разрешения конфликта не назначены готовому блюду."
+      },
+      "metadata": {
+        "primary_meal": "obed",
+        "meal_types": [
+          "obed"
+        ],
+        "tags": [
+          "real-source",
+          "local-only",
+          "unapproved"
+        ],
+        "total_min": null,
+        "active_min": null,
+        "allergens": [],
+        "diet_tags": []
+      },
+      "portion_rules": null,
+      "scale_rules": null,
+      "issues": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.77–78: инструкция содержит картофель и белый/томатный соус, отсутствующие в таблице; не описывает использование риса/яйца и формование голубцов. Конфликт самой карточки, не ошибка парсера.",
+        "Альтернатива овощной отвар/вода не выбрана.",
+        "Список ингредиентов нормализован только для однозначных численных строк; неколичественные и альтернативные строки остаются в RawRecipe, не считаются нулём.",
+        "tool_ids=null: полного проверенного домашнего процесса нет; явные упоминания инвентаря сохранены в RawRecipe, кандидаты Tool не означают доступность кухни.",
+        "Для яйца использованы явно указанные 7 г съедобной части, не догадка о массе яйца; закупка целыми яйцами требует отдельного соответствия."
+      ],
+      "manual_overrides": [
+        {
+          "field": "metadata.primary_meal",
+          "basis": "Предварительная редакторская категория по типу блюда; не исходное указание приёма пищи и не подтверждение полноценного домашнего приёма. Квоту не заполняет.",
+          "date": "2026-12-03"
+        },
+        {
+          "field": "ingredients.water",
+          "basis": "Для приготовления локальной карточки выбрана водопроводная вода; not_purchased относится только к ней. Для №274 выбрана явная альтернатива «вода», не неизвестный овощной отвар.",
+          "date": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 41006,
+      "revision": 1,
+      "status": "needs_review",
+      "title_ru": "Рагу овощное с мясом",
+      "source": {
+        "name": "gosweb_zernyshko",
+        "source_id": "331",
+        "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+        "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+        "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+        "parser_version": "manual-source-assessment-1",
+        "raw_ref": "data/source-checks/catalog_artifacts/gosweb_cards.pdf"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 41022,
+          "quantity": "40",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Мясо, вид не установлен 40 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41012,
+          "quantity": "80",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Картофель 80 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41017,
+          "quantity": "80",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Капуста белокочанная 80 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41016,
+          "quantity": "20",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Морковь 20 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41021,
+          "quantity": "10",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Лук репчатый 10 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41008,
+          "quantity": "5",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Масло сливочное 5 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41019,
+          "quantity": "5",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Масло растительное 5 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41023,
+          "quantity": "5",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Мука пшеничная 5 г",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": null,
+      "steps": [
+        "Овощи нарезают дольками или кубиками, затем кладут в посуду слоем не более 5 см и припускают в небольшом количестве воды с добавлением масла.",
+        "Припущенные овощи заправляют соусом молочным и доводят до кипения. При использовании моркови в соус добавляют сахар в количестве 3 г на порцию.",
+        "Выход порции определяется возрастной группой."
+      ],
+      "base_servings": "1",
+      "portion_weight_g": "220",
+      "nutrition": {
+        "per_100g": null,
+        "per_portion": null,
+        "precision": "unknown",
+        "source_notes": "Исходные значения и конфликтующие заголовки сохранены в RawRecipe и PDF; до разрешения конфликта не назначены готовому блюду."
+      },
+      "metadata": {
+        "primary_meal": "obed",
+        "meal_types": [
+          "obed"
+        ],
+        "tags": [
+          "real-source",
+          "local-only",
+          "unapproved"
+        ],
+        "total_min": null,
+        "active_min": null,
+        "allergens": [],
+        "diet_tags": []
+      },
+      "portion_rules": null,
+      "scale_rules": null,
+      "issues": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Документ учреждения воспроизводит сборник 2011 года, а не первичные авторские измерения; явного разрешения на распространение не найдено. Локальное исследование, автоматическая публикация запрещена.",
+        "С.100–101: в таблице мясо, но инструкция не описывает его обработку; инструкция добавляет молочный соус, сахар и воду без соответствующего состава в таблице.",
+        "КБЖУ 1,89 г белка на 220 г при наличии 33 г нетто мяса требуют проверки; значения сохранены как напечатаны, не исправлены.",
+        "Список ингредиентов нормализован только для однозначных численных строк; неколичественные и альтернативные строки остаются в RawRecipe, не считаются нулём.",
+        "tool_ids=null: полного проверенного домашнего процесса нет; явные упоминания инвентаря сохранены в RawRecipe, кандидаты Tool не означают доступность кухни."
+      ],
+      "manual_overrides": [
+        {
+          "field": "metadata.primary_meal",
+          "basis": "Предварительная редакторская категория по типу блюда; не исходное указание приёма пищи и не подтверждение полноценного домашнего приёма. Квоту не заполняет.",
+          "date": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 41007,
+      "revision": 1,
+      "status": "needs_review",
+      "title_ru": "Манник «Полосатик» (вариант 2)",
+      "source": {
+        "name": "edu_by",
+        "source_id": "11-mannik-polosatik-v2",
+        "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+        "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+        "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+        "parser_version": "manual-source-assessment-1",
+        "raw_ref": "data/source-checks/catalog_artifacts/belarus_mannik.pdf"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 41002,
+          "quantity": "40.0",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Крупа манная 40.0 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41024,
+          "quantity": "29.3",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Кефир 29.3 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41010,
+          "quantity": "13.3",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Сметана 13.3 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41007,
+          "quantity": "14.1",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Сахар 14.1 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41025,
+          "quantity": "0.5",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Соль 0.5 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41026,
+          "quantity": "2.0",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Какао порошок 2.0 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41027,
+          "quantity": "0.7",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Сода пищевая 0.7 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41028,
+          "quantity": "2.3",
+          "unit": "g",
+          "original_display": "Таблица source, г; брутто/нетто и группа сохранены в RawRecipe. Сухари панировочные 2.3 г",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 41019,
+          "quantity": "5.0",
+          "unit": "g",
+          "original_display": "Масло растительное: 3,3 г в тесто + 1,7 г для смазки противня = 5,0 г; обе исходные строки сохранены в RawRecipe.",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": null,
+      "steps": [
+        "Яйца промывают сначала в 1%, а затем в 0,5% растворе кальцинированной или питьевой соды при температуре около +30°С, ополаскивают проточной водой.",
+        "Крупу манную просеивают и смешивают с кефиром, сметаной, добавляют соль, сахар, сырые яйца, масло растительное, перемешивают и оставляют на 30–40 минут для набухания крупы.",
+        "Затем в массу добавляют соду, погашенную кипятком. Хорошо перемешивают массу и оставляют на 10–15 минут.",
+        "Массу делят на две неравные части, в одну из меньших частей добавляют какао порошок и тщательно перемешивают. На смазанный маслом и посыпанный панировочными сухарями противень выливают белую массу, а затем наверх выливают массу с какао порошком.",
+        "Выпекают в жарочном шкафу при температуре 180–200°С в течение 40–60 минут. В пароконвектомате выпекают в режиме «конвекция» при температуре 180°С в течение 40 минут.",
+        "Готовый манник нарезают на порции. Оптимальная температура при подаче +50°С."
+      ],
+      "base_servings": "1",
+      "portion_weight_g": "100",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "180.7",
+          "protein_g": "4.3",
+          "fat_g": "5.9",
+          "carbs_g": "27.6"
+        },
+        "per_portion": {
+          "kcal": "180.7",
+          "protein_g": "4.3",
+          "fat_g": "5.9",
+          "carbs_g": "27.6"
+        },
+        "precision": "source",
+        "source_notes": "Сведения о пищевой ценности 100 г изделия: 180,7 ккал / 757,1 кДж; скан, правая колонка; вторую форму вычислили Decimal по подтверждённой массе порции, без округления исходных данных. Только КБЖУ; статус остаётся needs_review."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [
+          "real-source",
+          "local-only",
+          "unapproved"
+        ],
+        "total_min": null,
+        "active_min": null,
+        "allergens": [],
+        "diet_tags": []
+      },
+      "portion_rules": null,
+      "scale_rules": null,
+      "issues": [
+        "Источник не задаёт проверенный диапазон portion_rules для домашнего питания.",
+        "Источник не подтверждает диапазон scale_rules и время для домашней партии; правила оставлены null.",
+        "Общее и активное время не подтверждены полностью; длительности отдельных операций не выданы за total_min/active_min.",
+        "Состав конкретных покупных продуктов и аллергены требуют проверки; отсутствие меток не означает безопасность.",
+        "Карточка разработчика (Межотраслевой центр Солигорского района), утверждена 16.05.2023, дата введения 22.05.2023; размещена Министерством образования.",
+        "Строка яиц без количества: существенный вклад нельзя считать нулём или восстанавливать из КБЖУ.",
+        "Кипяток для гашения соды указан без количества.",
+        "Есть два режима выпечки и две нормы смазки; домашний масштаб, размер формы и масса партии не указаны.",
+        "Подготовка яиц приведена дословно как исходный технологический текст, не является обновлённой бытовой санитарной рекомендацией.",
+        "На сайте © Министерство образования, «Все права защищены»; лицензии на распространение не найдено. Только локальный материал.",
+        "Список ингредиентов нормализован только для однозначных численных строк; неколичественные и альтернативные строки остаются в RawRecipe, не считаются нулём.",
+        "tool_ids=null: полного проверенного домашнего процесса нет; явные упоминания инвентаря сохранены в RawRecipe, кандидаты Tool не означают доступность кухни.",
+        "Яйцо НЕ включено в нормализованную таблицу: количество неизвестно, ингредиент обязателен по шагам.",
+        "Выбран базовый манник без подачи и выпечка в жарочном шкафу со смазкой 1,7 г. Альтернативный пароконвектомат 0,8 г и подача 13 г не смешаны с этим вариантом."
+      ],
+      "manual_overrides": [
+        {
+          "field": "metadata.primary_meal",
+          "basis": "Предварительная редакторская категория по типу блюда; не исходное указание приёма пищи и не подтверждение полноценного домашнего приёма. Квоту не заполняет.",
+          "date": "2026-12-03"
+        },
+        {
+          "field": "ingredients.variant",
+          "basis": "Скан: выход 100 г основного изделия; смазка для противня 1,7 г, для пароконвектомата 0,8 г; выбран первый способ. Количество яиц не восстановлено.",
+          "date": "2026-12-03"
+        }
+      ]
+    }
+  ]
+}

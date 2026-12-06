@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/huevos-rancheros-tortilla-bowls/",
+  "final_url": "https://www.recipetineats.com/huevos-rancheros-tortilla-bowls/",
+  "fetched_at": "2026-12-03T19:14:43.338864+00:00",
+  "status": 200,
+  "sha256": "266644ec687a1df12cecb45dd53fe15c45e2ff167d0b70da74751ca4f64b02c1",
+  "bytes": 466254,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:14:42 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:14:41 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 38fc40d2e799d9e91b382cc792e964ec.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "86F3qvwUiWX9CNVQ1qNtwc1mG5Q-LI9sg5wYWGWJd9-EScz4F4lqjw=="
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/rte-huevos-rancheros-tortilla-bowls.html"
+}

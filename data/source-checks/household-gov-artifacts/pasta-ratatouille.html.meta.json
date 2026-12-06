@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "pasta-ratatouille.html",
+  "url": "https://medlineplus.gov/recipes/pasta-ratatouille/",
+  "fetched_at": "2026-12-03T19:07:43.599946+00:00",
+  "content_hash": "1f2973a5814c832a5e0406fd552b99694c608d6ca334d67aede33a4528764da5",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/pasta-ratatouille.html"
+}

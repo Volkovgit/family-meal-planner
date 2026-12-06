@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="eyebrow">Настройки · Семья и привычки</p>
+<h1>Настройки семьи</h1>
+<p class="lead">Состав семьи, дневные калории каждого и ограничения сохраняются здесь. Каждый новый расчёт использует актуальные настройки, даже для существующей анкеты. Принятые меню не изменятся.</p>
+<form method="post" action="/setup">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<input type="hidden" name="version" value="{{ version }}">
+{% include "profile_fields.html" %}
+<div class="actions"><button>💾 Сохранить семью</button><a href="/">К выбору недели</a></div>
+</form>
+{% endblock %}

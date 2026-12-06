@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "chicken-pepper-bake.html",
+  "url": "https://medlineplus.gov/recipes/chicken-pepper-bake/",
+  "fetched_at": "2026-12-03T19:10:07.540334+00:00",
+  "content_hash": "99d893c46ebc9c5fc8aeada786e81f0bd93395aa4bf9a08597c40c22545f17c5",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/chicken-pepper-bake.html"
+}

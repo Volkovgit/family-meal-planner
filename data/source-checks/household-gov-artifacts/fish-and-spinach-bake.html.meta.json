@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "fish-and-spinach-bake.html",
+  "url": "https://medlineplus.gov/recipes/fish-and-spinach-bake/",
+  "fetched_at": "2026-12-03T19:08:52.071053+00:00",
+  "content_hash": "98ae606963d93b3f98df41110876d6a31ea69080db0289857d23a56a451ce9ac",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/fish-and-spinach-bake.html"
+}

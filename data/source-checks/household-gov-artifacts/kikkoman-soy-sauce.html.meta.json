@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "kikkoman-soy-sauce.html",
+  "url": "https://kikkomanusa.com/products/soy-sauce",
+  "fetched_at": "2026-12-03T19:14:17.970546+00:00",
+  "content_hash": "b37db04e4e3b9cdc19e86150b1490f8fd1f63130d072a0d41e0dfcfcd46a51c0",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html; charset=UTF-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/kikkoman-soy-sauce.html"
+}

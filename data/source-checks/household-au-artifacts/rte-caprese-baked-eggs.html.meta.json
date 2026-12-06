@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/caprese-baked-eggs/",
+  "final_url": "https://www.recipetineats.com/caprese-baked-eggs/",
+  "fetched_at": "2026-12-03T19:14:26.938363+00:00",
+  "status": 200,
+  "sha256": "2d53953f38b4e3b212c552ce946841dec394795e99e38a68b4e9505f8fe00567",
+  "bytes": 506230,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:14:25 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:14:25 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 38eead3884c31255db5826ec949fe624.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "V7NNJqARrf3sGSc8UIZNSJ-kGu_M-lO-vmRKtFYXZf__e5ITNxQMQQ=="
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/rte-caprese-baked-eggs.html"
+}

@@ -1,0 +1,32 @@
+{
+  "url": "https://www.recipetineats.com/healthy-egg-muffins/",
+  "final_url": "https://www.recipetineats.com/healthy-egg-muffins/",
+  "fetched_at": "2026-12-03T19:13:43.238385+00:00",
+  "status": 200,
+  "sha256": "2dee2f6e6b6255e007d47a4f0ca5cc77468e5e06a89bf07f9055dec7a82f8fa6",
+  "bytes": 480519,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:09:42 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:09:40 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Hit from cloudfront",
+    "Via": "1.1 8a65c2b1b44d6f56eb93e6d19ad03c16.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "oAQZC3yDlNl30gZj1Y3keBfqalMY19wbApkd7L_DVDzYaye5ej7X4w==",
+    "Age": "240"
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/rte-healthy-egg-muffins.html"
+}

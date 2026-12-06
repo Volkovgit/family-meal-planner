@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "tortilla-casserole.html",
+  "url": "https://medlineplus.gov/recipes/tortilla-casserole/",
+  "fetched_at": "2026-12-03T19:10:32.137935+00:00",
+  "content_hash": "5ae03d73d043d9dcdf4ce632327ab9e5b7150d842fd44588181497569bec2846",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/tortilla-casserole.html"
+}

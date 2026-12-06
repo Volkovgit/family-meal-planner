@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "swanson-low-sodium-broth.html",
+  "url": "https://www.campbells.com/swanson/products/broth/organic-low-sodium-chicken-broth",
+  "fetched_at": "2026-12-03T19:14:29.735171+00:00",
+  "content_hash": "64ed839a497c4b325f5c45e28224790ac49a1a323432442190c2c07b13793f8b",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html; charset=UTF-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/swanson-low-sodium-broth.html"
+}

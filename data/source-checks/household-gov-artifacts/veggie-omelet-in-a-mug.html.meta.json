@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "veggie-omelet-in-a-mug.html",
+  "url": "https://medlineplus.gov/recipes/veggie-omelet-in-a-mug/",
+  "fetched_at": "2026-12-03T19:07:28.003514+00:00",
+  "content_hash": "1e0b07a5901c0eac41b1751662f6d79c102622a6090ae9687851c1f180cf7338",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/veggie-omelet-in-a-mug.html"
+}

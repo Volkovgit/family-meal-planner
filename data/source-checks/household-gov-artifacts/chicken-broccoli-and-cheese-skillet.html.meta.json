@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "chicken-broccoli-and-cheese-skillet.html",
+  "url": "https://medlineplus.gov/recipes/chicken-broccoli-and-cheese-skillet/",
+  "fetched_at": "2026-12-03T19:10:04.497730+00:00",
+  "content_hash": "1dbb065a3709d38bb0186ae950e86b5222266b72d611951874c9fe2ed4d9f9fb",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/chicken-broccoli-and-cheese-skillet.html"
+}

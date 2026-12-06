@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "pumpkin-ricotta-stuffed-shells.html",
+  "url": "https://medlineplus.gov/recipes/pumpkin-ricotta-stuffed-shells/",
+  "fetched_at": "2026-12-03T19:08:55.172102+00:00",
+  "content_hash": "f21a489e088d2b6a54258faa189234a8529302e492402dba6268005b5d23ef1d",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/pumpkin-ricotta-stuffed-shells.html"
+}

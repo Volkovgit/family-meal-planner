@@ -1,0 +1,4 @@
+# Gosweb Robots file
+User-agent: *
+Disallow: /install/
+Sitemap: https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/sitemap.xml

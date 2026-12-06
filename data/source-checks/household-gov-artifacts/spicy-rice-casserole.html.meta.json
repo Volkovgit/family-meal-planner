@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "spicy-rice-casserole.html",
+  "url": "https://medlineplus.gov/recipes/spicy-rice-casserole/",
+  "fetched_at": "2026-12-03T19:10:22.725384+00:00",
+  "content_hash": "8ed6859e9e7d4973d0b21335c366e76878e00d172fd1518e563e2186ba81fd45",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/spicy-rice-casserole.html"
+}

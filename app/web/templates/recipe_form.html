@@ -1,0 +1,35 @@
+{% macro recipe_form(recipe, ingredients, csrf_token, expected='') %}
+<form method="post" action="/catalog/recipe">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<input type="hidden" name="editor" value="simple">
+<input type="hidden" name="expected" value="{{ expected }}">
+<input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+<label>Название <input name="title_ru" value="{{ recipe.title_ru }}" required></label>
+<label>Описание <textarea name="description" rows="3">{{ recipe.description }}</textarea></label>
+<label>Шаги, каждый с новой строки <textarea name="steps" rows="6" required>{{ recipe.steps | join('\n') }}</textarea></label>
+<p class="small">Количество в шагах указывайте ссылкой на таблицу ингредиентов: при расчёте порций таблица масштабируется, текст — нет.</p>
+<fieldset><legend>Ингредиенты на весь рецепт</legend>
+<div data-recipe-ingredients>
+{% for item in recipe.ingredients or [none] %}
+<div data-recipe-ingredient>
+<label>Продукт <select name="ingredient_id"><option value="">Выберите продукт</option>{% for ingredient in ingredients %}<option value="{{ ingredient.id }}"{% if item and item.ingredient_id == ingredient.id %} selected{% endif %}>{{ ingredient.name }}</option>{% endfor %}</select></label>
+<label>Количество <input name="quantity" type="number" min="0" step="any" value="{{ item.quantity if item else '' }}"></label>
+<label>Единица <select name="unit">{% for unit, label in [('g', 'г'), ('ml', 'мл'), ('pcs', 'шт')] %}<option value="{{ unit }}"{% if item and item.unit == unit %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<button type="button" class="secondary" data-remove-ingredient>Удалить ингредиент</button>
+</div>
+{% endfor %}
+</div>
+<button type="button" class="secondary" data-add-ingredient>Добавить ингредиент</button>
+</fieldset>
+<label>Выход, порций <input name="base_servings" type="number" min="0" step="any" value="{{ recipe.base_servings if recipe.base_servings is not none else '' }}" required></label>
+<label>Калорийность на порцию, ккал <input name="kcal" type="number" min="0" step="any" value="{{ recipe.nutrition.per_portion.kcal if recipe.nutrition.per_portion else '' }}" required></label>
+<label>Время приготовления, минут (необязательно) <input name="total_min" type="number" min="1" step="1" value="{{ recipe.metadata.total_min if recipe.metadata.total_min is not none else '' }}"></label>
+{% if expected %}
+<p class="small">Источник: {{ recipe.source.name }} / {{ recipe.source.source_id }}. Идентичность не изменяется. Дополнительные сведения сохраняются.</p>
+{% else %}
+<p class="small">Идентификатор ручного рецепта назначается автоматически.</p>
+{% endif %}
+<button name="action" value="save">{{ 'Сохранить рецепт' if expected else 'Добавить рецепт' }}</button>
+<button name="action" value="approve">{{ 'Проверить и утвердить' if expected else 'Добавить и утвердить' }}</button>
+</form>
+{% endmacro %}

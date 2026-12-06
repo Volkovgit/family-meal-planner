@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "garlic-ginger-ramen-with-beef.html",
+  "url": "https://medlineplus.gov/recipes/garlic-ginger-ramen-with-beef/",
+  "fetched_at": "2026-12-03T19:10:16.599399+00:00",
+  "content_hash": "034d5e6eda3d7de394881ced215758894067db12779b20da84d1bc3caec80da5",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/garlic-ginger-ramen-with-beef.html"
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "kikkoman-robots.txt",
+  "url": "https://kikkomanusa.com/robots.txt",
+  "fetched_at": "2026-12-03T19:13:46.248619+00:00",
+  "content_hash": "a0096262febdc8109c9455262922519cc8e56d906b4f1042c3705b520183cb43",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/plain; charset=utf-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/kikkoman-robots.txt"
+}

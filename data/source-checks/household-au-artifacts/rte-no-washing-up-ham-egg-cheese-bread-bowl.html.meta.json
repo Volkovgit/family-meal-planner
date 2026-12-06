@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/no-washing-up-ham-egg-cheese-bread-bowl/",
+  "final_url": "https://www.recipetineats.com/no-washing-up-ham-egg-cheese-bread-bowl/",
+  "fetched_at": "2026-12-03T19:14:48.414581+00:00",
+  "status": 200,
+  "sha256": "28003f1f80f94aac7069abf64f163656f669ecfcad4325f8c09623a2367b3c07",
+  "bytes": 487148,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:14:47 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:14:46 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 8e27a1df0bfacc96034bdffd33a051aa.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "4npfOS8d2mGBFGD1dBB6cI-dE9UOHlb9x7DjJNUElub9WC5Oq6WmTw=="
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/rte-no-washing-up-ham-egg-cheese-bread-bowl.html"
+}

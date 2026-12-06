@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "cheesy-beef-pasta.html",
+  "url": "https://medlineplus.gov/recipes/cheesy-beef-pasta/",
+  "fetched_at": "2026-12-03T19:07:52.966837+00:00",
+  "content_hash": "99fe154c13866821fa6033dfdc36c70cee2d2d7a92328688f84bbe992c673a4d",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/cheesy-beef-pasta.html"
+}

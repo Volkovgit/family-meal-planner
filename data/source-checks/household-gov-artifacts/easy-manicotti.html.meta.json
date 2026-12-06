@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "easy-manicotti.html",
+  "url": "https://medlineplus.gov/recipes/easy-manicotti/",
+  "fetched_at": "2026-12-03T19:08:49.047705+00:00",
+  "content_hash": "08a112ae1cebef1f59f6a68fb5ce52a9d8d7eece7064ed8c4f2404da53167ce4",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/easy-manicotti.html"
+}

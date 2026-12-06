@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "nist-kitchen.html",
+  "url": "https://www.nist.gov/pml/owm/metric-si/metric-kitchen",
+  "fetched_at": "2026-12-03T19:12:13.633725+00:00",
+  "content_hash": "ff3c8c335163762fb3b5886ae598197f0ff5572ea0941b2bd0fb44f00c58eef8",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html; charset=UTF-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/nist-kitchen.html"
+}

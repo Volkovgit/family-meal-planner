@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" data-mode="{{ 'admin' if request.cookies.get('mp_mode') == 'admin' else 'user' }}">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}mp — планировщик питания{% endblock %}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/static/htmx.min.js" defer></script>
+<script src="{{ asset_url('forms.js') }}" defer></script>
+<link rel="stylesheet" href="{{ asset_url('styles.css') }}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Перейти к содержимому</a>
+<header>
+  <div class="header-top">
+    <a class="brand" href="/">🍞 Семейное меню<small>Меньше забот. Больше вкусных вечеров.</small></a>
+    <div class="mode-switch" role="group" aria-label="Режим интерфейса">
+      <button type="button" data-mode-choice="user" aria-pressed="{{ 'false' if request.cookies.get('mp_mode') == 'admin' else 'true' }}">Пользователь</button>
+      <button type="button" data-mode-choice="admin" aria-pressed="{{ 'true' if request.cookies.get('mp_mode') == 'admin' else 'false' }}">Админ</button>
+    </div>
+  </div>
+  <nav aria-label="Основная навигация">
+    <a href="/">🏠 Главная</a>
+    <a href="/setup">👨‍👩‍👧 Семья</a>
+    {% if week | default('') %}<a href="/survey?week={{ week }}">📝 Анкета</a>{% endif %}
+    <a href="{{ '/preview?id=' ~ plan_id if document | default(none) else '/plan?week=' ~ week if plan | default(none) and week | default('') else '/#saved-weeks' }}">🍽️ Меню</a>
+    <a href="{{ '/shopping?id=' ~ plan_id if plan | default(none) and plan.kind == 'plan' and plan_id | default(none) else '/shopping?week=' ~ week if plan | default(none) and plan.kind == 'plan' and week | default('') else '/#saved-weeks' }}">🛒 Покупки</a>
+  </nav>
+  <nav class="admin-only admin-nav" aria-label="Администрирование">
+    <a href="/catalog">Каталог</a>
+    {% if week | default('') %}<a href="/candidates?week={{ week }}">Кандидаты</a>{% endif %}
+  </nav>
+  <p class="admin-only small">Режим администратора показывает дополнительные настройки. Это переключение интерфейса, не защита доступа.</p>
+</header>
+<main id="main-content">
+{% block content %}{% endblock %}
+</main>
+<footer>Семья · Меню на 7 или 31 день · Покупки без лишних забот</footer>
+</body>
+</html>

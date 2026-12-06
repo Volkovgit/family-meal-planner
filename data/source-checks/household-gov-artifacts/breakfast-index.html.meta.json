@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "breakfast-index.html",
+  "url": "https://medlineplus.gov/recipes/breakfast/",
+  "fetched_at": "2026-12-03T19:06:17.851382+00:00",
+  "content_hash": "9f3179dcc10f627d000d85b42c7d62fcd1f98db7a6b373aa69c2e0eef660c585",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/breakfast-index.html"
+}

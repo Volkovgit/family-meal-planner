@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "edu_by",
+  "source_id": "robots",
+  "url": "https://edu.gov.by/robots.txt",
+  "fetched_at": "2026-12-03T15:07:32.229059+00:00",
+  "content_hash": "b5b767e38bc241e2d0b1da783dc860372dd0f2f1120665d7bf50addf2b65f713",
+  "parser_version": "manual-source-assessment-1",
+  "content_type": "text/plain; charset=UTF-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/catalog_artifacts/belarus_robots.txt"
+}

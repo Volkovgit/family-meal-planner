@@ -1,0 +1,171 @@
+"""CLI `mp`: единая точка входа всех команд приложения."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import typer
+
+from app.config import ensure_dirs, load_settings, setup_native_libs
+from app.log import get_logger, setup_logging
+
+log = get_logger(__name__)
+
+app = typer.Typer(
+    name="mp",
+    help="Семейный планировщик питания: опрос → меню → закупка → PDF.",
+    no_args_is_help=True,
+)
+
+
+def _register_commands() -> None:
+    from app.commands.ingest import ingest_app, sources_app
+    from app.commands.plan import plan_app, profile_app, report_app
+    from app.commands.prices import prices_app, stores_app
+    from app.commands.recipes import recipes_app
+
+    app.add_typer(recipes_app, name="recipes")
+    app.add_typer(profile_app, name="profile")
+    app.add_typer(stores_app, name="stores")
+    app.add_typer(prices_app, name="prices")
+    app.add_typer(plan_app, name="plan")
+    app.add_typer(report_app, name="report")
+    app.add_typer(sources_app, name="sources")
+    app.add_typer(ingest_app, name="ingest")
+
+
+_register_commands()
+
+
+def _bootstrap() -> None:
+    settings = load_settings()
+    ensure_dirs(settings)
+    setup_native_libs(settings)
+    setup_logging(settings)
+
+
+@app.callback()
+def bootstrap(context: typer.Context) -> None:
+    """Общая настройка журналов для всех групп команд."""
+    from app.commands.common import bind_database_context
+
+    bind_database_context(context)
+    _bootstrap()
+
+
+@app.command()
+def doctor() -> None:
+    """Проверка окружения: БД, миграции, шрифты, Pango, каталог."""
+    _bootstrap()
+    settings = load_settings()
+    problems: list[str] = []
+
+    db_path = settings.path("db_path")
+    typer.echo(f"БД: {db_path} ({'есть' if db_path.exists() else 'будет создана'})")
+
+    gtk_bin = settings.path("gtk_bin_dir")
+    if sys.platform == "win32":
+        dll = gtk_bin / "libpango-1.0-0.dll"
+        if not dll.exists():
+            problems.append(
+                f"Нет Pango DLL ({dll}). Запустите: uv run python scripts/setup_gtk.py"
+            )
+
+    fonts = settings.path("fonts_dir") / "DejaVuSans.ttf"
+    if not fonts.exists():
+        problems.append(f"Нет шрифта {fonts}")
+
+    try:
+        from weasyprint import HTML  # noqa: F401
+        typer.echo("WeasyPrint/Pango: OK")
+    except Exception as exc:
+        problems.append(f"WeasyPrint не загружается: {exc}")
+
+    from sqlalchemy import text
+
+    from app.commands.common import database_factory
+
+    factory = database_factory()
+    with factory() as session:
+        version = session.execute(text("SELECT sqlite_version()")).fetchone()
+        typer.echo(f"SQLite: {version[0] if version else '?'}")
+    typer.echo("Миграции: применены")
+
+    if problems:
+        for p in problems:
+            typer.secho(f"ПРОБЛЕМА: {p}", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+    typer.secho("doctor: всё в порядке", fg=typer.colors.GREEN)
+
+
+@app.command()
+def serve(
+    host: str = typer.Option("127.0.0.1", help="Только локальный bind"),
+    port: int = typer.Option(8000),
+) -> None:
+    """Запуск веб-приложения (один локальный процесс)."""
+    _bootstrap()
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        typer.secho("Разрешён только локальный bind (127.0.0.1)", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+    import uvicorn
+
+    log.info("serve: http://%s:%d", host, port)
+    uvicorn.run("app.main:app", host=host, port=port, log_level="info")
+
+
+@app.command()
+def backup() -> None:
+    """Резервная копия БД (SQLite Online Backup API, последние 8 копий)."""
+    _bootstrap()
+    from app.db.backup import backup_db
+    from app.db.maintenance import application_lock
+
+    settings = load_settings()
+    with application_lock(settings.path("db_path"), shared=True):
+        target = backup_db(
+            settings.path("db_path"),
+            settings.path("backup_dir"),
+            int(settings.get("backup_keep")),
+        )
+    typer.echo(f"Копия: {target}")
+
+
+@app.command()
+def restore(
+    file: Path = typer.Option(..., "--file", "-f", help="Файл копии .db"),
+    yes: bool = typer.Option(False, "--yes", help="Без подтверждения"),
+) -> None:
+    """Восстановление БД из копии (приложение должно быть остановлено)."""
+    _bootstrap()
+    from app.db.backup import restore_db
+
+    settings = load_settings()
+    if not yes:
+        typer.confirm(
+            "Приложение остановлено? Текущая база будет сохранена перед заменой.",
+            abort=True,
+        )
+    saved = restore_db(file, settings.path("db_path"), settings.path("backup_dir"))
+    typer.echo(f"Восстановлено. Прежняя база: {saved}")
+
+
+@app.command()
+def version() -> None:
+    """Версия приложения и алгоритма."""
+    _bootstrap()
+    settings = load_settings()
+    typer.echo(f"mp 0.1.0, algorithm {settings.get('algorithm_version')}")
+
+
+def main() -> None:
+    _bootstrap()
+    try:
+        app()
+    except Exception:
+        log.exception("CLI command failed")
+        raise
+
+
+if __name__ == "__main__":
+    main()

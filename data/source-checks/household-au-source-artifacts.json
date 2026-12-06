@@ -1,0 +1,86 @@
+[
+  {
+    "schema_version": 1,
+    "source": "cancer_council_nsw",
+    "source_id": "healthy-home.html",
+    "url": "https://healthymadetasty.com.au/",
+    "fetched_at": "2026-12-03T19:06:51.309797Z",
+    "content_hash": "95ba9b436b3fbd02979950d224670bbfb59981e231b076df3465e6f1eb54c96a",
+    "parser_version": "household-au-evidence-1",
+    "content_type": "text/html; charset=UTF-8",
+    "http_status": 200,
+    "local_path": "data/source-checks/household-au-artifacts/healthy-home.html"
+  },
+  {
+    "schema_version": 1,
+    "source": "cancer_council_nsw",
+    "source_id": "healthy-lemon-chicken-nourish-bowl.html",
+    "url": "https://healthymadetasty.com.au/recipes/lemon-chicken-nourish-bowl/",
+    "fetched_at": "2026-12-03T19:07:08.962231Z",
+    "content_hash": "7a74af93868f4ce83a6655e1cbdcc60b8f8d4c50d1d305799d9098407bd14a18",
+    "parser_version": "household-au-evidence-1",
+    "content_type": "text/html; charset=UTF-8",
+    "http_status": 200,
+    "local_path": "data/source-checks/household-au-artifacts/healthy-lemon-chicken-nourish-bowl.html"
+  },
+  {
+    "schema_version": 1,
+    "source": "cancer_council_nsw",
+    "source_id": "healthy-robots.txt",
+    "url": "https://healthymadetasty.com.au/robots.txt",
+    "fetched_at": "2026-12-03T19:06:39.214854Z",
+    "content_hash": "adcc5bee5fc68c567ae95fdb3a70e0f0bf73cf5e0e9de7a8256d86564b49c01a",
+    "parser_version": "household-au-evidence-1",
+    "content_type": "text/plain; charset=utf-8",
+    "http_status": 200,
+    "local_path": "data/source-checks/household-au-artifacts/healthy-robots.txt"
+  },
+  {
+    "schema_version": 1,
+    "source": "cancer_council_nsw",
+    "source_id": "healthy-snack-solutions.pdf",
+    "url": "https://healthymadetasty.com.au/wp-content/uploads/Snack_Solutions-1.pdf",
+    "fetched_at": "2026-12-03T19:07:59.528940Z",
+    "content_hash": "7b339c32922bbcdab69785cfa045bc6e1042f15f922109d11c8c45b70517e51e",
+    "parser_version": "household-au-evidence-1",
+    "content_type": "application/pdf",
+    "http_status": 200,
+    "local_path": "data/source-checks/household-au-artifacts/healthy-snack-solutions.pdf"
+  },
+  {
+    "schema_version": 1,
+    "source": "heart_foundation_au",
+    "source_id": "heart-anzac-pancakes.html",
+    "url": "https://www.heartfoundation.org.au/recipes/anzac-pancakes",
+    "fetched_at": "2026-12-03T19:07:46.755833Z",
+    "content_hash": "b79807daf54767af70562037f1e894fb856a4f801b5a0b28ff10af10a12cea63",
+    "parser_version": "household-au-evidence-1",
+    "content_type": "text/html; charset=utf-8",
+    "http_status": 200,
+    "local_path": "data/source-checks/household-au-artifacts/heart-anzac-pancakes.html"
+  },
+  {
+    "schema_version": 1,
+    "source": "heart_foundation_au",
+    "source_id": "heart-meal-prep-lunch-box.html",
+    "url": "https://www.heartfoundation.org.au/recipes/meal-prep-lunch-box",
+    "fetched_at": "2026-12-03T19:06:28.381960Z",
+    "content_hash": "509f8f175686279ae005536b2dcdf60620efbb37717bcad2788e6938f51fb98a",
+    "parser_version": "household-au-evidence-1",
+    "content_type": "text/html; charset=utf-8",
+    "http_status": 200,
+    "local_path": "data/source-checks/household-au-artifacts/heart-meal-prep-lunch-box.html"
+  },
+  {
+    "schema_version": 1,
+    "source": "heart_foundation_au",
+    "source_id": "heart-robots.txt",
+    "url": "https://www.heartfoundation.org.au/robots.txt",
+    "fetched_at": "2026-12-03T19:06:19.559377Z",
+    "content_hash": "68da4674a3711bf480acdb76457d1c1fb6dc48176095115567243cddc3dfb16f",
+    "parser_version": "household-au-evidence-1",
+    "content_type": "text/plain",
+    "http_status": 200,
+    "local_path": "data/source-checks/household-au-artifacts/heart-robots.txt"
+  }
+]

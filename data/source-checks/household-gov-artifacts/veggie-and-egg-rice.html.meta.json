@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "veggie-and-egg-rice.html",
+  "url": "https://medlineplus.gov/recipes/veggie-and-egg-rice/",
+  "fetched_at": "2026-12-03T19:07:46.712822+00:00",
+  "content_hash": "41b37ff00e8533001c4520cacf6e4defeed89b54e2d7e6384e01000f4127bbb0",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/veggie-and-egg-rice.html"
+}

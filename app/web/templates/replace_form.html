@@ -1,0 +1,14 @@
+<details class="card"><summary>Заменить блюдо</summary>
+<p>Изменения создают отдельный предпросмотр. Принятое меню не меняется до полной проверки и принятия. Увеличение потребности дома требует нового подтверждения.</p>
+<form method="post" action="/replace">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="version" value="{{ version }}">
+<label>День <select name="day">{% for day in range(plan.request_snapshot.duration_days) %}<option value="{{ day }}">{{ plan.request_snapshot.day_label(day) }}</option>{% endfor %}</select></label>
+<label>Приём <select name="meal"><option value="zavtrak">Завтрак</option><option value="obed">Обед</option><option value="uzhin">Ужин</option></select></label>
+<label>Проверенная карточка <select name="recipe_id" required>{% for recipe in recipes %}<option value="{{ recipe.id }}">#{{ recipe.id }} {{ recipe.title_ru }} / {{ recipe.meals | join(', ') }}</option>{% endfor %}</select></label>
+<details><summary>Изменить порции — необязательно</summary>
+<p class="small">Если оставить пустыми, сохраним порции выбранного приёма пищи и проверим калории заново.</p>
+{% for member in plan.request_snapshot.members %}<label>{{ member.label }}: стандартных порций <input type="number" step="any" min="0.01" name="servings_{{ member.id }}"></label>{% endfor %}
+</details>
+<button>Проверить замену в отдельном черновике</button>
+</form>
+</details>

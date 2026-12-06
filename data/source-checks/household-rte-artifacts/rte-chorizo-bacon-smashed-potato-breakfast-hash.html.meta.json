@@ -1,0 +1,32 @@
+{
+  "url": "https://www.recipetineats.com/chorizo-bacon-smashed-potato-breakfast-hash/",
+  "final_url": "https://www.recipetineats.com/chorizo-bacon-smashed-potato-breakfast-hash/",
+  "fetched_at": "2026-12-03T19:19:06.079730+00:00",
+  "status": 200,
+  "sha256": "ffa3c52058b04074ef5cbb6699e5fcaed40b813ad25bb31b96287e146a589159",
+  "bytes": 489337,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:17:41 GMT",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "X-Batcache": "HIT",
+    "Server": "nginx",
+    "Last-Modified": "Thu, 03 Dec 2026 19:14:19 GMT",
+    "Cache-Control": "max-age=98, must-revalidate",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Hit from cloudfront",
+    "Via": "1.1 e409c264b1c6b5f19b464ccd27f6f0f4.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "2sWCb-tkA3Im3CMCmsXPy8c7J8e7sY7vHJ5sik-EpkMTMpUV22qs1A==",
+    "Age": "84"
+  },
+  "raw_ref": "data/source-checks/household-rte-artifacts/rte-chorizo-bacon-smashed-potato-breakfast-hash.html"
+}

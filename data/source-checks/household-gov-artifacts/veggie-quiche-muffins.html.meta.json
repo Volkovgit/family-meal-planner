@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "veggie-quiche-muffins.html",
+  "url": "https://medlineplus.gov/recipes/veggie-quiche-muffins/",
+  "fetched_at": "2026-12-03T19:07:31.198912+00:00",
+  "content_hash": "a069a7107fde0269cfbaf89cc3cd23bc1bbf95c71b9587e8cec6abf5ceaebfab",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/veggie-quiche-muffins.html"
+}

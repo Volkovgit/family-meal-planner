@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "mccormick-chili-story.html",
+  "url": "https://www.mccormick.com/articles/mccormick/flavor-story-chili-powder",
+  "fetched_at": "2026-12-03T19:17:28.872197+00:00",
+  "content_hash": "5c858cd51c063f1ed70d9b9646843ecae1456979cca66c6ae76ad577f714ca3a",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html; charset=utf-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/mccormick-chili-story.html"
+}

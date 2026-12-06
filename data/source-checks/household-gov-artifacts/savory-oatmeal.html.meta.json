@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "savory-oatmeal.html",
+  "url": "https://medlineplus.gov/recipes/savory-oatmeal/",
+  "fetched_at": "2026-12-03T19:07:20.978053+00:00",
+  "content_hash": "f4b00fbc279fb07afcb33a0a4b8225a71a260ce8d3c750ce545ef39f1e0092ce",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/savory-oatmeal.html"
+}

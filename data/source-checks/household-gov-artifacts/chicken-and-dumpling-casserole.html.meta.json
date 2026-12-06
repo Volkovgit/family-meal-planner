@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "chicken-and-dumpling-casserole.html",
+  "url": "https://medlineplus.gov/recipes/chicken-and-dumpling-casserole/",
+  "fetched_at": "2026-12-03T19:11:13.426829+00:00",
+  "content_hash": "cfd9fced8fc40cc4b550a194108ca6da49c13ab6f9f7e8b98a4c7ea6a21c28b4",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/chicken-and-dumpling-casserole.html"
+}

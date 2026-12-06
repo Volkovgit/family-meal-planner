@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "mexican-vegetable-and-beef-skillet-meal.html",
+  "url": "https://medlineplus.gov/recipes/mexican-vegetable-and-beef-skillet-meal/",
+  "fetched_at": "2026-12-03T19:08:18.043597+00:00",
+  "content_hash": "da1b381678d17070ff3f43402c4cc260ac0f96ed65b446724d7fda6711b515f9",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/mexican-vegetable-and-beef-skillet-meal.html"
+}

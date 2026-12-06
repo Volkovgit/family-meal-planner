@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "icn_usda",
+  "source_id": "breakfast-bowl-50-100",
+  "url": "https://theicn.org/cnrb/pdfs/schools/11-06-2024/breakfast-bowl-schools-50-100-servings-v1.pdf",
+  "fetched_at": "2026-12-03T15:07:55.128650+00:00",
+  "content_hash": "dbd4d518e56ba7f654a3b6be96b61c4dfee640ccbdc1b8e4f8a400375398167b",
+  "parser_version": "manual-source-assessment-1",
+  "content_type": "application/pdf",
+  "http_status": 200,
+  "local_path": "data/source-checks/catalog_artifacts/icn_breakfast_bowl.pdf"
+}

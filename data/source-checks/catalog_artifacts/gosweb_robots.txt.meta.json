@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "gosweb_zernyshko",
+  "source_id": "robots",
+  "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/robots.txt",
+  "fetched_at": "2026-12-03T15:08:32.204116+00:00",
+  "content_hash": "ab6a929f25f79823d73ce63b8957287a1a7a87fd7e7cf0515143a23c5f02e647",
+  "parser_version": "manual-source-assessment-1",
+  "content_type": "text/plain;charset=UTF-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/catalog_artifacts/gosweb_robots.txt"
+}

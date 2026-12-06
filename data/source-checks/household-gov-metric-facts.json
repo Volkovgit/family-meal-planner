@@ -1,0 +1,3253 @@
+[
+  {
+    "slug": "applesauce-french-toast",
+    "title": "Applesauce French Toast",
+    "serving": "Serving size 1 slice (89g)",
+    "grams": "89",
+    "base_servings": "6",
+    "total_min": 15,
+    "time_raw": "Prep time: 5 minutes Cook time: 10 minutes Total time: 15 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "140",
+      "fat_g": "3.5",
+      "carbs_g": "24",
+      "protein_g": "8"
+    },
+    "ingredients": [
+      "2 eggs",
+      "1/2 cup nonfat or 1% milk",
+      "1 teaspoon cinnamon",
+      "2 teaspoons sugar",
+      "1/2 teaspoon vanilla",
+      "1/4 cup unsweetened applesauce",
+      "6 slices whole-wheat bread"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a large mixing bowl, combine eggs, milk, cinnamon, sugar, vanilla and applesauce. Mix well.",
+      "Soak bread one slice at a time until mixture is slightly absorbed.",
+      "Lightly grease a skillet or griddle. Cook over medium heat until golden brown on both sides.",
+      "Serve hot.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "applesauce-french-toast.html",
+      "url": "https://medlineplus.gov/recipes/applesauce-french-toast/",
+      "fetched_at": "2026-12-03T19:06:50.240902+00:00",
+      "content_hash": "a88bcd7f7d8b5b8bdb260d5f1f36f9a5ecc7a170d4849dd297cdc5656e613926",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/applesauce-french-toast.html"
+    }
+  },
+  {
+    "slug": "baked-berry-oatmeal",
+    "title": "Baked Berry Oatmeal",
+    "serving": "Serving size 1 cup (189g)",
+    "grams": "189",
+    "base_servings": "6",
+    "total_min": 45,
+    "time_raw": "Prep time: 15 minutes Cook time: 30 minutes Total time: 45 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "280",
+      "fat_g": "7",
+      "carbs_g": "46",
+      "protein_g": "9"
+    },
+    "ingredients": [
+      "2 cups old fashioned rolled oats",
+      "1 teaspoon baking powder",
+      "1 teaspoon cinnamon",
+      "1/4 teaspoon salt",
+      "2 eggs",
+      "1/2 cup packed brown sugar",
+      "1 1/2 teaspoons vanilla",
+      "2 cups 1% or nonfat milk",
+      "4 teaspoons margarine or butter, melted",
+      "2 cups cane berries, fresh or frozen (raspberries, blackberries, marionberries)",
+      "1/4 cup chopped walnuts (optional)"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Preheat oven to 375 °F.",
+      "In a medium bowl, mix together oats, baking powder, cinnamon and salt.",
+      "In a separate bowl, beat the eggs until blended. Stir in brown sugar, vanilla, milk and melted butter.",
+      "Pour wet ingredients into the dry ingredients and stir until well combined.",
+      "Add the berries and stir lightly to spread them evenly. Pour mixture into a 2-quart baking dish. Sprinkle with chopped nuts if desired.",
+      "Bake for 20 to 30 minutes or until the top is golden brown.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "baked-berry-oatmeal.html",
+      "url": "https://medlineplus.gov/recipes/baked-berry-oatmeal/",
+      "fetched_at": "2026-12-03T19:06:53.339678+00:00",
+      "content_hash": "2da653dd4c7463f56d3c8fa4103950d0b8524ff96c595dfef8511abc4751b822",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/baked-berry-oatmeal.html"
+    }
+  },
+  {
+    "slug": "baked-tilapia-with-tomatoes",
+    "title": "Baked Tilapia with Tomatoes",
+    "serving": "Serving size 1 fillet",
+    "grams": null,
+    "base_servings": "4",
+    "total_min": 35,
+    "time_raw": "Prep time: 10 minutes Cook time: 25 minutes Total time: 35 minutes Number of Servings: 4",
+    "nutrition": {
+      "kcal": "265",
+      "fat_g": "16",
+      "carbs_g": "9",
+      "protein_g": "22"
+    },
+    "ingredients": [
+      "Nonstick vegetable oil spray",
+      "4 tilapia fillets",
+      "4 medium tomatoes, peeled and chopped",
+      "2 tablespoons olive oil",
+      "1 and 1/2 teaspoons thyme",
+      "1/4 cup pitted black olives, diced",
+      "1/4 teaspoon red pepper flakes",
+      "2 cloves garlic, minced",
+      "1/2 cup red onion, diced",
+      "1 tablespoon lime juice",
+      "Parsley and lemon wedges for garnish"
+    ],
+    "steps": [
+      "Preheat oven to 400 °F.",
+      "Spray baking dish with vegetable oil spray.",
+      "Arrange fillets in the baking dish. The dish should be large enough so the fillets do not overlap.",
+      "Mix remaining ingredients in a bowl.",
+      "Spoon the tomato mixture evenly over the fillets.",
+      "Bake uncovered 15 to 20 minutes or until the fish flakes easily with a fork.",
+      "Garnish with parsley and a lemon wedge."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "baked-tilapia-with-tomatoes.html",
+      "url": "https://medlineplus.gov/recipes/baked-tilapia-with-tomatoes/",
+      "fetched_at": "2026-12-03T19:11:08.044994+00:00",
+      "content_hash": "477448fe387dcfc42baf4c39016f02ea2a6408df5ef0cc9a4f24f5bfe09ebcd9",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/baked-tilapia-with-tomatoes.html"
+    }
+  },
+  {
+    "slug": "beef-and-broccoli",
+    "title": "Beef and Broccoli",
+    "serving": "Serving size 1 cup (178g)",
+    "grams": "178",
+    "base_servings": "7",
+    "total_min": 45,
+    "time_raw": "Prep time: 15 minutes Cook time: 30 minutes Total time: 45 minutes Number of Servings: 7",
+    "nutrition": {
+      "kcal": "210",
+      "fat_g": "7",
+      "carbs_g": "23",
+      "protein_g": "13"
+    },
+    "ingredients": [
+      "3/4 pound lean ground beef",
+      "1/4teaspoon ground ginger",
+      "3/4 teaspoon garlic powder",
+      "2 Tablespoons packed brown sugar",
+      "1/4 cup low-sodium soy sauce",
+      "2 teaspoons cornstarch",
+      "1 Tablespoon sesame oil",
+      "1/4 teaspoon red pepper flakes",
+      "1/2 cup water",
+      "4 cups chopped broccoli (fresh or frozen)",
+      "3 cups cooked bulgur"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Cook beef, ginger and garlic powder in a skillet over medium-high heat (325 °F in an electric skillet) until meat is browned.",
+      "In a medium bowl, mix sugar, soy sauce, cornstarch, sesame oil, pepper flakes and water.",
+      "Add sauce to beef and cook for 5 minutes. Add broccoli and cook until tender.",
+      "Serve over cooked bulgur.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "beef-and-broccoli.html",
+      "url": "https://medlineplus.gov/recipes/beef-and-broccoli/",
+      "fetched_at": "2026-12-03T19:09:54.569945+00:00",
+      "content_hash": "de89ae7c76e64cec2d19c10ab827eb77692841a054c3991e60129c1c8919d5e4",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/beef-and-broccoli.html"
+    }
+  },
+  {
+    "slug": "black-bean-soup",
+    "title": "Black Bean Soup",
+    "serving": "Serving size 1 cup (255g)",
+    "grams": "255",
+    "base_servings": "12",
+    "total_min": 60,
+    "time_raw": "Prep time: 15 minutes Cook time: 45 minutes Total time: 60 minutes Number of Servings: 12",
+    "nutrition": {
+      "kcal": "130",
+      "fat_g": "1.5",
+      "carbs_g": "24",
+      "protein_g": "6"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 small onion chopped (about 1 cup)",
+      "4 cloves garlic, minced or 1 teaspoon garlic powder",
+      "1 can (15 ounces) diced tomatoes",
+      "4 cups black beans, about 2 cans (15 ounces) cooked or canned (with liquid)",
+      "2 potatoes, peeled and diced",
+      "4 cups water",
+      "1/2 cup fresh cilantro, chopped",
+      "1 Tablespoon cumin",
+      "1/3 cup lime juice or juice from 1 lime",
+      "hot sauce to taste"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Heat oil in a large pot over medium-high heat. Sauté the onion for 2 minutes. Add the garlic and tomatoes and cook for 2 minutes. Stir often.",
+      "Add the beans, potatoes and water. Bring to a boil; then reduce to medium-low heat. Cover and cook for 20 minutes.",
+      "Add the cilantro, cumin, lime juice and hot pepper sauce, if desired. Stir and cook for 10 minutes. Serve hot.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "black-bean-soup.html",
+      "url": "https://medlineplus.gov/recipes/black-bean-soup/",
+      "fetched_at": "2026-12-03T19:10:47.494677+00:00",
+      "content_hash": "475c4c1fb8cf3a974a7d7c7bbd55f5c9681c62fab7bd5a1dc4bbad41d261b121",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/black-bean-soup.html"
+    }
+  },
+  {
+    "slug": "breakfast-banana-split",
+    "title": "Breakfast Banana Split",
+    "serving": "Serving size 1/2 banana split (177g)",
+    "grams": "177",
+    "base_servings": "2",
+    "total_min": 5,
+    "time_raw": "Prep time: 5 minutes Cook time: 0 minutes Total time: 5 minutes Number of Servings: 2",
+    "nutrition": {
+      "kcal": "230",
+      "fat_g": "4.5",
+      "carbs_g": "44",
+      "protein_g": "6"
+    },
+    "ingredients": [
+      "1 small banana",
+      "1/2 cup oat, corn, or granola cereal",
+      "1/2 cup low-fat vanilla or strawberry yogurt",
+      "1/2 teaspoon honey, optional (skip for children under the age of one)",
+      "1/2 cup canned pineapple tidbits or chunks (drained)"
+    ],
+    "steps": [
+      "Peel and split banana lengthwise. Place half in two separate cereal bowls.",
+      "Over each banana, spoon yogurt, sprinkle cereal and drizzle honey, if desired.",
+      "Top with pineapple and serve immediately.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "breakfast-banana-split.html",
+      "url": "https://medlineplus.gov/recipes/breakfast-banana-split/",
+      "fetched_at": "2026-12-03T19:06:56.483525+00:00",
+      "content_hash": "9152e93684e6bc77bdf2c858b67b505cc0b9a39708b5589a85886c11b0b532e6",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/breakfast-banana-split.html"
+    }
+  },
+  {
+    "slug": "breakfast-burritos",
+    "title": "Breakfast Burritos",
+    "serving": "Serving size 1/2 burrito (121g)",
+    "grams": "121",
+    "base_servings": "8",
+    "total_min": 25,
+    "time_raw": "Prep time: 10 minutes Cook time: 15 minutes Total time: 25 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "210",
+      "fat_g": "8",
+      "carbs_g": "23",
+      "protein_g": "9"
+    },
+    "ingredients": [
+      "4 eggs",
+      "1/4 cup nonfat or 1% milk",
+      "salt, pepper and chili powder to taste",
+      "1 teaspoon vegetable oil",
+      "4 (10-inch) flour tortillas",
+      "1 cup fat-free refried beans",
+      "1/2 cup (2 ounces) grated cheddar cheese",
+      "1 tomato, chopped"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Mix eggs, milk and seasonings in a bowl.",
+      "Heat oil in skillet over medium-high heat (350 °F in an electric skillet).",
+      "Pour eggs into skillet. Stir and cook until firm.",
+      "Warm the tortillas on a griddle, or wrap in foil and heat in the oven.",
+      "Warm the refried beans in a separate pan.",
+      "On each tortilla, layer 1/4 of refried beans, eggs, cheese and tomato.",
+      "Roll the burrito, cut in half, and enjoy!",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "breakfast-burritos.html",
+      "url": "https://medlineplus.gov/recipes/breakfast-burritos/",
+      "fetched_at": "2026-12-03T19:06:59.561566+00:00",
+      "content_hash": "be88000724f6886d55cbd6212148b3f04c6d3a5171aaab803cee7ef5b38b8e42",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/breakfast-burritos.html"
+    }
+  },
+  {
+    "slug": "cheesy-beef-pasta",
+    "title": "Cheesy Beef Pasta",
+    "serving": "Serving size 1 cup (289g)",
+    "grams": "289",
+    "base_servings": "8",
+    "total_min": 50,
+    "time_raw": "Prep time: 20 minutes Cook time: 30 minutes Total time: 50 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "380",
+      "fat_g": "12",
+      "carbs_g": "46",
+      "protein_g": "20"
+    },
+    "ingredients": [
+      "1/2 pound lean ground beef (15% fat)",
+      "1 onion, diced (about 1 cup)",
+      "2 cloves garlic, minced, or 1/2 teaspoon garlic powder",
+      "1 small zucchini, chopped (about 1 1/2 cups)",
+      "1 jar (24 to 26 ounces) tomato-based pasta sauce",
+      "1/2 teaspoon dried basil",
+      "1/2teaspoon dried oregano",
+      "1/4 teaspoon red pepper flakes (optional)",
+      "12 ounces rotini pasta (about 4 cups)",
+      "1/2 cup (2 ounces) shredded cheddar cheese",
+      "1 1/2 cups (6 ounces) shredded mozzarella cheese"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a large skillet, cook beef, onion, garlic and zucchini over medium-high heat (350 °F in an electric skillet) until meat is browned and broken into pieces. Drain any fat*.",
+      "Add the pasta sauce, basil, oregano and red pepper flakes, if desired. Bring to a simmer and cook on medium low (275 °F in an electric skillet) for 15 minutes.",
+      "Cook the pasta in boiling water according to package directions.",
+      "Drain the pasta and add to the sauce in the skillet. Stir in the cheese and cover until the cheese is melted.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "cheesy-beef-pasta.html",
+      "url": "https://medlineplus.gov/recipes/cheesy-beef-pasta/",
+      "fetched_at": "2026-12-03T19:07:52.966837+00:00",
+      "content_hash": "99fe154c13866821fa6033dfdc36c70cee2d2d7a92328688f84bbe992c673a4d",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/cheesy-beef-pasta.html"
+    }
+  },
+  {
+    "slug": "cheesy-polenta-pie",
+    "title": "Cheesy Polenta Pie",
+    "serving": "Serving size 1 1/2 cups (248g)",
+    "grams": "248",
+    "base_servings": "8",
+    "total_min": 60,
+    "time_raw": "Prep time: 30 minutes Cook time: 30 minutes Total time: 60 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "260",
+      "fat_g": "10",
+      "carbs_g": "28",
+      "protein_g": "15"
+    },
+    "ingredients": [
+      "1/2 pound lean ground beef (15% fat)",
+      "1/2 medium onion, chopped (about 1/2 cup)",
+      "1 can (15.5 ounces) kidney beans, drained and rinsed",
+      "1 can (14.5 ounces) diced tomatoes with juice",
+      "1 1/2 cups corn (canned and drained, frozen, or fresh cooked)",
+      "1 Tablespoon chili powder",
+      "1/2 teaspoon cumin",
+      "1 teaspoon garlic powder or 4 cloves of garlic, minced",
+      "1/2 teaspoon oregano",
+      "1/2 teaspoon each salt and pepper",
+      "1 cup yellow cornmeal",
+      "1/2 teaspoon salt",
+      "1 teaspoon sugar",
+      "1 teaspoon chili powder",
+      "2 1/2 cups water",
+      "1 cup grated cheddar cheese"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Brown meat and onion in a large skillet over medium-high heat (350 °F in an electric skillet). Drain fat*.",
+      "Add the rest of the filling ingredients.",
+      "Reduce heat to low (250 °F in an electric skillet) and cover the pan.",
+      "As the filling heats, mix cornmeal, salt, sugar and 1 teaspoon chili powder with water in a small saucepan.",
+      "Cook over medium heat, stirring constantly until thickened, about 2 minutes. Stir in cheese.",
+      "Spread topping over the filling.",
+      "Cover and cook over low heat, with lid slightly ajar, until topping is set, about 10 minutes.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "cheesy-polenta-pie.html",
+      "url": "https://medlineplus.gov/recipes/cheesy-polenta-pie/",
+      "fetched_at": "2026-12-03T19:09:57.754655+00:00",
+      "content_hash": "f3f1b3770c61875d274de28958534ea48472e3e3f8e9946d36258c608d857b5d",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/cheesy-polenta-pie.html"
+    }
+  },
+  {
+    "slug": "cheesy-potato-soup",
+    "title": "Cheesy Potato Soup",
+    "serving": "Serving size 1 cup (244g)",
+    "grams": "244",
+    "base_servings": "6",
+    "total_min": 55,
+    "time_raw": "Prep time: 10 minutes Cook time: 45 minutes Total time: 55 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "180",
+      "fat_g": "7",
+      "carbs_g": "21",
+      "protein_g": "9"
+    },
+    "ingredients": [
+      "1 medium onion, chopped (about 1 cup)",
+      "1/4 cup chopped celery",
+      "1 teaspoon vegetable oil",
+      "2 cups bite-sized diced potatoes",
+      "2 cups low-sodium broth (any type)",
+      "1/4 teaspoon pepper",
+      "3 Tablespoons cornstarch",
+      "1 1/2 cups 1% or nonfat milk, divided",
+      "3/4 cup (3 ounces) cheddar cheese, shredded",
+      "1 Tablespoon bacon bits or 1 slice bacon, cooked and crumbled"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a large saucepan over medium-high heat, sauté onions and celery in oil until onions are clear.",
+      "Add the potatoes, broth and pepper. Bring to a boil and stir, then reduce heat to low. Cover and simmer until the potatoes are tender, 15 to 25 minutes.",
+      "In a small bowl, stir together cornstarch and 1/4 cup of milk until smooth. Add remaining milk (1 1/4 cups). Stir into the potato mixture.",
+      "Cook and stir until thickened and heated through, about 5 minutes. Do not boil.",
+      "Remove from heat. Stir in cheese until melted. Top with bacon bits. Serve warm.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "cheesy-potato-soup.html",
+      "url": "https://medlineplus.gov/recipes/cheesy-potato-soup/",
+      "fetched_at": "2026-12-03T19:10:50.584138+00:00",
+      "content_hash": "338db852d5040adf6871fbd8ba0425b6dac15c415440a1fa5ae680e4c17a05fb",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/cheesy-potato-soup.html"
+    }
+  },
+  {
+    "slug": "cherry-puff-pancake",
+    "title": "Cherry Puff Pancake",
+    "serving": "Serving size 1 piece (172g)",
+    "grams": "172",
+    "base_servings": "4",
+    "total_min": 20,
+    "time_raw": "Prep time: 5 minutes Cook time: 15 minutes Total time: 20 minutes Number of Servings: 4",
+    "nutrition": {
+      "kcal": "240",
+      "fat_g": "10",
+      "carbs_g": "29",
+      "protein_g": "8"
+    },
+    "ingredients": [
+      "3 eggs",
+      "1/2 cup nonfat or 1% milk",
+      "1 teaspoon vanilla",
+      "1/2 cup all-purpose flour",
+      "1 Tablespoon sugar",
+      "1 dash of cinnamon",
+      "2 Tablespoons margarine or butter",
+      "2 cups halved, pitted sweet cherries, fresh or frozen, thawed and drained",
+      "1/4 cup sliced almonds (optional)"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Preheat oven to 450 °F.",
+      "In a medium bowl or blender, beat the eggs, milk and vanilla together until well blended.",
+      "Mix the flour, sugar and cinnamon together. Add to the liquid ingredients and mix until there are no lumps.",
+      "Put margarine or butter in a 10- or 11-inch oven proof skillet or a 2 1/2- to 3-quart baking dish. Place the skillet or dish in the hot oven until the margarine or butter is melted and bubbly. Remove from the oven. Quickly spread the cherries across the bottom of the hot skillet or dish.",
+      "Pour the batter over the cherries and sprinkle with almond slices, if using.",
+      "Return to the oven and bake for 15 to 20 minutes until the edges are browned and the puffs in the middle are golden. Cool slightly before cutting into 4 pieces. The center puffs will flatten during cooling.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "cherry-puff-pancake.html",
+      "url": "https://medlineplus.gov/recipes/cherry-puff-pancake/",
+      "fetched_at": "2026-12-03T19:07:02.733233+00:00",
+      "content_hash": "5426a6dd6468cf5292bf2a28cb643dd8a19306784940eb8251a0d3f41ee73706",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/cherry-puff-pancake.html"
+    }
+  },
+  {
+    "slug": "chicken-and-dumpling-casserole",
+    "title": "Chicken and Dumpling Casserole",
+    "serving": "Serving size 1 cup (232g)",
+    "grams": "232",
+    "base_servings": "8",
+    "total_min": 40,
+    "time_raw": "Prep time: 10 minutes Cook time: 30 minutes Total time: 40 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "220",
+      "fat_g": "8",
+      "carbs_g": "22",
+      "protein_g": "16"
+    },
+    "ingredients": [
+      "3 Tablespoons vegetable oil",
+      "1 cup chopped onion (about 1 medium)",
+      "1 cup chopped carrot (about 2 small)",
+      "1 cup chopped celery (about 2 stalks)",
+      "3 cups low-sodium chicken broth*",
+      "3 Tablespoons flour",
+      "2 cups chopped cooked chicken",
+      "1 cup frozen peas",
+      "1/2 teaspoon salt",
+      "1/4 teaspoon pepper",
+      "1 cup flour",
+      "2 teaspoons baking powder",
+      "1/4 teaspoon salt",
+      "1 egg",
+      "1/3 cup 1% or nonfat milk"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Preheat oven to 400 °F.",
+      "Chicken mixture: In a large skillet, add oil and heat over medium-high heat (350 °F in an electric skillet). Add onion, carrot and celery; cook until soft.",
+      "Add a small amount of unheated broth to the flour and stir until smooth. Slowly mix in remaining broth and add to skillet. Stir over medium heat as the mixture thickens.",
+      "Add the chicken, peas, salt and pepper. Heat on low while making dumplings.",
+      "Dumplings: Mix the flour, baking powder and salt together in a mixing bowl.",
+      "Add the egg to the milk and beat until well blended. Stir into the flour until well combined.",
+      "Pour the chicken mixture into a lightly greased casserole dish. Drop dumpling dough by spoonfuls onto chicken mixture (makes about 8 dumplings).",
+      "Bake uncovered for 15 minutes or until the dumplings are golden brown.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "chicken-and-dumpling-casserole.html",
+      "url": "https://medlineplus.gov/recipes/chicken-and-dumpling-casserole/",
+      "fetched_at": "2026-12-03T19:11:13.426829+00:00",
+      "content_hash": "cfd9fced8fc40cc4b550a194108ca6da49c13ab6f9f7e8b98a4c7ea6a21c28b4",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/chicken-and-dumpling-casserole.html"
+    }
+  },
+  {
+    "slug": "chicken-and-rice",
+    "title": "Chicken and Rice",
+    "serving": "Serving size 1 cup rice and 1 piece chicken",
+    "grams": null,
+    "base_servings": "6",
+    "total_min": 90,
+    "time_raw": "Prep time: 15 minutes Cook time: 1 hour 15 minutes Total time: 1 hour 30 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "448",
+      "fat_g": "7",
+      "carbs_g": null,
+      "protein_g": null
+    },
+    "ingredients": [
+      "6 chicken pieces (legs and breasts), skinned",
+      "2 tsp vegetable oil",
+      "4 cups water",
+      "2 tomatoes, chopped",
+      "1/2 cup green pepper, chopped",
+      "1/4 cup red pepper, chopped",
+      "1/4 cup celery, diced",
+      "1 medium carrot, grated",
+      "1/4 cup frozen yellow corn",
+      "1/2 cup onion, chopped",
+      "1/4 cup chopped fresh cilantro",
+      "2 cloves garlic, chopped fine",
+      "1/8 tsp salt",
+      "1/8 tsp ground black pepper",
+      "2 cups rice",
+      "1/2 cup frozen peas",
+      "2 oz Spanish olives",
+      "1/4 cup raisins"
+    ],
+    "steps": [
+      "In a large pot, brown chicken pieces in oil.",
+      "Add water, tomatoes, green and red peppers, celery, carrot, corn, onion, cilantro, garlic, salt, and black pepper. Cover and cook over medium heat for 20 to 30 minutes, or until chicken is done.",
+      "Remove chicken from the pot and place in the refrigerator. Add rice, peas, and olives to the pot. Cover pot and cook over low heat for about 20 minutes, until rice is cooked.",
+      "Add chicken and raisins, and cook for another 8 minutes. Serve."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "chicken-and-rice.html",
+      "url": "https://medlineplus.gov/recipes/chicken-and-rice/",
+      "fetched_at": "2026-12-03T19:10:01.474425+00:00",
+      "content_hash": "96208c89f38e97877fb30cfdf4532426cdd1d9b0efe6d35b90e18558c43aa86f",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/chicken-and-rice.html"
+    }
+  },
+  {
+    "slug": "chicken-broccoli-and-cheese-skillet",
+    "title": "Chicken, Broccoli, and Cheese Skillet",
+    "serving": "Serving size 1 cup (236g)",
+    "grams": "236",
+    "base_servings": "7",
+    "total_min": 45,
+    "time_raw": "Prep time: 15 minutes Cook time: 30 minutes Total time: 45 minutes Number of Servings: 7",
+    "nutrition": {
+      "kcal": "310",
+      "fat_g": "12",
+      "carbs_g": "26",
+      "protein_g": "24"
+    },
+    "ingredients": [
+      "1 pound boneless, skinless chicken breast (2-3 halves)",
+      "2 teaspoons oil",
+      "1 1/4 cups water",
+      "1 teaspoon chicken bouillon",
+      "1 can (10.5 ounces) condensed cream of chicken soup",
+      "1 teaspoon pepper",
+      "1/2 teaspoon garlic powder or 2 cloves garlic, minced",
+      "2 cups small shell pasta, uncooked",
+      "2 1/2 cups broccoli, chopped (fresh or frozen)",
+      "1 cup (4 ounces) cheddar cheese, shredded"
+    ],
+    "steps": [
+      "Cut chicken breast into bite sized pieces. Sauté pieces in oil in a medium skillet over medium-high heat (350 °F in an electric skillet) until lightly browned, 2 to 3 minutes.",
+      "Add water, bouillon, soup, pepper and garlic to skillet. Stir until smooth. Add pasta and broccoli.",
+      "Bring to a boil. Cover and reduce heat to low. Simmer until pasta is tender, 15-20 minutes. Add a small amount of water near end of cooking if needed to prevent sticking.",
+      "Add cheese during last two minutes of cooking.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "chicken-broccoli-and-cheese-skillet.html",
+      "url": "https://medlineplus.gov/recipes/chicken-broccoli-and-cheese-skillet/",
+      "fetched_at": "2026-12-03T19:10:04.497730+00:00",
+      "content_hash": "1dbb065a3709d38bb0186ae950e86b5222266b72d611951874c9fe2ed4d9f9fb",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/chicken-broccoli-and-cheese-skillet.html"
+    }
+  },
+  {
+    "slug": "chicken-cabbage-stir-fry",
+    "title": "Chicken Cabbage Stir-fry",
+    "serving": "Serving size 1 cup (125g)",
+    "grams": "125",
+    "base_servings": "6",
+    "total_min": 35,
+    "time_raw": "Prep time: 15 minutes Cook time: 20 minutes Total time: 35 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "100",
+      "fat_g": "2.5",
+      "carbs_g": "4",
+      "protein_g": "14"
+    },
+    "ingredients": [
+      "3 chicken breast halves, cut into strips",
+      "1 teaspoon vegetable oil",
+      "3 cups shredded green cabbage (1/2 head)",
+      "1 Tablespoon cornstarch",
+      "1/2 teaspoon ground ginger",
+      "1/4 teaspoon garlic powder or 1 clove garlic, finely chopped",
+      "1/2 cup water",
+      "1 Tablespoon low-sodium soy sauce"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Heat oil in a skillet over medium-high heat (350 °F in an electric skillet).",
+      "Add chicken strips and stir-fry, turning constantly until done.",
+      "Add cabbage and stir until cabbage is crisp-tender, about 2 minutes.",
+      "In a small bowl, mix cornstarch and seasonings. Add water and soy sauce; mix until smooth.",
+      "Stir sauce into chicken and cabbage mixture.",
+      "Cook until sauce has thickened and chicken is coated, about 1 minute.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "chicken-cabbage-stir-fry.html",
+      "url": "https://medlineplus.gov/recipes/chicken-cabbage-stir-fry/",
+      "fetched_at": "2026-12-03T19:07:49.784174+00:00",
+      "content_hash": "ada96540c4ff477a1de65b8e908fcfc2800825001656165ac5a2a48b96424e41",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/chicken-cabbage-stir-fry.html"
+    }
+  },
+  {
+    "slug": "chicken-creole",
+    "title": "Chicken Creole",
+    "serving": "Serving size 1 cup (137g)",
+    "grams": "137",
+    "base_servings": "10",
+    "total_min": 40,
+    "time_raw": "Prep time: 10 minutes Cook time: 30 minutes Total time: 40 minutes Number of Servings: 10",
+    "nutrition": {
+      "kcal": "110",
+      "fat_g": "2.5",
+      "carbs_g": "12",
+      "protein_g": "10"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 pound boneless, skinless chicken breast",
+      "1 can (14.5 ounces) diced tomatoes, with juice",
+      "1 cup chili sauce (about 9 ounces)",
+      "1 green bell pepper, diced",
+      "2 stalks celery, chopped",
+      "1 small onion, chopped",
+      "2 cloves garlic, minced or 1/2 teaspoon garlic powder",
+      "1 teaspoon basil",
+      "1 teaspoon dried parsley",
+      "1/4 teaspoon cayenne pepper"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Heat a skillet over medium high heat (350 °F in an electric skillet). Add the oil and chicken and cook until it is not pink inside after cutting.",
+      "Reduce heat to medium (300 °F in an electric skillet).",
+      "Add the tomatoes with juice and the rest of the ingredients.",
+      "Bring mixture to a boil; reduce heat to low. Cover skillet and simmer for 10 to 15 minutes. Serve hot.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "chicken-creole.html",
+      "url": "https://medlineplus.gov/recipes/chicken-creole/",
+      "fetched_at": "2026-12-03T19:10:10.544989+00:00",
+      "content_hash": "386a062eece01c986b0442e919a63a0275c897eb2eb98ab4ab6490fe97f7c7b0",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/chicken-creole.html"
+    }
+  },
+  {
+    "slug": "chicken-pepper-bake",
+    "title": "Chicken Pepper Bake",
+    "serving": "Serving size 1 cup (253g)",
+    "grams": "253",
+    "base_servings": "5",
+    "total_min": 60,
+    "time_raw": "Prep time: 15 minutes Cook time: 45 minutes Total time: 60 minutes Number of Servings: 5",
+    "nutrition": {
+      "kcal": "280",
+      "fat_g": "9",
+      "carbs_g": "20",
+      "protein_g": "31"
+    },
+    "ingredients": [
+      "1 pound boneless chicken breast",
+      "2 red or green bell peppers",
+      "3 cups small potatoes",
+      "2 Tablespoons vegetable oil",
+      "1 teaspoon Cajun seasoning",
+      "1 teaspoon dry Italian herbs",
+      "salt and pepper to taste"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Preheat oven to 425 °F.",
+      "Cut the chicken, peppers and potatoes into bite size chunks. Put into a large bowl. Wash hands, cutting board and knife after touching and cutting raw chicken.",
+      "Sprinkle chicken and vegetables with the rest of the ingredients. Stir to coat evenly.",
+      "Place the chicken and vegetables on a metal baking pan. Roast in oven for 35 to 45 minutes or until potatoes are soft and chicken is no longer pink and the internal temperature reaches 165 °F on a food thermometer. Toss a couple times while roasting.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "chicken-pepper-bake.html",
+      "url": "https://medlineplus.gov/recipes/chicken-pepper-bake/",
+      "fetched_at": "2026-12-03T19:10:07.540334+00:00",
+      "content_hash": "99d893c46ebc9c5fc8aeada786e81f0bd93395aa4bf9a08597c40c22545f17c5",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/chicken-pepper-bake.html"
+    }
+  },
+  {
+    "slug": "classic-macaroni-and-cheese",
+    "title": "Classic Macaroni and Cheese",
+    "serving": "Serving size 1 cup pasta",
+    "grams": null,
+    "base_servings": "8",
+    "total_min": 45,
+    "time_raw": "Prep time: 5 minutes Cook time: 40 minutes Total time: 45 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "200",
+      "fat_g": "4",
+      "carbs_g": "29",
+      "protein_g": "11"
+    },
+    "ingredients": [
+      "2 cups macaroni",
+      "1/2 cup onion, chopped",
+      "1/2 cup fat-free evaporated milk",
+      "1 medium egg, lightly beaten",
+      "1/4 tsp ground black pepper",
+      "1 and 1/4 cups (4 oz) low-fat sharp cheddar cheese, finely shredded",
+      "Cooking spray"
+    ],
+    "steps": [
+      "Cook macaroni according to package directions—but do not add salt to the cooking water. Drain and set aside.",
+      "Spray casserole dish with nonstick cooking spray.",
+      "Preheat oven to 350 °F.",
+      "Lightly spray saucepan with nonstick cooking spray. Add onion to saucepan and sauté for about 3 minutes over medium heat.",
+      "In a bowl, combine macaroni, onion, and the remaining ingredients, and mix thoroughly.",
+      "Transfer mixture into casserole dish.",
+      "Bake for 25 minutes or until bubbly. Let stand for 10 minutes before serving."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "classic-macaroni-and-cheese.html",
+      "url": "https://medlineplus.gov/recipes/classic-macaroni-and-cheese/",
+      "fetched_at": "2026-12-03T19:07:37.314732+00:00",
+      "content_hash": "d171c67a7da5371f8a48cba7f6a072bd8f2a7eedb4c77bfd8cc0d4a8fcc2922e",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/classic-macaroni-and-cheese.html"
+    }
+  },
+  {
+    "slug": "corn-pancakes",
+    "title": "Corn Pancakes",
+    "serving": "Serving size 1 pancake 6 inches (111g)",
+    "grams": "111",
+    "base_servings": "6",
+    "total_min": 20,
+    "time_raw": "Prep time: 15 minutes Cook time: 5 minutes Total time: 20 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "150",
+      "fat_g": "3",
+      "carbs_g": "27",
+      "protein_g": "6"
+    },
+    "ingredients": [
+      "1/2 cup cornmeal",
+      "1/2 cup all-purpose flour",
+      "1 Tablespoon baking powder",
+      "1/2 teaspoon salt",
+      "2 large eggs",
+      "1/2 cup nonfat or 1% milk",
+      "2 cups cooked corn (canned and drained, frozen, or fresh cooked)"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a large bowl, mix corn meal, flour, baking powder and salt.",
+      "In another bowl, mix together the eggs and milk. Add egg and milk mixture and corn to the flour mixture and mix until combined.",
+      "Lightly grease a large skillet or griddle. Heat skillet or griddle over medium heat (300 °F in an electric skillet). Pour batter onto hot griddle to make individual pancakes.",
+      "Cook until golden on the bottom. Turn and cook on other side.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "corn-pancakes.html",
+      "url": "https://medlineplus.gov/recipes/corn-pancakes/",
+      "fetched_at": "2026-12-03T19:07:05.769972+00:00",
+      "content_hash": "791b437e5b883306c3f4cec907bb953216e1c7de34d0864e171f5c0f5a5abf8a",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/corn-pancakes.html"
+    }
+  },
+  {
+    "slug": "easy-cheesy-enchiladas",
+    "title": "Easy Cheesy Enchiladas",
+    "serving": "Serving size 1 enchilada (201g)",
+    "grams": "201",
+    "base_servings": "12",
+    "total_min": 30,
+    "time_raw": "Prep time: 10 minutes Cook time: 20 minutes Total time: 30 minutes Number of Servings: 12",
+    "nutrition": {
+      "kcal": "210",
+      "fat_g": "6",
+      "carbs_g": "30",
+      "protein_g": "9"
+    },
+    "ingredients": [
+      "2 cans (15 ounces each) pinto beans, drained and rinsed",
+      "1 cup salsa",
+      "1 1/2 cups corn (fresh or frozen, or a 15-ounce can drained and rinsed)",
+      "1/2 cup chopped mild green chiles (4-ounce can)",
+      "1⁄2 teaspoon garlic powder or 2 cloves garlic, finely chopped",
+      "1 1/2 cups shredded cheese",
+      "8 whole-wheat flour tortillas (10-inches) or 12 corn tortillas (6-inches)",
+      "1 can (15 ounces) enchilada sauce"
+    ],
+    "steps": [
+      "Preheat oven to 350 °F. Lightly oil or spray a 9 x 13-inch baking dish.",
+      "Mix beans, salsa, corn, chiles, garlic and half of the cheese together in a bowl.",
+      "Warm each tortilla in a dry skillet and stack them on a plate.",
+      "Spoon about 1/2 cup of the bean mixture onto each tortilla.",
+      "Roll the tortilla and place seam-side down in the baking dish.",
+      "Pour enchilada sauce over the tortillas and sprinkle with remaining cheese.",
+      "Bake for 15 to 20 minutes, or until hot.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "easy-cheesy-enchiladas.html",
+      "url": "https://medlineplus.gov/recipes/easy-cheesy-enchiladas/",
+      "fetched_at": "2026-12-03T19:10:13.571858+00:00",
+      "content_hash": "8747d384c2d04de732a8a1e523a2a10e48bba2f40507f3900867e1319c18118f",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/easy-cheesy-enchiladas.html"
+    }
+  },
+  {
+    "slug": "easy-manicotti",
+    "title": "Easy Manicotti",
+    "serving": "Serving size 1 shell (123g)",
+    "grams": "123",
+    "base_servings": "14",
+    "total_min": 40,
+    "time_raw": "Prep time: 20 minutes Cook time: 20 minutes Total time: 40 minutes Number of Servings: 14",
+    "nutrition": {
+      "kcal": "150",
+      "fat_g": "4.5",
+      "carbs_g": "18",
+      "protein_g": "10"
+    },
+    "ingredients": [
+      "1 package (8 ounces) manicotti shells (14 shells)",
+      "1 egg",
+      "1 carton (15 ounces) low-fat ricotta or cottage cheese",
+      "6 ounces shredded mozzarella cheese (about 1 1/2 cups)",
+      "1/2 cup minced fresh parsley or 3 Tablespoons dried parsley",
+      "1/4 teaspoon salt",
+      "1/4 teaspoon pepper",
+      "1 Tablespoon Italian seasoning",
+      "1/2 teaspoon garlic powder or 2 cloves garlic, minced",
+      "1 jar (24 to 26 ounces) pasta sauce (3 cups)"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Preheat oven to 350 °F.",
+      "Cook pasta according to package directions and drain.",
+      "While pasta is cooking, beat egg in medium bowl. Add ricotta or cottage cheese, mozzarella cheese, parsley, salt, pepper, Italian seasoning and garlic powder. Mix well.",
+      "Pour a little of the pasta sauce in the bottom of a rectangular baking dish to prevent pasta from sticking.",
+      "Stuff shells with filling (about 2 to 3 rounded teaspoons per shell). Arrange stuffed shells in baking dish. Pour remaining sauce evenly over pasta.",
+      "Bake for 10 to 15 minutes or until bubbly throughout.",
+      "Remove from oven and let rest for 10 minutes before serving.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "easy-manicotti.html",
+      "url": "https://medlineplus.gov/recipes/easy-manicotti/",
+      "fetched_at": "2026-12-03T19:08:49.047705+00:00",
+      "content_hash": "08a112ae1cebef1f59f6a68fb5ce52a9d8d7eece7064ed8c4f2404da53167ce4",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/easy-manicotti.html"
+    }
+  },
+  {
+    "slug": "favorite-pancakes-without-eggs",
+    "title": "Favorite Pancakes without Eggs",
+    "serving": "Serving size 2 (4-in) pancakes (134g)",
+    "grams": "134",
+    "base_servings": "4",
+    "total_min": 15,
+    "time_raw": "Prep time: 10 minutes Cook time: 5 minutes Total time: 15 minutes Number of Servings: 4",
+    "nutrition": {
+      "kcal": "270",
+      "fat_g": "9",
+      "carbs_g": "37",
+      "protein_g": "8"
+    },
+    "ingredients": [
+      "1 1/4 cups all-purpose flour",
+      "1 Tablespoon baking powder",
+      "1 Tablespoon sugar",
+      "1/4 teaspoon salt",
+      "1 cup nonfat or 1% milk",
+      "2 Tablespoons vegetable oil",
+      "2 Tablespoons water",
+      "1 teaspoon vanilla (optional)"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Mix together flour, baking powder, sugar and salt in medium bowl.",
+      "Combine milk, oil and water. Add to dry ingredients.",
+      "Stir just until moistened.",
+      "Lightly spray a large skillet or griddle with non-stick cooking spray or lightly wipe with oil. Heat skillet or griddle over medium-high heat (350 °F in an electric skillet). For each pancake, pour about 1/4 cup of batter onto the hot griddle.",
+      "Pancakes are ready to turn when tops are bubbly all over, a few bubbles have burst, and the edges begin to appear dry. Use a quick flip with a broad spatula to turn pancakes. Turn only once. Bake until bottoms are brown and dry.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "favorite-pancakes-without-eggs.html",
+      "url": "https://medlineplus.gov/recipes/favorite-pancakes-without-eggs/",
+      "fetched_at": "2026-12-03T19:07:08.804344+00:00",
+      "content_hash": "22b8b6488f918754e1dc2f4a0f83467e80c0c54d853b03005437011f8496bfbd",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/favorite-pancakes-without-eggs.html"
+    }
+  },
+  {
+    "slug": "fish-and-spinach-bake",
+    "title": "Fish and Spinach Bake",
+    "serving": "Serving size 1/4 recipe (211g)",
+    "grams": "211",
+    "base_servings": "4",
+    "total_min": 45,
+    "time_raw": "Prep time: 15 minutes Cook time: 30 minutes Total time: 45 minutes Number of Servings: 4",
+    "nutrition": {
+      "kcal": "120",
+      "fat_g": "1",
+      "carbs_g": "6",
+      "protein_g": "21"
+    },
+    "ingredients": [
+      "1 package (10 ounces) frozen spinach, thawed",
+      "1/4 teaspoon each salt and pepper",
+      "1 pound fish filets (thawed if frozen)",
+      "1 teaspoon Creole or Cajun seasoning blend",
+      "1 large tomato, diced",
+      "4 green onions, sliced"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Preheat oven to 350 °F.",
+      "Squeeze thawed spinach to remove most of the liquid. Spread in the bottom of a 9x13-inch baking dish. Sprinkle with salt and pepper.",
+      "Arrange fish filets over spinach. Sprinkle with seasoning blend. Top fish with tomatoes and green onions.",
+      "Cover the baking dish with foil and bake for 15 minutes. Remove foil and bake for 20 minutes more or until fish flakes easily.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "fish-and-spinach-bake.html",
+      "url": "https://medlineplus.gov/recipes/fish-and-spinach-bake/",
+      "fetched_at": "2026-12-03T19:08:52.071053+00:00",
+      "content_hash": "98ae606963d93b3f98df41110876d6a31ea69080db0289857d23a56a451ce9ac",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/fish-and-spinach-bake.html"
+    }
+  },
+  {
+    "slug": "fruity-french-toast-casserole",
+    "title": "Fruity French Toast Casserole",
+    "serving": "Serving size 1 cup (168g)",
+    "grams": "168",
+    "base_servings": "8",
+    "total_min": 55,
+    "time_raw": "Prep time: 10 minutes Cook time: 45 minutes Total time: 55 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "290",
+      "fat_g": "9",
+      "carbs_g": "44",
+      "protein_g": "8"
+    },
+    "ingredients": [
+      "8 cups bread cubes; try whole-grain bread",
+      "2 cups fruit, sliced or chopped- fresh, frozen or canned",
+      "4 eggs, slightly beaten",
+      "1 cup milk",
+      "2 teaspoons vanilla",
+      "1/4 cup sugar",
+      "1/4 cup margarine or butter, softened",
+      "1/4 cup sugar",
+      "1/2 cup flour (all-purpose or whole wheat)"
+    ],
+    "steps": [
+      "Lightly oil or spray an 8\" x 8\" baking dish or 2-quart casserole. Add bread cubes and fruit.",
+      "In a medium bowl, blend eggs, milk, vanilla, and sugar. Pour over bread cubes and fruit. Stir gently to wet all bread with egg mixture.",
+      "Cover and refrigerate until all liquid is absorbed (30 mins), or overnight.",
+      "Just before baking, remove casserole from refrigerator. Preheat oven to 350 °F.",
+      "Make the topping: In a small bowl, combine the softened margarine, sugar, and flour with a fork until crumbly.",
+      "Uncover the casserole and sprinkle topping over fruit. Bake until completely set, and starting to brown, (160 °F in the center), about 35-40 minutes. A longer baking time is needed when dish is chilled overnight. Serve warm.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "fruity-french-toast-casserole.html",
+      "url": "https://medlineplus.gov/recipes/fruity-french-toast-casserole/",
+      "fetched_at": "2026-12-03T19:07:11.826378+00:00",
+      "content_hash": "f92e887accb848e092b5bfde42da240e025cbbbc1946c3a08a907c7d5bd24967",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/fruity-french-toast-casserole.html"
+    }
+  },
+  {
+    "slug": "garlic-ginger-ramen-with-beef",
+    "title": "Garlic Ginger Ramen with Beef",
+    "serving": "Serving size 1 cup (230g)",
+    "grams": "230",
+    "base_servings": "6",
+    "total_min": 25,
+    "time_raw": "Prep time: 10 minutes Cook time: 15 minutes Total time: 25 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "280",
+      "fat_g": "11",
+      "carbs_g": "31",
+      "protein_g": "12"
+    },
+    "ingredients": [
+      "1/2 pound lean ground beef (15% fat)",
+      "2 cups water",
+      "2 packages Soy Sauce flavor instant ramen-style noodles, broken into small pieces",
+      "16 ounces frozen Asian-style vegetables, or any other frozen vegetables",
+      "2 green onions, thinly sliced",
+      "1 Tablespoon fresh ginger or 1/4 teaspoon ground ginger",
+      "2 cloves garlic, minced, or 1/2 teaspoon garlic powder"
+    ],
+    "steps": [
+      "In a large skillet over medium-high heat (350 °F in an electric skillet), brown ground beef and cook until no longer pink. Drain fat.",
+      "Add 2 cups of water and one seasoning packet to cooked beef and mix well.",
+      "Add frozen vegetables, green onion, ginger, and garlic and bring to a boil over high heat.",
+      "Add ramen noodles, reduce heat to low, and simmer 3 to 5 minutes until vegetables are tender, stirring occasionally.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "garlic-ginger-ramen-with-beef.html",
+      "url": "https://medlineplus.gov/recipes/garlic-ginger-ramen-with-beef/",
+      "fetched_at": "2026-12-03T19:10:16.599399+00:00",
+      "content_hash": "034d5e6eda3d7de394881ced215758894067db12779b20da84d1bc3caec80da5",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/garlic-ginger-ramen-with-beef.html"
+    }
+  },
+  {
+    "slug": "green-pea-soup",
+    "title": "Green Pea Soup",
+    "serving": "Serving size 1 cup (276g)",
+    "grams": "276",
+    "base_servings": "4",
+    "total_min": 20,
+    "time_raw": "Prep time: 5 minutes Cook time: 15 minutes Total time: 20 minutes Number of Servings: 4",
+    "nutrition": {
+      "kcal": "120",
+      "fat_g": "0.5",
+      "carbs_g": "22",
+      "protein_g": "9"
+    },
+    "ingredients": [
+      "2 cans (15 ounces each) peas (undrained)",
+      "1 cup nonfat or 1% milk",
+      "1 teaspoon chicken or vegetable bouillon",
+      "1 Tablespoon onion powder",
+      "1/2 teaspoon garlic powder",
+      "1/4 teaspoon pepper (optional)"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a medium saucepan, heat peas with liquid over medium heat. As the peas warm, mash them with a fork or potato masher to the thickness you want.",
+      "Stir in milk, bouillon, onion powder, garlic powder and pepper, if desired. Simmer for 15 minutes. Serve warm.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "green-pea-soup.html",
+      "url": "https://medlineplus.gov/recipes/green-pea-soup/",
+      "fetched_at": "2026-12-03T19:10:53.749199+00:00",
+      "content_hash": "4466f1241f5d475e2a36fa0c2eac2a5112957cb8d3cafb769ad45c8c383591e7",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/green-pea-soup.html"
+    }
+  },
+  {
+    "slug": "grilled-tuna-with-chickpea-and-spinach-salad",
+    "title": "Grilled Tuna with Chickpea and Spinach Salad",
+    "serving": "Serving size 1 tuna steak, 1 cup salad",
+    "grams": null,
+    "base_servings": "4",
+    "total_min": 45,
+    "time_raw": "Prep time: 25 minutes Cook time: 20 minutes Total time: 45 minutes Number of Servings: 4",
+    "nutrition": {
+      "kcal": "282",
+      "fat_g": "10",
+      "carbs_g": "15",
+      "protein_g": "31"
+    },
+    "ingredients": [
+      "1 Tbsp olive or canola oil",
+      "1 Tbsp garlic, minced (about 2–3 cloves)",
+      "2 Tbsp lemon juice",
+      "1 Tbsp oregano, minced (or 1 tsp dried)",
+      "12 oz tuna steak, cut into 4 portions (3 oz each)",
+      "1/2 can (15 and 1/2 oz) low-sodium chickpeas (or garbanzo beans), drained and rinsed",
+      "1/2 bag (10 oz) leaf spinach, rinsed and dried",
+      "1 Tbsp lemon juice",
+      "1 medium tomato, rinsed and cut into wedges",
+      "1/8 tsp salt",
+      "1/8 tsp ground black pepper"
+    ],
+    "steps": [
+      "Preheat grill pan or oven broiler (with the rack 3 inches from heat source) on high temperature.",
+      "Combine oil, garlic, lemon juice, and oregano, and brush over tuna steaks. Marinate for 5–10 minutes.",
+      "Meanwhile, combine all salad ingredients. (Salad can be made up to 2 hours in advance and refrigerated.)",
+      "Grill or broil tuna on high heat for 3–4 minutes on each side until the flesh is opaque and separates easily with a fork (to a minimum internal temperature of 145 °F).",
+      "Serve one tuna steak over 1 cup of mixed salad."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "grilled-tuna-with-chickpea-and-spinach-salad.html",
+      "url": "https://medlineplus.gov/recipes/grilled-tuna-with-chickpea-and-spinach-salad/",
+      "fetched_at": "2026-12-03T19:09:01.278249+00:00",
+      "content_hash": "57097aa4c13b9e68c5443ec80986c7a1699dfa13528064d9d989bff9878ffa0b",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/grilled-tuna-with-chickpea-and-spinach-salad.html"
+    }
+  },
+  {
+    "slug": "ham-and-vegetable-chowder",
+    "title": "Ham and Vegetable Chowder",
+    "serving": "Serving size 1 cup (283g)",
+    "grams": "283",
+    "base_servings": "10",
+    "total_min": 35,
+    "time_raw": "Prep time: 15 minutes Cook time: 20 minutes Total time: 35 minutes Number of Servings: 10",
+    "nutrition": {
+      "kcal": "170",
+      "fat_g": "5",
+      "carbs_g": "22",
+      "protein_g": "8"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 small onion, chopped",
+      "1/2 head cabbage, chopped (about 6 cups)",
+      "1 large potato, peeled and diced",
+      "2 cans (14.5 ounces each) low-sodium chicken broth*",
+      "2 cans (15 ounces each) cream-style corn",
+      "1 cup chopped lean ham (8% fat)",
+      "1/2 teaspoon pepper",
+      "1/2 cup grated cheddar cheese"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Heat oil in a 4-quart (or larger) saucepan. Sauté onion, cabbage and potato over medium heat until soft, about 10 minutes. Stir the vegetables often while they cook.",
+      "Add chicken broth**, corn, ham and pepper.",
+      "Cover and simmer until potato is tender, about 10 minutes.",
+      "Serve hot, sprinkled with cheese.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "ham-and-vegetable-chowder.html",
+      "url": "https://medlineplus.gov/recipes/ham-and-vegetable-chowder/",
+      "fetched_at": "2026-12-03T19:10:56.841535+00:00",
+      "content_hash": "ff6ee05670c33e0e8e457a034e9814ee0f5205e3b74fbd409fc3ef6fac6df136",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/ham-and-vegetable-chowder.html"
+    }
+  },
+  {
+    "slug": "indian-lentils-and-pasta",
+    "title": "Indian Lentils and Pasta",
+    "serving": "Serving size 1 cup (252g)",
+    "grams": "252",
+    "base_servings": "6",
+    "total_min": 55,
+    "time_raw": "Prep time: 10 minutes Cook time: 45 minutes Total time: 55 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "170",
+      "fat_g": "3",
+      "carbs_g": "30",
+      "protein_g": "7"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 large onion, chopped",
+      "2 cloves garlic finely chopped or 1/2 teaspoon garlic powder",
+      "3 cups water",
+      "1 can (15 ounces) diced tomatoes, with juice",
+      "1/2 cup dry lentils, rinsed",
+      "1 teaspoon ground cumin",
+      "1 teaspoon turmeric",
+      "1/4 teaspoon red pepper flakes (optional)",
+      "1/2 cup orzo or tiny pasta",
+      "1/4 cup fresh cilantro, chopped"
+    ],
+    "steps": [
+      "Heat oil in a large skillet over medium heat (300 °F in an electric skillet). Add onion and garlic and cook 3 to 4 minutes.",
+      "Stir in water, diced tomatoes with juice, lentils, cumin, turmeric, and red pepper flakes, if desired.",
+      "Bring to a boil. Cover and reduce heat to low (250 °F in an electric skillet). Simmer for 25 minutes.",
+      "Add pasta and cook uncovered until pasta is tender, about 10 minutes.",
+      "Sprinkle with cilantro and serve warm.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "indian-lentils-and-pasta.html",
+      "url": "https://medlineplus.gov/recipes/indian-lentils-and-pasta/",
+      "fetched_at": "2026-12-03T19:08:30.477199+00:00",
+      "content_hash": "63b38f8c3d56ee36b71aa5a31720e151d10eabd723212fb8273f054a4ea20711",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/indian-lentils-and-pasta.html"
+    }
+  },
+  {
+    "slug": "jack-o-lanterns-pumpkin-pancakes",
+    "title": "Jack-O-Lanterns (Pumpkin Pancakes)",
+    "serving": "Serving size 2 pancakes (116g)",
+    "grams": "116",
+    "base_servings": "8",
+    "total_min": 20,
+    "time_raw": "Prep time: 15 minutes Cook time: 5 minutes Total time: 20 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "200",
+      "fat_g": "5",
+      "carbs_g": "31",
+      "protein_g": "6"
+    },
+    "ingredients": [
+      "1 egg",
+      "1/2 cup canned pumpkin",
+      "1 3/4 cups 1% or nonfat milk",
+      "2 Tablespoons vegetable oil",
+      "2 cups flour",
+      "2 Tablespoons brown sugar",
+      "1 Tablespoon baking powder",
+      "1 teaspoon pumpkin pie spice",
+      "1 teaspoon salt",
+      "5 Tablespoons raisins (optional, to make faces)"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a large mixing bowl, combine eggs, pumpkin, milk and oil.",
+      "Add flour, brown sugar, baking powder, pumpkin pie spice and salt to egg mixture. Stir gently.",
+      "Lightly grease a large skillet or griddle. Heat skillet or griddle over medium-high heat (300 °F in an electric skillet). Using a 1/4 cup measure, pour batter on hot griddle.",
+      "Put a face on the jack-o-lantern, using raisins for eyes and teeth. Drop raisins in batter while it cooks.",
+      "Pancakes are ready to turn when tops are bubbly all over, and the edges begin to appear dry. Use a quick flip with a broad spatula to turn pancakes. Turn only once. Continue to bake until bottoms are brown and dry.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "jack-o-lanterns-pumpkin-pancakes.html",
+      "url": "https://medlineplus.gov/recipes/jack-o-lanterns-pumpkin-pancakes/",
+      "fetched_at": "2026-12-03T19:07:14.917575+00:00",
+      "content_hash": "fd4793125c84e632826a7b7176d396b5c50c35d62652a7b00c4f9e901026a129",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/jack-o-lanterns-pumpkin-pancakes.html"
+    }
+  },
+  {
+    "slug": "lentil-confetti-salad",
+    "title": "Lentil Confetti Salad",
+    "serving": "Serving size 2/3 cup (140g)",
+    "grams": "140",
+    "base_servings": "6",
+    "total_min": 35,
+    "time_raw": "Prep time: 15 minutes Cook time: 20 minutes Total time: 35 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "160",
+      "fat_g": "6",
+      "carbs_g": "22",
+      "protein_g": "1"
+    },
+    "ingredients": [
+      "1/2 cup dry lentils",
+      "1 1/2 cups water",
+      "1/4 teaspoon salt",
+      "1 cup cooked brown rice",
+      "1/2 cup Italian dressing",
+      "1/2 cup diced tomatoes",
+      "1/4 cup chopped green pepper (about 1/2 a small pepper)",
+      "3 Tablespoons chopped onion",
+      "2 Tablespoons chopped celery",
+      "6 sliced pimento-stuffed green olives",
+      "2 teaspoons chopped fresh parsley (optional)"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Wash and drain lentils. Place in saucepan, add water and salt.",
+      "Bring to boil, reduce heat and cover the pan. Simmer the lentils for 15 to 20 minutes. Do not overcook. The lentils should be tender with skin intact. Drain right away.",
+      "Combine the lentils with cooked rice, pour dressing over mixture and refrigerate until cool.",
+      "Add rest of ingredients, except parsley, mix well.",
+      "Garnish with parsley before serving (optional).",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "lentil-confetti-salad.html",
+      "url": "https://medlineplus.gov/recipes/lentil-confetti-salad/",
+      "fetched_at": "2026-12-03T19:08:11.862996+00:00",
+      "content_hash": "2022f05815d08c6cfec77176306d4b76f9be0f4ce3df39947824977f60a64aa6",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/lentil-confetti-salad.html"
+    }
+  },
+  {
+    "slug": "mexican-vegetable-and-beef-skillet-meal",
+    "title": "Mexican Vegetable and Beef Skillet Meal",
+    "serving": "Serving size 1 cup (190g)",
+    "grams": "190",
+    "base_servings": "8",
+    "total_min": 50,
+    "time_raw": "Prep time: 10 minutes Cook time: 40 minutes Total time: 50 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "210",
+      "fat_g": "7",
+      "carbs_g": "25",
+      "protein_g": "11"
+    },
+    "ingredients": [
+      "1/2 pound lean ground beef (15% fat)",
+      "3/4 cup onion, chopped (3/4 medium onion)",
+      "1 cup uncooked white rice",
+      "1 can (15 ounces) diced tomatoes (about 2 medium fresh tomatoes)",
+      "1 1/2 cups vegetables fresh, frozen, or canned and drained (try one or more-zucchini, bell pepper, broccoli, corn, cauliflower)",
+      "1 3/4 cups water",
+      "1 1/2 teaspoons chili powder",
+      "1 Tablespoon oregano",
+      "1 teaspoon salt",
+      "1/2 cup (2 ounces) shredded cheese"
+    ],
+    "steps": [
+      "Cook beef in a large skillet over medium-high heat (350 °F in an electric skillet) until no longer pink. Drain fat.",
+      "Add onion and cook until soft, about 3 to 5 minutes.",
+      "Add rice, tomatoes, vegetables, water, and spices. Stir and bring to a boil.",
+      "Reduce heat to medium low (250 °F in an electric skillet). Cover, and simmer for 20 minutes or until rice is cooked. Add more water if needed.",
+      "Remove from heat. Sprinkle with cheese and cover for 1 to 2 minutes to allow cheese to melt. Serve warm.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "mexican-vegetable-and-beef-skillet-meal.html",
+      "url": "https://medlineplus.gov/recipes/mexican-vegetable-and-beef-skillet-meal/",
+      "fetched_at": "2026-12-03T19:08:18.043597+00:00",
+      "content_hash": "da1b381678d17070ff3f43402c4cc260ac0f96ed65b446724d7fda6711b515f9",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/mexican-vegetable-and-beef-skillet-meal.html"
+    }
+  },
+  {
+    "slug": "minestrone-soup",
+    "title": "Minestrone Soup",
+    "serving": "Serving size 1 cup (220g)",
+    "grams": "220",
+    "base_servings": "10",
+    "total_min": 60,
+    "time_raw": "Prep time: 15 minutes Cook time: 45 minutes Total time: 60 minutes Number of Servings: 10",
+    "nutrition": {
+      "kcal": "130",
+      "fat_g": "3.5",
+      "carbs_g": "22",
+      "protein_g": "5"
+    },
+    "ingredients": [
+      "1 medium onion, chopped",
+      "1 stalk celery, diced",
+      "1 large carrot, sliced",
+      "2 Tablespoons vegetable oil",
+      "1 large potato, chopped",
+      "1 can (15 ounces) chopped tomatoes with juice",
+      "2 cans (15 ounces each) low-sodium broth*",
+      "1 can (15 ounces) kidney beans, drained and rinsed",
+      "1 teaspoon basil",
+      "1/2 cup uncooked macaroni",
+      "2 small zucchini, sliced",
+      "1/2 teaspoon salt",
+      "1/4 teaspoon pepper"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a 5-quart saucepan over medium heat, cook onion, celery and carrot in oil, stirring constantly until onion is soft, but not browned.",
+      "Add potato, tomatoes, broth, beans and basil.",
+      "Bring to a boil then reduce heat. Cover and simmer for 15 minutes.",
+      "Add macaroni and zucchini. Simmer for another 15 minutes.",
+      "Taste and adjust seasoning with salt and pepper.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "minestrone-soup.html",
+      "url": "https://medlineplus.gov/recipes/minestrone-soup/",
+      "fetched_at": "2026-12-03T19:11:00.122518+00:00",
+      "content_hash": "f03e81128cb145269677b8d039b8b6a19ff61c98e890e3a40df01ebd3a6ca64e",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/minestrone-soup.html"
+    }
+  },
+  {
+    "slug": "mushroom-bulgur-pilaf",
+    "title": "Mushroom Bulgur Pilaf",
+    "serving": "Serving size 2/3 cup (159g)",
+    "grams": "159",
+    "base_servings": "6",
+    "total_min": 55,
+    "time_raw": "Prep time: 10 minutes Cook time: 45 minutes Total time: 55 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "90",
+      "fat_g": "1.5",
+      "carbs_g": "18",
+      "protein_g": "4"
+    },
+    "ingredients": [
+      "1 cup onion, chopped (1 medium onion)",
+      "1 1/2 teaspoons vegetable oil",
+      "3 cups sliced or chopped mushrooms (about 12 medium button mushrooms)",
+      "3/4 cup bulgur",
+      "1 1/2 cups low-sodium broth (any type)",
+      "1/2 teaspoon garlic powder",
+      "1/4 teaspoon pepper",
+      "2 cups packed fresh spinach, roughly chopped"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a medium saucepan over medium heat, sauté onions in oil until they are softened.",
+      "Add mushrooms and sauté until beginning to brown, stirring often. Stir in bulgur and continue to stir until browned.",
+      "Add broth, garlic powder and pepper. Cover pan and reduce heat to low. Cook for 15 to 20 minutes or until bulgur is tender and liquid is absorbed.",
+      "Remove from heat. Mix in the spinach and serve.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "mushroom-bulgur-pilaf.html",
+      "url": "https://medlineplus.gov/recipes/mushroom-bulgur-pilaf/",
+      "fetched_at": "2026-12-03T19:05:42.921639+00:00",
+      "content_hash": "0d8fa9581fc7fc460f33103d68102802430d9e399e0afb8c4dd1d3ddf4ec7912",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/mushroom-bulgur-pilaf.html"
+    }
+  },
+  {
+    "slug": "one-pan-chicken-alfredo",
+    "title": "One-Pan Chicken Alfredo",
+    "serving": "Serving size 1 cup (187g)",
+    "grams": "187",
+    "base_servings": "8",
+    "total_min": 60,
+    "time_raw": "Prep time: 30 minutes Cook time: 30 minutes Total time: 60 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "240",
+      "fat_g": "7",
+      "carbs_g": "29",
+      "protein_g": "14"
+    },
+    "ingredients": [
+      "1 large chicken breast, cubed (about one cup)",
+      "2 Tablespoons vegetable oil",
+      "2 Tablespoons all-purpose flour",
+      "1 3/4 cups low-sodium chicken broth",
+      "1 3/4 cups 1% or nonfat milk",
+      "1 teaspoon garlic powder or 2 cloves garlic, minced",
+      "1/2 teaspoon onion powder",
+      "1/2 teaspoon basil",
+      "8 ounces dry penne pasta (about 3 cups)",
+      "2 cups chopped broccoli (fresh or frozen)",
+      "1 cup grated parmesan cheese"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a skillet over medium-high heat, brown chicken in oil.",
+      "Add flour, broth, milk, spices and pasta to skillet and stir well.",
+      "Bring to a boil, then reduce heat to simmer and cover. Cook until pasta is almost tender, stirring occasionally.",
+      "Add broccoli, cover, and cook until broccoli is tender.",
+      "Remove from heat and stir in cheese.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "one-pan-chicken-alfredo.html",
+      "url": "https://medlineplus.gov/recipes/one-pan-chicken-alfredo/",
+      "fetched_at": "2026-12-03T19:07:56.023258+00:00",
+      "content_hash": "b7352bc68c3804426a6b1facba8505c453d80699d801352723deeae020a0535c",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/one-pan-chicken-alfredo.html"
+    }
+  },
+  {
+    "slug": "one-pan-spaghetti",
+    "title": "One-Pan Spaghetti",
+    "serving": "Serving size 1 cup (203g)",
+    "grams": "203",
+    "base_servings": "10",
+    "total_min": 40,
+    "time_raw": "Prep time: 10 minutes Cook time: 30 minutes Total time: 40 minutes Number of Servings: 10",
+    "nutrition": {
+      "kcal": "240",
+      "fat_g": "7",
+      "carbs_g": "30",
+      "protein_g": "13"
+    },
+    "ingredients": [
+      "1/2 pound lean ground beef (15% fat)",
+      "1 medium onion, chopped",
+      "3 1/2 cups water",
+      "1 can (15 ounces) tomato sauce",
+      "2 teaspoons dried oregano",
+      "1/2 teaspoon sugar",
+      "1/2 teaspoon garlic powder or 2 garlic cloves",
+      "1/2 teaspoon rosemary",
+      "1/4 teaspoon pepper",
+      "2 cups (12 ounces) broken spaghetti",
+      "1 cup (4 ounces) grated parmesan cheese"
+    ],
+    "steps": [
+      "Brown meat and onions in a large skillet over medium-high heat (300 °F in an electric skillet). Drain fat*.",
+      "Stir in water, tomato sauce and spices. Bring to a boil.",
+      "Add spaghetti, cover pan, and simmer 10 to 15 minutes, stirring often to prevent sticking.",
+      "When spaghetti is tender, top with grated cheese.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "one-pan-spaghetti.html",
+      "url": "https://medlineplus.gov/recipes/one-pan-spaghetti/",
+      "fetched_at": "2026-12-03T19:07:59.440000+00:00",
+      "content_hash": "f2a363a59cc42a342d179da15a5f2bf7da6bfd75c84decec9d90400205b83c06",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/one-pan-spaghetti.html"
+    }
+  },
+  {
+    "slug": "overnight-oats-for-one",
+    "title": "Overnight Oats for One",
+    "serving": "Serving size 1 cup (281g)",
+    "grams": "281",
+    "base_servings": "1",
+    "total_min": 720,
+    "time_raw": "Prep time: 15 minutes Chill time: 6 to 12 hours Total time: 6 to 12 hours Number of Servings: 1",
+    "nutrition": {
+      "kcal": "290",
+      "fat_g": "5",
+      "carbs_g": "46",
+      "protein_g": "15"
+    },
+    "ingredients": [
+      "1/3 cup old fashioned rolled oats",
+      "1/3 cup yogurt",
+      "1/3 cup milk",
+      "2 Tablespoons dry milk",
+      "dash of cinnamon or other spice",
+      "1/2 cup bite-sized cut fruit (fresh, canned or frozen)"
+    ],
+    "steps": [
+      "In a small bowl or 12-ounce mug, mix oats, yogurt, milk, dry milk and cinnamon.",
+      "Add the fruit now or add just before eating.",
+      "Cover and refrigerate oatmeal mixture for 6 to 12 hours.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "overnight-oats-for-one.html",
+      "url": "https://medlineplus.gov/recipes/overnight-oats-for-one/",
+      "fetched_at": "2026-12-03T19:07:17.930377+00:00",
+      "content_hash": "b11659c8273f62740429b143dee685ffc073ad9b45d3fcb5148e449d5fee99e3",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/overnight-oats-for-one.html"
+    }
+  },
+  {
+    "slug": "pasta-caprese",
+    "title": "Pasta Caprese",
+    "serving": "Serving size 2 and 1/4 cup pasta",
+    "grams": null,
+    "base_servings": "4",
+    "total_min": 21,
+    "time_raw": "Prep time: 15 minutes Cook time: 6 minutes Total time: 21 minutes Number of Servings: 4",
+    "nutrition": {
+      "kcal": "342",
+      "fat_g": "10",
+      "carbs_g": "52",
+      "protein_g": "13"
+    },
+    "ingredients": [
+      "8 oz whole-wheat thin spaghetti",
+      "1 Tbsp olive oil",
+      "4 large tomatoes, rinsed, cored, and cubed",
+      "1/4 cup fresh basil leaves, rinsed, dried, and cut into 1/8-inch wide slivers",
+      "3 oz part-skim mozzarella cheese (chunk package), cubed",
+      "8 pitted black olives, cut into long slivers"
+    ],
+    "steps": [
+      "In a 4-quart saucepan, bring 3 quarts of water to a boil over high heat.",
+      "Add spaghetti, and cook according to package directions for the shortest recommended time, about 6 minutes. (Whole-wheat pasta tends to fall apart if overcooked.)",
+      "Reserve 1 cup of the cooking water and set aside. Drain spaghetti.",
+      "Add the spaghetti back into the pasta pot. Toss with olive oil and just enough reserved water to coat well.",
+      "Add the tomatoes, basil, mozzarella, and olives. Toss gently until well mixed.",
+      "Divide pasta evenly among four dinner plates (about 2 and 1/4 cups each). Serve immediately."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "pasta-caprese.html",
+      "url": "https://medlineplus.gov/recipes/pasta-caprese/",
+      "fetched_at": "2026-12-03T19:07:40.488392+00:00",
+      "content_hash": "ae0365be021ace35e70f7cf1c6b3a15844358b51440a27f3faa16df0a7d90d0f",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/pasta-caprese.html"
+    }
+  },
+  {
+    "slug": "pasta-ratatouille",
+    "title": "Pasta Ratatouille",
+    "serving": "Serving size 1 cup (224g)",
+    "grams": "224",
+    "base_servings": "9",
+    "total_min": 50,
+    "time_raw": "Prep time: 20 minutes Cook time: 30 minutes Total time: 50 minutes Number of Servings: 9",
+    "nutrition": {
+      "kcal": "220",
+      "fat_g": "7",
+      "carbs_g": "32",
+      "protein_g": "9"
+    },
+    "ingredients": [
+      "8 ounces uncooked pasta (try rotini, penne or bow tie noodles)",
+      "2 Tablespoons vegetable oil",
+      "1/2 cup chopped onion (1/2 medium onion)",
+      "2 cloves garlic, finely chopped or 1/2 teaspoon garlic powder",
+      "1 medium green bell pepper, chopped",
+      "1 small zucchini, cubed",
+      "1 small eggplant, cubed",
+      "2 medium tomatoes, cubed",
+      "3/4 teaspoon salt",
+      "1/4 teaspoon pepper",
+      "1 teaspoon basil",
+      "1 cup shredded cheese"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Cook pasta according to package directions. Drain and set aside.",
+      "Heat oil in a large skillet over medium heat (300 °F in an electric skillet). Add onion and garlic and cook until soft.",
+      "Add bell pepper, zucchini, and eggplant. Cook about 10 to 12 minutes.",
+      "Stir in tomatoes, salt, pepper and basil. Cook another 2 to 4 minutes or until heated through.",
+      "Serve over pasta and top with cheese.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "pasta-ratatouille.html",
+      "url": "https://medlineplus.gov/recipes/pasta-ratatouille/",
+      "fetched_at": "2026-12-03T19:07:43.599946+00:00",
+      "content_hash": "1f2973a5814c832a5e0406fd552b99694c608d6ca334d67aede33a4528764da5",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/pasta-ratatouille.html"
+    }
+  },
+  {
+    "slug": "pumpkin-ricotta-stuffed-shells",
+    "title": "Pumpkin Ricotta Stuffed Shells",
+    "serving": "Serving size 2 shells (163g)",
+    "grams": "163",
+    "base_servings": "6",
+    "total_min": 65,
+    "time_raw": "Prep time: 20 minutes Cook time: 45 minutes Total time: 65 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "210",
+      "fat_g": "3",
+      "carbs_g": "33",
+      "protein_g": "11"
+    },
+    "ingredients": [
+      "12 jumbo pasta shells (1/2 of 12 ounce package)",
+      "1 1/4 cups nonfat ricotta cheese",
+      "3/4 cup pumpkin puree",
+      "1/2 cup Parmesan cheese, grated",
+      "1/2 teaspoon garlic powder or 2 cloves garlic",
+      "2 Tablespoons dried basil",
+      "1/4 teaspoon ground sage",
+      "1/2 teaspoon salt",
+      "1/2 teaspoon pepper",
+      "1 cup pasta sauce"
+    ],
+    "steps": [
+      "Cook pasta shells according to package directions. Drain, separate onto baking sheet and let cool.",
+      "In a medium bowl, stir together ricotta, pumpkin, Parmesan, and spices. Reserve 1 Tablespoon Parmesan for topping.",
+      "Preheat oven to 350 °F. Choose a baking dish that holds all the shells in a single layer.",
+      "Spread pasta sauce in the bottom of the baking dish. Fill each shell with about 3 Tablespoons of pumpkin mixture, and place shells close together on sauce in baking dish.",
+      "Cover pan with foil and bake for 30 minutes. Remove foil, sprinkle with remaining cheese and bake for 15 minutes more.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "pumpkin-ricotta-stuffed-shells.html",
+      "url": "https://medlineplus.gov/recipes/pumpkin-ricotta-stuffed-shells/",
+      "fetched_at": "2026-12-03T19:08:55.172102+00:00",
+      "content_hash": "f21a489e088d2b6a54258faa189234a8529302e492402dba6268005b5d23ef1d",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/pumpkin-ricotta-stuffed-shells.html"
+    }
+  },
+  {
+    "slug": "pupusas-revueltas",
+    "title": "Pupusas Revueltas",
+    "serving": "Serving size 2 pupusas",
+    "grams": null,
+    "base_servings": "12",
+    "total_min": 55,
+    "time_raw": "Prep time: 10 minutes Cook time: 45 minutes Total time: 55 minutes Number of Servings: 12",
+    "nutrition": {
+      "kcal": "290",
+      "fat_g": "7",
+      "carbs_g": "38",
+      "protein_g": "14"
+    },
+    "ingredients": [
+      "1 lb ground chicken breast",
+      "1 Tbsp vegetable oil",
+      "1/2 small onion, finely diced",
+      "1 clove garlic, minced",
+      "1 medium green pepper, seeded and minced",
+      "1 small tomato, finely chopped",
+      "1/2 tsp salt",
+      "5 cups instant corn flour (masa harina)",
+      "6 cups water",
+      "1/2 lb low-fat mozzarella cheese, grated",
+      "1 medium head cabbage, chopped",
+      "2 small carrots, grated",
+      "1 small onion, sliced",
+      "1/2 tsp dried red pepper flakes (optional)",
+      "1/2 tsp oregano",
+      "1 tsp olive oil",
+      "1 tsp salt",
+      "1 tsp brown sugar",
+      "1/4 cup vinegar",
+      "1/2 cup water"
+    ],
+    "steps": [
+      "Heat oil in a large nonstick pan. Add chicken, and sauté until chicken turns white. Constantly stir the chicken to make sure it is evenly cooked.",
+      "Add onion, garlic, green pepper, tomato, and salt, and mix well. Cook over medium heat until the mixture is cooked through (to a minimum internal temperature of 165 °F). Remove the pan from the stove. Put the mixture in a bowl and cool in the refrigerator.",
+      "While the chicken mixture is cooling, place the corn flour in a large mixing bowl and gradually stir in enough water to make a stiff tortilla-like dough.",
+      "When the chicken mixture has cooled, mix in the cheese.",
+      "Divide the dough into 24 portions. With your hands, roll the dough into balls. Press a hole in each ball with your thumb.",
+      "Put about a tablespoon of the chicken mixture into the hole formed in each ball. Fold the dough over to completely enclose it. Press the ball out with your palms to form a disk.",
+      "In a very hot iron skillet, cook the pupusas on each side until golden brown.",
+      "Serve hot with Encurtido Salvadoreño."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "pupusas-revueltas.html",
+      "url": "https://medlineplus.gov/recipes/pupusas-revueltas/",
+      "fetched_at": "2026-12-03T19:08:42.871387+00:00",
+      "content_hash": "bdfcc9cb3a5c683e82c089731fa52c527e1d96f09a05ef301dd572d3453b7a85",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/pupusas-revueltas.html"
+    }
+  },
+  {
+    "slug": "quick-beef-casserole",
+    "title": "Quick Beef Casserole",
+    "serving": "Serving size 1 and 1/2 cups",
+    "grams": null,
+    "base_servings": "8",
+    "total_min": 55,
+    "time_raw": "Prep time: 10 minutes Cook time: 45 minutes Total time: 55 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "201",
+      "fat_g": "5",
+      "carbs_g": "31",
+      "protein_g": "9"
+    },
+    "ingredients": [
+      "1/2 lb lean ground beef",
+      "1 cup of onion, chopped",
+      "1 cup of celery, rinsed and chopped",
+      "1 cup of green bell pepper, rinsed, seeded, and cubed",
+      "3 and 1/2 cups of tomatoes, rinsed and diced",
+      "1/4 teaspoon of salt",
+      "1/2 teaspoon of ground black pepper",
+      "1/4 teaspoon of paprika",
+      "1 cup of frozen peas",
+      "2 small carrots, rinsed, peeled, and diced",
+      "1 cup of uncooked rice",
+      "1 and 1/2 cups of water"
+    ],
+    "steps": [
+      "In a sauté pan, brown the ground beef.",
+      "Drain off the extra fat by tilting the sauté pan over a disposable cup in the sink to collect the fat. Use the lid to shield the meat from falling out. After the fat has turned solid, discard the cup in the trash.",
+      "Add the rest of the ingredients to the sauté pan, and mix well.",
+      "Cover sauté pan with lid, and cook over medium heat until boiling.",
+      "Reduce to low heat and simmer for 35 minutes. Serve hot."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "quick-beef-casserole.html",
+      "url": "https://medlineplus.gov/recipes/quick-beef-casserole/",
+      "fetched_at": "2026-12-03T19:08:45.962171+00:00",
+      "content_hash": "8e4f826e279c2f2bd20b526e5ef096557ffcba779d43b9b79f5a2b68e7fec6fa",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/quick-beef-casserole.html"
+    }
+  },
+  {
+    "slug": "rice-bowl-southwestern-style",
+    "title": "Rice Bowl Southwestern Style",
+    "serving": "Serving size 1 cup (269g)",
+    "grams": "269",
+    "base_servings": "2",
+    "total_min": 25,
+    "time_raw": "Prep time: 15 minutes Cook time: 10 minutes Total time: 25 minutes Number of Servings: 2",
+    "nutrition": {
+      "kcal": "320",
+      "fat_g": "12",
+      "carbs_g": "35",
+      "protein_g": "19"
+    },
+    "ingredients": [
+      "1 teaspoon vegetable oil",
+      "1 cup chopped vegetables (try a mixture - bell peppers, onion, corn, tomato, zucchini)",
+      "1 cup cooked meat (chopped or shredded), beans or tofu",
+      "1 cup cooked brown rice",
+      "2 Tablespoons salsa, shredded cheese or low-fat sour cream"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a medium skillet, heat oil over medium high heat (350 °F in an electric skillet). Add vegetables and cook until tender-crisp, about 3 to 5 minutes.",
+      "Add cooked meat, beans or tofu and cooked rice to skillet and heat through.",
+      "Divide rice mixture between two bowls. Top with salsa, cheese or sour cream and serve warm.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "rice-bowl-southwestern-style.html",
+      "url": "https://medlineplus.gov/recipes/rice-bowl-southwestern-style/",
+      "fetched_at": "2026-12-03T19:08:15.003883+00:00",
+      "content_hash": "0b683fa8fe00e3a8a53a6be08e2ecf057d9f0e12c59ad9b9090dfa7746ede00b",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/rice-bowl-southwestern-style.html"
+    }
+  },
+  {
+    "slug": "salmon-pasta-skillet",
+    "title": "Salmon Pasta Skillet",
+    "serving": "Serving size 1/2 cup (157g)",
+    "grams": "157",
+    "base_servings": "6",
+    "total_min": 30,
+    "time_raw": "Prep time: 10 minutes Cook time: 20 minutes Total time: 30 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "150",
+      "fat_g": "3.5",
+      "carbs_g": "22",
+      "protein_g": "10"
+    },
+    "ingredients": [
+      "1 1/2 cups whole grain pasta (try shells, elbow, or bow tie)",
+      "1 Tablespoon margarine or butter",
+      "2 Tablespoons chopped onion",
+      "1 can (5 ounces) canned salmon, drained (about 1/2 cup cooked fresh salmon)",
+      "2 small tomatoes, chopped",
+      "3 Tablespoons lemon juice",
+      "1 Tablespoon chopped parsley or 1 teaspoon dried parsley",
+      "1/4 teaspoon salt"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Cook pasta according to package directions. Drain, then set aside.",
+      "While pasta is cooking, heat margarine or butter in a medium skillet over medium heat (300 °F in an electric skillet). Add onion and cook until tender.",
+      "Add cooked pasta, salmon, tomato, lemon juice, parsley and salt. Cook until heated through.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "salmon-pasta-skillet.html",
+      "url": "https://medlineplus.gov/recipes/salmon-pasta-skillet/",
+      "fetched_at": "2026-12-03T19:08:33.525017+00:00",
+      "content_hash": "25c0565a9bfbb2279631aea4d39171a5ebb8558c294fb702dbb15cf4351287e6",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/salmon-pasta-skillet.html"
+    }
+  },
+  {
+    "slug": "savory-oatmeal",
+    "title": "Savory Oatmeal",
+    "serving": "Serving size 1/2 cup (142g)",
+    "grams": "142",
+    "base_servings": "5",
+    "total_min": 45,
+    "time_raw": "Prep time: 15 minutes Cook time: 30 minutes Total time: 45 minutes Number of Servings: 5",
+    "nutrition": {
+      "kcal": "110",
+      "fat_g": "3.5",
+      "carbs_g": "14",
+      "protein_g": "5"
+    },
+    "ingredients": [
+      "1/2 cup nonfat or 1% milk",
+      "1 1/2 cups reduced-sodium chicken broth",
+      "1/2 cup steel cut oats",
+      "1/3 cup reduced-fat cheddar cheese, shredded",
+      "1/4 cup green onion, diced",
+      "1/2 cup tomatoes, diced"
+    ],
+    "steps": [
+      "Combine milk and broth in a medium saucepan over high heat. Heat until mixture starts to boil.",
+      "Stir in oats and reduce heat to a simmer. Cook for 25 to 30 minutes, stirring occasionally, until liquid is absorbed. Oats should be tender and cooked through.",
+      "Stir in cheese and green onion. Top with tomatoes.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "savory-oatmeal.html",
+      "url": "https://medlineplus.gov/recipes/savory-oatmeal/",
+      "fetched_at": "2026-12-03T19:07:20.978053+00:00",
+      "content_hash": "f4b00fbc279fb07afcb33a0a4b8225a71a260ce8d3c750ce545ef39f1e0092ce",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/savory-oatmeal.html"
+    }
+  },
+  {
+    "slug": "sesame-noodles-with-broccoli-and-chicken",
+    "title": "Sesame Noodles with Broccoli and Chicken",
+    "serving": "Serving size 1 cup (120g)",
+    "grams": "120",
+    "base_servings": "8",
+    "total_min": 40,
+    "time_raw": "Prep time: 10 minutes Cook time: 30 minutes Total time: 40 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "240",
+      "fat_g": "9",
+      "carbs_g": "27",
+      "protein_g": "13"
+    },
+    "ingredients": [
+      "8 ounces whole-wheat spaghetti noodles",
+      "2 Tablespoons sugar",
+      "3 Tablespoons soy sauce",
+      "2 Tablespoons rice vinegar",
+      "1/4 cup vegetable oil",
+      "3 cloves minced garlic or 3/4 teaspoon garlic powder",
+      "1 1/2 cups fresh or frozen broccoli",
+      "1 1/2 cups cooked, diced chicken breast",
+      "1 Tablespoon sesame seeds"
+    ],
+    "steps": [
+      "Cook pasta according to package directions. Set aside.",
+      "While pasta is cooking, toast sesame seeds in a 1 quart saucepan over medium heat. Stir constantly and cook until light brown.",
+      "Mix together sugar, soy sauce, and vinegar in small bowl. Set aside.",
+      "Heat oil in large skillet over medium heat (300 °F in an electric skillet). Add garlic and broccoli, and cook on medium until soft.",
+      "Add chicken and cook until heated through.",
+      "Add drained pasta and soy sauce mixture and mix well. Sprinkle sesame seeds on top.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "sesame-noodles-with-broccoli-and-chicken.html",
+      "url": "https://medlineplus.gov/recipes/sesame-noodles-with-broccoli-and-chicken/",
+      "fetched_at": "2026-12-03T19:10:19.683753+00:00",
+      "content_hash": "15456521dfc21d293857bed0c7cf8f2ef05c18302eb2aba5456b7ba396d41bb9",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/sesame-noodles-with-broccoli-and-chicken.html"
+    }
+  },
+  {
+    "slug": "skillet-mac-and-cheese",
+    "title": "Skillet Mac and Cheese",
+    "serving": "Serving size 1 cup (275g)",
+    "grams": "275",
+    "base_servings": "4",
+    "total_min": 30,
+    "time_raw": "Prep time: 10 minutes Cook time: 20 minutes Total time: 30 minutes Number of Servings: 4",
+    "nutrition": {
+      "kcal": "340",
+      "fat_g": "13",
+      "carbs_g": "37",
+      "protein_g": "16"
+    },
+    "ingredients": [
+      "2 cups water",
+      "1 1/2 cups uncooked macaroni",
+      "1 teaspoon butter or margarine",
+      "2 Tablespoons flour",
+      "1/4 teaspoon salt",
+      "1/4 teaspoon dry mustard (or 1 teaspoon prepared mustard)",
+      "1 1/4 cups nonfat or 1% milk",
+      "1 1/4 cups (5 ounces) grated cheddar cheese"
+    ],
+    "steps": [
+      "In a 10-inch non-stick skillet or pan bring water to a boil.",
+      "Add the macaroni and butter or margarine. Stir a few times to prevent sticking.",
+      "Cover the pan and reduce heat to low. Simmer for 5 minutes (do not drain the water).",
+      "Meanwhile, mix flour, salt and dry mustard in a small bowl. Add 1/4 cup of milk and stir until smooth. Add remaining milk. Set aside.",
+      "Take the lid off the skillet and cook macaroni until most of the water is gone.",
+      "Stir and add milk mixture and cheese. Mix well. Cook and stir until all the cheese melts and the sauce is bubbly and thick.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "skillet-mac-and-cheese.html",
+      "url": "https://medlineplus.gov/recipes/skillet-mac-and-cheese/",
+      "fetched_at": "2026-12-03T19:08:39.733504+00:00",
+      "content_hash": "731d2b57975d6604bea99edaa4f0f8f055c10c2385f9c5a8a0ccb838a1a5e961",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/skillet-mac-and-cheese.html"
+    }
+  },
+  {
+    "slug": "spicy-rice-casserole",
+    "title": "Spicy Rice Casserole",
+    "serving": "Serving size 1 cup (258g)",
+    "grams": "258",
+    "base_servings": "8",
+    "total_min": 55,
+    "time_raw": "Prep time: 10 minutes Cook time: 45 minutes Total time: 55 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "240",
+      "fat_g": "9",
+      "carbs_g": "26",
+      "protein_g": "15"
+    },
+    "ingredients": [
+      "1 pound lean ground beef (15% fat)",
+      "1 medium onion, chopped",
+      "1 small bell or jalapeño pepper, chopped",
+      "1 cup rice, uncooked",
+      "2 cups chopped tomato, fresh or canned, with juice",
+      "2 cups water",
+      "1 Tablespoon chili powder (or more to taste)",
+      "1 Tablespoon oregano",
+      "1 teaspoon salt",
+      "1/2 cup (2 ounces) shredded cheddar cheese"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Brown meat in a large skillet over medium-high heat (350 °F in an electric skillet). Drain fat*.",
+      "Add onion and peppers and cook for 8 to 10 minutes until vegetables are soft.",
+      "Add rice, tomato, 2 cups water, and spices. Mix well and bring to a boil.",
+      "Reduce heat to medium low, cover and simmer for 20 minutes. Add more water if needed.",
+      "Sprinkle with cheese and serve.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "spicy-rice-casserole.html",
+      "url": "https://medlineplus.gov/recipes/spicy-rice-casserole/",
+      "fetched_at": "2026-12-03T19:10:22.725384+00:00",
+      "content_hash": "8ed6859e9e7d4973d0b21335c366e76878e00d172fd1518e563e2186ba81fd45",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/spicy-rice-casserole.html"
+    }
+  },
+  {
+    "slug": "spinach-and-black-bean-enchiladas",
+    "title": "Spinach and Black Bean Enchiladas",
+    "serving": "Serving size 1/2 enchilada (139g)",
+    "grams": "139",
+    "base_servings": "16",
+    "total_min": 35,
+    "time_raw": "Prep time: 15 minutes Cook time: 20 minutes Total time: 35 minutes Number of Servings: 16",
+    "nutrition": {
+      "kcal": "180",
+      "fat_g": "7",
+      "carbs_g": "20",
+      "protein_g": "9"
+    },
+    "ingredients": [
+      "1 package (10 ounces) frozen spinach, thawed",
+      "1 can (15 ounces) black beans, drained and rinsed",
+      "1 1/2 cups corn (thawed from frozen or canned and drained)",
+      "3 green onions, thinly sliced",
+      "1/3 cup chopped cilantro",
+      "2 cups shredded mozzarella cheese",
+      "1 can (28 ounces) enchilada sauce (about 3 cups) (see notes)",
+      "8 whole-wheat flour tortillas (7\"-8\")"
+    ],
+    "steps": [
+      "Preheat oven to 375 °F.",
+      "Drain all excess moisture from thawed spinach.",
+      "In a large bowl, combine spinach, beans, corn, green onions, cilantro and 1 1/2 cups of cheese.",
+      "Lightly spray a 9x13 inch baking dish, and add a small amount enchilada sauce to coat the bottom.",
+      "Fill tortillas with spinach mixture. Roll up tightly and place seam side down in the baking dish.",
+      "Pour remaining sauce over the enchiladas and sprinkle remaining 1/2 cup of cheese on top.",
+      "Bake for 20 minutes, or until enchiladas are heated through and cheese is bubbly. Serve warm.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "spinach-and-black-bean-enchiladas.html",
+      "url": "https://medlineplus.gov/recipes/spinach-and-black-bean-enchiladas/",
+      "fetched_at": "2026-12-03T19:10:25.844349+00:00",
+      "content_hash": "7c7b09a067c67a36e9c6b9bcd8d288df7422fdd3344be0b851ca45f341b5e369",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/spinach-and-black-bean-enchiladas.html"
+    }
+  },
+  {
+    "slug": "spinach-and-chicken-italian",
+    "title": "Spinach and Chicken Italian",
+    "serving": "Serving size 1 cup (132g)",
+    "grams": "132",
+    "base_servings": "7",
+    "total_min": 35,
+    "time_raw": "Prep time: 5 minutes Cook time: 30 minutes Total time: 35 minutes Number of Servings: 7",
+    "nutrition": {
+      "kcal": "140",
+      "fat_g": "5",
+      "carbs_g": "4",
+      "protein_g": "18"
+    },
+    "ingredients": [
+      "1 cup tomato pasta sauce (store-bought or homemade)",
+      "1 pound chicken breast, cut or pounded into 1/2-inch thick slices",
+      "1/4 teaspoon each salt and pepper",
+      "1 package (10 ounces) frozen spinach, thawed and drained or 4 cups fresh spinach leaves",
+      "3/4 cup shredded mozzarella cheese"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Preheat oven to 350 °F.",
+      "Pour 1/2 cup of pasta sauce in a large baking dish. Lay the chicken pieces over the sauce, then sprinkle salt and pepper on the chicken. Top with remaining 1/2 cup of pasta sauce, spinach and mozzarella.",
+      "Bake for 30 to 40 minutes until the chicken is cooked through (165 °F using a food thermometer) and the cheese begins to turn brown.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "spinach-and-chicken-italian.html",
+      "url": "https://medlineplus.gov/recipes/spinach-and-chicken-italian/",
+      "fetched_at": "2026-12-03T19:08:58.228426+00:00",
+      "content_hash": "8d8bf7cf502fed9e9cc9d5bdf5f19d5d2f9aa1d82bad8a3d766ac5e8fd94cf94",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/spinach-and-chicken-italian.html"
+    }
+  },
+  {
+    "slug": "spring-fling-vegetable-chowder",
+    "title": "Spring Fling Vegetable Chowder",
+    "serving": "Serving size Serving size: 1 cup (240g)",
+    "grams": "240",
+    "base_servings": "8",
+    "total_min": 45,
+    "time_raw": "Prep time: 15 minutes Cook time: 30 minutes Total time: 45 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "130",
+      "fat_g": "7",
+      "carbs_g": "17",
+      "protein_g": "6"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 small onion, chopped",
+      "2 cups chopped asparagus, fresh or frozen",
+      "1 large potato, peeled and diced",
+      "3 cups low-sodium broth (any type) or water",
+      "1 can (15 ounces) cream-style corn",
+      "1 cup peas, frozen or canned and drained",
+      "1/2 teaspoon salt (optional)",
+      "1/2 teaspoon pepper (optional)",
+      "1/2 cup grated cheddar cheese"
+    ],
+    "steps": [
+      "Heat oil in large pot over medium heat (300 °F in an electric skillet). Sauté onion, asparagus and potato until soft, about 10 minutes.",
+      "Add broth and corn. Cover and simmer until potato is tender, about 10 minutes.",
+      "Add peas, salt and pepper, if desired, and simmer 2 to 3 more minutes.",
+      "Top with cheese and serve warm.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "spring-fling-vegetable-chowder.html",
+      "url": "https://medlineplus.gov/recipes/spring-fling-vegetable-chowder/",
+      "fetched_at": "2026-12-03T19:11:04.635086+00:00",
+      "content_hash": "2bc08c64547ab8032c55c426c12f694d18bb90fae489a0f5af1a84b42e487904",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/spring-fling-vegetable-chowder.html"
+    }
+  },
+  {
+    "slug": "stir-fried-beef-and-potatoes",
+    "title": "Stir-Fried Beef and Potatoes",
+    "serving": "Serving size 1 and 1/4 cup",
+    "grams": null,
+    "base_servings": "6",
+    "total_min": 70,
+    "time_raw": "Prep time: 45 minutes Cook time: 25 minutes Total time: 70 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "274",
+      "fat_g": "5",
+      "carbs_g": "33",
+      "protein_g": "24"
+    },
+    "ingredients": [
+      "1 and 1/2 lb lean sirloin steak",
+      "2 tsp vegetable oil",
+      "1 clove garlic, minced",
+      "1 tsp vinegar",
+      "1/8 tsp salt",
+      "1/8 tsp ground black pepper",
+      "2 large onions, sliced",
+      "1 large tomato, sliced",
+      "3 cups boiled potatoes, diced"
+    ],
+    "steps": [
+      "Trim fat from steak and cut it into small, thin pieces.",
+      "In a large skillet, heat oil and sauté garlic until garlic is golden.",
+      "Add steak, vinegar, salt, and pepper. Cook for 6 minutes, stirring beef until brown.",
+      "Add onion and tomato. Cook until onion is transparent.",
+      "Serve with boiled potatoes."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "stir-fried-beef-and-potatoes.html",
+      "url": "https://medlineplus.gov/recipes/stir-fried-beef-and-potatoes/",
+      "fetched_at": "2026-12-03T19:08:21.151658+00:00",
+      "content_hash": "3ccd5470428b0617c2ff418f825e515893efcbf5b2973d3b0b91475d1ed07614",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/stir-fried-beef-and-potatoes.html"
+    }
+  },
+  {
+    "slug": "stovetop-tuna-casserole",
+    "title": "Stovetop Tuna Casserole",
+    "serving": "Serving size 1 cup (155g)",
+    "grams": "155",
+    "base_servings": "7",
+    "total_min": 25,
+    "time_raw": "Prep time: 10 minutes Cook time: 15 minutes Total time: 25 minutes Number of Servings: 7",
+    "nutrition": {
+      "kcal": "220",
+      "fat_g": "4.5",
+      "carbs_g": "33",
+      "protein_g": "11"
+    },
+    "ingredients": [
+      "8 ounces egg noodles (4 1/2 cups dry)",
+      "2 cups frozen peas",
+      "1 can (5 ounces) tuna in water, drained",
+      "1 can (10.5 ounces) condensed cream of chicken soup",
+      "1/3 cup nonfat or 1% milk",
+      "1 Tablespoon prepared mustard",
+      "1 teaspoon chicken bouillon",
+      "1/2 teaspoon onion powder",
+      "1/8 teaspoon pepper"
+    ],
+    "steps": [
+      "Cook noodles using package directions. Add peas for last three minutes. Drain.",
+      "While the noodles are cooking, mix remaining ingredients in a medium bowl. Add to drained noodles and stir well.",
+      "Cook on low heat, stirring often, until heated through. Serve warm.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "stovetop-tuna-casserole.html",
+      "url": "https://medlineplus.gov/recipes/stovetop-tuna-casserole/",
+      "fetched_at": "2026-12-03T19:08:36.524061+00:00",
+      "content_hash": "79c5a5a48d20bfc4195390278fbc32421a8ec0be9837d5cce12e372fd9530343",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/stovetop-tuna-casserole.html"
+    }
+  },
+  {
+    "slug": "superhero-shepherds-pie",
+    "title": "Superhero Shepherd's Pie",
+    "serving": "Serving size 1 cup (191g)",
+    "grams": "191",
+    "base_servings": "10",
+    "total_min": 75,
+    "time_raw": "Prep time: 15 minutes Cook time: 60 minutes Total time: 75 minutes Number of Servings: 10",
+    "nutrition": {
+      "kcal": "200",
+      "fat_g": "7",
+      "carbs_g": "21",
+      "protein_g": "12"
+    },
+    "ingredients": [
+      "2 large baking potatoes, peeled and diced",
+      "1/2 cup shredded cheddar cheese",
+      "1/2 cup 1% or nonfat milk",
+      "1/2 teaspoon salt",
+      "1/4 teaspoon pepper",
+      "1 pound lean ground beef (15% fat)",
+      "1 teaspoon onion powder (optional)",
+      "3 Tablespoons flour",
+      "4 cups frozen mixed vegetables",
+      "1 cup low-sodium broth (any type)"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Put diced potatoes in saucepan; add enough water to barely cover. Bring to boil. Reduce heat and simmer, covered, for about 15 minutes or until soft.",
+      "Drain potatoes and mash. Stir in milk, cheese, salt and pepper. Set mixture aside.",
+      "Preheat oven to 375 °F.",
+      "Brown meat in a large skillet. Add onion powder, if desired. Stir in flour and cook for 1 minute, stirring all the time.",
+      "Add vegetables and broth. Stir until bubbly, about 5 minutes.",
+      "Spoon vegetable mixture into an 8x8-inch square baking dish. Spread potato mixture over the top.",
+      "Bake until hot and bubbly, about 25 minutes.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "superhero-shepherds-pie.html",
+      "url": "https://medlineplus.gov/recipes/superhero-shepherds-pie/",
+      "fetched_at": "2026-12-03T19:10:29.035871+00:00",
+      "content_hash": "4e6154807d9ca525c2832fd036a5d4fa6df72b7b9a119d5c5df478aab29c12f1",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/superhero-shepherds-pie.html"
+    }
+  },
+  {
+    "slug": "tasty-hamburger-skillet",
+    "title": "Tasty Hamburger Skillet",
+    "serving": "Serving size 1 cup (246g)",
+    "grams": "246",
+    "base_servings": "9",
+    "total_min": 40,
+    "time_raw": "Prep time: 10 minutes Cook time: 30 minutes Total time: 40 minutes Number of Servings: 9",
+    "nutrition": {
+      "kcal": "280",
+      "fat_g": "8",
+      "carbs_g": "36",
+      "protein_g": "16"
+    },
+    "ingredients": [
+      "1 pound lean ground beef (15% fat or less)",
+      "1/3 cup chopped onion",
+      "1/3 cup chopped green pepper",
+      "2 cups water",
+      "1 cup white rice, uncooked",
+      "1 teaspoon garlic powder or 4 cloves garlic, minced",
+      "1 Tablespoon chili powder",
+      "1/4 teaspoon salt",
+      "1/4 teaspoon pepper",
+      "1 can (15 ounces) diced tomatoes with juice",
+      "1 1/2 cups corn (canned and drained, frozen, or fresh cooked)",
+      "1 can (15 ounces) red kidney beans, drained and rinsed",
+      "1/2 cup grated cheddar cheese"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Cook ground beef, onion and green pepper in large skillet over medium heat (300 °F in an electric skillet) until hamburger is no longer pink. Drain excess fat from pan.",
+      "Add water, rice, garlic powder, chili powder, salt, pepper, tomatoes with juice, corn and beans.",
+      "Cover the pan and cook for about 20 minutes or until rice is soft.",
+      "Remove from heat, sprinkle with grated cheese and serve hot.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "tasty-hamburger-skillet.html",
+      "url": "https://medlineplus.gov/recipes/tasty-hamburger-skillet/",
+      "fetched_at": "2026-12-03T19:08:02.448449+00:00",
+      "content_hash": "e218646bea5e13cc2fca4f5367ac4ce170c7b98923bafcb3d927b81acb2557f9",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/tasty-hamburger-skillet.html"
+    }
+  },
+  {
+    "slug": "tofu-scramble",
+    "title": "Tofu Scramble",
+    "serving": "Serving size 1 cup (206g)",
+    "grams": "206",
+    "base_servings": "5",
+    "total_min": 20,
+    "time_raw": "Prep time: 10 minutes Cook time: 10 minutes Total time: 20 minutes Number of Servings: 5",
+    "nutrition": {
+      "kcal": "140",
+      "fat_g": "7",
+      "carbs_g": "10",
+      "protein_g": "11"
+    },
+    "ingredients": [
+      "14 ounces extra firm tofu",
+      "1 cup onion, chopped",
+      "1 cup bell pepper, chopped (any color)",
+      "1 teaspoon oil",
+      "10 ounces frozen chopped spinach, thawed/drained",
+      "1 teaspoon garlic powder or 4 garlic cloves, minced",
+      "1/2 teaspoon salt",
+      "1/2 teaspoon pepper",
+      "1 ounce (1/4 cup) cheddar cheese"
+    ],
+    "steps": [
+      "Drain and press tofu to remove extra liquid. Crumble; set aside.",
+      "In a medium skillet over medium heat, sauté onion and bell pepper in oil until tender, 5-7 minutes.",
+      "Add spinach, garlic, salt and pepper. Stir to combine.",
+      "Add tofu; cook and stir until heated through. Sprinkle cheese over the top. Serve hot.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "tofu-scramble.html",
+      "url": "https://medlineplus.gov/recipes/tofu-scramble/",
+      "fetched_at": "2026-12-03T19:07:24.991856+00:00",
+      "content_hash": "8d7007579d1ef00951efda75ed8d09c83365f6d61ce49fd7703719b1047864de",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/tofu-scramble.html"
+    }
+  },
+  {
+    "slug": "tortilla-casserole",
+    "title": "Tortilla Casserole",
+    "serving": "Serving size 1 wedge (138g)",
+    "grams": "138",
+    "base_servings": "12",
+    "total_min": 30,
+    "time_raw": "Prep time: 15 minutes Cook time: 15 minutes Total time: 30 minutes Number of Servings: 12",
+    "nutrition": {
+      "kcal": "170",
+      "fat_g": "5",
+      "carbs_g": "24",
+      "protein_g": "7"
+    },
+    "ingredients": [
+      "1 cup medium salsa",
+      "1 can (8 ounces) tomato sauce",
+      "1 can (15 ounces) black beans, drained and rinsed",
+      "1 can (15 ounces) corn, drained (or 1 cup frozen corn, thawed)",
+      "1/2 cup packed fresh cilantro leaves",
+      "4 whole-wheat tortillas, 10-inch diameter",
+      "1 1/2 cups (6 ounces) shredded low-fat Monterey Jack or Mexican blend cheese"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Preheat oven to 500 °F. Lightly oil or spray a 10-inch casserole dish.",
+      "In a small bowl, mix salsa and tomato sauce.",
+      "In a medium bowl, mix black beans, corn and cilantro.",
+      "Place 1 tortilla in baking dish and spread 1/4 of salsa mixture over tortilla. Top with 1/3 of bean mixture and 1/3 of cheese.",
+      "Repeat layering 2 more times; spread last of salsa mixture over top of last tortilla.",
+      "Bake 12 to 15 minutes, until cheese melts and filling is hot.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "tortilla-casserole.html",
+      "url": "https://medlineplus.gov/recipes/tortilla-casserole/",
+      "fetched_at": "2026-12-03T19:10:32.137935+00:00",
+      "content_hash": "5ae03d73d043d9dcdf4ce632327ab9e5b7150d842fd44588181497569bec2846",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/tortilla-casserole.html"
+    }
+  },
+  {
+    "slug": "turkey-ginger-rice-lettuce-wraps",
+    "title": "Turkey Ginger Rice Lettuce Wraps",
+    "serving": "Serving size 3/4 cup filling (147g)",
+    "grams": "147",
+    "base_servings": "8",
+    "total_min": 35,
+    "time_raw": "Prep time: 20 minutes Cook time: 15 minutes Total time: 35 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "150",
+      "fat_g": "5",
+      "carbs_g": "17",
+      "protein_g": "10"
+    },
+    "ingredients": [
+      "3 Tablespoons low-sodium soy sauce",
+      "1 Tablespoon sugar, granulated or brown",
+      "2 teaspoons sesame oil",
+      "1 teaspoon hot sauce",
+      "3/4 pound lean ground turkey (15% fat)",
+      "2 stalks celery, sliced",
+      "2 medium carrots, shredded",
+      "1 Tablespoon minced fresh ginger or 3/4 teaspoon ground ginger",
+      "1/4 teaspoon garlic powder or 1 clove of garlic, minced",
+      "1 can (8 ounces) water chestnuts, drained and chopped",
+      "2 cups cooked brown rice",
+      "8 large lettuce leaves"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a small bowl, blend the soy sauce, sugar, sesame oil and hot sauce.",
+      "In a large skillet, sauté turkey, celery and carrot until the turkey begins to brown, 10 minutes. Break turkey into crumbles as it cooks.",
+      "Add ginger and garlic. Cook 2 minutes.",
+      "Stir in soy sauce mixture and water chestnuts. Cook 2 minutes longer.",
+      "Stir in cooked rice. Heat through.",
+      "Serve in lettuce leaves.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "turkey-ginger-rice-lettuce-wraps.html",
+      "url": "https://medlineplus.gov/recipes/turkey-ginger-rice-lettuce-wraps/",
+      "fetched_at": "2026-12-03T19:10:35.313617+00:00",
+      "content_hash": "85182e4745ec482d2dbdfa8ea191a5fd7afdb38fa47a1076eb4ce92ca050232b",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/turkey-ginger-rice-lettuce-wraps.html"
+    }
+  },
+  {
+    "slug": "turkey-pumpkin-chili",
+    "title": "Turkey Pumpkin Chili",
+    "serving": "Serving size 1 cup (295g)",
+    "grams": "295",
+    "base_servings": "10",
+    "total_min": 95,
+    "time_raw": "Prep time: 5 minutes Cook time: 90 minutes Total time: 95 minutes Number of Servings: 10",
+    "nutrition": {
+      "kcal": "240",
+      "fat_g": "7",
+      "carbs_g": "29",
+      "protein_g": "15"
+    },
+    "ingredients": [
+      "1 teaspoon oil",
+      "1 pound lean ground turkey (15% fat)",
+      "2/3 cup chopped onion (2/3 medium onion)",
+      "1/2 cup green pepper, seeded and chopped (about 1 small pepper)",
+      "2 cloves garlic, minced or 1/2 teaspoon garlic powder",
+      "1 can kidney beans, drained and rinsed (15 ounce or 1 3/4 cups)",
+      "1 can great northern beans, drained and rinsed (15 ounce or 1 3/4 cups)",
+      "1 can solid-pack pumpkin (15 ounce or 1 3/4 cups)",
+      "1 can crushed tomatoes (15 ounce or 1 3/4 cups)",
+      "1 can chicken broth, low sodium (15 ounce or 1 3/4 cups) (see notes)",
+      "1/2 cup water",
+      "2 Tablespoons brown sugar",
+      "1 package taco seasoning mix (1.25 ounces)"
+    ],
+    "steps": [
+      "Pour oil into a 4 quart (or larger) saucepan.",
+      "Add ground turkey, onion, green pepper and garlic.",
+      "Cook and stir, breaking meat apart until meat is brown and vegetables are tender.",
+      "Stir in the beans, pumpkin, tomatoes, broth, water, brown sugar and taco seasoning.",
+      "Bring to a boil. Reduce heat; cover and simmer for 1 hour.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "turkey-pumpkin-chili.html",
+      "url": "https://medlineplus.gov/recipes/turkey-pumpkin-chili/",
+      "fetched_at": "2026-12-03T19:10:38.352460+00:00",
+      "content_hash": "1619ad4ba90e955de39c2b8bbdcc3e0d211e0bdeb7e20a3589562e93f3ed3cc5",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/turkey-pumpkin-chili.html"
+    }
+  },
+  {
+    "slug": "turkey-stroganoff",
+    "title": "Turkey Stroganoff",
+    "serving": "Serving size 1 cup (261g)",
+    "grams": "261",
+    "base_servings": "8",
+    "total_min": 45,
+    "time_raw": "Prep time: 15 minutes Cook time: 30 minutes Total time: 45 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "290",
+      "fat_g": "8",
+      "carbs_g": "35",
+      "protein_g": "19"
+    },
+    "ingredients": [
+      "2 teaspoons oil",
+      "1 small onion, chopped",
+      "2 cloves garlic, minced or 1/2 teaspoon garlic powder",
+      "2 cups cooked turkey, 1/2 inch cubes",
+      "2 cups water",
+      "1 cup nonfat or 1% milk",
+      "1 can (10 3/4 ounces) cream of mushroom soup",
+      "1 package (10 ounces) frozen peas",
+      "2 cups dry macaroni",
+      "2 teaspoons dill weed",
+      "1/4 teaspoon black pepper",
+      "1 cup corn flakes",
+      "1/2 cup nonfat sour cream"
+    ],
+    "steps": [
+      "Heat oil in a large frying pan over medium-high heat (350 °F in an electric skillet) and sauté onions until transparent.",
+      "Add garlic and cook briefly, about 30 seconds.",
+      "Add turkey, water, milk, soup, and peas; bring to a boil.",
+      "Add macaroni, dill, and pepper; stir to combine.",
+      "Cover pan, reduce heat to low (225 °F in an electric skillet) and cook 10-15 minutes until pasta is tender. Stir occasionally to prevent sticking.",
+      "While mixture is cooking, crush corn flakes in small bowl, mix in garlic powder and set aside.",
+      "Just before serving, stir in sour cream and top with corn flake mixture.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "turkey-stroganoff.html",
+      "url": "https://medlineplus.gov/recipes/turkey-stroganoff/",
+      "fetched_at": "2026-12-03T19:08:24.259714+00:00",
+      "content_hash": "702bc548631a7f24cdf2a06fc6538fc4b0e99160f381364681dd62435e55f252",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/turkey-stroganoff.html"
+    }
+  },
+  {
+    "slug": "vegetables-and-turkey-stir-fry",
+    "title": "Vegetables and Turkey Stir-Fry",
+    "serving": "Serving size 3/4 cup (160g)",
+    "grams": "160",
+    "base_servings": "8",
+    "total_min": 20,
+    "time_raw": "Prep time: 10 minutes Cook time: 10 minutes Total time: 20 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "180",
+      "fat_g": "5",
+      "carbs_g": "24",
+      "protein_g": "9"
+    },
+    "ingredients": [
+      "1 Tablespoon oil",
+      "2 cups chopped vegetables, fresh, frozen or canned (try a mixture - celery, mushrooms, water chestnuts, bok choy, cabbage, zucchini, carrot or broccoli)",
+      "1 clove garlic, peeled and minced or 1/4 teaspoon garlic powder",
+      "2 thin slices ginger root, minced",
+      "1/2 teaspoon salt",
+      "1 cup cooked ground turkey or turkey breast cut into 1/2-inch cubes",
+      "1/2 teaspoon sugar",
+      "3 cups cooked brown rice or whole grain noodles"
+    ],
+    "steps": [
+      "Heat oil in a medium skillet over medium heat (300 °F in an electric skillet).",
+      "Add vegetables, garlic, ginger root and salt. Stir fry for 2 to 4 minutes.",
+      "Reduce heat to prevent scorching. Add cooked turkey and sugar. Cook until vegetables are tender and turkey is heated through, about 2 to 3 minutes.",
+      "Serve warm over rice or noodles.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "vegetables-and-turkey-stir-fry.html",
+      "url": "https://medlineplus.gov/recipes/vegetables-and-turkey-stir-fry/",
+      "fetched_at": "2026-12-03T19:08:27.450105+00:00",
+      "content_hash": "e5f0f52e1383a723f7a704c628d1d773a2824138ab7081f9ca48306b643ce180",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/vegetables-and-turkey-stir-fry.html"
+    }
+  },
+  {
+    "slug": "vegetarian-chili",
+    "title": "Vegetarian Chili",
+    "serving": "Serving size 1 cup (236g)",
+    "grams": "236",
+    "base_servings": "8",
+    "total_min": 45,
+    "time_raw": "Prep time: 15 minutes Cook time: 30 minutes Total time: 45 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "180",
+      "fat_g": "6",
+      "carbs_g": "24",
+      "protein_g": "9"
+    },
+    "ingredients": [
+      "2 teaspoons vegetable oil",
+      "2 cloves garlic, minced or 1/2 teaspoon garlic powder",
+      "1 medium onion, chopped",
+      "1 green bell pepper, chopped",
+      "2 cups sliced mushrooms",
+      "1 cup corn, fresh, frozen or canned and drained",
+      "1 can (15.5 ounces) pinto beans, drained and rinsed",
+      "1 can (8 ounces) tomato sauce",
+      "1 can (14.5 ounces) stewed tomatoes with juice",
+      "1/2 cup bulgur, uncooked",
+      "1 cup water",
+      "1 teaspoon oregano",
+      "1 teaspoon cumin",
+      "1 teaspoon chili powder",
+      "3/4 cup grated cheddar cheese"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "Heat oil in large skillet over medium-high heat (350 °F in an electric skillet).",
+      "Add garlic, onion, pepper and mushrooms and sauté until tender, about 6 to 8 minutes.",
+      "Add remaining ingredients except cheese.",
+      "Reduce heat to low, cover the skillet and cook until bulgur is soft, 10 to 15 minutes.",
+      "Sprinkle with grated cheese and serve.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "vegetarian-chili.html",
+      "url": "https://medlineplus.gov/recipes/vegetarian-chili/",
+      "fetched_at": "2026-12-03T19:08:05.506787+00:00",
+      "content_hash": "fa85982c71de4fb3bb03baa96044963a896733e1d24bbcb2c86362bd45b98ef5",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/vegetarian-chili.html"
+    }
+  },
+  {
+    "slug": "veggie-and-egg-rice",
+    "title": "Veggie and Egg Rice",
+    "serving": "Serving size 1 cup (153g)",
+    "grams": "153",
+    "base_servings": "8",
+    "total_min": 35,
+    "time_raw": "Prep time: 15 minutes Cook time: 20 minutes Total time: 35 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "170",
+      "fat_g": "5",
+      "carbs_g": "21",
+      "protein_g": "10"
+    },
+    "ingredients": [
+      "1 teaspoon oil",
+      "2 eggs, beaten",
+      "1 package (16 ounces) frozen asian style vegetables, or 1 pound fresh vegetables (such as carrots, onions, broccoli, peas, or zucchini)",
+      "3 cups cooked rice",
+      "1 teaspoon garlic powder or 4 cloves of garlic",
+      "1/4 teaspoon ground ginger",
+      "1 cup cooked tofu, diced (chicken or pork can be used instead)",
+      "2 green onions, sliced",
+      "1 Tablespoon soy sauce or hot sauce (optional)"
+    ],
+    "steps": [
+      "Heat oil in a large skillet over medium-high heat (350 °F in an electric skillet). Add eggs and scramble. Remove cooked eggs and set aside.",
+      "Add small amount of water to pan and cook vegetables until tender crisp.",
+      "Add cooked rice, garlic powder and ground ginger and stir to heat through, breaking up lumps by pressing against pan.",
+      "Add cooked chicken and cook until heated.",
+      "Add green onions and cooked egg, and heat through.",
+      "Serve with soy sauce or hot sauce.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "veggie-and-egg-rice.html",
+      "url": "https://medlineplus.gov/recipes/veggie-and-egg-rice/",
+      "fetched_at": "2026-12-03T19:07:46.712822+00:00",
+      "content_hash": "41b37ff00e8533001c4520cacf6e4defeed89b54e2d7e6384e01000f4127bbb0",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/veggie-and-egg-rice.html"
+    }
+  },
+  {
+    "slug": "veggie-omelet-in-a-mug",
+    "title": "Veggie Omelet in a Mug",
+    "serving": "Serving size 1 omelet (169g)",
+    "grams": "169",
+    "base_servings": "1",
+    "total_min": 13,
+    "time_raw": "Prep time: 10 minutes Cook time: 3 minutes Total time: 13 minutes Number of Servings: 1",
+    "nutrition": {
+      "kcal": "220",
+      "fat_g": "15",
+      "carbs_g": "5",
+      "protein_g": "17"
+    },
+    "ingredients": [
+      "2 eggs",
+      "2 Tablespoons low-fat or nonfat milk",
+      "1 dash salt",
+      "1 dash pepper",
+      "1/4 cup finely chopped vegetables (any type)",
+      "2 Tablespoons grated cheese (any type)"
+    ],
+    "steps": [
+      "Wash hands with soap and water. Gather ingredients and cooking tools.",
+      "Lightly grease the inside of a 12-ounce microwave-safe mug.",
+      "Use a fork to combine the eggs, milk, salt and pepper in the mug and stir well. Mix in the vegetables and cheese.",
+      "Microwave on HIGH for 45 seconds. Stir. Return to the microwave and cook on HIGH until the mixture has puffed and set, 60 to 90 seconds. The omelet may look wet on the top but it will dry as it cools."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "veggie-omelet-in-a-mug.html",
+      "url": "https://medlineplus.gov/recipes/veggie-omelet-in-a-mug/",
+      "fetched_at": "2026-12-03T19:07:28.003514+00:00",
+      "content_hash": "1e0b07a5901c0eac41b1751662f6d79c102622a6090ae9687851c1f180cf7338",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/veggie-omelet-in-a-mug.html"
+    }
+  },
+  {
+    "slug": "veggie-quiche-muffins",
+    "title": "Veggie Quiche Muffins",
+    "serving": "Serving size 1 muffin (104g)",
+    "grams": "104",
+    "base_servings": "12",
+    "total_min": 55,
+    "time_raw": "Prep time: 10 minutes Cook time: 45 minutes Total time: 55 minutes Number of Servings: 12",
+    "nutrition": {
+      "kcal": "110",
+      "fat_g": "4.5",
+      "carbs_g": "11",
+      "protein_g": "6"
+    },
+    "ingredients": [
+      "3/4 cup shredded cheddar cheese",
+      "1 cup chopped onion (any type)",
+      "1 cup chopped broccoli",
+      "1 cup diced tomato (fresh)",
+      "2 cups nonfat or 1% milk",
+      "4 eggs",
+      "1 cup all-purpose baking mix (for biscuits or pancakes)",
+      "1 teaspoon Italian seasoning (or basil and oregano)",
+      "1/2 teaspoon salt",
+      "1/2 teaspoon pepper"
+    ],
+    "steps": [
+      "Preheat oven to 375 °F. Lightly grease 12 muffin cups.",
+      "Sprinkle the cheese, onion, broccoli and tomato into the muffin cups.",
+      "Place remaining ingredients in a bowl and mix until smooth. Pour mixture over ingredients in the muffin cups.",
+      "Bake until golden brown or until a knife inserted into the center comes out clean, 35 to 40 minutes. Cool 5 minutes.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "veggie-quiche-muffins.html",
+      "url": "https://medlineplus.gov/recipes/veggie-quiche-muffins/",
+      "fetched_at": "2026-12-03T19:07:31.198912+00:00",
+      "content_hash": "a069a7107fde0269cfbaf89cc3cd23bc1bbf95c71b9587e8cec6abf5ceaebfab",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/veggie-quiche-muffins.html"
+    }
+  },
+  {
+    "slug": "veggie-skillet-eggs",
+    "title": "Veggie Skillet Eggs",
+    "serving": "Serving size 1 wedge (139g)",
+    "grams": "139",
+    "base_servings": "6",
+    "total_min": 10,
+    "time_raw": "Prep time: 5 minutes Cook time: 5 minutes Total time: 10 minutes Number of Servings: 6",
+    "nutrition": {
+      "kcal": "130",
+      "fat_g": "8",
+      "carbs_g": "5",
+      "protein_g": "8"
+    },
+    "ingredients": [
+      "6 medium or large eggs",
+      "1/4 teaspoon pepper",
+      "1/2 teaspoon oregano or basil",
+      "1/3 cup shredded cheese (1 1/2 ounces)",
+      "2 teaspoons oil",
+      "1 small onion, chopped (about 2/3 cup)",
+      "1 clove garlic, chopped (or 1/8 teaspoon garlic powder)",
+      "2 cups fresh, canned or frozen mixed vegetables (green beans, zucchini, peas, corn, broccoli, mushrooms)",
+      "1 medium tomato, sliced"
+    ],
+    "steps": [
+      "Beat eggs with pepper, oregano or basil, and cheese in a medium bowl.",
+      "Heat oil in a medium skillet. Add onions, garlic, and other vegetables and cook on medium (300 °F in an electric skillet) until soft.",
+      "Pour egg mixture over vegetables. With knife or spatula, lift outer edges of eggs so egg mixture flows to the bottom of the pan.",
+      "Cook until eggs are set, about 6 minutes. Top with tomato slices.",
+      "Cut into 6 wedges; serve hot.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "veggie-skillet-eggs.html",
+      "url": "https://medlineplus.gov/recipes/veggie-skillet-eggs/",
+      "fetched_at": "2026-12-03T19:07:34.281129+00:00",
+      "content_hash": "ba9a829cd8124087f8e8bfe35ccb19a14f69625910f2f67aadbab12fb8f22612",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/veggie-skillet-eggs.html"
+    }
+  },
+  {
+    "slug": "veggie-stew",
+    "title": "Veggie Stew",
+    "serving": "Serving size 1 cup (176g)",
+    "grams": "176",
+    "base_servings": "8",
+    "total_min": 45,
+    "time_raw": "Prep time: 15 minutes Cook time: 30 minutes Total time: 45 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "70",
+      "fat_g": "2",
+      "carbs_g": "11",
+      "protein_g": "2"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1/2 cup diced onion (1/2 medium onion)",
+      "2 stalks celery, chopped",
+      "2 carrots, sliced in 2\" sticks",
+      "1 can (15 ounces) diced tomatoes, with juice",
+      "1 medium potato, diced",
+      "1 zucchini (sliced 1/4-inch thick)",
+      "2 Tablespoons minced parsley",
+      "1 cup low-sodium broth (any type)",
+      "1/2 teaspoon salt",
+      "1/4 teaspoon pepper"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a large skillet or saucepan, heat oil on medium heat.",
+      "Add onion and celery and sauté until soft.",
+      "Add the rest of the vegetables, broth, salt and pepper.",
+      "Cover and simmer slowly for 30 minutes or until carrots and potatoes are tender.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "veggie-stew.html",
+      "url": "https://medlineplus.gov/recipes/veggie-stew/",
+      "fetched_at": "2026-12-03T19:08:08.573858+00:00",
+      "content_hash": "617b95578e6b03e4b752823d5830cfcf3f35f775324d6e7247af91f4af4e84d0",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/veggie-stew.html"
+    }
+  },
+  {
+    "slug": "white-chicken-chili",
+    "title": "White Chicken Chili",
+    "serving": "Serving size 1 cup (310g)",
+    "grams": "310",
+    "base_servings": "8",
+    "total_min": 50,
+    "time_raw": "Prep time: 20 minutes Cook time: 30 minutes Total time: 50 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "260",
+      "fat_g": "4.5",
+      "carbs_g": "32",
+      "protein_g": "23"
+    },
+    "ingredients": [
+      "1 Tablespoon oil",
+      "1 pound boneless, skinless chicken breasts, cut bite-sized",
+      "1 onion, chopped",
+      "1 1/2 teaspoons garlic powder or 6 cloves garlic",
+      "2 cans (15.5 ounces each) white beans, rinsed and drained",
+      "2 cups (or 14.5 ounce can) chicken broth (see notes)",
+      "2 cans (4 ounces each) chopped mild green chilies",
+      "1 teaspoon ground cumin",
+      "1 teaspoon dried oregano leaves",
+      "1/2 teaspoon pepper",
+      "1⁄4 teaspoon cayenne pepper or chili powder (optional)",
+      "1 cup sour cream or plain yogurt",
+      "1/2 cup nonfat or 1% milk"
+    ],
+    "steps": [
+      "Heat oil in a large saucepan; sauté the chicken, onion and garlic until chicken is no longer pink.",
+      "Add the beans, broth, chilies and seasonings.",
+      "Bring to a boil. Reduce heat; simmer uncovered, for 30 minutes.",
+      "Remove from the heat; stir in sour cream and milk.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "white-chicken-chili.html",
+      "url": "https://medlineplus.gov/recipes/white-chicken-chili/",
+      "fetched_at": "2026-12-03T19:10:41.362901+00:00",
+      "content_hash": "859d71ab7e1742128e6065cf37ad58f48b8250233b08bc670369e2e93a51709f",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/white-chicken-chili.html"
+    }
+  },
+  {
+    "slug": "wild-rice-with-salmon-stew",
+    "title": "Wild Rice with Salmon Stew",
+    "serving": "Serving size 1 cup (276g)",
+    "grams": "276",
+    "base_servings": "8",
+    "total_min": 60,
+    "time_raw": "Prep time: 20 minutes Cook time: 40 minutes Total time: 60 minutes Number of Servings: 8",
+    "nutrition": {
+      "kcal": "190",
+      "fat_g": "5",
+      "carbs_g": "20",
+      "protein_g": "16"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 cup diced onion",
+      "2 cloves garlic, chopped or 1/2 teaspoon garlic powder",
+      "3/4 cup chopped carrot",
+      "2 stalks celery, chopped",
+      "2 cups bite-sized cubed sweet potato, white potato or winter squash",
+      "4 to 5 cups low-sodium vegetable broth",
+      "3/4 cup corn, fresh, frozen or canned (drained and rinsed)",
+      "1 can (16 ounces) pink salmon, drained (mash bones and skin)",
+      "1/2 teaspoon pepper",
+      "3/4 teaspoon dried dill",
+      "1 teaspoon lemon juice",
+      "2 to 3 cups cooked wild rice or wild rice mix, heated",
+      "chopped parsley (optional)",
+      "lemon slices (optional)"
+    ],
+    "steps": [
+      "Wash hands with soap and water.",
+      "In a saucepan over medium heat, cook the onion in oil for 2 to 3 minutes. Add the garlic, carrots and celery and cook until the vegetables are soft.",
+      "Add the potato and vegetable broth. Bring to a boil, then reduce heat and simmer for 10 to 15 minutes until the potato is tender.",
+      "Add the corn, salmon, pepper, dill and lemon juice. Return to simmer until heated through.",
+      "Place 1/4 to 1/3 cup cooked wild rice in the bottom of a bowl and ladle stew over the rice. Top with chopped parsley and lemon slice, if desired.",
+      "Refrigerate leftovers within 2 hours."
+    ],
+    "artifact": {
+      "schema_version": 1,
+      "source": "medlineplus",
+      "source_id": "wild-rice-with-salmon-stew.html",
+      "url": "https://medlineplus.gov/recipes/wild-rice-with-salmon-stew/",
+      "fetched_at": "2026-12-03T19:10:44.461849+00:00",
+      "content_hash": "c997daec85b26808b602a5647652b27685f21d2693fb53028294a6fcf154c712",
+      "parser_version": "household-gov-review-v1",
+      "content_type": "text/html",
+      "http_status": 200,
+      "local_path": "data/source-checks/household-gov-artifacts/wild-rice-with-salmon-stew.html"
+    }
+  }
+]

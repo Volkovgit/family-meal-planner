@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "green-pea-soup.html",
+  "url": "https://medlineplus.gov/recipes/green-pea-soup/",
+  "fetched_at": "2026-12-03T19:10:53.749199+00:00",
+  "content_hash": "4466f1241f5d475e2a36fa0c2eac2a5112957cb8d3cafb769ad45c8c383591e7",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/green-pea-soup.html"
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "tasty-hamburger-skillet.html",
+  "url": "https://medlineplus.gov/recipes/tasty-hamburger-skillet/",
+  "fetched_at": "2026-12-03T19:08:02.448449+00:00",
+  "content_hash": "e218646bea5e13cc2fca4f5367ac4ce170c7b98923bafcb3d927b81acb2557f9",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/tasty-hamburger-skillet.html"
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "black-bean-soup.html",
+  "url": "https://medlineplus.gov/recipes/black-bean-soup/",
+  "fetched_at": "2026-12-03T19:10:47.494677+00:00",
+  "content_hash": "475c4c1fb8cf3a974a7d7c7bbd55f5c9681c62fab7bd5a1dc4bbad41d261b121",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/black-bean-soup.html"
+}

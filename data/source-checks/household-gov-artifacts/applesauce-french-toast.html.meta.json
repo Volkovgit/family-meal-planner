@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "applesauce-french-toast.html",
+  "url": "https://medlineplus.gov/recipes/applesauce-french-toast/",
+  "fetched_at": "2026-12-03T19:06:50.240902+00:00",
+  "content_hash": "a88bcd7f7d8b5b8bdb260d5f1f36f9a5ecc7a170d4849dd297cdc5656e613926",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/applesauce-french-toast.html"
+}

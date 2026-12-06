@@ -1,0 +1,11 @@
+Crawl-delay: 10
+# START YOAST BLOCK
+# ---------------------------
+User-agent: *
+Disallow:
+
+Sitemap: https://kikkomanusa.com/sitemap_index.xml
+Sitemap: https://kikkomanusa.com/foodservice/sitemap_index.xml
+Sitemap: https://kikkomanusa.com/foodmanufacturers/sitemap_index.xml
+# ---------------------------
+# END YOAST BLOCK

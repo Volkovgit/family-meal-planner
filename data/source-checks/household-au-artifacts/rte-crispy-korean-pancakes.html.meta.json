@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/crispy-korean-pancakes/",
+  "final_url": "https://www.recipetineats.com/crispy-korean-pancakes/",
+  "fetched_at": "2026-12-03T19:16:35.984658+00:00",
+  "status": 200,
+  "sha256": "ae9c742050d4d60a0fe392a9fa3eb71c48b5c4eb68f153dc28ef531bb711d528",
+  "bytes": 360691,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:16:35 GMT",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "X-Batcache": "HIT",
+    "Server": "nginx",
+    "Last-Modified": "Thu, 03 Dec 2026 19:15:03 GMT",
+    "Cache-Control": "max-age=208, must-revalidate",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 607dba8359ad47c5cb66e6b0ee315d8a.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "MAD56-P1",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "_YAHKc36U6nKYcY51URQUnwuu-dXjfzAtMV_lFKt4TU5KBAtu-4o1w=="
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/rte-crispy-korean-pancakes.html"
+}

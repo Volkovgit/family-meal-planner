@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "nist-cooking-equivalencies.html",
+  "url": "https://www.nist.gov/pml/owm/metric-si/metric-kitchen/metric-kitchen-cooking-measurement-equivalencies",
+  "fetched_at": "2026-12-03T19:12:41.566319+00:00",
+  "content_hash": "db38b3b2ee2bb64b392300a47b2bfcc251d7aedf59199c432b542715a820d46e",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html; charset=UTF-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/nist-cooking-equivalencies.html"
+}

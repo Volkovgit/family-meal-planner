@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "classic-macaroni-and-cheese.html",
+  "url": "https://medlineplus.gov/recipes/classic-macaroni-and-cheese/",
+  "fetched_at": "2026-12-03T19:07:37.314732+00:00",
+  "content_hash": "d171c67a7da5371f8a48cba7f6a072bd8f2a7eedb4c77bfd8cc0d4a8fcc2922e",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/classic-macaroni-and-cheese.html"
+}

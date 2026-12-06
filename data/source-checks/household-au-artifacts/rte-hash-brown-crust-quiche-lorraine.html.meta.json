@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/hash-brown-crust-quiche-lorraine/",
+  "final_url": "https://www.recipetineats.com/hash-brown-crust-quiche-lorraine/",
+  "fetched_at": "2026-12-03T19:14:57.275388+00:00",
+  "status": 200,
+  "sha256": "e8ec11ebd2bdcd8678ec885c720c9169698332b9908697e4e602bdfad48777ce",
+  "bytes": 487104,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:14:55 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:14:55 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 d6fe96c059d5bd2acdcca493e3c7fbe8.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "t_Jv6XxjfHDjVqqrBLXujozpyDc4g5v2vRlZ7raLGXilUvzQNF4MJw=="
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/rte-hash-brown-crust-quiche-lorraine.html"
+}

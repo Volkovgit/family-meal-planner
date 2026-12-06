@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "chicken-cabbage-stir-fry.html",
+  "url": "https://medlineplus.gov/recipes/chicken-cabbage-stir-fry/",
+  "fetched_at": "2026-12-03T19:07:49.784174+00:00",
+  "content_hash": "ada96540c4ff477a1de65b8e908fcfc2800825001656165ac5a2a48b96424e41",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/chicken-cabbage-stir-fry.html"
+}

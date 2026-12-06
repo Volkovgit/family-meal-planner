@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "edu_by",
+  "source_id": "home-terms-check",
+  "url": "https://edu.gov.by/",
+  "fetched_at": "2026-12-03T15:09:02.085422+00:00",
+  "content_hash": "0902da99e4cac7105176e76571228e7901be45378d89d319ca3e5bc479583455",
+  "parser_version": "manual-source-assessment-1",
+  "content_type": "text/html; charset=UTF-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/catalog_artifacts/belarus_home.html"
+}

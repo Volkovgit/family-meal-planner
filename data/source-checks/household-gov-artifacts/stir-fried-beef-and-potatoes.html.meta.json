@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "stir-fried-beef-and-potatoes.html",
+  "url": "https://medlineplus.gov/recipes/stir-fried-beef-and-potatoes/",
+  "fetched_at": "2026-12-03T19:08:21.151658+00:00",
+  "content_hash": "3ccd5470428b0617c2ff418f825e515893efcbf5b2973d3b0b91475d1ed07614",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/stir-fried-beef-and-potatoes.html"
+}

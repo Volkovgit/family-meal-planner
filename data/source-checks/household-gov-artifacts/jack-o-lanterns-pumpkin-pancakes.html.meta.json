@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "jack-o-lanterns-pumpkin-pancakes.html",
+  "url": "https://medlineplus.gov/recipes/jack-o-lanterns-pumpkin-pancakes/",
+  "fetched_at": "2026-12-03T19:07:14.917575+00:00",
+  "content_hash": "fd4793125c84e632826a7b7176d396b5c50c35d62652a7b00c4f9e901026a129",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/jack-o-lanterns-pumpkin-pancakes.html"
+}

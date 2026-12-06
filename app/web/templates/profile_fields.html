@@ -1,0 +1,50 @@
+{% from "ingredient_picker.html" import ingredient_picker %}
+<fieldset>
+<legend>👨‍👩‍👧 Кто будет за столом?</legend>
+<p class="small">Добавьте каждого участника. Цель калорий вы указываете самостоятельно: приложение её не назначает.</p>
+<div id="members">
+{% for member in profile.members %}
+<div class="member-row"><input type="hidden" name="member_id" value="{{ member.id }}"><label>Имя <input name="member_label" value="{{ member.label }}" autocomplete="off"></label><label>Цель, ккал в день <input name="member_kcal" type="number" step="any" min="0.01" value="{{ member.kcal_target }}"></label><button class="secondary" type="button" data-remove-member aria-label="Удалить участника {{ member.label }}">Убрать</button></div>
+{% else %}
+<div class="member-row"><input type="hidden" name="member_id"><label>Имя <input name="member_label" placeholder="Например, Маша" autocomplete="off"></label><label>Цель, ккал в день <input name="member_kcal" type="number" step="any" min="0.01"></label><button class="secondary" type="button" data-remove-member aria-label="Удалить участника">Убрать</button></div>
+{% endfor %}
+</div>
+<button class="secondary" type="button" id="add-member">＋ Добавить участника</button>
+</fieldset>
+<fieldset>
+<legend>🥗 Еда и предпочтения</legend>
+{% set has_restrictions = profile.allergen_exclusions or profile.excluded_ingredient_ids or profile.dislikes or profile.diet %}
+<label><input type="radio" name="restrictions_answer" value="none" required {% if profile.restrictions_answered and not has_restrictions %}checked{% endif %}> Едим всё, ограничений и предпочтений нет</label>
+<label><input type="radio" name="restrictions_answer" value="specified" required {% if profile.restrictions_answered and has_restrictions %}checked{% endif %}> Есть ограничения или предпочтения</label>
+<div class="form-grid">
+<label>Аллергены через запятую <input name="allergen_exclusions" value="{{ profile.allergen_exclusions | join(', ') }}" placeholder="Укажите известные аллергены"><span class="small">Аллергии — отдельные строгие ограничения, не «не люблю».</span></label>
+<label>Диета, если нужна <input name="diet" value="{{ profile.diet or '' }}" placeholder="Проверенный тег диеты"><span class="small">Оставьте пустым, если специальной диеты нет.</span></label>
+</div>
+{% for field, title, explanation in [('excluded_ingredient_ids', '🚫 Полностью исключить', 'Блюда с этими продуктами не попадут в меню.'), ('dislikes', '💛 Не люблю', 'По возможности выберем другие продукты. Это не запрет и не аллергия.')] %}
+<p class="small">{{ explanation }}</p>
+{{ ingredient_picker(field, title, profile.excluded_ingredient_ids if field == 'excluded_ingredient_ids' else profile.dislikes, ingredients, ingredient_groups) }}
+{% endfor %}
+</fieldset>
+<fieldset id="kitchen-tools">
+<legend>🍳 На чём готовим?</legend>
+<label><input type="radio" name="tools_answer" value="specified" required {% if profile.tools_answered and profile.available_tool_ids %}checked{% endif %}> Используем выбранные инструменты</label>
+<label><input type="radio" name="tools_answer" value="none" required {% if profile.tools_answered and not profile.available_tool_ids %}checked{% endif %}> Ничего из перечисленного</label>
+{% if presets %}<div class="chips" role="group" aria-label="Готовые наборы инструментов">{% for name, ids in presets.items() %}<button class="chip" type="button" data-preset="{{ ids | join(',') }}">🍳 {{ name }}</button>{% endfor %}</div>{% endif %}
+<div class="chips">
+{% for tool in tools %}<label class="chip"><input type="checkbox" name="available_tool_ids" value="{{ tool.id }}" {% if tool.id in profile.available_tool_ids %}checked{% endif %}> {{ tool.name }}</label>{% else %}<p class="muted">Справочник инструментов пока пуст. Можно выбрать «Ничего из перечисленного» и сохранить семью.</p>{% endfor %}
+</div>
+<a class="admin-only" href="/catalog">Настроить справочник инструментов</a>
+</fieldset>
+<fieldset id="repeat-preferences">
+<legend>Повторы блюд</legend>
+<label>Не повторять одно блюдо, дней <input type="number" name="no_repeat_days" min="2" max="14" value="{{ profile.no_repeat_days }}" required></label>
+</fieldset>
+<fieldset>
+<legend>Адрес для будущего поиска цен</legend>
+<p class="small">Необязательно. Адрес сохраняется локально; сохранение не запускает поиск и не передаёт его внешним сервисам.</p>
+<label>Адрес <input name="address" autocomplete="street-address" value="{{ profile.location_query.address if profile.location_query and profile.location_query.address else '' }}"></label>
+<div class="form-grid admin-only">
+<label>Широта <input name="latitude" type="number" step="any" value="{{ profile.location_query.coordinates.latitude if profile.location_query and profile.location_query.coordinates else '' }}"></label>
+<label>Долгота <input name="longitude" type="number" step="any" value="{{ profile.location_query.coordinates.longitude if profile.location_query and profile.location_query.coordinates else '' }}"></label>
+</div>
+</fieldset>

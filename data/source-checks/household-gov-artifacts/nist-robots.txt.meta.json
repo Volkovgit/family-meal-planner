@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "nist-robots.txt",
+  "url": "https://www.nist.gov/robots.txt",
+  "fetched_at": "2026-12-03T19:11:47.530468+00:00",
+  "content_hash": "0fed8806709b6ff2716921723b5077d1c19d152f760db983af60988cae0031dd",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/plain; charset=utf-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/nist-robots.txt"
+}

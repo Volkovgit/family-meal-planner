@@ -1,0 +1,14 @@
+{% macro recipe_content(recipe, ingredients, quantities=none) %}
+{% if recipe.is_demo %}
+<p class="warn" role="alert">Это демонстрационное блюдо, не рецепт для готовки. Инструкции, порции и КБЖУ в старом снимке синтетические. Составьте новое меню из реальных рецептов через анкету.</p>
+{% else %}
+<p class="small">Источник: {{ recipe.source.name }}{% set source_url = (recipe.source.url or '') | trim %}{% if source_url.lower().startswith('https://') or source_url.lower().startswith('http://') %} · <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">Оригинальный рецепт</a>{% endif %}</p>
+{% if recipe.description %}<p>{{ recipe.description }}</p>{% endif %}
+<h3>Ингредиенты</h3>
+{% if quantities is none %}<p class="small">Базовый рецепт: {{ recipe.base_servings }} порций.</p>{% endif %}
+{% set items = recipe.ingredients if quantities is none else quantities %}
+<ul>{% for ingredient in items %}<li>{{ ingredients[ingredient.ingredient_id].name if ingredient.ingredient_id in ingredients else 'Продукт' }} — {{ ingredient.quantity }} {{ ingredient.unit }}</li>{% endfor %}</ul>
+<h3>Пошаговый рецепт</h3>
+<ol>{% for step in recipe.steps %}<li>{{ step }}</li>{% else %}<li>Подробные шаги в сохранённой карточке не указаны.</li>{% endfor %}</ol>
+{% endif %}
+{% endmacro %}

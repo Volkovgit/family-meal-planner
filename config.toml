@@ -1,0 +1,14 @@
+# Все относительные пути разрешаются от корня проекта.
+db_path = "data/mp.db"
+backup_dir = "data/backups"
+backup_keep = 8
+log_dir = "data/logs"
+log_level = "INFO"
+out_dir = "out"
+price_max_age_days = 7
+# Только пока mp serve запущен; пропуск субботы проверяется при запуске.
+automatic_price_refresh = false
+planner_deadline_s = 30.0
+planner_budget_phase_s = 20.0
+beam_width = 40
+max_candidates_per_meal = 20

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "vegetables-and-turkey-stir-fry.html",
+  "url": "https://medlineplus.gov/recipes/vegetables-and-turkey-stir-fry/",
+  "fetched_at": "2026-12-03T19:08:27.450105+00:00",
+  "content_hash": "e5f0f52e1383a723f7a704c628d1d773a2824138ab7081f9ca48306b643ce180",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/vegetables-and-turkey-stir-fry.html"
+}

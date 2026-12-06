@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "veggie-skillet-eggs.html",
+  "url": "https://medlineplus.gov/recipes/veggie-skillet-eggs/",
+  "fetched_at": "2026-12-03T19:07:34.281129+00:00",
+  "content_hash": "ba9a829cd8124087f8e8bfe35ccb19a14f69625910f2f67aadbab12fb8f22612",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/veggie-skillet-eggs.html"
+}

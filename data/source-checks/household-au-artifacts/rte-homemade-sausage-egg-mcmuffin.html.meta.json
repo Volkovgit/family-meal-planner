@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/homemade-sausage-egg-mcmuffin/",
+  "final_url": "https://www.recipetineats.com/homemade-sausage-egg-mcmuffin/",
+  "fetched_at": "2026-12-03T19:14:39.152775+00:00",
+  "status": 200,
+  "sha256": "309833f8b672a6ab1c66ea58f21c0650c56af05bd08a36e54076431050080bf5",
+  "bytes": 495416,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:14:38 GMT",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "X-Batcache": "HIT",
+    "Server": "nginx",
+    "Last-Modified": "Thu, 03 Dec 2026 19:12:09 GMT",
+    "Cache-Control": "max-age=151, must-revalidate",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 0fe442b3ab446989870fb1ebd9e1d01a.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "A2__n7vfjSmsVg23ot1txmjOXbsKCYo7uhPYvzbU7joj8oQuIc2J2w=="
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/rte-homemade-sausage-egg-mcmuffin.html"
+}

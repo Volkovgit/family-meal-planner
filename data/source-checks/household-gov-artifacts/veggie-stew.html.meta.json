@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "veggie-stew.html",
+  "url": "https://medlineplus.gov/recipes/veggie-stew/",
+  "fetched_at": "2026-12-03T19:08:08.573858+00:00",
+  "content_hash": "617b95578e6b03e4b752823d5830cfcf3f35f775324d6e7247af91f4af4e84d0",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/veggie-stew.html"
+}

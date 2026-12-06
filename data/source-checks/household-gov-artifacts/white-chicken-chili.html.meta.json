@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "white-chicken-chili.html",
+  "url": "https://medlineplus.gov/recipes/white-chicken-chili/",
+  "fetched_at": "2026-12-03T19:10:41.362901+00:00",
+  "content_hash": "859d71ab7e1742128e6065cf37ad58f48b8250233b08bc670369e2e93a51709f",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/white-chicken-chili.html"
+}

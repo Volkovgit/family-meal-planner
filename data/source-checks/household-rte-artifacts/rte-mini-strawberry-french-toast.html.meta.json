@@ -1,0 +1,32 @@
+{
+  "url": "https://www.recipetineats.com/mini-strawberry-french-toast/",
+  "final_url": "https://www.recipetineats.com/mini-strawberry-french-toast/",
+  "fetched_at": "2026-12-03T19:19:13.747338+00:00",
+  "status": 200,
+  "sha256": "c2dacd9ea9b0a3ea5b8fec6b55cd6fca7c18d5f54238b26ebfaab8d5602ec21e",
+  "bytes": 485937,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:17:44 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:17:43 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Hit from cloudfront",
+    "Via": "1.1 26128c902f606477b4fcc17362e0ae9c.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "yX0U5kYK2Ls342T-qfP5tymDQLOHtGppRH1kvTi31oJ1snNC_tf-Uw==",
+    "Age": "88"
+  },
+  "raw_ref": "data/source-checks/household-rte-artifacts/rte-mini-strawberry-french-toast.html"
+}

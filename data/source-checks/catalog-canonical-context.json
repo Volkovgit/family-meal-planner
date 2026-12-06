@@ -1,0 +1,630 @@
+{
+  "ingredients": [
+    {
+      "schema_version": 1,
+      "id": 1,
+      "name": "Овсянка",
+      "unit": "g",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "360",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 2,
+      "name": "Молоко",
+      "unit": "ml",
+      "department": "молочка",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "60",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 3,
+      "name": "Яйца",
+      "unit": "pcs",
+      "department": "молочка",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "155",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 4,
+      "name": "Мука",
+      "unit": "g",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "330",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 5,
+      "name": "Куриное филе",
+      "unit": "g",
+      "department": "мясо-рыба",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "110",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 6,
+      "name": "Гречка",
+      "unit": "g",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "330",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 7,
+      "name": "Картофель",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "77",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 8,
+      "name": "Морковь",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "35",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 9,
+      "name": "Лук репчатый",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "40",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 10,
+      "name": "Сыр полутвёрдый",
+      "unit": "g",
+      "department": "молочка",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "350",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 11,
+      "name": "Творог 5%",
+      "unit": "g",
+      "department": "молочка",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "120",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 12,
+      "name": "Хлеб пшеничный",
+      "unit": "g",
+      "department": "хлеб-выпечка",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "250",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 13,
+      "name": "Масло растительное",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "900",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 14,
+      "name": "Соль",
+      "unit": "g",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "0",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 15,
+      "name": "Говядина",
+      "unit": "g",
+      "department": "мясо-рыба",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "187",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 16,
+      "name": "Свёкла",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "42",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 17,
+      "name": "Капуста",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "27",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 18,
+      "name": "Рис",
+      "unit": "g",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "330",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 19,
+      "name": "Рыба минтай",
+      "unit": "g",
+      "department": "мясо-рыба",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "72",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 20,
+      "name": "Сметана 15%",
+      "unit": "g",
+      "department": "молочка",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": {
+        "kcal": "160",
+        "protein_g": "5",
+        "fat_g": "3",
+        "carbs_g": "10"
+      },
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 21,
+      "name": "Вода водопроводная",
+      "unit": "ml",
+      "department": "прочее",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "not_purchased",
+        "reason": "вода из крана"
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "synthetic demo"
+    },
+    {
+      "schema_version": 1,
+      "id": 22,
+      "name": "Масло оливковое",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: 1/2 cup / 125 ml olive oil; объём опубликован явно."
+    },
+    {
+      "schema_version": 1,
+      "id": 23,
+      "name": "Яйца куриные",
+      "unit": "pcs",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "eggs"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: 8 eggs; масса штуки не предполагалась."
+    }
+  ],
+  "tools": [
+    {
+      "schema_version": 1,
+      "id": "baking_dish",
+      "name": "Форма для запекания",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "blender",
+      "name": "Блендер",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "board",
+      "name": "Доска разделочная",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "bowl",
+      "name": "Миска",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "broiler",
+      "name": "Верхний гриль для доведения омлета",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "colander",
+      "name": "Дуршлаг",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "knife",
+      "name": "Нож",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "lid",
+      "name": "Крышка для сковороды",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "microwave",
+      "name": "Микроволновка",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "multicooker",
+      "name": "Мультиварка",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "oven",
+      "name": "Духовка",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "pan",
+      "name": "Сковорода",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "pot",
+      "name": "Кастрюля",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "serving_plate",
+      "name": "Большое блюдо для переворачивания омлета",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "slotted_spoon",
+      "name": "Шумовка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "spatula",
+      "name": "Лопатка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "stove",
+      "name": "Плита",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "whisk",
+      "name": "Венчик",
+      "kind": "utensil"
+    }
+  ]
+}

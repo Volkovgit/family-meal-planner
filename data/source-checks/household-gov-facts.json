@@ -1,0 +1,3012 @@
+[
+  {
+    "slug": "applesauce-french-toast",
+    "name": "Applesauce French Toast",
+    "serving": "1 slice (89 grams)",
+    "grams": "89",
+    "yield": "6 servings",
+    "total": "PT15M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 slice (89 grams)",
+      "calories": "140 calories",
+      "fatContent": "3.5 grams",
+      "saturatedFatContent": "0.5 grams",
+      "cholesterolContent": "65 milligrams",
+      "sodiumContent": "220 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "8 grams",
+      "carbohydrateContent": "24 grams"
+    },
+    "ingredients": [
+      "2 eggs",
+      "1/2 cup nonfat or 1% milk",
+      "1 teaspoon cinnamon",
+      "2 teaspoons sugar",
+      "1/2 teaspoon vanilla",
+      "1/4 cup unsweetened applesauce",
+      "6 slices whole-wheat bread"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a large mixing bowl, combine eggs, milk, cinnamon, sugar, vanilla and applesauce. Mix well."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Soak bread one slice at a time until mixture is slightly absorbed."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Lightly grease a skillet or griddle. Cook over medium heat until golden brown on both sides."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Serve hot."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/applesauce-french-toast.html"
+  },
+  {
+    "slug": "baked-tilapia-with-tomatoes",
+    "name": "Baked Tilapia with Tomatoes",
+    "serving": "1 fillet",
+    "grams": null,
+    "yield": "4 servings",
+    "total": "PT35M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 fillet",
+      "calories": "265 calories",
+      "fatContent": "16 grams",
+      "saturatedFatContent": "2 grams",
+      "cholesterolContent": "58 milligrams",
+      "sodiumContent": "172 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "22 grams",
+      "carbohydrateContent": "9 grams"
+    },
+    "ingredients": [
+      "Nonstick vegetable oil spray",
+      "4 tilapia fillets",
+      "4 medium tomatoes, peeled and chopped",
+      "2 tablespoons olive oil",
+      "1 and 1/2 teaspoons thyme",
+      "1/4 cup pitted black olives, diced",
+      "1/4 teaspoon red pepper flakes",
+      "2 cloves garlic, minced",
+      "1/2 cup red onion, diced",
+      "1 tablespoon lime juice",
+      "Parsley and lemon wedges for garnish"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 400 °F."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Spray baking dish with vegetable oil spray."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Arrange fillets in the baking dish. The dish should be large enough so the fillets do not overlap."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Mix remaining ingredients in a bowl."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Spoon the tomato mixture evenly over the fillets."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bake uncovered 15 to 20 minutes or until the fish flakes easily with a fork."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Garnish with parsley and a lemon wedge."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/baked-tilapia-with-tomatoes.html"
+  },
+  {
+    "slug": "black-bean-soup",
+    "name": "Black Bean Soup",
+    "serving": "1 cup (255 grams)",
+    "grams": "255",
+    "yield": "12 servings",
+    "total": "PT60M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (255 grams)",
+      "calories": "130 calories",
+      "fatContent": "1.5 grams",
+      "saturatedFatContent": "0 grams",
+      "cholesterolContent": "0 milligrams",
+      "sodiumContent": "200 milligrams",
+      "fiberContent": "7 grams",
+      "proteinContent": "6 grams",
+      "carbohydrateContent": "24 grams"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 small onion chopped (about 1 cup)",
+      "4 cloves garlic, minced or 1 teaspoon garlic powder",
+      "1 can (15 ounces) diced tomatoes",
+      "4 cups black beans, about 2 cans (15 ounces) cooked or canned (with liquid)",
+      "2 potatoes, peeled and diced",
+      "4 cups water",
+      "1/2 cup fresh cilantro, chopped",
+      "1 Tablespoon cumin",
+      "1/3 cup lime juice or juice from 1 lime",
+      "hot sauce to taste"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a large pot over medium-high heat. Sauté the onion for 2 minutes. Add the garlic and tomatoes and cook for 2 minutes. Stir often."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the beans, potatoes and water. Bring to a boil; then reduce to medium-low heat. Cover and cook for 20 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the cilantro, cumin, lime juice and hot pepper sauce, if desired. Stir and cook for 10 minutes. Serve hot."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/black-bean-soup.html"
+  },
+  {
+    "slug": "breakfast-banana-split",
+    "name": "Breakfast Banana Split",
+    "serving": "1/2 banana split",
+    "grams": null,
+    "yield": "2 servings",
+    "total": "PT5M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1/2 banana split",
+      "calories": "190 calories",
+      "fatContent": "3 grams",
+      "saturatedFatContent": "1 grams",
+      "cholesterolContent": "5 milligrams",
+      "sodiumContent": "80 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "5 grams",
+      "carbohydrateContent": "38 grams"
+    },
+    "ingredients": [
+      "1 small banana",
+      "1/2 cup oat, corn, or granola cereal",
+      "1/2 cup low-fat vanilla or strawberry yogurt",
+      "1/2 teaspoon honey, optional (skip for children under the age of one)",
+      "1/2 cup canned pineapple tidbits or chunks"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Peel and split banana lengthwise. Place half in two separate cereal bowls."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Sprinkle granola over banana, reserving some for topping."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Spoon yogurt on top and drizzle with honey."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Decorate with reserved granola and pineapple."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Serve immediately."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/breakfast-banana-split.html"
+  },
+  {
+    "slug": "cherry-puff-pancake",
+    "name": "Cherry Puff Pancake",
+    "serving": "1 piece (172 grams)",
+    "grams": "172",
+    "yield": "4 servings",
+    "total": "PT20M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 piece (172 grams)",
+      "calories": "240 calories",
+      "fatContent": "10 grams",
+      "saturatedFatContent": "2.5 grams",
+      "cholesterolContent": "140 milligrams",
+      "sodiumContent": "120 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "8 grams",
+      "carbohydrateContent": "29 grams"
+    },
+    "ingredients": [
+      "3 eggs",
+      "1/2 cup nonfat or 1% milk",
+      "1 teaspoon vanilla",
+      "1/2 cup all-purpose flour",
+      "1 Tablespoon sugar",
+      "1 dash of cinnamon",
+      "2 Tablespoons margarine or butter",
+      "2 cups halved, pitted sweet cherries, fresh or frozen, thawed and drained",
+      "1/4 cup sliced almonds (optional)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 450 °F."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a medium bowl or blender, beat the eggs, milk and vanilla together until well blended."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Mix the flour, sugar and cinnamon together. Add to the liquid ingredients and mix until there are no lumps."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Put margarine or butter in a 10- or 11-inch oven proof skillet or a 2 1/2- to 3-quart baking dish. Place the skillet or dish in the hot oven until the margarine or butter is melted and bubbly. Remove from the oven. Quickly spread the cherries across the bottom of the hot skillet or dish."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Pour the batter over the cherries and sprinkle with almond slices, if using."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Return to the oven and bake for 15 to 20 minutes until the edges are browned and the puffs in the middle are golden. Cool slightly before cutting into 4 pieces. The center puffs will flatten during cooling."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/cherry-puff-pancake.html"
+  },
+  {
+    "slug": "chicken-and-dumpling-casserole",
+    "name": "Chicken and Dumpling Casserole",
+    "serving": "1 cup (232 grams)",
+    "grams": "232",
+    "yield": "8 servings",
+    "total": "PT40M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (232 grams)",
+      "calories": "220 calories",
+      "fatContent": "8 grams",
+      "saturatedFatContent": "1 gram",
+      "cholesterolContent": "50 milligrams",
+      "sodiumContent": "370 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "16 grams",
+      "carbohydrateContent": "22 grams"
+    },
+    "ingredients": [
+      "3 Tablespoons vegetable oil",
+      "1 cup chopped onion (about 1 medium)",
+      "1 cup chopped carrot (about 2 small)",
+      "1 cup chopped celery (about 2 stalks)",
+      "3 cups low-sodium chicken broth",
+      "3 Tablespoons flour",
+      "2 cups chopped cooked chicken",
+      "1 cup frozen peas",
+      "1/2 teaspoon salt",
+      "1/4 teaspoon pepper",
+      "1 cup flour",
+      "2 teaspoons baking powder",
+      "1/4 teaspoon salt",
+      "1 egg",
+      "1/3 cup 1% or nonfat milk"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 400 °F."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Chicken mixture: In a large skillet, add oil and heat over medium-high heat (350 °F in an electric skillet). Add onion, carrot and celery; cook until soft."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add a small amount of unheated broth to the flour and stir until smooth. Slowly mix in remaining broth and add to skillet. Stir over medium heat as the mixture thickens."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the chicken, peas, salt and pepper. Heat on low while making dumplings."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Dumplings: Mix the flour, baking powder and salt together in a mixing bowl."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the egg to the milk and beat until well blended. Stir into the flour until well combined."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Pour the chicken mixture into a lightly greased casserole dish. Drop dumpling dough by spoonfuls onto chicken mixture (makes about 8 dumplings)."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bake uncovered for 15 minutes or until the dumplings are golden brown."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/chicken-and-dumpling-casserole.html"
+  },
+  {
+    "slug": "chicken-and-rice",
+    "name": "Chicken and Rice",
+    "serving": "1 cup rice and 1 piece chicken",
+    "grams": null,
+    "yield": "6 servings",
+    "total": "PT1H30M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup rice and 1 piece chicken",
+      "calories": "448 calories",
+      "fatContent": "7 grams",
+      "saturatedFatContent": "2 grams",
+      "cholesterolContent": "49 milligrams",
+      "sodiumContent": "352 milligrams",
+      "fiberContent": "null",
+      "proteinContent": "null",
+      "carbohydrateContent": "null"
+    },
+    "ingredients": [
+      "6 chicken pieces (legs and breasts), skinned",
+      "2 tsp vegetable oil",
+      "4 cups water",
+      "2 tomatoes, chopped",
+      "1/2 cup green pepper, chopped",
+      "1/4 cup red pepper, chopped",
+      "1/4 cup celery, diced",
+      "1 medium carrot, grated",
+      "1/4 cup frozen yellow corn",
+      "1/2 cup onion, chopped",
+      "1/4 cup chopped fresh cilantro",
+      "2 cloves garlic, chopped fine",
+      "1/8 tsp salt",
+      "1/8 tsp ground black pepper",
+      "2 cups rice",
+      "1/2 cup frozen peas",
+      "2 oz Spanish olives",
+      "1/4 cup raisins"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "In a large pot, brown chicken pieces in oil."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add water, tomatoes, green and red peppers, celery, carrot, corn, onion, cilantro, garlic, salt, and black pepper. Cover and cook over medium heat for 20 to 30 minutes, or until chicken is done."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Remove chicken from the pot and place in the refrigerator. Add rice, peas, and olives to the pot. Cover pot and cook over low heat for about 20 minutes, until rice is cooked."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add chicken and raisins, and cook for another 8 minutes. Serve."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/chicken-and-rice.html"
+  },
+  {
+    "slug": "chicken-broccoli-and-cheese-skillet",
+    "name": "Chicken, Broccoli, and Cheese Skillet",
+    "serving": "1 cup (236 grams)",
+    "grams": "236",
+    "yield": "7 servings",
+    "total": "PT45M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (236 grams)",
+      "calories": "310 calories",
+      "fatContent": "12 grams",
+      "saturatedFatContent": "4.5 grams",
+      "cholesterolContent": "65 milligrams",
+      "sodiumContent": "520 milligrams",
+      "fiberContent": "1 gram",
+      "proteinContent": "24 grams",
+      "carbohydrateContent": "26 grams"
+    },
+    "ingredients": [
+      "1 pound boneless, skinless chicken breast (2-3 halves)",
+      "2 teaspoons oil",
+      "1 1/4 cups water",
+      "1 teaspoon chicken bouillon",
+      "1 can (10.5 ounces) condensed cream of chicken soup",
+      "1 teaspoon pepper",
+      "1/2 teaspoon garlic powder or 2 cloves garlic, minced",
+      "2 cups small shell pasta, uncooked",
+      "2 1/2 cups broccoli, chopped (fresh or frozen)",
+      "1 cup (4 ounces) cheddar cheese, shredded"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Cut chicken breast into bite sized pieces. Sauté pieces in oil in a medium skillet over medium-high heat (350 °F in an electric skillet) until lightly browned, 2 to 3 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add water, bouillon, soup, pepper and garlic to skillet. Stir until smooth. Add pasta and broccoli."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bring to a boil. Cover and reduce heat to low. Simmer until pasta is tender, 15-20 minutes. Add a small amount of water near end of cooking if needed to prevent sticking."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add cheese during last two minutes of cooking."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/chicken-broccoli-and-cheese-skillet.html"
+  },
+  {
+    "slug": "chicken-cabbage-stir-fry",
+    "name": "Chicken Cabbage Stir-fry",
+    "serving": "1 cup (125 grams)",
+    "grams": "125",
+    "yield": "6 servings",
+    "total": "PT35M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (125 grams)",
+      "calories": "100 calories",
+      "fatContent": "2.5 grams",
+      "saturatedFatContent": "0 grams",
+      "cholesterolContent": "45 milligrams",
+      "sodiumContent": "320 milligrams",
+      "fiberContent": "1 gram",
+      "proteinContent": "14 grams",
+      "carbohydrateContent": "4 grams"
+    },
+    "ingredients": [
+      "3 chicken breast halves, cut into strips",
+      "1 teaspoon vegetable oil",
+      "3 cups shredded green cabbage (1/2 head)",
+      "1 Tablespoon cornstarch",
+      "1/2 teaspoon ground ginger",
+      "1/4 teaspoon garlic powder or 1 clove garlic, finely chopped",
+      "1/2 cup water",
+      "1 Tablespoon low-sodium soy sauce"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a skillet over medium-high heat (350 °F in an electric skillet)."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add chicken strips and stir-fry, turning constantly until done."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add cabbage and stir until cabbage is crisp-tender, about 2 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a small bowl, mix cornstarch and seasonings. Add water and soy sauce; mix until smooth."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Stir sauce into chicken and cabbage mixture."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cook until sauce has thickened and chicken is coated, about 1 minute."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/chicken-cabbage-stir-fry.html"
+  },
+  {
+    "slug": "chicken-pepper-bake",
+    "name": "Chicken Pepper Bake",
+    "serving": "1 cup (253 grams)",
+    "grams": "253",
+    "yield": "5 servings",
+    "total": "PT60M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (253 grams)",
+      "calories": "280 calories",
+      "fatContent": "9 grams",
+      "saturatedFatContent": "1.5 grams",
+      "cholesterolContent": "75 milligrams",
+      "sodiumContent": "160 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "31 grams",
+      "carbohydrateContent": "20 grams"
+    },
+    "ingredients": [
+      "1 pound boneless chicken breast",
+      "2 red or green bell peppers",
+      "3 cups small potatoes",
+      "2 Tablespoons vegetable oil",
+      "1 teaspoon Cajun seasoning",
+      "1 teaspoon dry Italian herbs",
+      "salt and pepper to taste"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 425 °F."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cut the chicken, peppers and potatoes into bite size chunks. Put into a large bowl. Wash hands, cutting board and knife after touching and cutting raw chicken."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Sprinkle chicken and vegetables with the rest of the ingredients. Stir to coat evenly."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Place the chicken and vegetables on a metal baking pan. Roast in oven for 35 to 45 minutes or until potatoes are soft and chicken is no longer pink and the internal temperature reaches 165 °F on a food thermometer. Toss a couple times while roasting."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/chicken-pepper-bake.html"
+  },
+  {
+    "slug": "classic-macaroni-and-cheese",
+    "name": "Classic Macaroni and Cheese",
+    "serving": "1 cup pasta",
+    "grams": null,
+    "yield": "8 servings",
+    "total": "PT45M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup pasta",
+      "calories": "200 calories",
+      "fatContent": "4 grams",
+      "saturatedFatContent": "2 grams",
+      "cholesterolContent": "34 milligrams",
+      "sodiumContent": "120 milligrams",
+      "fiberContent": "1 gram",
+      "proteinContent": "11 grams",
+      "carbohydrateContent": "29 grams"
+    },
+    "ingredients": [
+      "2 cups macaroni",
+      "1/2 cup onion, chopped",
+      "1/2 cup fat-free evaporated milk",
+      "1 medium egg, lightly beaten",
+      "1/4 tsp ground black pepper",
+      "1 and 1/4 cups (4 oz) low-fat sharp cheddar cheese, finely shredded",
+      "Cooking spray"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Cook macaroni according to package directions—but do not add salt to the cooking water.  Drain and set aside."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Spray casserole dish with nonstick cooking spray."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 350 °F."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Lightly spray saucepan with nonstick cooking spray.  Add onion to saucepan and sauté for about 3 minutes over medium heat."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a bowl, combine macaroni, onion, and the remaining ingredients, and mix thoroughly."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Transfer mixture into casserole dish."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bake for 25 minutes or until bubbly. Let stand for 10 minutes before serving."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/classic-macaroni-and-cheese.html"
+  },
+  {
+    "slug": "corn-pancakes",
+    "name": "Corn Pancakes",
+    "serving": "1 pancake 6 inches (111 grams)",
+    "grams": "111",
+    "yield": "6 servings",
+    "total": "PT20M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 pancake 6 inches (111 grams)",
+      "calories": "150 calories",
+      "fatContent": "3 grams",
+      "saturatedFatContent": "0.5 grams",
+      "cholesterolContent": "60 milligrams",
+      "sodiumContent": "600 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "6 grams",
+      "carbohydrateContent": "27 grams"
+    },
+    "ingredients": [
+      "1/2 cup cornmeal",
+      "1/2 cup all-purpose flour",
+      "1 Tablespoon baking powder",
+      "1/2 teaspoon salt",
+      "2 large eggs",
+      "1/2 cup nonfat or 1% milk",
+      "2 cups cooked corn (canned and drained, frozen, or fresh cooked)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a large bowl, mix corn meal, flour, baking powder and salt."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In another bowl, mix together the eggs and milk. Add egg and milk mixture and corn to the flour mixture and mix until combined."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Lightly grease a large skillet or griddle. Heat skillet or griddle over medium heat (300 °F in an electric skillet). Pour batter onto hot griddle to make individual pancakes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cook until golden on the bottom. Turn and cook on other side."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/corn-pancakes.html"
+  },
+  {
+    "slug": "easy-cheesy-enchiladas",
+    "name": "Easy Cheesy Enchiladas",
+    "serving": "1 enchilada (201 grams)",
+    "grams": "201",
+    "yield": "12 servings",
+    "total": "PT30M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 enchilada (201 grams)",
+      "calories": "210 calories",
+      "fatContent": "6 grams",
+      "saturatedFatContent": "2.5 grams",
+      "cholesterolContent": "15 milligrams",
+      "sodiumContent": "580 milligrams",
+      "fiberContent": "6 grams",
+      "proteinContent": "9 grams",
+      "carbohydrateContent": "30 grams"
+    },
+    "ingredients": [
+      "2 cans (15 ounces each) pinto beans, drained and rinsed",
+      "1 cup salsa",
+      "1 1/2 cups corn (fresh or frozen, or a 15-ounce can drained and rinsed)",
+      "1/2 cup chopped mild green chiles (4-ounce can)",
+      "1/2 teaspoon garlic powder or 2 cloves garlic, finely chopped",
+      "1 1/2 cups shredded cheese",
+      "8 whole wheat flour tortillas (10-inches) or 12 corn tortillas (6-inches)",
+      "1 can (15 ounces) enchilada sauce"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 350 °F. Lightly oil or spray a 9 x 13-inch baking dish."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Mix beans, salsa, corn, chiles, garlic and half of the cheese together in a bowl."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Warm each tortilla in a dry skillet and stack them on a plate."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Spoon about 1/2 cup of the bean mixture onto each tortilla."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Roll the tortilla and place seam-side down in the baking dish."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Pour enchilada sauce over the tortillas and sprinkle with remaining cheese."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bake for 15 to 20 minutes, or until hot."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/easy-cheesy-enchiladas.html"
+  },
+  {
+    "slug": "easy-manicotti",
+    "name": "Easy Manicotti",
+    "serving": "1 shell (123 grams)",
+    "grams": "123",
+    "yield": "14 servings",
+    "total": "PT40M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 shell (123 grams)",
+      "calories": "150 calories",
+      "fatContent": "4.5 grams",
+      "saturatedFatContent": "2 grams",
+      "cholesterolContent": "25 milligrams",
+      "sodiumContent": "510 milligrams",
+      "fiberContent": "1 gram",
+      "proteinContent": "10 grams",
+      "carbohydrateContent": "18 grams"
+    },
+    "ingredients": [
+      "1 package (8 ounces) manicotti shells (14 shells)",
+      "1 egg",
+      "1 carton (15 ounces) low-fat ricotta or cottage cheese",
+      "6 ounces shredded mozzarella cheese (about 1 1/2 cups)",
+      "1/2 cup minced fresh parsley or 3 Tablespoons dried parsley",
+      "1/4 teaspoon salt",
+      "1/4 teaspoon pepper",
+      "1 Tablespoon Italian seasoning",
+      "1/2 teaspoon garlic powder or 2 cloves garlic, minced",
+      "1 jar (24 to 26 ounces) pasta sauce (3 cups)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 350 °F."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cook pasta according to package directions and drain."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "While pasta is cooking, beat egg in medium bowl. Add ricotta or cottage cheese, mozzarella cheese, parsley, salt, pepper, Italian seasoning and garlic powder. Mix well."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Pour a little of the pasta sauce in the bottom of a rectangular baking dish to prevent pasta from sticking."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Stuff shells with filling (about 2 to 3 rounded teaspoons per shell). Arrange stuffed shells in baking dish. Pour remaining sauce evenly over pasta."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bake for 10 to 15 minutes or until bubbly throughout."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Remove from oven and let rest for 10 minutes before serving."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/easy-manicotti.html"
+  },
+  {
+    "slug": "fish-and-spinach-bake",
+    "name": "Fish and Spinach Bake",
+    "serving": "1/4 recipe (211 grams)",
+    "grams": "211",
+    "yield": "4 servings",
+    "total": "PT45M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1/4 recipe (211 grams)",
+      "calories": "120 calories",
+      "fatContent": "1 gram",
+      "saturatedFatContent": "0 grams",
+      "cholesterolContent": "45 milligrams",
+      "sodiumContent": "410 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "21 grams",
+      "carbohydrateContent": "6 grams"
+    },
+    "ingredients": [
+      "1 package (10 ounces) frozen spinach, thawed",
+      "1/4 teaspoon each salt and pepper",
+      "1 pound fish filets (thawed if frozen)",
+      "1 teaspoon Creole or Cajun seasoning blend",
+      "1 large tomato, diced",
+      "4 green onions, sliced"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 350 °F."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Squeeze thawed spinach to remove most of the liquid. Spread in the bottom of a 9x13-inch baking dish. Sprinkle with salt and pepper."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Arrange fish filets over spinach. Sprinkle with seasoning blend. Top fish with tomatoes and green onions."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cover the baking dish with foil and bake for 15 minutes. Remove foil and bake for 20 minutes more or until fish flakes easily."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/fish-and-spinach-bake.html"
+  },
+  {
+    "slug": "fruity-french-toast-casserole",
+    "name": "Fruity French Toast Casserole",
+    "serving": "1 cup (168 grams)",
+    "grams": "168",
+    "yield": "8 servings",
+    "total": "PT55M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (168 grams)",
+      "calories": "290 calories",
+      "fatContent": "9 grams",
+      "saturatedFatContent": "2 grams",
+      "cholesterolContent": "95 milligrams",
+      "sodiumContent": "270 milligrams",
+      "fiberContent": "1 gram",
+      "proteinContent": "8 grams",
+      "carbohydrateContent": "44 grams"
+    },
+    "ingredients": [
+      "8 cups bread cubes; try whole grain bread",
+      "2 cups fruit, sliced or chopped- fresh, frozen or canned",
+      "4 eggs, slightly beaten",
+      "1 cup milk",
+      "2 teaspoons vanilla",
+      "1/4 cup sugar",
+      "1/4 cup margarine or butter, softened",
+      "1/4 cup sugar",
+      "1/2 cup flour (all-purpose or whole wheat)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Lightly oil or spray an 8-inches by 8-inches baking dish or 2-quart casserole. Add bread cubes and fruit."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a medium bowl, blend eggs, milk, vanilla, and sugar. Pour over bread cubes and fruit. Stir gently to wet all bread with egg mixture."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cover and refrigerate until all liquid is absorbed (30 mins), or overnight."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Just before baking, remove casserole from refrigerator. Preheat oven to 350 °F."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Make the topping: In a small bowl, combine the softened margarine, sugar, and flour with a fork until crumbly."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Uncover the casserole and sprinkle topping over fruit. Bake until completely set, and starting to brown, (160 °F in the center), about 35-40 minutes. A longer baking time is needed when dish is chilled overnight. Serve warm."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/fruity-french-toast-casserole.html"
+  },
+  {
+    "slug": "garlic-ginger-ramen-with-beef",
+    "name": "Garlic Ginger Ramen with Beef",
+    "serving": "1 cup (230 grams)",
+    "grams": "230",
+    "yield": "6 servings",
+    "total": "PT25M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (230 grams)",
+      "calories": "280 calories",
+      "fatContent": "11 grams",
+      "saturatedFatContent": "5 grams",
+      "cholesterolContent": "25 milligrams",
+      "sodiumContent": "430 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "12 grams",
+      "carbohydrateContent": "31 grams"
+    },
+    "ingredients": [
+      "1/2 pound lean ground beef (15% fat)",
+      "2 cups water",
+      "2 packages soy sauce flavor instant ramen-style noodles, broken into small pieces",
+      "16 ounces frozen Asian-style vegetables, or any other frozen vegetables",
+      "2 green onions, thinly sliced",
+      "1 Tablespoon fresh ginger or 1/4 teaspoon ground ginger",
+      "2 cloves garlic, minced, or 1/2 teaspoon garlic powder"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "In a large skillet over medium-high heat (350 °F in an electric skillet), brown ground beef and cook until no longer pink. Drain fat."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add 2 cups of water and one seasoning packet to cooked beef and mix well."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add frozen vegetables, green onion, ginger, and garlic and bring to a boil over high heat."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add ramen noodles, reduce heat to low, and simmer 3 to 5 minutes until vegetables are tender, stirring occasionally."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/garlic-ginger-ramen-with-beef.html"
+  },
+  {
+    "slug": "green-pea-soup",
+    "name": "Green Pea Soup",
+    "serving": "1 cup (276 grams)",
+    "grams": "276",
+    "yield": "4 servings",
+    "total": "PT20M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (276 grams)",
+      "calories": "120 calories",
+      "fatContent": "0.5 grams",
+      "saturatedFatContent": "0 grams",
+      "cholesterolContent": "5 milligrams",
+      "sodiumContent": "390 milligrams",
+      "fiberContent": "6 grams",
+      "proteinContent": "9 grams",
+      "carbohydrateContent": "22 grams"
+    },
+    "ingredients": [
+      "2 cans (15 ounces each) peas (undrained)",
+      "1 cup nonfat or 1% milk",
+      "1 teaspoon chicken or vegetable bouillon",
+      "1 Tablespoon onion powder",
+      "1/2 teaspoon garlic powder",
+      "1/4 teaspoon pepper (optional)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a medium saucepan, heat peas with liquid over medium heat. As the peas warm, mash them with a fork or potato masher to the thickness you want."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Stir in milk, bouillon, onion powder, garlic powder and pepper, if desired. Simmer for 15 minutes. Serve warm."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/green-pea-soup.html"
+  },
+  {
+    "slug": "grilled-tuna-with-chickpea-and-spinach-salad",
+    "name": "Grilled Tuna with Chickpea and Spinach Salad",
+    "serving": "1 tuna steak, 1 cup salad",
+    "grams": null,
+    "yield": "4 servings",
+    "total": "PT45M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 tuna steak, 1 cup salad",
+      "calories": "282 calories",
+      "fatContent": "10 grams",
+      "saturatedFatContent": "2 grams",
+      "cholesterolContent": "42 milligrams",
+      "sodiumContent": "418 milligrams",
+      "fiberContent": "5 grams",
+      "proteinContent": "31 grams",
+      "carbohydrateContent": "15 grams"
+    },
+    "ingredients": [
+      "1 Tbsp olive or canola oil",
+      "1 Tbsp garlic, minced (about 2–3 cloves)",
+      "2 Tbsp lemon juice",
+      "1 Tbsp oregano, minced (or 1 tsp dried)",
+      "12 oz tuna steak, cut into 4 portions (3 oz each)",
+      "1/2 can (15 and 1/2 oz) low-sodium chickpeas (or garbanzo beans), drained and rinsed",
+      "1/2 bag (10 oz) leaf spinach, rinsed and dried",
+      "1 Tbsp lemon juice",
+      "1 medium tomato, rinsed and cut into wedges",
+      "1/8 tsp salt",
+      "1/8 tsp ground black pepper"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Preheat grill pan or oven broiler (with the rack 3 inches from heat source) on high temperature."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Combine oil, garlic, lemon juice, and oregano, and brush over tuna steaks.  Marinate for 5–10 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Meanwhile, combine all salad ingredients. (Salad can be made up to 2 hours in advance and refrigerated.)"
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Grill or broil tuna on high heat for 3–4 minutes on each side until the flesh is opaque and separates easily with a fork (to a minimum internal temperature of 145 °F)."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Serve one tuna steak over 1 cup of mixed salad."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/grilled-tuna-with-chickpea-and-spinach-salad.html"
+  },
+  {
+    "slug": "ham-and-vegetable-chowder",
+    "name": "Ham and Vegetable Chowder",
+    "serving": "1 cup (283 grams)",
+    "grams": "283",
+    "yield": "10 servings",
+    "total": "PT35M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (283 grams)",
+      "calories": "170 calories",
+      "fatContent": "5 grams",
+      "saturatedFatContent": "1.5 grams",
+      "cholesterolContent": "15 milligrams",
+      "sodiumContent": "280 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "8 grams",
+      "carbohydrateContent": "22 grams"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 small onion, chopped",
+      "1/2 head cabbage, chopped (about 6 cups)",
+      "1 large potato, peeled and diced",
+      "2 cans (14.5 ounces each) low-sodium chicken broth",
+      "2 cans (15 ounces each) cream-style corn",
+      "1 cup chopped lean ham (8% fat)",
+      "1/2 teaspoon pepper",
+      "1/2 cup grated cheddar cheese"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a 4-quart (or larger) saucepan. Sauté onion, cabbage and potato over medium heat until soft, about 10 minutes. Stir the vegetables often while they cook."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add chicken broth, corn, ham and pepper."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cover and simmer until potato is tender, about 10 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Serve hot, sprinkled with cheese."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/ham-and-vegetable-chowder.html"
+  },
+  {
+    "slug": "indian-lentils-and-pasta",
+    "name": "Indian Lentils and Pasta",
+    "serving": "1 cup (252 grams)",
+    "grams": "252",
+    "yield": "6 servings",
+    "total": "PT55M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (252 grams)",
+      "calories": "170 calories",
+      "fatContent": "3 grams",
+      "saturatedFatContent": "0 grams",
+      "cholesterolContent": "0 milligrams",
+      "sodiumContent": "170 milligrams",
+      "fiberContent": "4 grams",
+      "proteinContent": "7 grams",
+      "carbohydrateContent": "30 grams"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 large onion, chopped",
+      "2 cloves garlic finely chopped or 1/2 teaspoon garlic powder",
+      "3 cups water",
+      "1 can (15 ounces) diced tomatoes, with juice",
+      "1/2 cup dry lentils, rinsed",
+      "1 teaspoon ground cumin",
+      "1 teaspoon turmeric",
+      "1/4 teaspoon red pepper flakes (optional)",
+      "1/2 cup orzo or tiny pasta",
+      "1/4 cup fresh cilantro, chopped"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a large skillet over medium heat (300 °F in an electric skillet). Add onion and garlic and cook 3 to 4 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Stir in water, diced tomatoes with juice, lentils, cumin, turmeric, and red pepper flakes, if desired."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bring to a boil. Cover and reduce heat to low (250 °F in an electric skillet). Simmer for 25 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add pasta and cook uncovered until pasta is tender, about 10 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Sprinkle with cilantro and serve warm."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/indian-lentils-and-pasta.html"
+  },
+  {
+    "slug": "jack-o-lanterns-pumpkin-pancakes",
+    "name": "Jack-O-Lanterns (Pumpkin Pancakes)",
+    "serving": "2 pancakes (116 grams)",
+    "grams": "116",
+    "yield": "8 servings",
+    "total": "PT20M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "2 pancakes (116 grams)",
+      "calories": "200 calories",
+      "fatContent": "5 grams",
+      "saturatedFatContent": "1 gram",
+      "cholesterolContent": "25 milligrams",
+      "sodiumContent": "510 milligrams",
+      "fiberContent": "1 gram",
+      "proteinContent": "6 grams",
+      "carbohydrateContent": "31 grams"
+    },
+    "ingredients": [
+      "1 egg",
+      "1/2 cup canned pumpkin",
+      "1 3/4 cups 1% or nonfat milk",
+      "2 Tablespoons vegetable oil",
+      "2 cups flour",
+      "2 Tablespoons brown sugar",
+      "1 Tablespoon baking powder",
+      "1 teaspoon pumpkin pie spice",
+      "1 teaspoon salt",
+      "5 Tablespoons raisins (optional, to make faces)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a large mixing bowl, combine eggs, pumpkin, milk and oil."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add flour, brown sugar, baking powder, pumpkin pie spice and salt to egg mixture. Stir gently."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Lightly grease a large skillet or griddle. Heat skillet or griddle over medium-high heat (300 °F in an electric skillet). Using a 1/4 cup measure, pour batter on hot griddle."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Put a face on the jack-o-lantern, using raisins for eyes and teeth. Drop raisins in batter while it cooks."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Pancakes are ready to turn when tops are bubbly all over, and the edges begin to appear dry. Use a quick flip with a broad spatula to turn pancakes. Turn only once. Continue to bake until bottoms are brown and dry."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/jack-o-lanterns-pumpkin-pancakes.html"
+  },
+  {
+    "slug": "mexican-vegetable-and-beef-skillet-meal",
+    "name": "Mexican Vegetable and Beef Skillet Meal",
+    "serving": "1 cup (190 grams)",
+    "grams": "190",
+    "yield": "8 servings",
+    "total": "PT50M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (190 grams)",
+      "calories": "210 calories",
+      "fatContent": "7 grams",
+      "saturatedFatContent": "3 grams",
+      "cholesterolContent": "30 milligrams",
+      "sodiumContent": "390 milligrams",
+      "fiberContent": "1 gram",
+      "proteinContent": "11 grams",
+      "carbohydrateContent": "25 grams"
+    },
+    "ingredients": [
+      "1/2 pound lean ground beef (15% fat)",
+      "3/4 cup onion, chopped (3/4 medium onion)",
+      "1 cup uncooked white rice",
+      "1 can (15 ounces) diced tomatoes (about 2 medium fresh tomatoes)",
+      "1 1/2 cups vegetables fresh, frozen, or canned and drained (try one or more-zucchini, bell pepper, broccoli, corn, cauliflower)",
+      "1 3/4 cups water",
+      "1 1/2 teaspoons chili powder",
+      "1 Tablespoon oregano",
+      "1 teaspoon salt",
+      "1/2 cup (2 ounces) shredded cheese"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Cook beef in a large skillet over medium-high heat (350 °F in an electric skillet) until no longer pink. Drain fat."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add onion and cook until soft, about 3 to 5 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add rice, tomatoes, vegetables, water, and spices. Stir and bring to a boil."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Reduce heat to medium low (250 °F in an electric skillet). Cover, and simmer for 20 minutes or until rice is cooked. Add more water if needed."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Remove from heat. Sprinkle with cheese and cover for 1 to 2 minutes to allow cheese to melt. Serve warm."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/mexican-vegetable-and-beef-skillet-meal.html"
+  },
+  {
+    "slug": "mushroom-bulgur-pilaf",
+    "name": "Mushroom Bulgur Pilaf",
+    "serving": "2/3 cup (159 grams)",
+    "grams": "159",
+    "yield": "6 servings",
+    "total": "PT55M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "2/3 cup (159 grams)",
+      "calories": "90 calories",
+      "fatContent": "1.5 grams",
+      "saturatedFatContent": "0 grams",
+      "cholesterolContent": "0 milligrams",
+      "sodiumContent": "70 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "4 grams",
+      "carbohydrateContent": "18 grams"
+    },
+    "ingredients": [
+      "1 cup onion, chopped (1 medium onion)",
+      "1 1/2 teaspoons vegetable oil",
+      "3 cups sliced or chopped mushrooms (about 12 medium button mushrooms)",
+      "3/4 cup bulgur",
+      "1 1/2 cups low-sodium broth (any type)",
+      "1/2 teaspoon garlic powder",
+      "1/4 teaspoon pepper",
+      "2 cups packed fresh spinach, roughly chopped"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a medium saucepan over medium heat, sauté onions in oil until they are softened."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add mushrooms and sauté until beginning to brown, stirring often. Stir in bulgur and continue to stir until browned."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add broth, garlic powder and pepper. Cover pan and reduce heat to low. Cook for 15 to 20 minutes or until bulgur is tender and liquid is absorbed."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Remove from heat. Mix in the spinach and serve."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/mushroom-bulgur-pilaf.html"
+  },
+  {
+    "slug": "one-pan-chicken-alfredo",
+    "name": "One-Pan Chicken Alfredo",
+    "serving": "1 cup",
+    "grams": null,
+    "yield": "8 servings",
+    "total": "PT60M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup",
+      "calories": "240 calories",
+      "fatContent": "7 grams",
+      "saturatedFatContent": "2 grams",
+      "cholesterolContent": "20 milligrams",
+      "sodiumContent": "230 milligrams",
+      "fiberContent": "1 grams",
+      "proteinContent": "14 grams",
+      "carbohydrateContent": "29 grams"
+    },
+    "ingredients": [
+      "1 large chicken breast, cubed (about one cup)",
+      "2 Tablespoons vegetable oil",
+      "2 Tablespoons all-purpose flour",
+      "1 3/4 cups low-sodium chicken broth",
+      "1 3/4 cups 1% or nonfat milk",
+      "1 teaspoon garlic powder or 2 cloves garlic, minced",
+      "1/2 teaspoon onion powder",
+      "1/2 teaspoon basil",
+      "8 ounces dry penne pasta (about 3 cups)",
+      "2 cups chopped broccoli (fresh or frozen)",
+      "1 cup grated parmesan cheese"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a skillet over medium-high heat, brown chicken in oil."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add flour, broth, milk, spices and pasta to skillet and stir well."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bring to a boil, then reduce heat to simmer and cover. Cook until pasta is almost tender, stirring occasionally."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add broccoli, cover, and cook until broccoli is tender."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Remove from heat and stir in cheese."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/one-pan-chicken-alfredo.html"
+  },
+  {
+    "slug": "overnight-oats-for-one",
+    "name": "Overnight Oats For One",
+    "serving": "1 cup",
+    "grams": null,
+    "yield": "1 servings",
+    "total": "PT6-12H",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup",
+      "calories": "290 calories",
+      "fatContent": "5 grams",
+      "saturatedFatContent": "2.5 grams",
+      "cholesterolContent": "10 milligrams",
+      "sodiumContent": "150 milligrams",
+      "fiberContent": "5 grams",
+      "proteinContent": "15 grams",
+      "carbohydrateContent": "46 grams"
+    },
+    "ingredients": [
+      "1/3 cup old fashioned rolled oats",
+      "1/3 cup yogurt",
+      "1/3 cup milk",
+      "2 Tablespoons dry milk",
+      "dash of cinnamon or other spice",
+      "1/2 cup bite-sized cut fruit (fresh, canned or frozen)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "In a small bowl or 12-ounce mug, mix oats, yogurt, milk, dry milk and cinnamon."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the fruit now or add just before eating."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cover and refrigerate oatmeal mixture for 6 to 12 hours."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/overnight-oats-for-one.html"
+  },
+  {
+    "slug": "pasta-caprese",
+    "name": "Pasta Caprese",
+    "serving": "2 and 1/4 cup pasta",
+    "grams": null,
+    "yield": "4 servings",
+    "total": "PT21M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "2 and 1/4 cup pasta",
+      "calories": "342 calories",
+      "fatContent": "10 grams",
+      "saturatedFatContent": "3 grams",
+      "cholesterolContent": "11 milligrams",
+      "sodiumContent": "233 milligrams",
+      "fiberContent": "9 grams",
+      "proteinContent": "13 grams",
+      "carbohydrateContent": "52 grams"
+    },
+    "ingredients": [
+      "8 oz whole-wheat thin spaghetti",
+      "1 Tbsp olive oil",
+      "4 large tomatoes, rinsed, cored, and cubed",
+      "1/4 cup fresh basil leaves, rinsed, dried, and cut into 1/8-inch wide slivers",
+      "3 oz part-skim mozzarella cheese (chunk package), cubed",
+      "8 pitted black olives, cut into long slivers"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "In a 4-quart saucepan, bring 3 quarts of water to a boil over high heat."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add spaghetti, and cook according to package directions for the shortest recommended time, about 6 minutes. (Whole-wheat pasta tends to fall apart if overcooked.)"
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Reserve 1 cup of the cooking water and set aside. Drain spaghetti."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the spaghetti back into the pasta pot. Toss with olive oil and just enough reserved water to coat well."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the tomatoes, basil, mozzarella, and olives. Toss gently until well mixed."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Divide pasta evenly among four dinner plates (about 2 and 1/4 cups each). Serve immediately."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/pasta-caprese.html"
+  },
+  {
+    "slug": "pasta-ratatouille",
+    "name": "Pasta Ratatouille",
+    "serving": "1 cup (224 grams)",
+    "grams": "224",
+    "yield": "9 servings",
+    "total": "PT50M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (224 grams)",
+      "calories": "220 calories",
+      "fatContent": "7 grams",
+      "saturatedFatContent": "2 grams",
+      "cholesterolContent": "10 milligrams",
+      "sodiumContent": "280 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "9 grams",
+      "carbohydrateContent": "32 grams"
+    },
+    "ingredients": [
+      "8 ounces uncooked pasta (try rotini, penne or bow tie noodles)",
+      "2 Tablespoons vegetable oil",
+      "1/2 cup chopped onion (1/2 medium onion)",
+      "2 cloves garlic, finely chopped or 1/2 teaspoon garlic powder",
+      "1 medium green bell pepper, chopped",
+      "1 small zucchini, cubed",
+      "1 small eggplant, cubed",
+      "2 medium tomatoes, cubed",
+      "3/4 teaspoon salt",
+      "1/4 teaspoon pepper",
+      "1 teaspoon basil",
+      "1 cup shredded cheese"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cook pasta according to package directions. Drain and set aside."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a large skillet over medium heat (300 °F in an electric skillet). Add onion and garlic and cook until soft."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add bell pepper, zucchini, and eggplant. Cook about 10 to 12 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Stir in tomatoes, salt, pepper and basil. Cook another 2 to 4 minutes or until heated through."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Serve over pasta and top with cheese."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/pasta-ratatouille.html"
+  },
+  {
+    "slug": "pumpkin-ricotta-stuffed-shells",
+    "name": "Pumpkin Ricotta Stuffed Shells",
+    "serving": "2 shells (163 grams)",
+    "grams": "163",
+    "yield": "6 servings",
+    "total": "PT65M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "2 shells (163 grams)",
+      "calories": "210 calories",
+      "fatContent": "3 grams",
+      "saturatedFatContent": "1.5 grams",
+      "cholesterolContent": "15 milligrams",
+      "sodiumContent": "560 milligrams",
+      "fiberContent": "1 gram",
+      "proteinContent": "11 grams",
+      "carbohydrateContent": "33 grams"
+    },
+    "ingredients": [
+      "12 jumbo pasta shells (1/2 of 12 ounce package)",
+      "1 1/4 cups nonfat ricotta cheese",
+      "3/4 cup pumpkin puree",
+      "1/2 cup Parmesan cheese, grated",
+      "1/2 teaspoon garlic powder or 2 cloves garlic",
+      "2 Tablespoons dried basil",
+      "1/4 teaspoon ground sage",
+      "1/2 teaspoon salt",
+      "1/2 teaspoon pepper",
+      "1 cup pasta sauce"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Cook pasta shells according to package directions. Drain, separate onto baking sheet and let cool."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a medium bowl, stir together ricotta, pumpkin, Parmesan, and spices. Reserve 1 Tablespoon Parmesan for topping."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 350 °F. Choose a baking dish that holds all the shells in a single layer."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Spread pasta sauce in the bottom of the baking dish. Fill each shell with about 3 Tablespoons of pumpkin mixture, and place shells close together on sauce in baking dish."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cover pan with foil and bake for 30 minutes. Remove foil, sprinkle with remaining cheese and bake for 15 minutes more."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/pumpkin-ricotta-stuffed-shells.html"
+  },
+  {
+    "slug": "pupusas-revueltas",
+    "name": "Pupusas Revueltas",
+    "serving": "2 pupusas",
+    "grams": null,
+    "yield": "12 servings",
+    "total": "PT55M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "2 pupusas",
+      "calories": "290 calories",
+      "fatContent": "7 grams",
+      "saturatedFatContent": "3 grams",
+      "cholesterolContent": "33 milligrams",
+      "sodiumContent": "223 milligrams",
+      "fiberContent": "5 grams",
+      "proteinContent": "14 grams",
+      "carbohydrateContent": "38 grams"
+    },
+    "ingredients": [
+      "1 lb ground chicken breast",
+      "1 Tbsp vegetable oil",
+      "1/2 small onion, finely diced",
+      "1 clove garlic, minced",
+      "1 medium green pepper, seeded and minced",
+      "1 small tomato, finely chopped",
+      "1/2 tsp salt",
+      "5 cups instant corn flour (masa harina)",
+      "6 cups water",
+      "1/2 lb low-fat mozzarella cheese, grated",
+      "1 medium head cabbage, chopped",
+      "2 small carrots, grated",
+      "1 small onion, sliced",
+      "1/2 tsp dried red pepper flakes (optional)",
+      "1/2 tsp oregano",
+      "1 tsp olive oil",
+      "1 tsp salt",
+      "1 tsp brown sugar",
+      "1/4 cup vinegar",
+      "1/2 cup water"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a large nonstick pan. Add chicken, and sauté until chicken turns white. Constantly stir the chicken to make sure it is evenly cooked."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add onion, garlic, green pepper, tomato, and salt, and mix well. Cook over medium heat until the mixture is cooked through (to a minimum internal temperature of 165 °F). Remove the pan from the stove. Put the mixture in a bowl and cool in the refrigerator."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "While the chicken mixture is cooling, place the corn flour in a large mixing bowl and gradually stir in enough water to make a stiff tortilla-like dough."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "When the chicken mixture has cooled, mix in the cheese."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Divide the dough into 24 portions. With your hands, roll the dough into balls. Press a hole in each ball with your thumb."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Put about a tablespoon of the chicken mixture into the hole formed in each ball. Fold the dough over to completely enclose it. Press the ball out with your palms to form a disk."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a very hot iron skillet, cook the pupusas on each side until golden brown."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Serve hot with Encurtido Salvadoreño."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Blanch the chopped cabbage in boiling water for 1 minute. Discard the water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Place the cabbage in a large bowl and add the grated carrots, sliced onion, red pepper flakes, oregano, olive oil, salt, brown sugar, vinegar, and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate for at least 2 hours before serving."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Serve with Pupusas Revueltas or as a side for other dishes."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/pupusas-revueltas.html"
+  },
+  {
+    "slug": "quick-beef-casserole",
+    "name": "Quick Beef Casserole",
+    "serving": "1 and 1/2 cups",
+    "grams": null,
+    "yield": "8 servings",
+    "total": "PT55M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 and 1/2 cups",
+      "calories": "201 calories",
+      "fatContent": "5 grams",
+      "saturatedFatContent": "5 grams",
+      "cholesterolContent": "16 milligrams",
+      "sodiumContent": "164 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "9 grams",
+      "carbohydrateContent": "31 grams"
+    },
+    "ingredients": [
+      "1/2 lb lean ground beef",
+      "1 cup of onion, chopped",
+      "1 cup of celery, rinsed and chopped",
+      "1 cup of green bell pepper, rinsed, seeded, and cubed",
+      "3 and 1/2 cups of tomatoes, rinsed and diced",
+      "1/4 teaspoon of salt",
+      "1/2 teaspoon of ground black pepper",
+      "1/4 teaspoon of paprika",
+      "1 cup of frozen peas",
+      "2 small carrots, rinsed, peeled, and diced",
+      "1 cup of uncooked rice",
+      "1 and 1/2 cups of water"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "In a sauté pan, brown the ground beef."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Drain off the extra fat by tilting the sauté pan over a disposable cup in the sink to collect the fat. Use the lid to shield the meat from falling out. After the fat has turned solid, discard the cup in the trash."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the rest of the ingredients to the sauté pan, and mix well."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cover sauté pan with lid, and cook over medium heat until boiling."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Reduce to low heat and simmer for 35 minutes. Serve hot."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/quick-beef-casserole.html"
+  },
+  {
+    "slug": "rice-bowl-southwestern-style",
+    "name": "Rice Bowl Southwestern Style",
+    "serving": "1 cup (269 grams)",
+    "grams": "269",
+    "yield": "2 servings",
+    "total": "PT25M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (269 grams)",
+      "calories": "320 calories",
+      "fatContent": "12 grams",
+      "saturatedFatContent": "3.5 grams",
+      "cholesterolContent": "65 milligrams",
+      "sodiumContent": "410 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "19 grams",
+      "carbohydrateContent": "35 grams"
+    },
+    "ingredients": [
+      "1 teaspoon vegetable oil",
+      "1 cup chopped vegetables (try a mixture - bell peppers, onion, corn, tomato, zucchini)",
+      "1 cup cooked meat (chopped or shredded), beans or tofu",
+      "1 cup cooked brown rice",
+      "2 Tablespoons salsa, shredded cheese or low-fat sour cream"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a medium skillet, heat oil over medium high heat (350 °F in an electric skillet). Add vegetables and cook until tender-crisp, about 3 to 5 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add cooked meat, beans or tofu and cooked rice to skillet and heat through."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Divide rice mixture between two bowls. Top with salsa, cheese or sour cream and serve warm."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/rice-bowl-southwestern-style.html"
+  },
+  {
+    "slug": "salmon-pasta-skillet",
+    "name": "Salmon Pasta Skillet",
+    "serving": "1/2 cup (157 grams)",
+    "grams": "157",
+    "yield": "6 servings",
+    "total": "PT30M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1/2 cup (157 grams)",
+      "calories": "150 calories",
+      "fatContent": "3.5 grams",
+      "saturatedFatContent": "0.5 grams",
+      "cholesterolContent": "20 milligrams",
+      "sodiumContent": "210 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "10 grams",
+      "carbohydrateContent": "22 grams"
+    },
+    "ingredients": [
+      "1 1/2 cups whole grain pasta (try shells, elbow, or bow tie)",
+      "1 Tablespoon margarine or butter",
+      "2 Tablespoons chopped onion",
+      "1 can (5 ounces) canned salmon, drained (about 1/2 cup cooked fresh salmon)",
+      "2 small tomatoes, chopped",
+      "3 Tablespoons lemon juice",
+      "1 Tablespoon chopped parsley or 1 teaspoon dried parsley",
+      "1/4 teaspoon salt"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cook pasta according to package directions. Drain, then set aside."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "While pasta is cooking, heat margarine or butter in a medium skillet over medium heat (300 °F in an electric skillet). Add onion and cook until tender."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add cooked pasta, salmon, tomato, lemon juice, parsley and salt. Cook until heated through."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/salmon-pasta-skillet.html"
+  },
+  {
+    "slug": "savory-oatmeal",
+    "name": "Savory Oatmeal",
+    "serving": "1/2 cup (142 grams)",
+    "grams": "142",
+    "yield": "5 servings",
+    "total": "PT45M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1/2 cup (142 grams)",
+      "calories": "110 calories",
+      "fatContent": "3.5 grams",
+      "saturatedFatContent": "1.5 grams",
+      "cholesterolContent": "5 milligrams",
+      "sodiumContent": "200 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "5 grams",
+      "carbohydrateContent": "14 grams"
+    },
+    "ingredients": [
+      "1/2 cup nonfat or 1% milk",
+      "1 1/2 cups reduced-sodium chicken broth",
+      "1/2 cup steel cut oats",
+      "1/3 cup reduced-fat cheddar cheese, shredded",
+      "1/4 cup green onion, diced",
+      "1/2 cup tomatoes, diced"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Combine milk and broth in a medium saucepan over high heat. Heat until mixture starts to boil."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Stir in oats and reduce heat to a simmer. Cook for 25 to 30 minutes, stirring occasionally, until liquid is absorbed. Oats should be tender and cooked through."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Stir in cheese and green onion. Top with tomatoes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/savory-oatmeal.html"
+  },
+  {
+    "slug": "sesame-noodles-with-broccoli-and-chicken",
+    "name": "Sesame Noodles with Broccoli and Chicken",
+    "serving": "1 cup (120 grams)",
+    "grams": "120",
+    "yield": "8 servings",
+    "total": "PT40M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (120 grams)",
+      "calories": "240 calories",
+      "fatContent": "9 grams",
+      "saturatedFatContent": "1 gram",
+      "cholesterolContent": "20 milligrams",
+      "sodiumContent": "250 milligrams",
+      "fiberContent": "4 grams",
+      "proteinContent": "13 grams",
+      "carbohydrateContent": "27 grams"
+    },
+    "ingredients": [
+      "8 ounces whole wheat spaghetti noodles",
+      "2 Tablespoons sugar",
+      "3 Tablespoons soy sauce",
+      "2 Tablespoons rice vinegar",
+      "1/4 cup vegetable oil",
+      "3 cloves minced garlic or 3/4 teaspoon garlic powder",
+      "1 1/2 cups fresh or frozen broccoli",
+      "1 1/2 cups cooked, diced chicken breast",
+      "1 Tablespoon sesame seeds"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Cook pasta according to package directions. Set aside."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "While pasta is cooking, toast sesame seeds in a 1 quart saucepan over medium heat. Stir constantly and cook until light brown."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Mix together sugar, soy sauce, and vinegar in small bowl. Set aside."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in large skillet over medium heat (300 °F in an electric skillet). Add garlic and broccoli, and cook on medium until soft."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add chicken and cook until heated through."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add drained pasta and soy sauce mixture and mix well. Sprinkle sesame seeds on top."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/sesame-noodles-with-broccoli-and-chicken.html"
+  },
+  {
+    "slug": "skillet-mac-and-cheese",
+    "name": "Skillet Mac and Cheese",
+    "serving": "1 cup (275 grams)",
+    "grams": "275",
+    "yield": "4 servings",
+    "total": "PT30M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (275 grams)",
+      "calories": "340 calories",
+      "fatContent": "13 grams",
+      "saturatedFatContent": "7 grams",
+      "cholesterolContent": "35 milligrams",
+      "sodiumContent": "420 milligrams",
+      "fiberContent": "0 grams",
+      "proteinContent": "16 grams",
+      "carbohydrateContent": "37 grams"
+    },
+    "ingredients": [
+      "2 cups water",
+      "1 1/2 cups uncooked macaroni",
+      "1 teaspoon butter or margarine",
+      "2 Tablespoons flour",
+      "1/4 teaspoon salt",
+      "1/4 teaspoon dry mustard (or 1 teaspoon prepared mustard)",
+      "1 1/4 cups nonfat or 1% milk",
+      "1 1/4 cups (5 ounces) grated cheddar cheese"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "In a 10-inch non-stick skillet or pan bring water to a boil."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the macaroni and butter or margarine. Stir a few times to prevent sticking."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cover the pan and reduce heat to low. Simmer for 5 minutes (do not drain the water)."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Meanwhile, mix flour, salt and dry mustard in a small bowl. Add 1/4 cup of milk and stir until smooth. Add remaining milk. Set aside."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Take the lid off the skillet and cook macaroni until most of the water is gone."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Stir and add milk mixture and cheese. Mix well. Cook and stir until all the cheese melts and the sauce is bubbly and thick."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/skillet-mac-and-cheese.html"
+  },
+  {
+    "slug": "spicy-rice-casserole",
+    "name": "Spicy Rice Casserole",
+    "serving": "1 cup (258 grams)",
+    "grams": "258",
+    "yield": "8 servings",
+    "total": "PT55M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (258 grams)",
+      "calories": "240 calories",
+      "fatContent": "9 grams",
+      "saturatedFatContent": "3.5 grams",
+      "cholesterolContent": "40 milligrams",
+      "sodiumContent": "580 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "15 grams",
+      "carbohydrateContent": "26 grams"
+    },
+    "ingredients": [
+      "1 pound lean ground beef (15% fat)",
+      "1 medium onion, chopped",
+      "1 small bell or jalapeño pepper, chopped",
+      "1 cup rice, uncooked",
+      "2 cups chopped tomato, fresh or canned, with juice",
+      "2 cups water",
+      "1 Tablespoon chili powder (or more to taste)",
+      "1 Tablespoon oregano",
+      "1 teaspoon salt",
+      "1/2 cup (2 ounces) shredded cheddar cheese"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Brown meat in a large skillet over medium-high heat (350 °F in an electric skillet). Drain fat."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add onion and peppers and cook for 8 to 10 minutes until vegetables are soft."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add rice, tomato, 2 cups water, and spices. Mix well and bring to a boil."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Reduce heat to medium low, cover and simmer for 20 minutes. Add more water if needed."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Sprinkle with cheese and serve."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/spicy-rice-casserole.html"
+  },
+  {
+    "slug": "spinach-and-black-bean-enchiladas",
+    "name": "Spinach and Black Bean Enchiladas",
+    "serving": "1/2 enchilada (139 grams)",
+    "grams": "139",
+    "yield": "16 servings",
+    "total": "PT35M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1/2 enchilada (139 grams)",
+      "calories": "180 calories",
+      "fatContent": "7 grams",
+      "saturatedFatContent": "3 grams",
+      "cholesterolContent": "10 milligrams",
+      "sodiumContent": "290 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "9 grams",
+      "carbohydrateContent": "20 grams"
+    },
+    "ingredients": [
+      "1 package (10 ounces) frozen spinach, thawed",
+      "1 can (15 ounces) black beans, drained and rinsed",
+      "1 1/2 cups corn (thawed from frozen or canned and drained)",
+      "3 green onions, thinly sliced",
+      "1/3 cup chopped cilantro",
+      "2 cups shredded mozzarella cheese",
+      "1 can (28 ounces) enchilada sauce (about 3 cups)",
+      "8 whole wheat flour tortillas (7-8 inches in diameter)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 375 °F."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Drain all excess moisture from thawed spinach."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a large bowl, combine spinach, beans, corn, green onions, cilantro and 1 1/2 cups of cheese."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Lightly spray a 9x13 inch baking dish, and add a small amount enchilada sauce to coat the bottom."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Fill tortillas with spinach mixture. Roll up tightly and place seam side down in the baking dish."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Pour remaining sauce over the enchiladas and sprinkle remaining 1/2 cup of cheese on top."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bake for 20 minutes, or until enchiladas are heated through and cheese is bubbly. Serve warm."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/spinach-and-black-bean-enchiladas.html"
+  },
+  {
+    "slug": "spinach-and-chicken-italian",
+    "name": "Spinach and Chicken Italian",
+    "serving": "1 cup",
+    "grams": null,
+    "yield": "7 servings",
+    "total": "PT35M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup",
+      "calories": "140 calories",
+      "fatContent": "5 grams",
+      "saturatedFatContent": "2 grams",
+      "cholesterolContent": "55 milligrams",
+      "sodiumContent": "370 milligrams",
+      "fiberContent": "0 grams",
+      "proteinContent": "18 grams",
+      "carbohydrateContent": "4 grams"
+    },
+    "ingredients": [
+      "1 cup tomato pasta sauce (store-bought or homemade)",
+      "1 pound chicken breast, cut or pounded into 1/2-inch thick slices",
+      "1/4 teaspoon each salt and pepper",
+      "1 package (10 ounces) frozen spinach, thawed and drained or 4 cups fresh spinach leaves",
+      "3/4 cup shredded mozzarella cheese"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Preheat oven to 350 °F."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Pour 1/2 cup of pasta sauce in a large baking dish. Lay the chicken pieces over the sauce, then sprinkle salt and pepper on the chicken. Top with remaining 1/2 cup of pasta sauce, spinach and mozzarella."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bake for 30 to 40 minutes until the chicken is cooked through (165 °F using a food thermometer) and the cheese begins to turn brown."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/spinach-and-chicken-italian.html"
+  },
+  {
+    "slug": "spring-fling-vegetable-chowder",
+    "name": "Spring Fling Vegetable Chowder",
+    "serving": "1 cup (240 grams)",
+    "grams": "240",
+    "yield": "8 servings",
+    "total": "PT45M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (240 grams)",
+      "calories": "130 calories",
+      "fatContent": "7 grams",
+      "saturatedFatContent": "1.5 grams",
+      "cholesterolContent": "5 milligrams",
+      "sodiumContent": "370 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "6 grams",
+      "carbohydrateContent": "17 grams"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 small onion, chopped",
+      "2 cups chopped asparagus, fresh or frozen",
+      "1 large potato, peeled and diced",
+      "3 cups low-sodium broth (any type) or water",
+      "1 can (15 ounces) cream-style corn",
+      "1 cup peas, frozen or canned and drained",
+      "1/2 teaspoon salt (optional)",
+      "1/2 teaspoon pepper (optional)",
+      "1/2 cup grated cheddar cheese"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in large pot over medium heat (300 °F in an electric skillet). Sauté onion, asparagus and potato until soft, about 10 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add broth and corn. Cover and simmer until potato is tender, about 10 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add peas, salt and pepper, if desired, and simmer 2 to 3 more minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Top with cheese and serve warm."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/spring-fling-vegetable-chowder.html"
+  },
+  {
+    "slug": "stir-fried-beef-and-potatoes",
+    "name": "Stir-Fried Beef and Potatoes",
+    "serving": "1 and 1/4 cup",
+    "grams": null,
+    "yield": "6 servings",
+    "total": "PT70M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 and 1/4 cup",
+      "calories": "274 calories",
+      "fatContent": "5 grams",
+      "saturatedFatContent": "1 gram",
+      "cholesterolContent": "56 milligrams",
+      "sodiumContent": "96 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "24 grams",
+      "carbohydrateContent": "33 grams"
+    },
+    "ingredients": [
+      "1 and 1/2 lb lean sirloin steak",
+      "2 tsp vegetable oil",
+      "1 clove garlic, minced",
+      "1 tsp vinegar",
+      "1/8 tsp salt",
+      "1/8 tsp ground black pepper",
+      "2 large onions, sliced",
+      "1 large tomato, sliced",
+      "3 cups boiled potatoes, diced"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Trim fat from steak and cut it into small, thin pieces."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a large skillet, heat oil and sauté garlic until garlic is golden."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add steak, vinegar, salt, and pepper. Cook for 6 minutes, stirring beef until brown."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add onion and tomato. Cook until onion is transparent."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Serve with boiled potatoes."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/stir-fried-beef-and-potatoes.html"
+  },
+  {
+    "slug": "stovetop-tuna-casserole",
+    "name": "Stovetop Tuna Casserole",
+    "serving": "1 cup",
+    "grams": null,
+    "yield": "7 servings",
+    "total": "PT25M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup",
+      "calories": "220 calories",
+      "fatContent": "4.5 grams",
+      "saturatedFatContent": "1.5 grams",
+      "cholesterolContent": "35 milligrams",
+      "sodiumContent": "480 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "11 grams",
+      "carbohydrateContent": "33 grams"
+    },
+    "ingredients": [
+      "8 ounces egg noodles (4 1/2 cups dry)",
+      "2 cups frozen peas",
+      "1 can (5 ounces) tuna in water, drained",
+      "1 can (10.5 ounces) condensed cream of chicken soup",
+      "1/3 cup nonfat or 1% milk",
+      "1 Tablespoon prepared mustard",
+      "1 teaspoon chicken bouillon",
+      "1/2 teaspoon onion powder",
+      "1/8 teaspoon pepper"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Cook noodles using package directions. Add peas for last three minutes. Drain."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "While the noodles are cooking, mix remaining ingredients in a medium bowl. Add to drained noodles and stir well."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cook on low heat, stirring often, until heated through. Serve warm."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/stovetop-tuna-casserole.html"
+  },
+  {
+    "slug": "tofu-scramble",
+    "name": "Tofu Scramble",
+    "serving": "1 cup (206 grams)",
+    "grams": "206",
+    "yield": "5 servings",
+    "total": "PT20M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (206 grams)",
+      "calories": "140 calories",
+      "fatContent": "7 grams",
+      "saturatedFatContent": "1.5 grams",
+      "cholesterolContent": "5 milligrams",
+      "sodiumContent": "320 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "11 grams",
+      "carbohydrateContent": "10 grams"
+    },
+    "ingredients": [
+      "14 ounces extra firm tofu",
+      "1 cup onion, chopped",
+      "1 cup bell pepper, chopped (any color)",
+      "1 teaspoon oil",
+      "10 ounces frozen chopped spinach, thawed/drained",
+      "1 teaspoon garlic powder or 4 garlic cloves, minced",
+      "1/2 teaspoon salt",
+      "1/2 teaspoon pepper",
+      "1 ounce (1/4 cup) cheddar cheese"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Drain and press tofu to remove extra liquid. Crumble; set aside."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a medium skillet over medium heat, sauté onion and bell pepper in oil until tender, 5-7 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add spinach, garlic, salt and pepper. Stir to combine."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add tofu; cook and stir until heated through. Sprinkle cheese over the top. Serve hot."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/tofu-scramble.html"
+  },
+  {
+    "slug": "turkey-pumpkin-chili",
+    "name": "Turkey Pumpkin Chili",
+    "serving": "1 cup (295 grams)",
+    "grams": "295",
+    "yield": "10 servings",
+    "total": "PT95M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (295 grams)",
+      "calories": "240 calories",
+      "fatContent": "7 grams",
+      "saturatedFatContent": "2 grams",
+      "cholesterolContent": "35 milligrams",
+      "sodiumContent": "460 milligrams",
+      "fiberContent": "6 grams",
+      "proteinContent": "15 grams",
+      "carbohydrateContent": "29 grams"
+    },
+    "ingredients": [
+      "1 teaspoon oil",
+      "1 pound lean ground turkey (15% fat)",
+      "2/3 cup chopped onion (2/3 medium onion)",
+      "1/2 cup green pepper, seeded and chopped (about 1 small pepper)",
+      "2 cloves garlic, minced or 1/2 teaspoon garlic powder",
+      "1 can kidney beans, drained and rinsed (15 ounce or 1 3/4 cups)",
+      "1 can great northern beans, drained and rinsed (15 ounce or 1 3/4 cups)",
+      "1 can solid-pack pumpkin (15 ounce or 1 3/4 cups)",
+      "1 can crushed tomatoes (15 ounce or 1 3/4 cups)",
+      "1 can chicken broth, low sodium (15 ounce or 1 3/4 cups)",
+      "1/2 cup water",
+      "2 Tablespoons brown sugar",
+      "1 package taco seasoning mix (1.25 ounces)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Pour oil into a 4 quart (or larger) saucepan."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add ground turkey, onion, green pepper and garlic."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cook and stir, breaking meat apart until meat is brown and vegetables are tender."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Stir in the beans, pumpkin, tomatoes, broth, water, brown sugar and taco seasoning."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bring to a boil. Reduce heat; cover and simmer for 1 hour."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/turkey-pumpkin-chili.html"
+  },
+  {
+    "slug": "turkey-stroganoff",
+    "name": "Turkey Stroganoff",
+    "serving": "1 cup (261 grams)",
+    "grams": "261",
+    "yield": "8 servings",
+    "total": "PT45M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (261 grams)",
+      "calories": "290 calories",
+      "fatContent": "8 grams",
+      "saturatedFatContent": "2.5 grams",
+      "cholesterolContent": "40 milligrams",
+      "sodiumContent": "380 milligrams",
+      "fiberContent": "2 grams",
+      "proteinContent": "19 grams",
+      "carbohydrateContent": "35 grams"
+    },
+    "ingredients": [
+      "2 teaspoons oil",
+      "1 small onion, chopped",
+      "2 cloves garlic, minced or 1/2 teaspoon garlic powder",
+      "2 cups cooked turkey, 1/2 inch cubes",
+      "2 cups water",
+      "1 cup nonfat or 1% milk",
+      "1 can (10 3/4 ounces) cream of mushroom soup",
+      "1 package (10 ounces) frozen peas",
+      "2 cups dry macaroni",
+      "2 teaspoons dill weed",
+      "1/4 teaspoon black pepper",
+      "1 cup corn flakes",
+      "1/2 cup nonfat sour cream"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a large frying pan over medium-high heat (350 °F in an electric skillet) and sauté onions until transparent."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add garlic and cook briefly, about 30 seconds."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add turkey, water, milk, soup, and peas; bring to a boil."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add macaroni, dill, and pepper; stir to combine."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cover pan, reduce heat to low (225 °F in an electric skillet) and cook 10-15 minutes until pasta is tender. Stir occasionally to prevent sticking."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "While mixture is cooking, crush corn flakes in small bowl, mix in garlic powder and set aside."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Just before serving, stir in sour cream and top with corn flake mixture."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/turkey-stroganoff.html"
+  },
+  {
+    "slug": "vegetables-and-turkey-stir-fry",
+    "name": "Vegetables and Turkey Stir-Fry",
+    "serving": "3/4 cup (160 grams)",
+    "grams": "160",
+    "yield": "8 servings",
+    "total": "PT20M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "3/4 cup (160 grams)",
+      "calories": "180 calories",
+      "fatContent": "5 grams",
+      "saturatedFatContent": "1.5 grams",
+      "cholesterolContent": "20 milligrams",
+      "sodiumContent": "330 milligrams",
+      "fiberContent": "1 gram",
+      "proteinContent": "8 grams",
+      "carbohydrateContent": "24 grams"
+    },
+    "ingredients": [
+      "1 Tablespoon oil",
+      "2 cups chopped vegetables, fresh, frozen or canned (try a mixture - celery, mushrooms, water chestnuts, bok choy, cabbage, zucchini, carrot or broccoli)",
+      "1 clove garlic, peeled and minced or 1/4 teaspoon garlic powder",
+      "2 thin slices ginger root, minced",
+      "1/2 teaspoon salt",
+      "1 cup cooked ground turkey or turkey breast cut into 1/2-inch cubes",
+      "1/2 teaspoon sugar",
+      "3 cups cooked brown rice or whole grain noodles"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a medium skillet over medium heat (300 °F in an electric skillet)."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add vegetables, garlic, ginger root and salt. Stir fry for 2 to 4 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Reduce heat to prevent scorching. Add cooked turkey and sugar. Cook until vegetables are tender and turkey is heated through, about 2 to 3 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Serve warm over rice or noodles."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/vegetables-and-turkey-stir-fry.html"
+  },
+  {
+    "slug": "veggie-and-egg-rice",
+    "name": "Veggie and Egg Rice",
+    "serving": "1 cup (153 grams)",
+    "grams": "153",
+    "yield": "8 servings",
+    "total": "PT35M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (153 grams)",
+      "calories": "170 calories",
+      "fatContent": "5 grams",
+      "saturatedFatContent": "1.5 grams",
+      "cholesterolContent": "65 milligrams",
+      "sodiumContent": "320 milligrams",
+      "fiberContent": "0 grams",
+      "proteinContent": "10 grams",
+      "carbohydrateContent": "21 grams"
+    },
+    "ingredients": [
+      "1 teaspoon oil",
+      "2 eggs, beaten",
+      "1 package (16 ounces) frozen asian style vegetables, or 1 pound fresh vegetables (such as carrots, onions, broccoli, peas, or zucchini)",
+      "3 cups cooked rice",
+      "1 teaspoon garlic powder or 4 cloves of garlic",
+      "1/4 teaspoon ground ginger",
+      "1 cup cooked chicken, pork or tofu, diced",
+      "2 green onions, sliced",
+      "1 Tablespoon soy sauce or hot sauce (optional)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a large skillet over medium-high heat (350 °F in an electric skillet). Add eggs and scramble. Remove cooked eggs and set aside."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add small amount of water to pan and cook vegetables until tender crisp."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add cooked rice, garlic powder and ground ginger and stir to heat through, breaking up lumps by pressing against pan."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add cooked chicken and cook until heated."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add green onions and cooked egg, and heat through."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Serve with soy sauce or hot sauce."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/veggie-and-egg-rice.html"
+  },
+  {
+    "slug": "veggie-omelet-in-a-mug",
+    "name": "Veggie Omelet in a Mug",
+    "serving": "1 omelet (169 grams)",
+    "grams": "169",
+    "yield": "1 serving",
+    "total": "PT13M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 omelet (169 grams)",
+      "calories": "220 calories",
+      "fatContent": "15 grams",
+      "saturatedFatContent": "6 grams",
+      "cholesterolContent": "390 milligrams",
+      "sodiumContent": "400 milligrams",
+      "fiberContent": "0 grams",
+      "proteinContent": "17 grams",
+      "carbohydrateContent": "5 grams"
+    },
+    "ingredients": [
+      "2 eggs",
+      "2 Tablespoons low-fat or nonfat milk",
+      "1 dash salt",
+      "1 dash pepper",
+      "1/4 cup finely chopped vegetables (any type)",
+      "2 Tablespoons grated cheese (any type)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water. Gather ingredients and cooking tools."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Lightly grease the inside of a 12-ounce microwave-safe mug."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Use a fork to combine the eggs, milk, salt and pepper in the mug and stir well. Mix in the vegetables and cheese."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Microwave on HIGH for 45 seconds. Stir. Return to the microwave and cook on HIGH until the mixture has puffed and set, 60 to 90 seconds. The omelet may look wet on the top but it will dry as it cools."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/veggie-omelet-in-a-mug.html"
+  },
+  {
+    "slug": "veggie-skillet-eggs",
+    "name": "Veggie Skillet Eggs",
+    "serving": "1 wedge (139 grams)",
+    "grams": "139",
+    "yield": "6 servings",
+    "total": "PT10M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 wedge (139 grams)",
+      "calories": "130 calories",
+      "fatContent": "8 grams",
+      "saturatedFatContent": "2.5 grams",
+      "cholesterolContent": "170 milligrams",
+      "sodiumContent": "180 milligrams",
+      "fiberContent": "1 gram",
+      "proteinContent": "8 grams",
+      "carbohydrateContent": "5 grams"
+    },
+    "ingredients": [
+      "6 medium or large eggs",
+      "1/4 teaspoon pepper",
+      "1/2 teaspoon oregano or basil",
+      "1/3 cup shredded cheese (1 1/2 ounces)",
+      "2 teaspoons oil",
+      "1 small onion, chopped (about 2/3 cup)",
+      "1 clove garlic, chopped (or 1/8 teaspoon garlic powder)",
+      "2 cups fresh, canned or frozen mixed vegetables (green beans, zucchini, peas, corn, broccoli, mushrooms)",
+      "1 medium tomato, sliced"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Beat eggs with pepper, oregano or basil, and cheese in a medium bowl."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a medium skillet. Add onions, garlic, and other vegetables and cook on medium (300 °F in an electric skillet) until soft."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Pour egg mixture over vegetables. With knife or spatula, lift outer edges of eggs so egg mixture flows to the bottom of the pan."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cook until eggs are set, about 6 minutes. Top with tomato slices."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Cut into 6 wedges; serve hot."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/veggie-skillet-eggs.html"
+  },
+  {
+    "slug": "white-chicken-chili",
+    "name": "White Chicken Chili",
+    "serving": "1 cup (310 grams)",
+    "grams": "310",
+    "yield": "8 servings",
+    "total": "PT50M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (310 grams)",
+      "calories": "260 calories",
+      "fatContent": "4.5 grams",
+      "saturatedFatContent": "1 gram",
+      "cholesterolContent": "40 milligrams",
+      "sodiumContent": "220 milligrams",
+      "fiberContent": "6 grams",
+      "proteinContent": "23 grams",
+      "carbohydrateContent": "32 grams"
+    },
+    "ingredients": [
+      "1 Tablespoon oil",
+      "1 pound boneless, skinless chicken breasts, cut bite-sized",
+      "1 onion, chopped",
+      "1 1/2 teaspoons garlic powder or 6 cloves garlic",
+      "2 cans (15.5 ounces each) white beans, rinsed and drained",
+      "2 cups (or 14.5 ounce can) chicken broth",
+      "2 cans (4 ounces each) chopped mild green chilies",
+      "1 teaspoon ground cumin",
+      "1 teaspoon dried oregano leaves",
+      "1/2 teaspoon pepper",
+      "1/4 teaspoon cayenne pepper or chili powder (optional)",
+      "1 cup sour cream or plain yogurt",
+      "1/2 cup nonfat or 1% milk"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Heat oil in a large saucepan; sauté the chicken, onion and garlic until chicken is no longer pink."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the beans, broth, chilies and seasonings."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Bring to a boil. Reduce heat; simmer uncovered, for 30 minutes."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Remove from the heat; stir in sour cream and milk."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/white-chicken-chili.html"
+  },
+  {
+    "slug": "wild-rice-with-salmon-stew",
+    "name": "Wild Rice with Salmon Stew",
+    "serving": "1 cup (276 grams)",
+    "grams": "276",
+    "yield": "8 servings",
+    "total": "PT60M",
+    "nutrition": {
+      "@type": "NutritionInformation",
+      "servingSize": "1 cup (276 grams)",
+      "calories": "190 calories",
+      "fatContent": "5 grams",
+      "saturatedFatContent": "1 gram",
+      "cholesterolContent": "40 milligrams",
+      "sodiumContent": "280 milligrams",
+      "fiberContent": "3 grams",
+      "proteinContent": "16 grams",
+      "carbohydrateContent": "20 grams"
+    },
+    "ingredients": [
+      "1 Tablespoon vegetable oil",
+      "1 cup diced onion",
+      "2 cloves garlic, chopped or 1/2 teaspoon garlic powder",
+      "3/4 cup chopped carrot",
+      "2 stalks celery, chopped",
+      "2 cups bite-sized cubed sweet potato, white potato or winter squash",
+      "4 to 5 cups low-sodium vegetable broth",
+      "3/4 cup corn, fresh, frozen or canned (drained and rinsed)",
+      "1 can (16 ounces) pink salmon, drained (mash bones and skin)",
+      "1/2 teaspoon pepper",
+      "3/4 teaspoon dried dill",
+      "1 teaspoon lemon juice",
+      "2 to 3 cups cooked wild rice or wild rice mix, heated",
+      "chopped parsley (optional)",
+      "lemon slices (optional)"
+    ],
+    "steps": [
+      {
+        "@type": "HowToStep",
+        "text": "Wash hands with soap and water."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "In a saucepan over medium heat, cook the onion in oil for 2 to 3 minutes. Add the garlic, carrots and celery and cook until the vegetables are soft."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the potato and vegetable broth. Bring to a boil, then reduce heat and simmer for 10 to 15 minutes until the potato is tender."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Add the corn, salmon, pepper, dill and lemon juice. Return to simmer until heated through."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Place 1/4 to 1/3 cup cooked wild rice in the bottom of a bowl and ladle stew over the rice. Top with chopped parsley and lemon slice, if desired."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Refrigerate leftovers within 2 hours."
+      }
+    ],
+    "raw_ref": "data/source-checks/household-gov-artifacts/wild-rice-with-salmon-stew.html"
+  }
+]

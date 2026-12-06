@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "cheesy-potato-soup.html",
+  "url": "https://medlineplus.gov/recipes/cheesy-potato-soup/",
+  "fetched_at": "2026-12-03T19:10:50.584138+00:00",
+  "content_hash": "338db852d5040adf6871fbd8ba0425b6dac15c415440a1fa5ae680e4c17a05fb",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/cheesy-potato-soup.html"
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "turkey-pumpkin-chili.html",
+  "url": "https://medlineplus.gov/recipes/turkey-pumpkin-chili/",
+  "fetched_at": "2026-12-03T19:10:38.352460+00:00",
+  "content_hash": "1619ad4ba90e955de39c2b8bbdcc3e0d211e0bdeb7e20a3589562e93f3ed3cc5",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/turkey-pumpkin-chili.html"
+}

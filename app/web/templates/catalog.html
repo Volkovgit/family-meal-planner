@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "recipe_form.html" import recipe_form %}
+{% block content %}
+<section class="notice user-only"><h1>Настройка каталога</h1><p>Это раздел администратора. Для изменения рецептов и справочников переключите режим в шапке. Обычный путь: семья, анкета недели, меню и покупки.</p><a class="btn secondary" href="/">Вернуться к планированию</a></section>
+<section class="admin-only">
+<p class="eyebrow">Администрирование · Каталог</p>
+<h1>Рецепты и продукты</h1>
+<p>Для рецепта достаточно названия, описания, шагов, ингредиентов, числа порций и калорий на порцию. Время необязательно. Неизвестное не заменяется нулём.</p>
+<form method="post" action="/catalog/seed-tools"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><button>Добавить стандартный справочник инструментов</button></form>
+{% for kind, title in [('ingredient', 'Ингредиенты'), ('tool', 'Инструменты'), ('recipe', 'Карточки рецептов')] %}
+<h2>{{ title }}</h2>
+{% for item in records[kind] %}
+<details class="card"><summary>#{{ item.id }} {{ item.title_ru if kind == 'recipe' else item.name }}{% if kind == 'recipe' %} — {{ item.status }}, редакция {{ item.revision }}{% endif %}</summary>
+{% if kind == 'recipe' and item.approval_issues() %}<ul class="warn">{% for issue in item.approval_issues() %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}
+{% if kind == 'recipe' %}{{ recipe_form(item, records['ingredient'], request.state.csrf_token, fingerprint(item.model_dump_json())) }}<details><summary>Полный JSON и дополнительные сведения</summary>{% endif %}
+{% if kind != 'tool' %}
+<form method="post" action="/catalog/{{ kind }}">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<input type="hidden" name="expected" value="{{ fingerprint(item.model_dump_json()) }}">
+<textarea name="document" rows="24" required>{{ item.model_dump_json(indent=2) }}</textarea>
+<button name="action" value="save">Сохранить редакцию</button>
+{% if kind == 'recipe' %}<button name="action" value="approve">Проверить и утвердить</button>{% endif %}
+</form>
+{% else %}<pre>{{ item.model_dump_json(indent=2) }}</pre>{% endif %}
+{% if kind == 'recipe' %}</details>{% endif %}
+</details>
+{% endfor %}
+<details class="card"><summary>Добавить: {{ title }}</summary>
+{% if kind == 'recipe' %}{{ recipe_form(examples[kind], records['ingredient'], request.state.csrf_token) }}<details><summary>Импорт полной карточки JSON</summary>{% endif %}
+<form method="post" action="/catalog/{{ kind }}">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<textarea name="document" rows="20" required>{{ examples[kind].model_dump_json(indent=2) }}</textarea>
+<button name="action" value="save">Добавить</button>
+{% if kind == 'recipe' %}<button name="action" value="approve">Добавить, проверить и утвердить</button>{% endif %}
+</form>{% if kind == 'recipe' %}</details>{% endif %}</details>
+{% endfor %}
+</section>
+{% endblock %}

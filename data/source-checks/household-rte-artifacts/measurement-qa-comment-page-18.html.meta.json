@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/lockdown-cooking-qa-ask-me-anything/comment-page-18",
+  "final_url": "https://www.recipetineats.com/lockdown-cooking-qa-ask-me-anything/comment-page-18/",
+  "fetched_at": "2026-12-03T19:16:54.896199+00:00",
+  "status": 200,
+  "sha256": "cb02ef07f8ecd82f9e7d5de4e33cb79a53f9ad136afe3013aafe6c208357e5ee",
+  "bytes": 425125,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:16:53 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:16:52 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 e2aba5ed1cde558b3e9a41a752c3d13e.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "MAD56-P1",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "OjNcdIqU52ohlV20lKeUjv21Dc6rN4GKam_K0ESgrmJGaXjLNKteAA=="
+  },
+  "raw_ref": "data/source-checks/household-rte-artifacts/measurement-qa-comment-page-18.html"
+}

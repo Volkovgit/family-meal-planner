@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "salmon-pasta-skillet.html",
+  "url": "https://medlineplus.gov/recipes/salmon-pasta-skillet/",
+  "fetched_at": "2026-12-03T19:08:33.525017+00:00",
+  "content_hash": "25c0565a9bfbb2279631aea4d39171a5ebb8558c294fb702dbb15cf4351287e6",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/salmon-pasta-skillet.html"
+}

@@ -1,0 +1,82 @@
+{
+  "skills": {
+    "api-design-first": {
+      "commit": "de425b41b0fd234b0909a565a1d4c3023223aedc",
+      "computedHash": "387e7de3e9f661b0c5b4cc5144240738cdaa0968df0c5a49193d7ad7d7daeb02",
+      "skillPath": "skills/api-backend/api-design-first/SKILL.md",
+      "source": "JPeetz/agent-skills",
+      "sourceType": "github"
+    },
+    "backend-python-developer": {
+      "commit": "a6b3c3005cedf056a48b084671c6282426d6e9fc",
+      "computedHash": "0bbcbba304b0439a79b79c8dc54d0304f2f8830f9683cbb6d72132e06197bebe",
+      "skillPath": "skills/development/backend-python-developer/SKILL.md",
+      "source": "diegosouzapw/awesome-omni-skill",
+      "sourceType": "github"
+    },
+    "ci-cd-pipeline-generator": {
+      "commit": "de425b41b0fd234b0909a565a1d4c3023223aedc",
+      "computedHash": "43c355325de8aaa691e30d9d43ced7dfcc3fb002caab3679c3ea223e906c5760",
+      "skillPath": "skills/devops-infrastructure/ci-cd-pipeline-generator/SKILL.md",
+      "source": "JPeetz/agent-skills",
+      "sourceType": "github"
+    },
+    "code-review": {
+      "commit": "de425b41b0fd234b0909a565a1d4c3023223aedc",
+      "computedHash": "768ef0f1ef5073d44b6544a4e25ac8a6a05be57c60164b0017ab1fd4ed77e44c",
+      "skillPath": "skills/code-quality/code-review/SKILL.md",
+      "source": "JPeetz/agent-skills",
+      "sourceType": "github"
+    },
+    "python-testing": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "a0c82b3ddcbdfdf88af8c8495ae5d828f8a59003fb1430c39a8f092630917e9e",
+      "skillPath": "python-testing/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    },
+    "react": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "cf9a41ca162be75e5b2ff1f07a59038c8ee907dceb3fe8237f1148e6d88b6ffd",
+      "skillPath": "react/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    },
+    "security-and-hardening": {
+      "commit": "de425b41b0fd234b0909a565a1d4c3023223aedc",
+      "computedHash": "8e0137c87e744ee9b53d04ecc4be1639a447841e0a5821fb270237c002aacb90",
+      "skillPath": "skills/security/security-and-hardening/SKILL.md",
+      "source": "JPeetz/agent-skills",
+      "sourceType": "github"
+    },
+    "security-best-practices": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "4a5664311a69cefb991dbe9aa6de8bc2eb98db8281c8d9b11c18f24491ae6a19",
+      "skillPath": "security-best-practices/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    },
+    "typescript": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "7a8a5b80017e570fc3eb4ba819d1948ca02befc8caaa2938f0ab6a49d665469f",
+      "skillPath": "typescript/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    },
+    "vite": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "542e5616c639a0549ef674d80531ac763d4f53162d3eb04a897e0fcc5650c98e",
+      "skillPath": "vite/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    },
+    "web-development": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "e5252dfe4ba06096ffcd3e894e6e6056c39b3e78752687b48b98e2c2cb50f33f",
+      "skillPath": "web-development/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

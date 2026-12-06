@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/fluffy-egg-white-omelette/",
+  "final_url": "https://www.recipetineats.com/fluffy-egg-white-omelette/",
+  "fetched_at": "2026-12-03T19:14:35.261543+00:00",
+  "status": 200,
+  "sha256": "a5fb61eaa0b39048eb5decc913b3e988b3d23ffadbebb6d61e3f27d9645a1a0e",
+  "bytes": 557357,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:14:33 GMT",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "X-Batcache": "HIT",
+    "Server": "nginx",
+    "Last-Modified": "Thu, 03 Dec 2026 19:12:43 GMT",
+    "Cache-Control": "max-age=190, must-revalidate",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 bc13074876dee88789d9ad585724e978.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "fTU-Yed0N-5Ha7wRAOKa7ddyoQcbKmBIynJSUlSRSYCTSY9ExLfddQ=="
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/rte-fluffy-egg-white-omelette.html"
+}

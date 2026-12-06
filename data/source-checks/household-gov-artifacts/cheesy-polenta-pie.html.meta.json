@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "cheesy-polenta-pie.html",
+  "url": "https://medlineplus.gov/recipes/cheesy-polenta-pie/",
+  "fetched_at": "2026-12-03T19:09:57.754655+00:00",
+  "content_hash": "f3f1b3770c61875d274de28958534ea48472e3e3f8e9946d36258c608d857b5d",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/cheesy-polenta-pie.html"
+}

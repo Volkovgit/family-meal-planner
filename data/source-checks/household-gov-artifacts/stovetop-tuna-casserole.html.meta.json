@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "stovetop-tuna-casserole.html",
+  "url": "https://medlineplus.gov/recipes/stovetop-tuna-casserole/",
+  "fetched_at": "2026-12-03T19:08:36.524061+00:00",
+  "content_hash": "79c5a5a48d20bfc4195390278fbc32421a8ec0be9837d5cce12e372fd9530343",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/stovetop-tuna-casserole.html"
+}

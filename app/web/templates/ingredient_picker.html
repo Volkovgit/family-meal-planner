@@ -1,0 +1,17 @@
+{% macro ingredient_picker(field, title, selected_ids, ingredients, ingredient_groups) %}
+<fieldset>
+<legend>{{ title }}</legend>
+<p class="small">Нажмите категорию, чтобы выбрать все продукты; повторное нажатие снимает выбор. Пунктир означает частичный выбор. Отдельные продукты доступны ниже.</p>
+<div class="chips" role="group" aria-label="{{ title }}">
+{% for group in ingredient_groups %}
+{% set selected = namespace(count=0) %}{% for ingredient in group.ingredients %}{% if ingredient.id in selected_ids %}{% set selected.count = selected.count + 1 %}{% endif %}{% endfor %}
+<button type="button" class="chip" data-ingredient-group="{{ group.id }}" data-target-name="{{ field }}" data-ingredient-ids="{{ group.ingredients | map(attribute='id') | join(',') }}" aria-pressed="{{ 'true' if selected.count == group.ingredients | length and selected.count else 'mixed' if selected.count else 'false' }}"><span aria-hidden="true">{{ group.emoji }}</span> {{ group.label }} <span class="chip-state" data-group-state>{{ 'Выбрано' if selected.count else 'Не выбрано' }}: {{ selected.count }}/{{ group.ingredients | length }}</span></button>
+{% endfor %}
+</div>
+<details><summary>Выбрать отдельные продукты: {{ title }}</summary>
+<div class="preference-options">
+{% for ingredient in ingredients %}<label><input type="checkbox" name="{{ field }}" value="{{ ingredient.id }}" {% if ingredient.id in selected_ids %}checked{% endif %}> {{ ingredient.name }}</label>{% else %}<p class="muted">В каталоге пока нет продуктов.</p>{% endfor %}
+</div>
+</details>
+</fieldset>
+{% endmacro %}

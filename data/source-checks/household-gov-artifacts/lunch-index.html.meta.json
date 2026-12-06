@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "lunch-index.html",
+  "url": "https://medlineplus.gov/recipes/lunch/",
+  "fetched_at": "2026-12-03T19:06:21.357184+00:00",
+  "content_hash": "a93cacc71891cc791cf1f139b09c6a1a0c4a426b6b8a2e8d77e843ec8ec2d344",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/lunch-index.html"
+}

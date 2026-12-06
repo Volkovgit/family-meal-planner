@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "breakfast-burritos.html",
+  "url": "https://medlineplus.gov/recipes/breakfast-burritos/",
+  "fetched_at": "2026-12-03T19:06:59.561566+00:00",
+  "content_hash": "be88000724f6886d55cbd6212148b3f04c6d3a5171aaab803cee7ef5b38b8e42",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/breakfast-burritos.html"
+}

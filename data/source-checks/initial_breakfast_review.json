@@ -1,0 +1,600 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-04",
+  "target_additional_approved_breakfasts": 19,
+  "prepared_approved_breakfasts": 12,
+  "shortfall": 7,
+  "existing_spanish_tortilla_not_duplicated": true,
+  "breakfast_total_with_existing_tortilla": 13,
+  "bundle_path": "data/seed/initial_breakfast.json",
+  "raw_path": "data/imports/initial_breakfast_raw.jsonl",
+  "source_corpus": "data/imports/medlineplus_catalog_review.jsonl",
+  "measurement_evidence": "data/source-checks/household-gov-artifacts/nist-cooking-equivalencies.html",
+  "measurement_rules": {
+    "cup_ml": "240",
+    "tablespoon_ml": "15",
+    "teaspoon_ml": "5",
+    "avoirdupois_ounce_g": "28.349523125",
+    "ingredient_density_or_piece_mass_invented": false
+  },
+  "source_preservation": "Выбранные RawRecipe строки скопированы буквально, включая исходные количества, английские шаги, проблемы парсера, URL/UTC/SHA и artifact_path. Оригинальные HTML не изменены. SourceRef повторяет source_id буквально, в том числе различие расширений .html.",
+  "validation": {
+    "method": "CatalogBundle.model_validate on this in-memory bundle; every Recipe.approval_issues()",
+    "exit_code": 0,
+    "approved": 12,
+    "approval_issues": {},
+    "source_sha256_matches": 12,
+    "source_sha256_total": 12,
+    "tests_run": false
+  },
+  "time_policy": "Фиксированная исходная партия scale=1. При полностью опубликованных непересекающихся этапах верхняя оценка может быть исправлена их суммой с ручным основанием: Cherry Prep5+Bake20=25; overnight oats Prep15+Chill720=735, active15. Неизвестные этапы не получают выдуманного времени.",
+  "composition_policy": "Неизвестный состав смесей и промышленных продуктов явно composition_reviewed=false. diet_tags пусты. Известные аллергены не объявлены исчерпывающими. Готовые КБЖУ источника не пересчитываются как сумма неизвестных ингредиентных вкладов.",
+  "quantity_policy": "RecipeIngredient сохраняет опубликованную меру и original_display. Объём сухого продукта хранится в ml без фиктивной плотности. Штуки банок сливающихся консервов сохраняют размер упаковки в имени; слитая масса не выдумана. Один канонический продукт не раздвоен для обхода суммирования неодинаковых единиц. Разные меры встречаются только между разными рецептами.",
+  "approved": [
+    {
+      "recipe_id": 82000,
+      "source_id": "baked-berry-oatmeal.html",
+      "url": "https://medlineplus.gov/recipes/baked-berry-oatmeal/",
+      "content_hash": "2da653dd4c7463f56d3c8fa4103950d0b8524ff96c595dfef8511abc4751b822",
+      "raw_ref": "data/source-checks/household-gov-artifacts/baked-berry-oatmeal.html",
+      "base_servings": "6",
+      "portion_weight_g": "189",
+      "published_nutrition": {
+        "kcal": "280",
+        "protein_g": "9",
+        "fat_g": "7",
+        "carbs_g": "46"
+      },
+      "total_min": 45,
+      "active_min": 45,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Запечённая каша с яйцами, молоком, ягодами и орехами — самостоятельный завтрак."
+    },
+    {
+      "recipe_id": 82001,
+      "source_id": "breakfast-banana-split.html",
+      "url": "https://medlineplus.gov/recipes/breakfast-banana-split/",
+      "content_hash": "9152e93684e6bc77bdf2c858b67b505cc0b9a39708b5589a85886c11b0b532e6",
+      "raw_ref": "data/source-checks/household-gov-artifacts/breakfast-banana-split.html",
+      "base_servings": "2",
+      "portion_weight_g": "177",
+      "published_nutrition": {
+        "kcal": "230",
+        "protein_g": "6",
+        "fat_g": "4.5",
+        "carbs_g": "44"
+      },
+      "total_min": 5,
+      "active_min": 5,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Источник прямо называет блюдо завтраком; полная миска из зернового продукта, кисломолочного продукта и фруктов."
+    },
+    {
+      "recipe_id": 82002,
+      "source_id": "breakfast-burritos.html",
+      "url": "https://medlineplus.gov/recipes/breakfast-burritos/",
+      "content_hash": "be88000724f6886d55cbd6212148b3f04c6d3a5171aaab803cee7ef5b38b8e42",
+      "raw_ref": "data/source-checks/household-gov-artifacts/breakfast-burritos.html",
+      "base_servings": "8",
+      "portion_weight_g": "121",
+      "published_nutrition": {
+        "kcal": "210",
+        "protein_g": "9",
+        "fat_g": "8",
+        "carbs_g": "23"
+      },
+      "total_min": 25,
+      "active_min": 25,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Полноценный яично-фасолевый буррито; практичная порция 1–1,5 целого буррито, а не половинка для квоты."
+    },
+    {
+      "recipe_id": 82003,
+      "source_id": "savory-oatmeal.html",
+      "url": "https://medlineplus.gov/recipes/savory-oatmeal/",
+      "content_hash": "f4b00fbc279fb07afcb33a0a4b8225a71a260ce8d3c750ce545ef39f1e0092ce",
+      "raw_ref": "data/source-checks/household-gov-artifacts/savory-oatmeal.html",
+      "base_servings": "5",
+      "portion_weight_g": "142",
+      "published_nutrition": {
+        "kcal": "110",
+        "protein_g": "5",
+        "fat_g": "3.5",
+        "carbs_g": "14"
+      },
+      "total_min": 45,
+      "active_min": 45,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Несладкая готовая овсяная каша с молоком и сыром; самостоятельный зерновой завтрак."
+    },
+    {
+      "recipe_id": 82004,
+      "source_id": "tofu-scramble.html",
+      "url": "https://medlineplus.gov/recipes/tofu-scramble/",
+      "content_hash": "8d7007579d1ef00951efda75ed8d09c83365f6d61ce49fd7703719b1047864de",
+      "raw_ref": "data/source-checks/household-gov-artifacts/tofu-scramble.html",
+      "base_servings": "5",
+      "portion_weight_g": "206",
+      "published_nutrition": {
+        "kcal": "140",
+        "protein_g": "11",
+        "fat_g": "7",
+        "carbs_g": "10"
+      },
+      "total_min": 20,
+      "active_min": 20,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Скрамбл — цельное белково-овощное блюдо для завтрака."
+    },
+    {
+      "recipe_id": 82005,
+      "source_id": "cherry-puff-pancake.html",
+      "url": "https://medlineplus.gov/recipes/cherry-puff-pancake/",
+      "content_hash": "5426a6dd6468cf5292bf2a28cb643dd8a19306784940eb8251a0d3f41ee73706",
+      "raw_ref": "data/source-checks/household-gov-artifacts/cherry-puff-pancake.html",
+      "base_servings": "4",
+      "portion_weight_g": "172",
+      "published_nutrition": {
+        "kcal": "240",
+        "protein_g": "8",
+        "fat_g": "10",
+        "carbs_g": "29"
+      },
+      "total_min": 25,
+      "active_min": 25,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Цельный яично-молочный запечённый блин с фруктами и орехами, а не отдельный топпинг."
+    },
+    {
+      "recipe_id": 82006,
+      "source_id": "overnight-oats-for-one.html",
+      "url": "https://medlineplus.gov/recipes/overnight-oats-for-one/",
+      "content_hash": "b11659c8273f62740429b143dee685ffc073ad9b45d3fcb5148e449d5fee99e3",
+      "raw_ref": "data/source-checks/household-gov-artifacts/overnight-oats-for-one.html",
+      "base_servings": "1",
+      "portion_weight_g": "281",
+      "published_nutrition": {
+        "kcal": "290",
+        "protein_g": "15",
+        "fat_g": "5",
+        "carbs_g": "46"
+      },
+      "total_min": 735,
+      "active_min": 15,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Источник прямо предусматривает ночную овсянку для завтрака; полное зерновое блюдо с молочными продуктами и фруктом."
+    },
+    {
+      "recipe_id": 82007,
+      "source_id": "overnight-oatmeal",
+      "url": "https://medlineplus.gov/recipes/overnight-oatmeal/",
+      "content_hash": "c1e468e6aec61ca7d967ebfb20b3c2536ebcef08b334dfca4ab29737e9aa859f",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\overnight-oatmeal.html",
+      "base_servings": "4",
+      "portion_weight_g": "150",
+      "published_nutrition": {
+        "kcal": "160",
+        "protein_g": "8",
+        "fat_g": "3",
+        "carbs_g": "27"
+      },
+      "total_min": 735,
+      "active_min": 15,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Готовая ночная овсянка с кисломолочным продуктом и фруктами; самостоятельный завтрак."
+    },
+    {
+      "recipe_id": 82008,
+      "source_id": "chicken-and-black-bean-salsa-burritos",
+      "url": "https://medlineplus.gov/recipes/chicken-and-black-bean-salsa-burritos/",
+      "content_hash": "6a5b508f008ddc5558b3836092c5bc735e6c63d896a8f0b9299fb97627eae580",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\chicken-and-black-bean-salsa-burritos.html",
+      "base_servings": "8",
+      "portion_weight_g": "161",
+      "published_nutrition": {
+        "kcal": "260",
+        "protein_g": "22",
+        "fat_g": "8",
+        "carbs_g": "24"
+      },
+      "total_min": 50,
+      "active_min": 50,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Существенный начинённый буррито — полноценный переносной завтрак, не отдельный гарнир."
+    },
+    {
+      "recipe_id": 82009,
+      "source_id": "skillet-granola",
+      "url": "https://medlineplus.gov/recipes/skillet-granola/",
+      "content_hash": "bfc0cd87d626ec777a1141c52181418f231f6494b09016d36480b53a536885d8",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\skillet-granola.html",
+      "base_servings": "15",
+      "portion_weight_g": "52",
+      "published_nutrition": {
+        "kcal": "220",
+        "protein_g": "5",
+        "fat_g": "9",
+        "carbs_g": "32"
+      },
+      "total_min": 20,
+      "active_min": 20,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Готовый зерновой завтрак с семенами, изюмом и сухим молоком. Порция сухой гранолы 52–104 г практична для этого вида блюда."
+    },
+    {
+      "recipe_id": 82010,
+      "source_id": "squash-blossom-quesadilla",
+      "url": "https://medlineplus.gov/recipes/squash-blossom-quesadilla/",
+      "content_hash": "51b15a04d5deaeb897ea746b930d8d9508584f6fb0f01cfd3e0c2656f831d147",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\squash-blossom-quesadilla.html",
+      "base_servings": "6",
+      "portion_weight_g": "61",
+      "published_nutrition": {
+        "kcal": "120",
+        "protein_g": "5",
+        "fat_g": "5",
+        "carbs_g": "14"
+      },
+      "total_min": 25,
+      "active_min": 25,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Цельная кукурузная кесадилья с сыром и овощной начинкой — завтрак; практическая порция 2–4 небольшие кесадильи."
+    },
+    {
+      "recipe_id": 82011,
+      "source_id": "tuna-veggie-melt",
+      "url": "https://medlineplus.gov/recipes/tuna-veggie-melt/",
+      "content_hash": "35b6900f4a0c13476cac8d66c6e22d2782482a72480daaab7dcbfef259cb858d",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\tuna-veggie-melt.html",
+      "base_servings": "3",
+      "portion_weight_g": "174",
+      "published_nutrition": {
+        "kcal": "300",
+        "protein_g": "20",
+        "fat_g": "12",
+        "carbs_g": "30"
+      },
+      "total_min": 20,
+      "active_min": 20,
+      "approval_issues": [],
+      "source_hash_verified": true,
+      "role_basis": "Полноценный горячий сэндвич на английском маффине с рыбой, овощами и сыром подходит для завтрака; начинка отдельно не засчитывается."
+    }
+  ],
+  "rejected": [
+    {
+      "source_id": "applesauce-french-toast.html",
+      "title_original": "Applesauce French Toast",
+      "url": "https://medlineplus.gov/recipes/applesauce-french-toast/",
+      "content_hash": "a88bcd7f7d8b5b8bdb260d5f1f36f9a5ecc7a170d4849dd297cdc5656e613926",
+      "raw_ref": "data/source-checks/household-gov-artifacts/applesauce-french-toast.html",
+      "status": "not_prepared",
+      "reasons": [
+        "В исходном методе требуется смазать сковороду/гриль; количество и вид жира не заданы. Материальный жир нельзя молча исключить или взять из отсутствующей строки."
+      ]
+    },
+    {
+      "source_id": "corn-pancakes.html",
+      "title_original": "Corn Pancakes",
+      "url": "https://medlineplus.gov/recipes/corn-pancakes/",
+      "content_hash": "791b437e5b883306c3f4cec907bb953216e1c7de34d0864e171f5c0f5a5abf8a",
+      "raw_ref": "data/source-checks/household-gov-artifacts/corn-pancakes.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Обязательное смазывание сковороды не имеет заданного вида и количества жира."
+      ]
+    },
+    {
+      "source_id": "favorite-pancakes-without-eggs.html",
+      "title_original": "Favorite Pancakes without Eggs",
+      "url": "https://medlineplus.gov/recipes/favorite-pancakes-without-eggs/",
+      "content_hash": "22b8b6488f918754e1dc2f4a0f83467e80c0c54d853b03005437011f8496bfbd",
+      "raw_ref": "data/source-checks/household-gov-artifacts/favorite-pancakes-without-eggs.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Всё указанное масло входит в жидкое тесто; дополнительный cooking spray/oil для сковороды не имеет количественной основы. Нельзя повторно использовать то же количество масла без разрешения источника."
+      ]
+    },
+    {
+      "source_id": "fruity-french-toast-casserole.html",
+      "title_original": "Fruity French Toast Casserole",
+      "url": "https://medlineplus.gov/recipes/fruity-french-toast-casserole/",
+      "content_hash": "f92e887accb848e092b5bfde42da240e025cbbbc1946c3a08a907c7d5bd24967",
+      "raw_ref": "data/source-checks/household-gov-artifacts/fruity-french-toast-casserole.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Дополнительное смазывание формы маслом или spray не имеет количества.",
+        "Полная выдержка 30 минут или overnight, выпекание 35–40 минут и ненормированное увеличение для ночной выдержки не согласованы с верхней оценкой Total55; для ночного варианта верхняя граница не подтверждена."
+      ]
+    },
+    {
+      "source_id": "jack-o-lanterns-pumpkin-pancakes.html",
+      "title_original": "Jack-O-Lanterns (Pumpkin Pancakes)",
+      "url": "https://medlineplus.gov/recipes/jack-o-lanterns-pumpkin-pancakes/",
+      "content_hash": "fd4793125c84e632826a7b7176d396b5c50c35d62652a7b00c4f9e901026a129",
+      "raw_ref": "data/source-checks/household-gov-artifacts/jack-o-lanterns-pumpkin-pancakes.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Всё количественное масло включено в тесто; отдельное обязательное смазывание сковороды не количественно задано."
+      ]
+    },
+    {
+      "source_id": "veggie-and-egg-rice.html",
+      "title_original": "Veggie and Egg Rice",
+      "url": "https://medlineplus.gov/recipes/veggie-and-egg-rice/",
+      "content_hash": "41b37ff00e8533001c4520cacf6e4defeed89b54e2d7e6384e01000f4127bbb0",
+      "raw_ref": "data/source-checks/household-gov-artifacts/veggie-and-egg-rice.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Не задано количество добавляемой в сковороду воды (small amount).",
+        "Таблица требует cooked tofu с разрешёнными мясными заменами, метод говорит cooked chicken; без выбора варианта и проверки готового выхода/КБЖУ карточка не полна. Рисовое основное блюдо не переименовано ради завтрака."
+      ]
+    },
+    {
+      "source_id": "veggie-omelet-in-a-mug.html",
+      "title_original": "Veggie Omelet in a Mug",
+      "url": "https://medlineplus.gov/recipes/veggie-omelet-in-a-mug/",
+      "content_hash": "1e0b07a5901c0eac41b1751662f6d79c102622a6090ae9687851c1f180cf7338",
+      "raw_ref": "data/source-checks/household-gov-artifacts/veggie-omelet-in-a-mug.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Обязательное смазывание кружки не имеет вида или количества жира.",
+        "Щепотки соли/перца могут быть явно исключены, но это не устраняет материальный ненормированный жир."
+      ]
+    },
+    {
+      "source_id": "veggie-quiche-muffins.html",
+      "title_original": "Veggie Quiche Muffins",
+      "url": "https://medlineplus.gov/recipes/veggie-quiche-muffins/",
+      "content_hash": "a069a7107fde0269cfbaf89cc3cd23bc1bbf95c71b9587e8cec6abf5ceaebfab",
+      "raw_ref": "data/source-checks/household-gov-artifacts/veggie-quiche-muffins.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Обязательное смазывание двенадцати ячеек формы не имеет количественной основы. Baking mix с непроверенным составом сам по себе требует composition_reviewed=false, а не заявления о безопасности."
+      ]
+    },
+    {
+      "source_id": "veggie-skillet-eggs.html",
+      "title_original": "Veggie Skillet Eggs",
+      "url": "https://medlineplus.gov/recipes/veggie-skillet-eggs/",
+      "content_hash": "ba9a829cd8124087f8e8bfe35ccb19a14f69625910f2f67aadbab12fb8f22612",
+      "raw_ref": "data/source-checks/household-gov-artifacts/veggie-skillet-eggs.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Заголовок Cook5/Total10 противоречит одному только этапу приготовления яиц about6min после предварительной готовки овощей до мягкости. Длительность овощей не ограничена; достоверную верхнюю оценку по опубликованным независимым этапам вывести нельзя."
+      ]
+    },
+    {
+      "source_id": "banana-oatmeal-bread",
+      "title_original": "Banana Oatmeal Bread",
+      "url": "https://medlineplus.gov/recipes/banana-oatmeal-bread/",
+      "content_hash": "421b8e57bd1be44af0fd07ee01794004dc9dbaf0c9eeb54f654ba9615a001233",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\banana-oatmeal-bread.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Обязательное смазывание дна и стенок хлебной формы требует дополнительного жира без количества; масло из таблицы целиком входит в тесто.",
+        "Полное остывание до нарезки не имеет верхней длительности; готовый завтрак включает этот шаг."
+      ]
+    },
+    {
+      "source_id": "blueberry-tofu-smoothie",
+      "title_original": "Blueberry Tofu Smoothie",
+      "url": "https://medlineplus.gov/recipes/blueberry-tofu-smoothie/",
+      "content_hash": "e93bec2afcfe15584a079f17faa2941249820d26f468904ed7cf8460f1c0544f",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\blueberry-tofu-smoothie.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Смузи — напиток, не самостоятельное цельное блюдо для заполнения квоты завтрака. Порция и КБЖУ не заменяют соответствие роли."
+      ]
+    },
+    {
+      "source_id": "oatmeal-pecan-waffles-or-pancakes",
+      "title_original": "Oatmeal Pecan Waffles (or Pancakes)",
+      "url": "https://medlineplus.gov/recipes/oatmeal-pecan-waffles-or-pancakes/",
+      "content_hash": "238f7e625ed9351a06387b5d32287343d08a67c78b68002f3760cdba82a74eb8",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\oatmeal-pecan-waffles-or-pancakes.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Источник не публикует граммовую массу готовой порции/выхода. Размер и число вафель не дают КБЖУ на 100 g; запрещено выводить массу из сырья или калорий."
+      ]
+    },
+    {
+      "source_id": "peanut-butter-cereal-bars",
+      "title_original": "Peanut Butter Cereal Bars",
+      "url": "https://medlineplus.gov/recipes/peanut-butter-cereal-bars/",
+      "content_hash": "ac4b03587881e454ec2a8d1788cc0ec1115d654d308f534c76817bcd1538b417",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\peanut-butter-cereal-bars.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Батончик-малый перекус, не самостоятельное цельное блюдо для начальной квоты."
+      ]
+    },
+    {
+      "source_id": "pumpkin-breakfast-cookies",
+      "title_original": "Pumpkin Breakfast Cookies",
+      "url": "https://medlineplus.gov/recipes/pumpkin-breakfast-cookies/",
+      "content_hash": "b11d4c302ceb47f605ac416d6b6588afb0f82ec5aef54df4330fe490fe7a489d",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\pumpkin-breakfast-cookies.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Обязательный смазанный противень без количества дополнительного жира.",
+        "Печенье не используется как самостоятельное блюдо для заполнения завтрака."
+      ]
+    },
+    {
+      "source_id": "raspberry-oatmeal-bars",
+      "title_original": "Raspberry Oatmeal Bars",
+      "url": "https://medlineplus.gov/recipes/raspberry-oatmeal-bars/",
+      "content_hash": "a2b9b9df74f40bbb491cdf409fdf37c73963e5f29732c7e67fdc8d6e895a41e8",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\raspberry-oatmeal-bars.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Овсяные ягодные батончики не используются как самостоятельное блюдо для заполнения завтрака."
+      ]
+    },
+    {
+      "source_id": "rice-with-black-beans-and-sausage",
+      "title_original": "Rice with Black Beans and Sausage",
+      "url": "https://medlineplus.gov/recipes/rice-with-black-beans-and-sausage/",
+      "content_hash": "a942807d0ff170e8a9e0465518a573223d4d2af2ea3acb6e4a1603e45f40da7b",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\rice-with-black-beans-and-sausage.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Рис с колбасой и фасолью оставлен основным блюдом для общей выборки. Не переименован в завтрак ради достижения численной квоты."
+      ]
+    },
+    {
+      "source_id": "sweet-potato-and-orange-muffins",
+      "title_original": "Sweet Potato and Orange Muffins",
+      "url": "https://medlineplus.gov/recipes/sweet-potato-and-orange-muffins/",
+      "content_hash": "d04aabd609f89a2536ef48a2f64fd878fd97d1bf747b58b8b51e34361079bd80",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\sweet-potato-and-orange-muffins.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Обязательное смазывание формы для маффинов не имеет вида/количества жира.",
+        "Полное остывание перед хранением не имеет численной верхней оценки; это не устранено выдуманным временем."
+      ]
+    },
+    {
+      "source_id": "tofu-banana-pudding",
+      "title_original": "Tofu Banana Pudding",
+      "url": "https://medlineplus.gov/recipes/tofu-banana-pudding/",
+      "content_hash": "05cafeddec683860510fa015f3a6f968cc42530abadca09796116c0caf7d3fdf",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\tofu-banana-pudding.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Пудинг — десерт, не самостоятельное цельное блюдо для заполнения квоты завтрака."
+      ]
+    },
+    {
+      "source_id": "turkey-cranberry-quesadilla",
+      "title_original": "Turkey Cranberry Quesadilla",
+      "url": "https://medlineplus.gov/recipes/turkey-cranberry-quesadilla/",
+      "content_hash": "3062356fd628c4601fb261d97898095fcf4c9d9c4a7753dc35951e874cb4b186",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\turkey-cranberry-quesadilla.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Обязательный spray для сковороды не имеет количества; нет другого источника количественной основы.",
+        "Cook5/Total10 также не покрывает верхнюю границу 3+3 минут для двух сторон после Prep5. Последнее можно исправить по этапам, но ненормированный жир остаётся блокером."
+      ]
+    },
+    {
+      "source_id": "veggie-quesadillas-with-cilantro-yogurt-dip",
+      "title_original": "Veggie Quesadillas with Cilantro Yogurt Dip",
+      "url": "https://medlineplus.gov/recipes/veggie-quesadillas-with-cilantro-yogurt-dip/",
+      "content_hash": "09d68f919f8eb0d9fb02d2c7fc527b397ecdfc9ed766339a467ee7b1c438cb97",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\veggie-quesadillas-with-cilantro-yogurt-dip.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Cook20/Total35 не подтверждает полную исходную партию: источник велит готовить 1–2 тортильи одновременно по about3+1 минут; для 12 штук нужно не менее 6 последовательных партий. Нельзя предполагать больше тортильей на сковороде или незаявленный комплект сковород. Верхняя оценка дополнительного разогрева не задана."
+      ]
+    },
+    {
+      "source_id": "whole-wheat-blueberry-muffins",
+      "title_original": "Whole-Wheat Blueberry Muffins",
+      "url": "https://medlineplus.gov/recipes/whole-wheat-blueberry-muffins/",
+      "content_hash": "cad4b5326b342791ba35c67ef4c11d8f8fe3634070dea66885a774eb05a09b62",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\whole-wheat-blueberry-muffins.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Всё указанное масло входит в тесто; дополнительное смазывание формы маслом или baking spray не количественно задано."
+      ]
+    },
+    {
+      "source_id": "whole-wheat-zucchini-bread",
+      "title_original": "Whole-Wheat Zucchini Bread",
+      "url": "https://medlineplus.gov/recipes/whole-wheat-zucchini-bread/",
+      "content_hash": "f5090ee06ac8db78ee2ee598f43bf836b871aae87bf8edf607b307ed42c5329e",
+      "raw_ref": "D:\\family-meal-planner\\data\\raw\\medlineplus\\whole-wheat-zucchini-bread.html",
+      "status": "not_prepared",
+      "reasons": [
+        "Сладкий хлеб не выбран для заполнения завтрака; никакого дополнения продуктами ради квоты не создано."
+      ]
+    }
+  ],
+  "source_hash_checks": [
+    {
+      "source_id": "baked-berry-oatmeal.html",
+      "preserved_hash": "2da653dd4c7463f56d3c8fa4103950d0b8524ff96c595dfef8511abc4751b822",
+      "actual_hash": "2da653dd4c7463f56d3c8fa4103950d0b8524ff96c595dfef8511abc4751b822",
+      "match": true
+    },
+    {
+      "source_id": "breakfast-banana-split.html",
+      "preserved_hash": "9152e93684e6bc77bdf2c858b67b505cc0b9a39708b5589a85886c11b0b532e6",
+      "actual_hash": "9152e93684e6bc77bdf2c858b67b505cc0b9a39708b5589a85886c11b0b532e6",
+      "match": true
+    },
+    {
+      "source_id": "breakfast-burritos.html",
+      "preserved_hash": "be88000724f6886d55cbd6212148b3f04c6d3a5171aaab803cee7ef5b38b8e42",
+      "actual_hash": "be88000724f6886d55cbd6212148b3f04c6d3a5171aaab803cee7ef5b38b8e42",
+      "match": true
+    },
+    {
+      "source_id": "savory-oatmeal.html",
+      "preserved_hash": "f4b00fbc279fb07afcb33a0a4b8225a71a260ce8d3c750ce545ef39f1e0092ce",
+      "actual_hash": "f4b00fbc279fb07afcb33a0a4b8225a71a260ce8d3c750ce545ef39f1e0092ce",
+      "match": true
+    },
+    {
+      "source_id": "tofu-scramble.html",
+      "preserved_hash": "8d7007579d1ef00951efda75ed8d09c83365f6d61ce49fd7703719b1047864de",
+      "actual_hash": "8d7007579d1ef00951efda75ed8d09c83365f6d61ce49fd7703719b1047864de",
+      "match": true
+    },
+    {
+      "source_id": "cherry-puff-pancake.html",
+      "preserved_hash": "5426a6dd6468cf5292bf2a28cb643dd8a19306784940eb8251a0d3f41ee73706",
+      "actual_hash": "5426a6dd6468cf5292bf2a28cb643dd8a19306784940eb8251a0d3f41ee73706",
+      "match": true
+    },
+    {
+      "source_id": "overnight-oats-for-one.html",
+      "preserved_hash": "b11659c8273f62740429b143dee685ffc073ad9b45d3fcb5148e449d5fee99e3",
+      "actual_hash": "b11659c8273f62740429b143dee685ffc073ad9b45d3fcb5148e449d5fee99e3",
+      "match": true
+    },
+    {
+      "source_id": "overnight-oatmeal",
+      "preserved_hash": "c1e468e6aec61ca7d967ebfb20b3c2536ebcef08b334dfca4ab29737e9aa859f",
+      "actual_hash": "c1e468e6aec61ca7d967ebfb20b3c2536ebcef08b334dfca4ab29737e9aa859f",
+      "match": true
+    },
+    {
+      "source_id": "chicken-and-black-bean-salsa-burritos",
+      "preserved_hash": "6a5b508f008ddc5558b3836092c5bc735e6c63d896a8f0b9299fb97627eae580",
+      "actual_hash": "6a5b508f008ddc5558b3836092c5bc735e6c63d896a8f0b9299fb97627eae580",
+      "match": true
+    },
+    {
+      "source_id": "skillet-granola",
+      "preserved_hash": "bfc0cd87d626ec777a1141c52181418f231f6494b09016d36480b53a536885d8",
+      "actual_hash": "bfc0cd87d626ec777a1141c52181418f231f6494b09016d36480b53a536885d8",
+      "match": true
+    },
+    {
+      "source_id": "squash-blossom-quesadilla",
+      "preserved_hash": "51b15a04d5deaeb897ea746b930d8d9508584f6fb0f01cfd3e0c2656f831d147",
+      "actual_hash": "51b15a04d5deaeb897ea746b930d8d9508584f6fb0f01cfd3e0c2656f831d147",
+      "match": true
+    },
+    {
+      "source_id": "tuna-veggie-melt",
+      "preserved_hash": "35b6900f4a0c13476cac8d66c6e22d2782482a72480daaab7dcbfef259cb858d",
+      "actual_hash": "35b6900f4a0c13476cac8d66c6e22d2782482a72480daaab7dcbfef259cb858d",
+      "match": true
+    }
+  ]
+}

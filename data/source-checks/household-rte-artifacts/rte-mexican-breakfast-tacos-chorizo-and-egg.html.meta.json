@@ -1,0 +1,32 @@
+{
+  "url": "https://www.recipetineats.com/mexican-breakfast-tacos-chorizo-and-egg/",
+  "final_url": "https://www.recipetineats.com/mexican-breakfast-tacos-chorizo-and-egg/",
+  "fetched_at": "2026-12-03T19:19:10.174636+00:00",
+  "status": 200,
+  "sha256": "b019a92600b2133cf6389c49cbe10504c66ca6ea4ead9407c1a1ae83424fa8b4",
+  "bytes": 491348,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:17:43 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:17:42 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Hit from cloudfront",
+    "Via": "1.1 a342168095b14af0dc71393efe63bb58.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "7pZnhtIf2lextLFTDPZjqULu_7I0F4oR0t-0jJLqPl8zCX4FvrXbVg==",
+    "Age": "86"
+  },
+  "raw_ref": "data/source-checks/household-rte-artifacts/rte-mexican-breakfast-tacos-chorizo-and-egg.html"
+}

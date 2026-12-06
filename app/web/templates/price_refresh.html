@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="notice user-only"><h1>Обновление цен</h1><p>Результаты обновления доступны в режиме «Админ». Принятые меню не изменены.</p><a class="btn secondary" href="/">На главную</a></section>
+<section class="admin-only">
+<h1>Обновление цен #{{ report.job_id }}</h1>
+<p class="{{ 'ok' if report.status == 'ok' else 'warn' }}">{{ {'ok': 'Обновление завершено', 'partial': 'Обновление завершено частично', 'error': 'Цены не обновлены'}.get(report.status, report.status) }}. Получено наблюдений: {{ report.observations_received }}.</p>
+{% if report.issues %}<h2>Что требует проверки</h2><ul>{% for issue in report.issues %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}
+<p>Принятые меню не изменены. Ручные цены имеют приоритет в пределах срока действия. Неоднозначные цены не используются без подтверждения.</p>
+<p>Подробности ошибок — в журнале приложения <code>{{ log_path }}</code>.</p>
+<p><a href="/prices?store_id={{ report.store_id }}">Цены выбранной точки</a> · <a href="/">Главная</a></p>
+</section>
+{% endblock %}

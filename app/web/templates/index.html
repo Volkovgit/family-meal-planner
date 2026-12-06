@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card hero">
+  <p class="eyebrow">Меню для всей семьи</p>
+  <h1>Что будем есть всей семьёй?</h1>
+  <p class="lead">Один раз настройте семью. Затем выберите продукты и получите меню со списком покупок.</p>
+  <ol class="step-list"><li>1. Исключения</li><li>2. Желательные продукты — необязательно</li><li>3. Период и генерация</li></ol>
+</section>
+<div class="grid">
+  <section class="card">
+    <h2>👨‍👩‍👧 Ваша семья</h2>
+    {% if profile and profile.members %}
+      <p>{% for m in profile.members %}{{ m.label }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+      <p class="small">Цели питания и привычки сохраняются для следующих меню.</p>
+      <a class="btn secondary" href="/setup">Изменить семью</a>
+    {% else %}
+      <p>Добавьте участников и укажите привычки. Затем создавайте меню без повторного ввода семьи.</p>
+      <a class="btn" href="/setup">Настроить семью</a>
+    {% endif %}
+  </section>
+  <section class="card" id="new-calculation">
+    <h2>📝 Новый расчёт</h2>
+    {% set period = menu_period(week) %}
+    <p>Период <strong>{{ period.start_date }} — {{ period.end_date }}</strong> · {{ period.duration_days }} дней</p>
+    {% if week_req %}
+      <p>Выбор продуктов для этого периода сохранён.</p>
+    {% endif %}
+    {% if profile and profile.members %}
+      {% if week_req %}
+        <p>Откройте выбор продуктов, затем выберите период и рассчитайте меню.</p>
+        <p class="small">Получится новый черновик. Принятое меню останется прежним, пока вы не примете новый вариант.</p>
+        <div class="actions"><a class="btn" href="/survey?week={{ week }}">Новый расчёт этого периода</a><a class="btn secondary admin-only" href="/candidates?week={{ week }}">Кандидаты</a></div>
+      {% else %}
+        <p>Сначала исключите продукты, затем при желании выберите желательные. Период выбирается перед расчётом.</p>
+      {% endif %}
+      <form method="post" action="/week">
+        <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+        <input type="hidden" name="week_key" value="{{ week }}">
+        <button type="submit">{{ 'Открыть выбор продуктов' if week_req else 'Создать меню' }}</button>
+      </form>
+    {% else %}
+      <p>Чтобы начать расчёт, сначала добавьте участников семьи и укажите привычки.</p>
+      <a class="btn" href="/setup">Настроить семью для расчёта</a>
+    {% endif %}
+  </section>
+</div>
+{% if plan %}
+<section class="card">
+  <h2>🍽️ Меню готово и принято</h2>
+  <p>{{ plan.request_snapshot.duration_days }} дней в одном месте, а нужные продукты — в списке покупок.</p>
+  <div class="actions"><a class="btn" href="/plan?week={{ week }}">Смотреть меню</a><a class="btn secondary" href="/shopping?week={{ week }}">🛒 К покупкам</a><a href="/pdf?week={{ week }}">Скачать PDF</a></div>
+</section>
+{% endif %}
+<section class="card" id="saved-weeks">
+  <h2>Ваши сохранённые периоды</h2>
+  <ul class="history-list">{% for record in weeks %}{% set saved_period = menu_period(record.week_key) %}<li><strong>{{ saved_period.start_date }} — {{ saved_period.end_date }} · {{ saved_period.duration_days }} дней</strong> · <a href="/survey?week={{ record.week_key }}">Анкета</a> · <a href="/plan?week={{ record.week_key }}">Принятое меню</a><span class="admin-only small"> · версия {{ record.version }}</span></li>{% else %}<li class="muted">Здесь появятся ваши меню. Анкеты и история не теряются.</li>{% endfor %}</ul>
+  <details><summary>Сохранённые меню и черновики</summary>
+    <ul class="history-list">{% for record in documents %}{% set saved_period = menu_period(record.week_key) %}<li><a href="{{ '/preview' if record.state == 'draft' else '/plan' }}?id={{ record.id }}">{{ saved_period.start_date }} — {{ saved_period.end_date }} · {{ 'Черновик' if record.state == 'draft' else 'Принятое меню' }}</a><span class="admin-only"> · ревизия {{ record.revision }}</span></li>{% else %}<li class="muted">Пока нет сохранённых меню.</li>{% endfor %}</ul>
+  </details>
+</section>
+<section class="card admin-only">
+  <h2>Состояние каталога</h2>
+  <p>Утверждено: завтрак {{ stats.approved_by_meal.zavtrak }}, обед {{ stats.approved_by_meal.obed }}, ужин {{ stats.approved_by_meal.uzhin }}. Квота: {{ stats.quota_per_meal }} на приём пищи.</p>
+  <p>Дефицит реального каталога: завтрак {{ stats.deficit.zavtrak }}, обед {{ stats.deficit.obed }}, ужин {{ stats.deficit.uzhin }}.</p>
+  {% if stats.synthetic_by_meal.values() | sum %}<p class="warn">Демонстрационные синтетические карточки: завтрак {{ stats.synthetic_by_meal.zavtrak }}, обед {{ stats.synthetic_by_meal.obed }}, ужин {{ stats.synthetic_by_meal.uzhin }}. Не закрывают квоту реального каталога.</p>{% endif %}
+  {% if stats.needs_review %}<p class="warn">На проверке: {{ stats.needs_review }}</p>{% endif %}
+  <a href="/catalog">Открыть каталог</a>
+</section>
+{% endblock %}

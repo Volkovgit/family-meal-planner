@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "icn_usda",
+  "source_id": "collection-grab-go",
+  "url": "https://theicn.org/cicn/grab-and-go-recipes/",
+  "fetched_at": "2026-12-03T15:08:55.296744+00:00",
+  "content_hash": "ef248dd20dd6bf035969759f0d687838c88cc814f0caedb42e11fa4b9769fc33",
+  "parser_version": "manual-source-assessment-1",
+  "content_type": "text/html; charset=UTF-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/catalog_artifacts/icn_recipe_collection.html"
+}

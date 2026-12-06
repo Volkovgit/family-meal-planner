@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "one-pan-chicken-alfredo.html",
+  "url": "https://medlineplus.gov/recipes/one-pan-chicken-alfredo/",
+  "fetched_at": "2026-12-03T19:07:56.023258+00:00",
+  "content_hash": "b7352bc68c3804426a6b1facba8505c453d80699d801352723deeae020a0535c",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/one-pan-chicken-alfredo.html"
+}

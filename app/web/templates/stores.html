@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="notice user-only"><h1>Настройка магазинов</h1><p>Поиск и добавление магазинов находятся в режиме «Админ». Выбрать уже сохранённый магазин можно в настройках семьи.</p><a class="btn secondary" href="/setup">К настройкам семьи</a></section>
+<section class="admin-only">
+<h1>Торговая точка</h1>
+<p>Список содержит только сохранённые и найденные варианты, не все магазины сети. Без расстояний ближайший не определяется. Выбор всегда явный.</p>
+<form method="post" action="/stores/find" class="card">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}">
+<label>Адрес <input name="address" value="{{ profile.location_query.address if profile.location_query and profile.location_query.address else '' }}"></label>
+<label>Широта <input name="latitude" type="number" step="any" value="{{ profile.location_query.coordinates.latitude if profile.location_query and profile.location_query.coordinates else '' }}"></label>
+<label>Долгота <input name="longitude" type="number" step="any" value="{{ profile.location_query.coordinates.longitude if profile.location_query and profile.location_query.coordinates else '' }}"></label>
+<button>Найти через MCP</button>
+</form>
+{% for store in stores %}
+<div class="card"><p>#{{ store.id }} {{ store.chain }}: {{ store.address }} / канал {{ store.channel }} / внешний ID {{ store.external_store_id }}</p>
+<p>Расстояние: {% if store.distance_km is not none %}{{ store.distance_km }} км{% else %}неизвестно{% endif %}. Источник: {{ store.resolution_source }}. Проверено: {{ store.resolved_at }}.</p>
+<form method="post" action="/stores/select"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}"><input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="store_id" value="{{ store.id }}"><button>{% if profile.store_id == store.id %}Выбрана; выбрать снова{% else %}Выбрать{% endif %}</button> <a href="/prices?store_id={{ store.id }}">Товары, фасовки и цены</a></form>
+</div>
+{% endfor %}
+<details class="card"><summary>Ручной ввод точки (доступен без сети)</summary>
+<form method="post" action="/stores/manual"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}"><textarea name="document" rows="18" required>{{ example.model_dump_json(indent=2) }}</textarea><button>Добавить точку</button></form>
+</details>
+</section>
+{% endblock %}

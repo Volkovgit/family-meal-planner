@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>{{ report.title }}</title>
+<style>
+@font-face { font-family: "DejaVu Sans"; src: url("{{ font_regular }}"); font-weight: normal; }
+@font-face { font-family: "DejaVu Sans"; src: url("{{ font_bold }}"); font-weight: bold; }
+@page {
+  size: A4;
+  margin: 14mm 12mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; color: #57493d; }
+}
+@page grid { size: A4 landscape; }
+* { box-sizing: border-box; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; color: #241E1A; background: white; margin: 0; }
+h1 { font-size: 16pt; color: #B08050; margin: 0 0 2mm; }
+h2 { font-size: 12pt; color: #B08050; margin: 4mm 0 2mm; }
+h3 { font-size: 10.5pt; margin: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 3mm; }
+thead { display: table-header-group; }
+th, td { border: 0.2mm solid #cfc6bd; padding: 1.2mm; text-align: left; vertical-align: top; }
+th { background: #f4ede4; }
+tr { break-inside: avoid; }
+.summary td { border: none; padding: 0.8mm 2mm 0.8mm 0; }
+.summary td:first-child { width: 30%; }
+.draft-banner { border: 0.4mm solid #B08050; padding: 2mm 3mm; margin: 2mm 0; font-weight: bold; }
+.grid-page { page: grid; break-before: page; }
+.menu-grid { table-layout: fixed; }
+.menu-grid th:first-child { width: 14%; }
+.menu-grid p { margin: 1mm 0 0; }
+.recipes { break-before: page; }
+.card { break-inside: avoid; table-layout: fixed; }
+.card.long { break-inside: auto; }
+.card td { padding: 2mm 3mm; font-size: 10pt; overflow-wrap: anywhere; }
+.card p { margin: 0 0 1mm; }
+.card .preparation { font-weight: bold; margin-bottom: 1mm; }
+.notice { color: #8a3800; }
+</style>
+</head>
+<body>
+<h1>{{ report.title }}</h1>
+{% if report.draft %}
+<div class="draft-banner">Черновик, расчёт не подтверждён. Ограничения могут быть не выполнены.</div>
+{% endif %}
+<h2>Сводка</h2>
+<table class="summary">
+  {% for label, value in report.summary %}
+  <tr><td>{{ label }}</td><td>{{ value }}</td></tr>
+  {% endfor %}
+</table>
+{% for notice in report.notices %}<p class="notice">{{ notice }}</p>{% endfor %}
+<h2>{{ report.daily.title }}</h2>
+<table>
+  <thead><tr>{% for label in report.daily.headers %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in report.daily.rows %}
+    <tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>
+  {% endfor %}</tbody>
+</table>
+
+<section class="grid-page">
+<h2>Сетка меню</h2>
+<table class="menu-grid">
+  <thead><tr><th>Дата</th>{% for meal in meals %}<th>{{ meal }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for cells in report.grid %}
+  <tr><th>{{ report.days[loop.index0] }}</th>
+    {% for title, details in cells %}
+    <td><strong>{{ title }}</strong>{% for detail in details %}<p>{{ detail }}</p>{% endfor %}</td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</section>
+
+{% if report.cards %}
+<section class="recipes">
+<h2>Рецепты</h2>
+{% for card in report.cards %}
+<table class="card{% if card.long %} long{% endif %}">
+  <thead><tr><th><h3>{{ card.title }}</h3></th></tr></thead>
+  <tbody>
+  {% for detail in card.details %}<tr><td>{{ detail }}</td></tr>{% endfor %}
+  <tr><th>Ингредиенты на конкретный семейный объём и индивидуальные порции</th></tr>
+  {% for label, lines in card.preparations %}
+  <tr><td><p class="preparation">{{ label }}</p>{% for line in lines %}<p>{{ line }}</p>{% endfor %}</td></tr>
+  {% endfor %}
+  <tr><th>Шаги</th></tr>
+  {% for step in card.steps %}<tr><td>{{ loop.index }}. {{ step }}</td></tr>
+  {% else %}<tr><td>Шаги: неизвестны</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endfor %}
+</section>
+{% endif %}
+
+{% if report.shopping %}
+<h2>Покупки</h2>
+{% for table in report.shopping %}
+<h3>{{ table.title }}</h3>
+<table>
+  <thead><tr>{% for label in table.headers %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in table.rows %}
+    <tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>
+  {% endfor %}</tbody>
+</table>
+{% endfor %}
+{% endif %}
+</body>
+</html>

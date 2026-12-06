@@ -1,0 +1,130 @@
+"""FastAPI-приложение: веб-интерфейс и /health."""
+from __future__ import annotations
+
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import IntegrityError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from app.config import ensure_dirs, load_settings, setup_native_libs
+from app.db.maintenance import application_lock
+from app.db.migrate import database_access
+from app.db.session import make_engine, make_session_factory
+from app.log import get_logger, setup_logging
+from app.web.routes.pages import router as pages_router
+from app.web.routes.pages import templates
+from app.web.routes.prices_refresh import router as prices_refresh_router
+from app.web.routes.revisions import router as revisions_router
+from app.web.security import LocalOnlyMiddleware
+
+log = get_logger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    settings = load_settings()
+    ensure_dirs(settings)
+    setup_native_libs(settings)
+    setup_logging(settings)
+    refresh_enabled = settings.get("automatic_price_refresh")
+    if not isinstance(refresh_enabled, bool):
+        raise ValueError("automatic_price_refresh должен быть true или false")
+    server_path = settings.path("db_path").with_suffix(".server")
+    with application_lock(server_path), database_access(settings):
+        engine = make_engine(settings.path("db_path"))
+        application.state.session_factory = make_session_factory(engine)
+        application.state.settings = settings
+        log.info("app: запуск, корень %s", settings.root)
+        updater_task: asyncio.Task[None] | None = None
+        stop = None
+        if refresh_enabled:
+            from app.scheduler import WeeklyPriceUpdater
+
+            stop = asyncio.Event()
+            updater = WeeklyPriceUpdater(application.state.session_factory)
+            updater_task = asyncio.create_task(updater.run(stop), name="weekly-price-refresh")
+        try:
+            yield
+        finally:
+            try:
+                if updater_task is not None:
+                    assert stop is not None
+                    stop.set()
+                    updater_task.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await updater_task
+            finally:
+                engine.dispose()
+                log.info("app: остановка")
+
+
+app = FastAPI(title="mp — семейный планировщик питания", lifespan=lifespan)
+
+app.add_middleware(LocalOnlyMiddleware)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
+app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "web" / "static")), name="static")
+app.include_router(pages_router)
+app.include_router(revisions_router)
+app.include_router(prices_refresh_router)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException) -> HTMLResponse:
+    message = {
+        "Not Found": "Страница не найдена",
+        "Method Not Allowed": "Такое действие недоступно по этому адресу",
+    }.get(exc.detail, exc.detail)
+    return templates.TemplateResponse(
+        request, "error.html", {"message": message},
+        status_code=exc.status_code, headers=exc.headers,
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request, "error.html",
+        {
+            "message": "Проверьте параметры страницы или вернитесь к планированию недели.",
+            "validation_issues": [
+                f"{'.'.join(str(part) for part in issue['loc'])}: {issue['msg']}"
+                for issue in exc.errors()
+            ],
+        },
+        status_code=422,
+    )
+
+
+@app.exception_handler(ValueError)
+async def invalid_input(request: Request, exc: ValueError) -> HTMLResponse:
+    log.warning("web: %s", exc)
+    status = 409 if any(word in str(exc).casefold() for word in ("конфликт", "устаревш")) else 400
+    return templates.TemplateResponse(request, "error.html", {"message": str(exc)}, status_code=status)
+
+
+@app.exception_handler(LookupError)
+async def not_found(request: Request, exc: LookupError) -> HTMLResponse:
+    return templates.TemplateResponse(request, "error.html", {"message": str(exc)}, status_code=404)
+
+
+@app.exception_handler(IntegrityError)
+async def concurrent_change(request: Request, exc: IntegrityError) -> HTMLResponse:
+    log.warning("web: конфликт данных: %s", exc.orig)
+    return templates.TemplateResponse(
+        request, "error.html",
+        {"message": "Данные уже изменены или такое значение существует. Обновите страницу."},
+        status_code=409,
+    )
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}

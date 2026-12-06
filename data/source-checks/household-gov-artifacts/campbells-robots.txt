@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+Allow: /wp-content/uploads/
+crawl-delay: 10
+
+User-agent: Sogou web spider
+crawl-delay: 120

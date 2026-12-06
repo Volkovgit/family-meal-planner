@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "turkey-stroganoff.html",
+  "url": "https://medlineplus.gov/recipes/turkey-stroganoff/",
+  "fetched_at": "2026-12-03T19:08:24.259714+00:00",
+  "content_hash": "702bc548631a7f24cdf2a06fc6538fc4b0e99160f381364681dd62435e55f252",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/turkey-stroganoff.html"
+}

@@ -1,0 +1,27 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local family data, native runtime and generated reports
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+data/*.db*
+data/*.lock
+data/logs/
+data/raw/
+data/imports/
+data/backups/
+data/store-search.json
+gtk/bin/
+gtk/cache/
+gtk/fonts.conf
+out/

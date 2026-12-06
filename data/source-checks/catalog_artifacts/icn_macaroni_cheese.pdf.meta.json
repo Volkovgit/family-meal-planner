@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "icn_usda",
+  "source_id": "macaroni-and-cheese-50-100",
+  "url": "https://theicn.org/cnrb/pdfs/schools/Macaroni-and-Cheese.pdf",
+  "fetched_at": "2026-12-03T15:10:57.510948+00:00",
+  "content_hash": "c2cf4cdfdd80beee6eadefd472b1386d50c56f87246d737d3e0cfe40389a92d4",
+  "parser_version": "manual-source-assessment-1",
+  "content_type": "application/pdf",
+  "http_status": 200,
+  "local_path": "data/source-checks/catalog_artifacts/icn_macaroni_cheese.pdf"
+}

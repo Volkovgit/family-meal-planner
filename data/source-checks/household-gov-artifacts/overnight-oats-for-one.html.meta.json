@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "overnight-oats-for-one.html",
+  "url": "https://medlineplus.gov/recipes/overnight-oats-for-one/",
+  "fetched_at": "2026-12-03T19:07:17.930377+00:00",
+  "content_hash": "b11659c8273f62740429b143dee685ffc073ad9b45d3fcb5148e449d5fee99e3",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/overnight-oats-for-one.html"
+}

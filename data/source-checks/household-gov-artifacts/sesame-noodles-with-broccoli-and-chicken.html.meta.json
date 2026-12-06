@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "sesame-noodles-with-broccoli-and-chicken.html",
+  "url": "https://medlineplus.gov/recipes/sesame-noodles-with-broccoli-and-chicken/",
+  "fetched_at": "2026-12-03T19:10:19.683753+00:00",
+  "content_hash": "15456521dfc21d293857bed0c7cf8f2ef05c18302eb2aba5456b7ba396d41bb9",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/sesame-noodles-with-broccoli-and-chicken.html"
+}

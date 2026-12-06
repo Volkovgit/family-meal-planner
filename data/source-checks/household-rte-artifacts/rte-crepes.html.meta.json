@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/crepes/",
+  "final_url": "https://www.recipetineats.com/crepes/",
+  "fetched_at": "2026-12-03T19:18:36.298958+00:00",
+  "status": 200,
+  "sha256": "6e780dd23b74882468c514154da18bd18ce5ba13100ed830c140183a4cc37fcc",
+  "bytes": 545872,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:18:34 GMT",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "X-Batcache": "HIT",
+    "Server": "nginx",
+    "Last-Modified": "Thu, 03 Dec 2026 19:14:42 GMT",
+    "Cache-Control": "max-age=68, must-revalidate",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 3fc4bd8bd5ce0c781584487b3bb7c696.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "BCN50-P2",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "YaZmA_umh5KBAbxg5oM9XiW0zx7J3sBGH3-h224nQFEDYXTCDTeUmA=="
+  },
+  "raw_ref": "data/source-checks/household-rte-artifacts/rte-crepes.html"
+}

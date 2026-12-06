@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "one-pan-spaghetti.html",
+  "url": "https://medlineplus.gov/recipes/one-pan-spaghetti/",
+  "fetched_at": "2026-12-03T19:07:59.440000+00:00",
+  "content_hash": "f2a363a59cc42a342d179da15a5f2bf7da6bfd75c84decec9d90400205b83c06",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/one-pan-spaghetti.html"
+}

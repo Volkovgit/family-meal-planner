@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "skillet-mac-and-cheese.html",
+  "url": "https://medlineplus.gov/recipes/skillet-mac-and-cheese/",
+  "fetched_at": "2026-12-03T19:08:39.733504+00:00",
+  "content_hash": "731d2b57975d6604bea99edaa4f0f8f055c10c2385f9c5a8a0ccb838a1a5e961",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/skillet-mac-and-cheese.html"
+}

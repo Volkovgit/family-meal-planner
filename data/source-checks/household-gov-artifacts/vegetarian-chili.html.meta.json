@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "vegetarian-chili.html",
+  "url": "https://medlineplus.gov/recipes/vegetarian-chili/",
+  "fetched_at": "2026-12-03T19:08:05.506787+00:00",
+  "content_hash": "fa85982c71de4fb3bb03baa96044963a896733e1d24bbcb2c86362bd45b98ef5",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/vegetarian-chili.html"
+}

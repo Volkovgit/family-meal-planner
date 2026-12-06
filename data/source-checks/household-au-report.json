@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "scope": "household-au",
+  "research_date": "2026-12-03",
+  "outcome": "blocked_no_complete_sample",
+  "approved_candidates": 0,
+  "import_or_seed_files_created": false,
+  "summary_ru": "Исследованы три независимых первичных австралийских health-проекта. Ни один проверенный рецепт не дал одновременно явную массу готовой съедобной порции/выхода и КБЖУ готового блюда. Полного sample нет; массовый сбор неполных карточек не выполнялся. Этот вывод относится к проверенным страницам, а не утверждает отсутствие подходящих материалов во всём интернете или на всех страницах этих сайтов.",
+  "sources": [
+    {
+      "name": "LiveLighter",
+      "official_url": "https://livelighter.com.au/",
+      "discovery_urls": ["https://livelighter.com.au/recipe/tag/lunchbox", "https://livelighter.com.au/recipe/814/basic-bean-bowls"],
+      "robots_url": "https://livelighter.com.au/robots.txt",
+      "robots_result": "HTTP 403; read tool reported Cloudflare bot protection",
+      "host_stopped_after_denial": true,
+      "further_recipe_requests": 0,
+      "response_raw_saved": false,
+      "response_hash": null,
+      "evidence_limitation": "The read tool exposed the failure description, not response bytes or an exact request timestamp. No invented response hash or fetched_at was assigned. No retry, proxy, alternate host, or browser bypass was attempted."
+    },
+    {
+      "name": "National Heart Foundation of Australia",
+      "official_url": "https://www.heartfoundation.org.au/",
+      "robots_url": "https://www.heartfoundation.org.au/robots.txt",
+      "robots_result": "HTTP 200; User-agent: *; Allow: /",
+      "sample_urls": ["https://www.heartfoundation.org.au/recipes/meal-prep-lunch-box", "https://www.heartfoundation.org.au/recipes/anzac-pancakes"],
+      "findings": [
+        {
+          "source_id": "meal-prep-lunch-box",
+          "source_title": "Meal prep lunch box",
+          "serves": 1,
+          "prep_min": 15,
+          "cook_min": 10,
+          "timing_evidence": "__NEXT_DATA__.props.pageProps.entry.supporting_data: {prep_time:15,cooking_time:10,serves:1}",
+          "ingredients_evidence": "11 published lines, including 75 g cherry tomatoes, 1/2 cup cooked brown rice, 1/3 cup cottage cheese, 1 hard-boiled egg. Complete source lines and two original method steps saved.",
+          "cooked_portion_weight_g": null,
+          "cooked_yield_g": null,
+          "nutrition": null,
+          "blocked_by": ["No published cooked serving mass or ready yield in the inspected target recipe entry or visible text.", "No recipe kcal/protein/fat/carbohydrate values in the inspected target entry or visible text.", "Pinch of paprika and optional lemon do not provide normalized purchasable quantities; these were not fabricated."],
+          "raw_ref": "data/source-checks/household-au-artifacts/heart-meal-prep-lunch-box.html"
+        },
+        {
+          "source_id": "anzac-pancakes",
+          "source_title": "Anzac pancakes with fruit topping",
+          "serves": 4,
+          "prep_min": 20,
+          "cook_min": 20,
+          "timing_evidence": "__NEXT_DATA__.props.pageProps.entry.supporting_data: prep_time=20,cooking_time=20,serves=4",
+          "ingredients_evidence": "14 published ingredient lines, including 300 g ricotta, 2 eggs, oats and wholemeal flour, 375 g plums, 125 g raspberries and 125 g blackberries. Six original method steps saved; source makes 12 pancakes, serving three with toppings.",
+          "cooked_portion_weight_g": null,
+          "cooked_yield_g": null,
+          "nutrition": null,
+          "blocked_by": ["Three pancakes with toppings is a count, not a published ready serving mass.", "No recipe kcal/protein/fat/carbohydrate values in the inspected target entry or visible text.", "Olive oil cooking spray has no published quantity; no quantity was invented."],
+          "raw_ref": "data/source-checks/household-au-artifacts/heart-anzac-pancakes.html"
+        }
+      ],
+      "extraction_warning": "Next.js embeds many related recipes recursively. Only props.pageProps.entry belongs to the target recipe. The first supporting_data object in the entire HTML is not necessarily the target and must never be used by a global first-match parser."
+    },
+    {
+      "name": "Cancer Council NSW — Healthy Made Tasty (formerly Healthy Lunch Box)",
+      "official_url": "https://healthymadetasty.com.au/",
+      "robots_url": "https://healthymadetasty.com.au/robots.txt",
+      "robots_result": "HTTP 200; Crawl-delay: 10; recipe and wp-content paths allowed. /wp-json/, /search/, /?s= and /?rest_route= disallowed and not requested.",
+      "publisher_evidence": "Downloaded homepage and recipe footer identify Cancer Council NSW, registered charitable fundraising authority 18521.",
+      "findings": [
+        {
+          "source_id": "lemon-chicken-nourish-bowl",
+          "source_title": "Lemon chicken nourish bowl",
+          "url": "https://healthymadetasty.com.au/recipes/lemon-chicken-nourish-bowl/",
+          "serves": 4,
+          "prep_min": 15,
+          "cook_min": 35,
+          "ingredients_evidence": "18 published ingredient lines: lemon, garlic, oregano, cumin, olive oil, 600 g skinless chicken thighs, 300 g broccoli, 300 g cauliflower, 400 g pumpkin, canned chickpeas, optional herbs, and lemon herb dressing. Full original lines and six method steps saved.",
+          "cooked_portion_weight_g": null,
+          "cooked_yield_g": null,
+          "nutrition": null,
+          "blocked_by": ["No published ready serving mass or ready yield in visible text or Recipe JSON-LD.", "Recipe JSON-LD nutrition is the string 'Gluten free, Dairy free, Nut free', not a nutrient panel.", "Recipe JSON-LD recipeYield is blank despite visible Serves: 4; visible source text must be retained.", "JSON-LD recipeIngredient splits comma-separated preparation phrases into fake ingredient entries. Visible ingredient lines were preserved instead.", "Salt and pepper have no published quantities. Optional parsley or mint is an unresolved choice. No invented quantities or default substitutions were approved."],
+          "raw_ref": "data/source-checks/household-au-artifacts/healthy-lemon-chicken-nourish-bowl.html"
+        },
+        {
+          "source_id": "Snack_Solutions-1.pdf",
+          "url": "https://healthymadetasty.com.au/wp-content/uploads/Snack_Solutions-1.pdf",
+          "purpose": "Checked the official booklet returned by a search for per-serve nutrition, rather than assuming a search excerpt represented a full recipe.",
+          "finding": "The 30 g (2/3 cup), 432 kJ, protein 2.8 g, fat 0.4 g, carbohydrate 18.9 g panel is a packaged-cereal label-reading example on printed page 6. It is not the nutrition or serving mass of a household recipe. Other pages concern snack swaps and links. Not eligible as a meal or nutrition source.",
+          "raw_ref": "data/source-checks/household-au-artifacts/healthy-snack-solutions.pdf"
+        }
+      ]
+    }
+  ],
+  "saved_evidence": {
+    "artifacts": "data/source-checks/household-au-artifacts/",
+    "source_artifact_manifest": "data/source-checks/household-au-source-artifacts.json",
+    "rejected_raw_observations": "data/source-checks/household-au-rejected-observations.jsonl",
+    "preservation": "Original HTTP bodies, response headers/status, exact UTC fetched_at, SHA-256, full extracted page text, and original Heart Foundation target-entry JSON are retained. The rejected observations preserve original ingredient lines and steps without pretending they are normalized or approved."
+  },
+  "validation": {
+    "requested_validation_performed": true,
+    "SourceArtifact.model_validate_passed": 7,
+    "RawRecipe.model_validate_passed": 3,
+    "approved_Recipe_candidates": 0,
+    "staging_note": "Repository ingestion DTO is RawRecipe; no StagingDTO class was available in the inspected ingestion contract. Three nonempty rejected evidence records were validated as RawRecipe, not imported or counted toward acceptance. Each explicitly retains unknown cooked mass and empty nutrition plus blocking issues.",
+    "tests_build_lint_run": false
+  },
+  "editorial_policy": "No cooked mass was inferred from raw ingredient sums or calories. No missing nutrient value, quantity, active time, portion rule, scaling range, or tool list was invented. No translated normalized approved steps were produced because no complete candidate passed the source gate. No snack, side dish, label example, or variant was used to inflate the count.",
+  "network_policy": "Requests performed sequentially with at least 2.2 seconds between direct HTTP requests; Healthy Made Tasty requests used at least 10 seconds. LiveLighter stopped after the first observed 403. No requests to Sanitarium, FoodHero, FNS USDA, or their assets were made by this worker.",
+  "rights_note": "Evidence retained for the requested personal local recipe database. Public access was not treated as a licence to republish recipe text or images."
+}

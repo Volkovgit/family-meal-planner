@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "breakfast-banana-split.html",
+  "url": "https://medlineplus.gov/recipes/breakfast-banana-split/",
+  "fetched_at": "2026-12-03T19:06:56.483525+00:00",
+  "content_hash": "9152e93684e6bc77bdf2c858b67b505cc0b9a39708b5589a85886c11b0b532e6",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/breakfast-banana-split.html"
+}

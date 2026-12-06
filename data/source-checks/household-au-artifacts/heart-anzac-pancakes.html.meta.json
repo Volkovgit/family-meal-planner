@@ -1,0 +1,26 @@
+{
+  "url": "https://www.heartfoundation.org.au/recipes/anzac-pancakes",
+  "final_url": "https://www.heartfoundation.org.au/recipes/anzac-pancakes",
+  "fetched_at": "2026-12-03T19:07:46.755833+00:00",
+  "status": 200,
+  "sha256": "b79807daf54767af70562037f1e894fb856a4f801b5a0b28ff10af10a12cea63",
+  "bytes": 1839608,
+  "headers": {
+    "Date": "Thu, 03 Dec 2026 19:07:45 GMT",
+    "Content-Type": "text/html; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Server-Timing": "cfEdge;dur=33,cfOrigin;dur=0,cfWorker;dur=4150",
+    "Cache-Control": "private, no-cache, no-store, max-age=0, must-revalidate",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "content-security-policy": "default-src https: data: 'unsafe-inline' 'unsafe-eval';   script-src * data: blob: 'unsafe-inline' 'unsafe-eval';   connect-src * data: blob: 'unsafe-inline';   img-src * data: blob: 'unsafe-inline';   frame-src * data: blob: ;   style-src * data: blob: 'unsafe-inline';  font-src * data: blob: 'unsafe-inline';  frame-ancestors * data: blob: ;",
+    "x-content-type-options": "nosniff",
+    "Vary": "accept-encoding",
+    "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=AewHQv535Vl49FwRFZ%2Fa5En2N%2BybNR1bEqdBHA%2FmT7bS6n1Y6bXyD%2BC3Qeeie1hzRbCeZ%2FUUjaDkgthoR53b8KvY2TujIJtvcCQbHEEClzvb56JTDB8ydRmV1%2B0WuJeFBdWXW0GrA4lNqPH4\"}]}",
+    "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "Server": "cloudflare",
+    "CF-RAY": "a644db0f3e7bd929-MAD",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/heart-anzac-pancakes.html"
+}

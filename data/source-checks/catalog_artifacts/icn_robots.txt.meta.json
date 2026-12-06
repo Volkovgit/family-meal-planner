@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "icn_usda",
+  "source_id": "robots",
+  "url": "https://theicn.org/robots.txt",
+  "fetched_at": "2026-12-03T15:07:29.101065+00:00",
+  "content_hash": "6e396286853fb5ecb8703c403e8ca3edc9df83c7d76e6575d93c05aaa6c6e45e",
+  "parser_version": "manual-source-assessment-1",
+  "content_type": "text/plain",
+  "http_status": 200,
+  "local_path": "data/source-checks/catalog_artifacts/icn_robots.txt"
+}

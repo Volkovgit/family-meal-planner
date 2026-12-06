@@ -1,0 +1,26 @@
+{
+  "url": "https://www.heartfoundation.org.au/recipes/meal-prep-lunch-box",
+  "final_url": "https://www.heartfoundation.org.au/recipes/meal-prep-lunch-box",
+  "fetched_at": "2026-12-03T19:06:28.381960+00:00",
+  "status": 200,
+  "sha256": "509f8f175686279ae005536b2dcdf60620efbb37717bcad2788e6938f51fb98a",
+  "bytes": 1557486,
+  "headers": {
+    "Date": "Thu, 03 Dec 2026 19:06:27 GMT",
+    "Content-Type": "text/html; charset=utf-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Server-Timing": "cfEdge;dur=625,cfOrigin;dur=0,cfWorker;dur=4571",
+    "Cache-Control": "private, no-cache, no-store, max-age=0, must-revalidate",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "content-security-policy": "default-src https: data: 'unsafe-inline' 'unsafe-eval';   script-src * data: blob: 'unsafe-inline' 'unsafe-eval';   connect-src * data: blob: 'unsafe-inline';   img-src * data: blob: 'unsafe-inline';   frame-src * data: blob: ;   style-src * data: blob: 'unsafe-inline';  font-src * data: blob: 'unsafe-inline';  frame-ancestors * data: blob: ;",
+    "x-content-type-options": "nosniff",
+    "Vary": "accept-encoding",
+    "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=zDwgtZTFaTz%2FG74HAjmoNWnKXar7GuKtUZBj1dKnLX%2Fv%2BXb7oMdFUdKyutDwpgy%2BzZ%2BOD3RyhEMqn0KjWLO5i8DXIrh%2FAUJ7Y%2BU2bGEq61%2BVlEpbdCLH0PiB1X8ddGh26Xaly1T021EihpHs\"}]}",
+    "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "Server": "cloudflare",
+    "CF-RAY": "a644d91f7a59282b-MAD",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/heart-meal-prep-lunch-box.html"
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "turkey-ginger-rice-lettuce-wraps.html",
+  "url": "https://medlineplus.gov/recipes/turkey-ginger-rice-lettuce-wraps/",
+  "fetched_at": "2026-12-03T19:10:35.313617+00:00",
+  "content_hash": "85182e4745ec482d2dbdfa8ea191a5fd7afdb38fa47a1076eb4ce92ca050232b",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/turkey-ginger-rice-lettuce-wraps.html"
+}

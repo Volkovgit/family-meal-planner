@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "spinach-and-chicken-italian.html",
+  "url": "https://medlineplus.gov/recipes/spinach-and-chicken-italian/",
+  "fetched_at": "2026-12-03T19:08:58.228426+00:00",
+  "content_hash": "8d8bf7cf502fed9e9cc9d5bdf5f19d5d2f9aa1d82bad8a3d766ac5e8fd94cf94",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/spinach-and-chicken-italian.html"
+}

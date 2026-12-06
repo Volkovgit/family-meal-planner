@@ -1,0 +1,2569 @@
+{
+  "schema_version": 1,
+  "ingredients": [
+    {
+      "schema_version": 1,
+      "id": 3,
+      "name": "Яйца",
+      "unit": "pcs",
+      "department": "молочные-яйца",
+      "aliases": [
+        "Яйца куриные"
+      ],
+      "allergens": [
+        "eggs"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 7,
+      "name": "Картофель",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 9,
+      "name": "Лук репчатый",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 13,
+      "name": "Масло растительное",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 14,
+      "name": "Соль",
+      "unit": "g",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 22,
+      "name": "Масло оливковое",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 81003,
+      "name": "Сахар коричневый",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81006,
+      "name": "Масло сливочное",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. В запечённой овсянке источник прямо требует растопленное масло; в вишнёвом блине оно растапливается в форме по шагам. Состояние сохранено в original_display и методе, плотность не используется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81016,
+      "name": "Сыр чеддер тёртый",
+      "unit": "g",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+    },
+    {
+      "schema_version": 1,
+      "id": 81017,
+      "name": "Помидор",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81023,
+      "name": "Перец сладкий",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81026,
+      "name": "Перец чёрный молотый",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81029,
+      "name": "Кумин молотый",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81034,
+      "name": "Чеснок (зубчик)",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 81048,
+      "name": "Сахар",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+    },
+    {
+      "schema_version": 1,
+      "id": 85001,
+      "name": "Фасоль каннеллини консервированная (банка 400 г)",
+      "unit": "pcs",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85002,
+      "name": "Томаты консервированные измельчённые",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85003,
+      "name": "Бульон куриный",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85004,
+      "name": "Смесь сушёных итальянских трав",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85005,
+      "name": "Помидоры черри",
+      "unit": "g",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85006,
+      "name": "Базилик свежий",
+      "unit": "ml",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85007,
+      "name": "Сыр боккончини",
+      "unit": "g",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85008,
+      "name": "Уксус бальзамический",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85009,
+      "name": "Тортилья пшеничная диаметром 20 см",
+      "unit": "pcs",
+      "department": "хлеб-выпечка",
+      "aliases": [],
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85010,
+      "name": "Кинза свежая",
+      "unit": "ml",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85011,
+      "name": "Фасоль чёрная консервированная без жидкости",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85012,
+      "name": "Паприка молотая",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85013,
+      "name": "Фарш свиной",
+      "unit": "g",
+      "department": "мясо-птица",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85014,
+      "name": "Шалфей сушёный молотый",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85015,
+      "name": "Тимьян сушёный",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85016,
+      "name": "Лук сушёный молотый",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85017,
+      "name": "Маффин английский пшеничный",
+      "unit": "pcs",
+      "department": "хлеб-выпечка",
+      "aliases": [],
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85018,
+      "name": "Сыр плавленый ломтиками",
+      "unit": "pcs",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85019,
+      "name": "Вода водопроводная",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85020,
+      "name": "Тесто слоёное замороженное (лист 25×25 см)",
+      "unit": "pcs",
+      "department": "хлеб-выпечка",
+      "aliases": [],
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85021,
+      "name": "Сливки",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85022,
+      "name": "Лосось копчёный",
+      "unit": "g",
+      "department": "рыба",
+      "aliases": [],
+      "allergens": [
+        "fish"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85023,
+      "name": "Крем-фреш",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85024,
+      "name": "Шнитт-лук свежий",
+      "unit": "ml",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85025,
+      "name": "Лук красный",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85026,
+      "name": "Сок лайма",
+      "unit": "ml",
+      "department": "бакалея",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85027,
+      "name": "Чоризо сырой для жарки",
+      "unit": "g",
+      "department": "мясо-птица",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85028,
+      "name": "Перец чили bird’s eye",
+      "unit": "pcs",
+      "department": "овощи-фрукты",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85029,
+      "name": "Молоко цельное",
+      "unit": "ml",
+      "department": "молочные-яйца",
+      "aliases": [],
+      "allergens": [
+        "milk"
+      ],
+      "composition_reviewed": true,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+    },
+    {
+      "schema_version": 1,
+      "id": 85030,
+      "name": "Тортилья пшеничная небольшая (около 12 см)",
+      "unit": "pcs",
+      "department": "хлеб-выпечка",
+      "aliases": [],
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85031,
+      "name": "Багет длиной 80 см",
+      "unit": "pcs",
+      "department": "хлеб-выпечка",
+      "aliases": [],
+      "allergens": [
+        "wheat",
+        "gluten"
+      ],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. Источник задаёт целый багет длиной 80 см; pcs означает такой багет, не произвольную буханку и не выдуманную массу. Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85033,
+      "name": "Бекон",
+      "unit": "g",
+      "department": "мясо-птица",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85034,
+      "name": "Колбаски сырые для жарки",
+      "unit": "g",
+      "department": "мясо-птица",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    },
+    {
+      "schema_version": 1,
+      "id": 85035,
+      "name": "Колбаски итальянские острые сырые",
+      "unit": "g",
+      "department": "мясо-птица",
+      "aliases": [],
+      "allergens": [],
+      "composition_reviewed": false,
+      "purchase_policy": {
+        "kind": "buy",
+        "reason": null
+      },
+      "nutrition_per_100g": null,
+      "density_g_per_ml": null,
+      "grams_per_piece": null,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Полный состав не проверен; нет гарантий по диетам/аллергенам."
+    }
+  ],
+  "tools": [
+    {
+      "schema_version": 1,
+      "id": "baking_dish",
+      "name": "Форма для запекания",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "baking_tray",
+      "name": "Противень",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "board",
+      "name": "Доска разделочная",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "bowl",
+      "name": "Миска",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "can_opener",
+      "name": "Консервный нож",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "colander",
+      "name": "Дуршлаг",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "cooling_rack",
+      "name": "Решётка для охлаждения выпечки",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "foil",
+      "name": "Пищевая фольга",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "grater",
+      "name": "Тёрка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "knife",
+      "name": "Нож",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "lid",
+      "name": "Крышка для сковороды",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "measuring_cup",
+      "name": "Мерный стакан",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "measuring_spoons",
+      "name": "Мерные ложки",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "microwave",
+      "name": "Микроволновка",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "oven",
+      "name": "Духовка",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "pan",
+      "name": "Сковорода",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "two_frying_pans",
+      "name": "Две сковороды для одновременного приготовления",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "paper_towel",
+      "name": "Бумажные полотенца",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "parchment",
+      "name": "Бумага для выпечки",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "pot",
+      "name": "Кастрюля",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "serving_plate",
+      "name": "Большое блюдо для переворачивания омлета",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "slotted_spoon",
+      "name": "Шумовка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "spatula",
+      "name": "Лопатка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "spoon",
+      "name": "Ложка",
+      "kind": "utensil"
+    },
+    {
+      "schema_version": 1,
+      "id": "stove",
+      "name": "Плита",
+      "kind": "appliance"
+    },
+    {
+      "schema_version": 1,
+      "id": "whisk",
+      "name": "Венчик",
+      "kind": "utensil"
+    }
+  ],
+  "recipes": [
+    {
+      "schema_version": 1,
+      "id": 86000,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Запечённые яйца капрезе с фасолью и бальзамическим сиропом",
+      "source": {
+        "name": "recipetineats",
+        "source_id": "caprese-baked-eggs",
+        "url": "https://www.recipetineats.com/caprese-baked-eggs/",
+        "fetched_at": "2026-12-03T19:14:26.938363+00:00",
+        "content_hash": "2d53953f38b4e3b212c552ce946841dec394795e99e38a68b4e9505f8fe00567",
+        "parser_version": "rte-jsonld-breakfast-manual-1",
+        "raw_ref": "data/source-checks/household-au-artifacts/rte-caprese-baked-eggs.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 22,
+          "quantity": "15",
+          "unit": "ml",
+          "original_display": "1 tbsp olive oil",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81034,
+          "quantity": "2",
+          "unit": "pcs",
+          "original_display": "2  garlic cloves (, minced)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 9,
+          "quantity": "0.5",
+          "unit": "pcs",
+          "original_display": "½  small onion (, diced (brown, white or yellow))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85001,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "14 oz / 400g   can cannellini beans ((or other beans of choice))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85002,
+          "quantity": "400",
+          "unit": "g",
+          "original_display": "14 oz / 400g   can crushed tomato",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85003,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "¼ cup chicken broth/stock ((or water))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85004,
+          "quantity": "15",
+          "unit": "ml",
+          "original_display": "1 tbsp mixed Italian herbs (, dried (Note 1 for substitution))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81048,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "½ tsp sugar ((optional) (Note 2))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85005,
+          "quantity": "200",
+          "unit": "g",
+          "original_display": "7 oz / 200g   cherry tomatoes ((1/2 punnet))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85006,
+          "quantity": "120",
+          "unit": "ml",
+          "original_display": "½ cup (packed)  basil leaves roughly torn",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85007,
+          "quantity": "180",
+          "unit": "g",
+          "original_display": "6 oz / 180g   bocconcini (, sliced OR buffalo mozzarella, torn (Note 3))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 3,
+          "quantity": "4",
+          "unit": "pcs",
+          "original_display": "4  eggs",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85008,
+          "quantity": "160",
+          "unit": "ml",
+          "original_display": "2/3 cup balsamic vinegar",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81003,
+          "quantity": "30",
+          "unit": "ml",
+          "original_display": "2 tbsp brown sugar",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "oven",
+        "stove",
+        "pan",
+        "pot",
+        "spoon",
+        "knife",
+        "board",
+        "can_opener",
+        "measuring_cup",
+        "measuring_spoons",
+        "spatula"
+      ],
+      "steps": [
+        "Разогрейте духовку до 180 °C / 350 °F. В средней жаропрочной сковороде разогрейте оливковое масло из таблицы ингредиентов на средне-сильном огне.",
+        "Добавьте измельчённый чеснок и нарезанный лук. Обжаривайте около 3 минут, до прозрачности лука.",
+        "Добавьте каннеллини, измельчённые консервированные томаты, куриный бульон, итальянские травы и сахар. Доведите до слабого кипения, уменьшите нагрев до среднего и готовьте 3 минуты, периодически помешивая. Вмешайте половину базилика. Соль и перец по вкусу редакторски исключены.",
+        "Обратной стороной деревянной ложки сделайте углубления по числу яиц. Разбейте в них яйца. Вокруг яиц распределите помидоры черри и большую часть нарезанного боккончини.",
+        "Переставьте сковороду в духовку и запекайте около 15 минут, пока белки только не схватятся; источник оставляет желтки жидкими или предлагает довести их до желаемой степени готовности.",
+        "Для сиропа соедините бальзамический уксус и коричневый сахар в маленькой сковороде или кастрюле на средне-сильном огне. Доведите до кипения, уменьшите нагрев до среднего и варите 4–5 минут, периодически помешивая, до сиропообразной консистенции. Сироп готов, когда проведённая по дну лопатка оставляет дорожку. Отставьте: при охлаждении он густеет; подавать можно горячим или комнатной температуры. Ненормированная соль для сиропа исключена.",
+        "Посыпьте яйца оставшимися базиликом и боккончини. Полейте сиропом из таблицы ингредиентов или подайте его отдельно, распределив между порциями. Хлеб для подачи не включён: источник прямо исключает тосты из опубликованных КБЖУ."
+      ],
+      "base_servings": "4",
+      "portion_weight_g": "409",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "98.77750611246943765281173594",
+          "protein_g": "6.112469437652811735941320293",
+          "fat_g": "4.572127139364303178484107579",
+          "carbs_g": "7.799511002444987775061124694"
+        },
+        "per_portion": {
+          "kcal": "404",
+          "protein_g": "25",
+          "fat_g": "18.7",
+          "carbs_g": "31.9"
+        },
+        "precision": "estimated",
+        "source_notes": "Питательность опубликованного целого ГОТОВОГО блюда: Serving409g; базовая партия4 стандартных порций. Исходные per_portion не изменены; per_100g=per_portion×100/409, Decimal без раннего округления. Масса не выводится из сырья или калорий. Продуктовые варианты и опубликованные оценки дают precision=estimated. Recipe Notes: 1. If you don’t have mixed Italian herbs on hand, make up your own quick one using a mix of dried thyme, parsley, basil, pinch of red pepper flakes plus a dash of garlic and/or onion powder if you have it. 2. You might need a touch of sweet if your canned tomatoes are a bit sour. 3. I used baby bocconcini called “cherry bocconcini”, about the same size as the cherry tomatoes. So cute! 4. You can actually make this on the stove – and it’s faster too. Plus you can control how much the eggs are cooked more easily. Just place the lid on and leave it on medium heat for 5 minutes or so, or until the eggs are cooked. You can peek to check! Using this method is easier but the cherry tomatoes don’t get as blistered and the eggs will form more of a translucent white skin over the yolk. No difference in flavor, just a personal preference to bake this in the oven! 5. Nutrition per serving, assuming 4 servings, excluding toast.  Источник Note5: nutrition per serving assuming4, excluding toast. Поэтому ненормированные тосты явно исключены как подача, не входящая в готовые КБЖУ. Бальзамический сироп сохранён полностью с количественными ингредиентами; соль/перец по вкусу и соль сиропа исключены по requirements/04 §2. Выбраны куриный бульон и боккончини; необязательный сахар включён. Даны source metric400g томатов,200g черри,180g сыра. Каннеллини — одна банка400g; слитая масса не предполагается."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 40,
+        "active_min": 40,
+        "allergens": [
+          "eggs",
+          "milk"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "0.75",
+        "max": "1.25",
+        "step": "0.25"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Источник Note5: nutrition per serving assuming4, excluding toast. Поэтому ненормированные тосты явно исключены как подача, не входящая в готовые КБЖУ. Бальзамический сироп сохранён полностью с количественными ингредиентами; соль/перец по вкусу и соль сиропа исключены по requirements/04 §2. Выбраны куриный бульон и боккончини; необязательный сахар включён. Даны source metric400g томатов,200g черри,180g сыра. Каннеллини — одна банка400g; слитая масса не предполагается. Подтверждённые в карточке метрические эквиваленты имеют приоритет. Прочие объёмы: tsp5ml/tbsp15ml/cup240ml по сохранённой первичной измерительной основе; g↔ml и pcs↔g без основания не выполняются.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "nutrition",
+          "basis": "Используется опубликованная питательность всего готового блюда и опубликованная готовая масса стандартной порции. Неизвестные вклады ингредиентов не приравнены к нулю; неизвестная композиция не заменяет и не отменяет готовые sourceNutrition. Recipe Notes: 1. If you don’t have mixed Italian herbs on hand, make up your own quick one using a mix of dried thyme, parsley, basil, pinch of red pepper flakes plus a dash of garlic and/or onion powder if you have it. 2. You might need a touch of sweet if your canned tomatoes are a bit sour. 3. I used baby bocconcini called “cherry bocconcini”, about the same size as the cherry tomatoes. So cute! 4. You can actually make this on the stove – and it’s faster too. Plus you can control how much the eggs are cooked more easily. Just place the lid on and leave it on medium heat for 5 minutes or so, or until the eggs are cooked. You can peek to check! Using this method is easier but the cherry tomatoes don’t get as blistered and the eggs will form more of a translucent white skin over the yolk. No difference in flavor, just a personal preference to bake this in the oven! 5. Nutrition per serving, assuming 4 servings, excluding toast. ",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "active_min=40: консервативная верхняя оценка active≤total для исходной партии, не измеренное активное время. Источник публикует TotalTime PT40M.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованное totalTime PT40M для исходной партии. Увеличение формы/партии и линейная экстраполяция не разрешены.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Настоящее цельное блюдо для завтрака, не отдельно соус/гарнир. Стандартная готовая порция409g; практический диапазон0.75–1.25 порций (306.75–511.25g), шаг0.25. Диапазон выбран по виду блюда и готовой массе, не по требуемой калорийности.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на4 стандартных порций. scalable=false,min=max=1. Время/посуда для увеличенной партии не придуманы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Необходимые инструменты перечислены по фактическим операциям исходного метода: источник нагрева, сковорода/форма, крышка, нож/доска, смешивание, отмеривание и специальная оснастка только там, где она нужна. Тип pan/bowl при необходимости обозначает несколько предметов, как прямо сказано в шагах; жаропрочная сковорода капрезе пригодна для духовки. Выбраны только согласованные с шагами способы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полные русские инструкции сохранены с исходными температурами/длительностями, признаками готовности и предупреждениями. Абсолютные количества еды заменены ссылками на таблицу либо долями; размеры посуды и изделий не масштабируются. Оригинальные английские шаги сохранены в RawRecipe и неизменном HTML. Необязательное хранение не включено в время свежей готовки.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "diet_tags пусты. Непроверенные промышленные смеси, сыры, тесто, колбаски, бекон и рыба имеют composition_reviewed=false. Известные аллергены не объявлены исчерпывающими; никаких diet-safe/free-from/vegan гарантий.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 86001,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Уэвос ранчерос в мисочках из тортильи",
+      "source": {
+        "name": "recipetineats",
+        "source_id": "huevos-rancheros-tortilla-bowls",
+        "url": "https://www.recipetineats.com/huevos-rancheros-tortilla-bowls/",
+        "fetched_at": "2026-12-03T19:14:43.338864+00:00",
+        "content_hash": "266644ec687a1df12cecb45dd53fe15c45e2ff167d0b70da74751ca4f64b02c1",
+        "parser_version": "rte-jsonld-breakfast-manual-1",
+        "raw_ref": "data/source-checks/household-au-artifacts/rte-huevos-rancheros-tortilla-bowls.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 85009,
+          "quantity": "3",
+          "unit": "pcs",
+          "original_display": "3  flour tortillas ((20cm/8\" rounds))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 3,
+          "quantity": "3",
+          "unit": "pcs",
+          "original_display": "3  eggs",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 22,
+          "quantity": "22.5",
+          "unit": "ml",
+          "original_display": "1 1/2 tbsp olive oil",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81034,
+          "quantity": "2",
+          "unit": "pcs",
+          "original_display": "2  garlic cloves (, minced)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 9,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1  small onion ((red, brown, white, yellow), halved and sliced)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81023,
+          "quantity": "240",
+          "unit": "ml",
+          "original_display": "1 cup red capsicum ((bell peppers), roughly diced)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85010,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "1/4 cup coriander/cilantro ((leaves and stems roughly chopped) (loosely packed))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85002,
+          "quantity": "400",
+          "unit": "g",
+          "original_display": "400 g / 14 oz   crushed tinned tomato",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85011,
+          "quantity": "180",
+          "unit": "ml",
+          "original_display": "3/4 cup canned black beans (, drained)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85012,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 tsp paprika powder",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81029,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 tsp cumin powder",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 14,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 - 3/4 tsp salt",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "stove",
+        "pan",
+        "lid",
+        "bowl",
+        "spoon",
+        "spatula",
+        "knife",
+        "board",
+        "can_opener",
+        "colander",
+        "measuring_cup",
+        "measuring_spoons"
+      ],
+      "steps": [
+        "Разогрейте сковороду на сильном огне. Для последующего приготовления яиц нужна крышка; источник допускает крышку от большей кастрюли, даже если она прилегает неплотно.",
+        "Положите тортилью в сухую сковороду, прогрейте 30 секунд до подпалин, переверните и прогрейте другую сторону ещё 30 секунд. Переложите в миску или форму, придав очертания чаши: при остывании тортилья сохранит эту форму. Повторите с остальными тортильями.",
+        "На сильном огне разогрейте в сковороде оливковое масло. Добавьте измельчённый чеснок и нарезанный полукольцами лук, обжаривайте 2 минуты, до начала прозрачности.",
+        "Добавьте нарезанный сладкий перец и готовьте ещё 2 минуты, до появления подпалин.",
+        "Добавьте измельчённые томаты, чёрную фасоль без жидкости, паприку, кумин, соль и кинзу из таблицы ингредиентов; немного листьев кинзы оставьте для подачи. Доведите до слабого кипения, готовьте 1 минуту для загустения и уменьшите нагрев до среднего. Ненормированный чёрный перец исключён.",
+        "Ложкой сделайте в начинке углубления по числу яиц и разбейте в них яйца. Накройте крышкой и готовьте около 3 минут или до желаемой готовности. Проверьте уже через 2 минуты, затем быстро заглядывайте каждые 30 секунд: яйца могут быстро перевариться и немного продолжат готовиться после снятия с огня.",
+        "Снимите сковороду с огня. Поровну распределите томатную начинку между чашами из тортильи, каждую завершите соответствующим яйцом. Посыпьте оставшейся кинзой и подавайте сразу. Необязательные авокадо, сметана и дополнительный сыр в карточку не включены."
+      ],
+      "base_servings": "3",
+      "portion_weight_g": "352",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "115.0568181818181818181818182",
+          "protein_g": "5.994318181818181818181818182",
+          "fat_g": "3.153409090909090909090909091",
+          "carbs_g": "17.04545454545454545454545455"
+        },
+        "per_portion": {
+          "kcal": "405",
+          "protein_g": "21.1",
+          "fat_g": "11.1",
+          "carbs_g": "60"
+        },
+        "precision": "estimated",
+        "source_notes": "Питательность опубликованного целого ГОТОВОГО блюда: Serving352g; базовая партия3 стандартных порций. Исходные per_portion не изменены; per_100g=per_portion×100/352, Decimal без раннего округления. Масса не выводится из сырья или калорий. Продуктовые варианты и опубликованные оценки дают precision=estimated. Recipe Notes: 1. Nutrition per serving.  Соль выбрана по нижней опубликованной границе1/2tsp, не выдумана. Ненормированный перец явно исключён. Авокадо, сметана, тёртый сыр находятся в группе Garnishes(optional), явно исключены по requirements/04 §2. Основная тортилья, яйца, фасоль, все масла и овощи сохранены. Томаты400g взяты по метрике; фасоль180ml после слива, без фиктивной массы."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 25,
+        "active_min": 25,
+        "allergens": [
+          "eggs",
+          "gluten",
+          "wheat"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "0.75",
+        "max": "1.25",
+        "step": "0.25"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Соль выбрана по нижней опубликованной границе1/2tsp, не выдумана. Ненормированный перец явно исключён. Авокадо, сметана, тёртый сыр находятся в группе Garnishes(optional), явно исключены по requirements/04 §2. Основная тортилья, яйца, фасоль, все масла и овощи сохранены. Томаты400g взяты по метрике; фасоль180ml после слива, без фиктивной массы. Подтверждённые в карточке метрические эквиваленты имеют приоритет. Прочие объёмы: tsp5ml/tbsp15ml/cup240ml по сохранённой первичной измерительной основе; g↔ml и pcs↔g без основания не выполняются.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "nutrition",
+          "basis": "Используется опубликованная питательность всего готового блюда и опубликованная готовая масса стандартной порции. Неизвестные вклады ингредиентов не приравнены к нулю; неизвестная композиция не заменяет и не отменяет готовые sourceNutrition. Recipe Notes: 1. Nutrition per serving. ",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "active_min=25: консервативная верхняя оценка active≤total для исходной партии, не измеренное активное время. Источник публикует TotalTime PT25M.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованное totalTime PT25M для исходной партии. Увеличение формы/партии и линейная экстраполяция не разрешены.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Настоящее цельное блюдо для завтрака, не отдельно соус/гарнир. Стандартная готовая порция352g; практический диапазон0.75–1.25 порций (264.00–440.00g), шаг0.25. Диапазон выбран по виду блюда и готовой массе, не по требуемой калорийности.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на3 стандартных порций. scalable=false,min=max=1. Время/посуда для увеличенной партии не придуманы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Необходимые инструменты перечислены по фактическим операциям исходного метода: источник нагрева, сковорода/форма, крышка, нож/доска, смешивание, отмеривание и специальная оснастка только там, где она нужна. Тип pan/bowl при необходимости обозначает несколько предметов, как прямо сказано в шагах; жаропрочная сковорода капрезе пригодна для духовки. Выбраны только согласованные с шагами способы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полные русские инструкции сохранены с исходными температурами/длительностями, признаками готовности и предупреждениями. Абсолютные количества еды заменены ссылками на таблицу либо долями; размеры посуды и изделий не масштабируются. Оригинальные английские шаги сохранены в RawRecipe и неизменном HTML. Необязательное хранение не включено в время свежей готовки.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "diet_tags пусты. Непроверенные промышленные смеси, сыры, тесто, колбаски, бекон и рыба имеют composition_reviewed=false. Известные аллергены не объявлены исчерпывающими; никаких diet-safe/free-from/vegan гарантий.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 86002,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Домашний маффин со свиной котлетой, яйцом и сыром",
+      "source": {
+        "name": "recipetineats",
+        "source_id": "homemade-sausage-egg-mcmuffin",
+        "url": "https://www.recipetineats.com/homemade-sausage-egg-mcmuffin/",
+        "fetched_at": "2026-12-03T19:14:39.152775+00:00",
+        "content_hash": "309833f8b672a6ab1c66ea58f21c0650c56af05bd08a36e54076431050080bf5",
+        "parser_version": "rte-jsonld-breakfast-manual-1",
+        "raw_ref": "data/source-checks/household-au-artifacts/rte-homemade-sausage-egg-mcmuffin.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 85013,
+          "quantity": "500",
+          "unit": "g",
+          "original_display": "1 lb / 500g   ground pork ((juicier) OR beef (mince) (Note 1))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85014,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 tsp dried ground sage",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85015,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 tsp dried thyme",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85016,
+          "quantity": "5",
+          "unit": "ml",
+          "original_display": "1 tsp onion powder ((or garlic powder))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81026,
+          "quantity": "3.75",
+          "unit": "ml",
+          "original_display": "3/4 tsp black pepper",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 14,
+          "quantity": "3.75",
+          "unit": "ml",
+          "original_display": "3/4 tsp salt",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81048,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 tsp sugar ((any))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 13,
+          "quantity": "30",
+          "unit": "ml",
+          "original_display": "2 tbsp oil",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 3,
+          "quantity": "4",
+          "unit": "pcs",
+          "original_display": "4  eggs",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85017,
+          "quantity": "4",
+          "unit": "pcs",
+          "original_display": "4  English muffins (, cut in half)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85018,
+          "quantity": "4",
+          "unit": "pcs",
+          "original_display": "4 slices cheese ((Note 3))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85019,
+          "quantity": "30",
+          "unit": "ml",
+          "original_display": "Add around 2 tbsp water into the skillet then cover with a lid.",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "oven",
+        "stove",
+        "two_frying_pans",
+        "lid",
+        "baking_tray",
+        "bowl",
+        "spatula",
+        "knife",
+        "board",
+        "measuring_spoons"
+      ],
+      "steps": [
+        "Разогрейте духовку до 130 °C / 275 °F. Разрежьте английские маффины пополам, положите на противень срезом вверх и распределите сыр. Поставьте в духовку для прогревания, пока готовится начинка.",
+        "В миске тщательно перемешайте руками свиной фарш, шалфей, тимьян, луковый порошок, чёрный перец, соль и сахар из таблицы ингредиентов.",
+        "Разделите фарш на равные доли по числу маффинов и сформуйте толстые котлеты чуть шире маффинов: при жарке они уменьшатся.",
+        "На сильном огне разогрейте половину растительного масла в большой антипригарной сковороде. Положите котлеты; источник допускает жарку партиями при необходимости. Готовьте первую сторону 2–3 минуты, до румяного цвета. Переверните и готовьте другую сторону до подрумянивания.",
+        "Одновременно разогрейте вторую сковороду на средне-сильном огне с оставшимся маслом. Используйте прямо разрешённый автором способ без колец: разбейте яйца в сковороду и по мере схватывания подгибайте края лопаткой, придавая приблизительно круглую форму.",
+        "Влейте воду из таблицы ингредиентов и накройте крышкой. Готовьте 1–2 минуты или до желаемой готовности яйца; источник предпочитает жидкий желток. Масло для опрыскивания колец не требуется, поскольку кольца не используются.",
+        "Достаньте тёплые маффины с сыром из духовки. На нижние половинки положите котлеты и яйца, накройте верхними половинками. Подавайте сразу."
+      ],
+      "base_servings": "4",
+      "portion_weight_g": "189",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "239.6825396825396825396825397",
+          "protein_g": "7.724867724867724867724867725",
+          "fat_g": "7.883597883597883597883597884",
+          "carbs_g": "35.60846560846560846560846561"
+        },
+        "per_portion": {
+          "kcal": "453",
+          "protein_g": "14.6",
+          "fat_g": "14.9",
+          "carbs_g": "67.3"
+        },
+        "precision": "estimated",
+        "source_notes": "Питательность опубликованного целого ГОТОВОГО блюда: Serving189g; базовая партия4 стандартных порций. Исходные per_portion не изменены; per_100g=per_portion×100/189, Decimal без раннего округления. Масса не выводится из сырья или калорий. Продуктовые варианты и опубликованные оценки дают precision=estimated. Recipe Notes: 1. Meat – The meat used in McDonald’s sausage patties differs around the world! Pork is used in the US and Canada, and beef is used in Australia. To be honest, with the seasonings, I think many people can’t tell! Pork is juicier and patties are more tender so reheats better, but I use both happily. OR use chicken, turkey or veal – the seasoning works great for all! For lamb, increase the spices slightly. 2. Cooking the eggs – Here are other ways to cook eggs so they are nice and round: – tuna can: take both ends off, wash (well!) and use as the ring. GENIUS idea from Dorothy in Tennessee, a RecipeTin Eats regular reader! – in a well sprayed muffin tin(baked); or – in onion rings (just cut a 1/3″ slice and use the outer ring). Otherwise, just crack the eggs into the skillet then as it starts to cook, fold the edges in to make a (albeit rough!) round shape. OR just scramble them, or make a large omelette and cut to fit onto each. 3. Cheese – I used processed cheese to mimic McDonald’s. 4. MAKE AHEAD: Refrigerate up to 4 days, reheat on low in the microwave for a couple of minutes, or cover with foil and reheat in oven. Freezer – scramble eggs or make omelette and cut up into 4. Do not freeze sunny side up eggs – I find the whites can go rubbery. 5. Nutrition per McMuffin.  Выбран свиной фарш500g из source metric и луковый порошок из разрешённых альтернатив. Сыр — processed cheese slices по Note3, штуки без придуманной массы. Source Note2 прямо разрешает жарить яйцо без колец и подгибать края; поэтому ненормированное опрыскивание колец не применяется, основной жир30ml полностью сохранён и поровну распределён между двумя сковородами. Вода30ml внесена из точного указания around2tbsp в методе, не выдумана. КБЖУ опубликованы per McMuffin."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 25,
+        "active_min": 25,
+        "allergens": [
+          "eggs",
+          "gluten",
+          "milk",
+          "wheat"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "1.5",
+        "step": "0.25"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Выбран свиной фарш500g из source metric и луковый порошок из разрешённых альтернатив. Сыр — processed cheese slices по Note3, штуки без придуманной массы. Source Note2 прямо разрешает жарить яйцо без колец и подгибать края; поэтому ненормированное опрыскивание колец не применяется, основной жир30ml полностью сохранён и поровну распределён между двумя сковородами. Вода30ml внесена из точного указания around2tbsp в методе, не выдумана. КБЖУ опубликованы per McMuffin. Подтверждённые в карточке метрические эквиваленты имеют приоритет. Прочие объёмы: tsp5ml/tbsp15ml/cup240ml по сохранённой первичной измерительной основе; g↔ml и pcs↔g без основания не выполняются.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "nutrition",
+          "basis": "Используется опубликованная питательность всего готового блюда и опубликованная готовая масса стандартной порции. Неизвестные вклады ингредиентов не приравнены к нулю; неизвестная композиция не заменяет и не отменяет готовые sourceNutrition. Recipe Notes: 1. Meat – The meat used in McDonald’s sausage patties differs around the world! Pork is used in the US and Canada, and beef is used in Australia. To be honest, with the seasonings, I think many people can’t tell! Pork is juicier and patties are more tender so reheats better, but I use both happily. OR use chicken, turkey or veal – the seasoning works great for all! For lamb, increase the spices slightly. 2. Cooking the eggs – Here are other ways to cook eggs so they are nice and round: – tuna can: take both ends off, wash (well!) and use as the ring. GENIUS idea from Dorothy in Tennessee, a RecipeTin Eats regular reader! – in a well sprayed muffin tin(baked); or – in onion rings (just cut a 1/3″ slice and use the outer ring). Otherwise, just crack the eggs into the skillet then as it starts to cook, fold the edges in to make a (albeit rough!) round shape. OR just scramble them, or make a large omelette and cut to fit onto each. 3. Cheese – I used processed cheese to mimic McDonald’s. 4. MAKE AHEAD: Refrigerate up to 4 days, reheat on low in the microwave for a couple of minutes, or cover with foil and reheat in oven. Freezer – scramble eggs or make omelette and cut up into 4. Do not freeze sunny side up eggs – I find the whites can go rubbery. 5. Nutrition per McMuffin. ",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "active_min=25: консервативная верхняя оценка active≤total для исходной партии, не измеренное активное время. Источник публикует TotalTime PT25M.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованное totalTime PT25M для исходной партии. Увеличение формы/партии и линейная экстраполяция не разрешены.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Настоящее цельное блюдо для завтрака, не отдельно соус/гарнир. Стандартная готовая порция189g; практический диапазон1–1.5 порций (189–283.5g), шаг0.25. Диапазон выбран по виду блюда и готовой массе, не по требуемой калорийности.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на4 стандартных порций. scalable=false,min=max=1. Время/посуда для увеличенной партии не придуманы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Автор готовит котлеты и яйца одновременно на двух сковородах. Требуется явно подтверждённый инструмент two_frying_pans: обычный pan не доказывает наличие второй сковороды. Духовка, противень, крышка и остальная оснастка соответствуют исходным операциям; время не переносится на последовательное приготовление на одной сковороде.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полные русские инструкции сохранены с исходными температурами/длительностями, признаками готовности и предупреждениями. Абсолютные количества еды заменены ссылками на таблицу либо долями; размеры посуды и изделий не масштабируются. Оригинальные английские шаги сохранены в RawRecipe и неизменном HTML. Необязательное хранение не включено в время свежей готовки.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "diet_tags пусты. Непроверенные промышленные смеси, сыры, тесто, колбаски, бекон и рыба имеют composition_reviewed=false. Известные аллергены не объявлены исчерпывающими; никаких diet-safe/free-from/vegan гарантий.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 86003,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Слоёный завтрак с копчёным лососем, скрамблом и крем-фрешем",
+      "source": {
+        "name": "recipetineats",
+        "source_id": "smoked-salmon-and-egg-breakfast-mille-feuille",
+        "url": "https://www.recipetineats.com/smoked-salmon-and-egg-breakfast-mille-feuille/",
+        "fetched_at": "2026-12-03T19:18:58.683137+00:00",
+        "content_hash": "4ed4ac3bcf32a67c9ea590d83d6b412a44a00c6b9d9818af4d3ef71c308e2435",
+        "parser_version": "rte-jsonld-breakfast-manual-1",
+        "raw_ref": "data/source-checks/household-rte-artifacts/rte-smoked-salmon-and-egg-breakfast-mille-feuille.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 85020,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1  sheet store bought frozen puff pastry (, thawed (25 cm x 25cm / 10\" x 10\"))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 3,
+          "quantity": "8",
+          "unit": "pcs",
+          "original_display": "8  eggs",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85021,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "1/4 cup cream or full cream milk ((double this for creamier eggs - Note 1))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 14,
+          "quantity": "2.5",
+          "unit": "ml",
+          "original_display": "1/2 to 3/4 tsp salt",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81006,
+          "quantity": "30",
+          "unit": "ml",
+          "original_display": "2 tbsp butter",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85022,
+          "quantity": "200",
+          "unit": "g",
+          "original_display": "6 oz / 200g   smoked salmon",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85023,
+          "quantity": "160",
+          "unit": "ml",
+          "original_display": "2/3 cup crème fraîche ((Note 2), plus more for serving (optional))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85024,
+          "quantity": "30",
+          "unit": "ml",
+          "original_display": "2 tbsp chives (, finely chopped, plus more for garnish)",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "oven",
+        "stove",
+        "pan",
+        "baking_tray",
+        "parchment",
+        "cooling_rack",
+        "bowl",
+        "whisk",
+        "spatula",
+        "knife",
+        "board",
+        "measuring_cup",
+        "measuring_spoons",
+        "serving_plate"
+      ],
+      "steps": [
+        "Разогрейте духовку до 180 °C / 350 °F. Разморозьте лист слоёного теста исходного размера 25×25 см.",
+        "Разрежьте лист пополам, затем каждую половину разделите ещё на четыре одинаковые части: источник получает прямоугольники примерно 6×12,5 см. Положите на противень, выстланный бумагой для выпечки.",
+        "Взбейте яйца в миске. Необязательное смазывание теста яйцом в выбранном варианте пропущено; яйца целиком идут в скрамбл.",
+        "Выпекайте тесто 15–20 минут, пока оно не поднимется и не станет золотистым. Достаньте, разрежьте каждую заготовку горизонтально на нижнюю и верхнюю части и положите на решётку для охлаждения.",
+        "Вмешайте сливки в яйца. Растопите сливочное масло из таблицы ингредиентов в сковороде на среднем огне для газовой плиты или средне-сильном для электрической. Не давайте маслу подрумяниться. Влейте яйца и не трогайте их 20 секунд.",
+        "Деревянной ложкой с плоским краем или лопаткой осторожно соскребайте яйца со дна и складывайте их. Продолжайте 30 секунд – 1 минуту, пока яйца в основном не приготовятся, но ещё останутся влажными.",
+        "Выключите нагрев, добавьте соль из таблицы ингредиентов и продолжайте складывать яйца, пока они не станут чуть менее готовыми, чем нужно: приготовление продолжится после снятия. Снимите с плиты. Ненормированный чёрный перец исключён.",
+        "В маленькой миске смешайте крем-фреш и мелко нарезанный шнитт-лук. Разложите нижние половинки слоек на блюде. Поровну распределите между ними яйца, затем копчёный лосось и смесь крем-фреша со шнитт-луком. Накройте верхними половинками.",
+        "Подавайте сразу. Дополнительные крем-фреш и шнитт-лук для необязательной подачи не включены."
+      ],
+      "base_servings": "8",
+      "portion_weight_g": "103",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "206.7961165048543689320388350",
+          "protein_g": "10.77669902912621359223300971",
+          "fat_g": "15.24271844660194174757281553",
+          "carbs_g": "6.796116504854368932038834951"
+        },
+        "per_portion": {
+          "kcal": "213",
+          "protein_g": "11.1",
+          "fat_g": "15.7",
+          "carbs_g": "7"
+        },
+        "precision": "estimated",
+        "source_notes": "Питательность опубликованного целого ГОТОВОГО блюда: Serving103g; базовая партия8 стандартных порций. Исходные per_portion не изменены; per_100g=per_portion×100/103, Decimal без раннего округления. Масса не выводится из сырья или калорий. Продуктовые варианты и опубликованные оценки дают precision=estimated. Recipe Notes: 1. If you like your eggs really creamy and wet, then double the cream / milk. This will make scrambled eggs that are almost like a thick porridge. 2. Crème fraîche is like a richer, less tangy version of sour cream. You can substitute with sour cream, or a really thick, full fat yoghurt. I find that this recipe really needs that extra bit of moisture from the crème fraîche. You can serve it on the side if you prefer, rather than inside the Mille-feuille. 3. Nutrition per Breakfast Mille-feuille.  Количества выбраны внутри исходных вариантов: сливки1/4cup без необязательного удвоения, соль1/2tsp, основной крем-фреш2/3cup и шнитт-лук2tbsp. Ненормированный перец, дополнительная подача и необязательное яичное смазывание теста явно исключены. Вместо разрешённого oil spray использована прямо разрешённая бумага для выпечки: дополнительный жир не нужен. Лосось200g взят по метрике, не по неточному6oz. Note3 даёт КБЖУ per BreakfastMille-feuille. Небольшая стандартная слойка103g: практично2–3 на человека, без выдуманного изменения выхода."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 30,
+        "active_min": 30,
+        "allergens": [
+          "eggs",
+          "fish",
+          "gluten",
+          "milk",
+          "wheat"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "2",
+        "max": "3",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Количества выбраны внутри исходных вариантов: сливки1/4cup без необязательного удвоения, соль1/2tsp, основной крем-фреш2/3cup и шнитт-лук2tbsp. Ненормированный перец, дополнительная подача и необязательное яичное смазывание теста явно исключены. Вместо разрешённого oil spray использована прямо разрешённая бумага для выпечки: дополнительный жир не нужен. Лосось200g взят по метрике, не по неточному6oz. Note3 даёт КБЖУ per BreakfastMille-feuille. Небольшая стандартная слойка103g: практично2–3 на человека, без выдуманного изменения выхода. Подтверждённые в карточке метрические эквиваленты имеют приоритет. Прочие объёмы: tsp5ml/tbsp15ml/cup240ml по сохранённой первичной измерительной основе; g↔ml и pcs↔g без основания не выполняются.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "nutrition",
+          "basis": "Используется опубликованная питательность всего готового блюда и опубликованная готовая масса стандартной порции. Неизвестные вклады ингредиентов не приравнены к нулю; неизвестная композиция не заменяет и не отменяет готовые sourceNutrition. Recipe Notes: 1. If you like your eggs really creamy and wet, then double the cream / milk. This will make scrambled eggs that are almost like a thick porridge. 2. Crème fraîche is like a richer, less tangy version of sour cream. You can substitute with sour cream, or a really thick, full fat yoghurt. I find that this recipe really needs that extra bit of moisture from the crème fraîche. You can serve it on the side if you prefer, rather than inside the Mille-feuille. 3. Nutrition per Breakfast Mille-feuille. ",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "active_min=30: консервативная верхняя оценка active≤total для исходной партии, не измеренное активное время. Источник публикует TotalTime PT30M.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованное totalTime PT30M для исходной партии. Увеличение формы/партии и линейная экстраполяция не разрешены.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Настоящее цельное блюдо для завтрака, не отдельно соус/гарнир. Стандартная готовая порция103g; практический диапазон2–3 порций (206–309g), шаг0.5. Диапазон выбран по виду блюда и готовой массе, не по требуемой калорийности.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на8 стандартных порций. scalable=false,min=max=1. Время/посуда для увеличенной партии не придуманы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Необходимые инструменты перечислены по фактическим операциям исходного метода: источник нагрева, сковорода/форма, крышка, нож/доска, смешивание, отмеривание и специальная оснастка только там, где она нужна. Тип pan/bowl при необходимости обозначает несколько предметов, как прямо сказано в шагах; жаропрочная сковорода капрезе пригодна для духовки. Выбраны только согласованные с шагами способы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полные русские инструкции сохранены с исходными температурами/длительностями, признаками готовности и предупреждениями. Абсолютные количества еды заменены ссылками на таблицу либо долями; размеры посуды и изделий не масштабируются. Оригинальные английские шаги сохранены в RawRecipe и неизменном HTML. Необязательное хранение не включено в время свежей готовки.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "diet_tags пусты. Непроверенные промышленные смеси, сыры, тесто, колбаски, бекон и рыба имеют composition_reviewed=false. Известные аллергены не объявлены исчерпывающими; никаких diet-safe/free-from/vegan гарантий.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 86004,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Тако на завтрак с чоризо, яйцом и пико-де-гальо",
+      "source": {
+        "name": "recipetineats",
+        "source_id": "mexican-breakfast-tacos-chorizo-and-egg",
+        "url": "https://www.recipetineats.com/mexican-breakfast-tacos-chorizo-and-egg/",
+        "fetched_at": "2026-12-03T19:19:10.174636+00:00",
+        "content_hash": "b019a92600b2133cf6389c49cbe10504c66ca6ea4ead9407c1a1ae83424fa8b4",
+        "parser_version": "rte-jsonld-breakfast-manual-1",
+        "raw_ref": "data/source-checks/household-rte-artifacts/rte-mexican-breakfast-tacos-chorizo-and-egg.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 81017,
+          "quantity": "2",
+          "unit": "pcs",
+          "original_display": "2   tomatoes (, deseeded and diced)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85025,
+          "quantity": "0.5",
+          "unit": "pcs",
+          "original_display": "1/2  red onion (, diced)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85026,
+          "quantity": "30",
+          "unit": "ml",
+          "original_display": "2 tbsp lime juice ((adjust to taste) (around 1 lime))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 22,
+          "quantity": "30",
+          "unit": "ml",
+          "original_display": "1 tbsp olive oil; 1 tbsp olive oil",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85010,
+          "quantity": "30",
+          "unit": "ml",
+          "original_display": "2 tbsp coriander/cilantro leaves",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 14,
+          "quantity": "6.25",
+          "unit": "ml",
+          "original_display": "1/2 tsp salt; 3/4 tsp salt",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85027,
+          "quantity": "200",
+          "unit": "g",
+          "original_display": "7 oz / 200g   Mexican or raw Spanish chorizo (, removed from casings (Note 1))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81034,
+          "quantity": "2",
+          "unit": "pcs",
+          "original_display": "2  garlic cloves",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85028,
+          "quantity": "2",
+          "unit": "pcs",
+          "original_display": "2  birds eye chilies (, deseeded and finely chopped (adjust to taste))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 9,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1 small  onion ((brown, yellow, white))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 3,
+          "quantity": "4",
+          "unit": "pcs",
+          "original_display": "4 large  eggs (, lightly whisked (or 6 small eggs))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85029,
+          "quantity": "15",
+          "unit": "ml",
+          "original_display": "1 tbsp milk",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85030,
+          "quantity": "4",
+          "unit": "pcs",
+          "original_display": "4 small  tortillas (, corn or flour (around 6\" / 12 cm rounds))",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "stove",
+        "pan",
+        "bowl",
+        "spoon",
+        "whisk",
+        "spatula",
+        "knife",
+        "board",
+        "measuring_spoons",
+        "microwave"
+      ],
+      "steps": [
+        "Подготовьте пико-де-гальо: удалите семена из помидоров и нарежьте мякоть кубиками, нарежьте красный лук. Соедините их в миске с соком лайма, половиной оливкового масла и кинзой из таблицы ингредиентов. Пока не добавляйте соль; отставьте на время приготовления остального.",
+        "Удалите оболочки с сырого чоризо. На сильном огне разогрейте оставшееся оливковое масло в антипригарной сковороде. Добавьте чоризо и готовьте до румяного цвета, разбивая на кусочки. Переложите в миску. Слейте избыток вытопленного жира, оставив в сковороде достаточно для яиц, как прямо требует источник.",
+        "Уменьшите нагрев до среднего. Добавьте измельчённые чеснок, очищенные от семян чили и обычный репчатый лук. Обжаривайте 2–3 минуты, пока лук не станет прозрачным и не начнёт золотиться.",
+        "Добавьте слегка взбитые яйца и молоко. Медленно перемешивайте деревянной ложкой, пока яйца не начнут схватываться. Снимите с огня, когда они ещё немного влажные: приготовление продолжится без нагрева. Вмешайте три пятых общего количества соли из таблицы ингредиентов. Ненормированный чёрный перец исключён.",
+        "Подогрейте тортильи в микроволновке по инструкции на их упаковке. Добавьте оставшиеся две пятых соли в пико-де-гальо и перемешайте.",
+        "Распределите яйца между тортильями, сверху выложите равные доли чоризо и пико-де-гальо. Подавайте готовые тако без ненормированных дополнительных топпингов: опубликованная питательность их прямо не включает."
+      ],
+      "base_servings": "4",
+      "portion_weight_g": "220",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "187.7272727272727272727272727",
+          "protein_g": "9.136363636363636363636363636",
+          "fat_g": "14.40909090909090909090909091",
+          "carbs_g": "5.772727272727272727272727273"
+        },
+        "per_portion": {
+          "kcal": "413",
+          "protein_g": "20.1",
+          "fat_g": "31.7",
+          "carbs_g": "12.7"
+        },
+        "precision": "estimated",
+        "source_notes": "Питательность опубликованного целого ГОТОВОГО блюда: Serving220g; базовая партия4 стандартных порций. Исходные per_portion не изменены; per_100g=per_portion×100/220, Decimal без раннего округления. Масса не выводится из сырья или калорий. Продуктовые варианты и опубликованные оценки дают precision=estimated. Recipe Notes: 1. Be sure to get raw Chorizo that are like sausages which can be removed from their casing and cooked, like you would with mince (ground meat). The more common Spanish Chorizo is cured and can be sliced and eaten as is, like salami / pepperoni. Mexican Chorizo is the authentic option but we can't get that here in Australia (as far as I know), so I make this with spicy Spanish chorizo. If you want to make this with cured chorizo (i.e. the one you get that you can eat without cooking), then dice it as finely as you can and cook for a shorter period of time, just to brown it. 2. The nutrition is per taco and it does not take into account the fat from the chorizo that is drained so the actual calories will be lower. It also does not include the toppings No, it's not the healthiest breakfast in the world. But if you're making these to cure a hangover, then you shouldn't care!  Source Note2: nutrition per taco, excludes toppings; также жир чоризо при сливе не вычтен, поэтому реальная калорийность может быть ниже. Это прямо сохранённая оценка estimated, не придуманное уменьшение. Дополнительные сыр/авокадо/кинза для garnish явно исключены: основной кинзы2tbsp достаточно и она сохранена. Оба ненормированных чёрных перца исключены. Соль1/2+3/4tsp сведена в6.25ml с долями2/5 в сальсу и3/5 в яйца. Оливковое масло1+1tbsp сведено в30ml с половиной для каждого этапа. Чоризо сырой, не подменён готовой колбасой; яйца выбраны4large, тортильи пшеничные из разрешённой альтернативы corn/flour."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 30,
+        "active_min": 30,
+        "allergens": [
+          "eggs",
+          "gluten",
+          "milk",
+          "wheat"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "2",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Source Note2: nutrition per taco, excludes toppings; также жир чоризо при сливе не вычтен, поэтому реальная калорийность может быть ниже. Это прямо сохранённая оценка estimated, не придуманное уменьшение. Дополнительные сыр/авокадо/кинза для garnish явно исключены: основной кинзы2tbsp достаточно и она сохранена. Оба ненормированных чёрных перца исключены. Соль1/2+3/4tsp сведена в6.25ml с долями2/5 в сальсу и3/5 в яйца. Оливковое масло1+1tbsp сведено в30ml с половиной для каждого этапа. Чоризо сырой, не подменён готовой колбасой; яйца выбраны4large, тортильи пшеничные из разрешённой альтернативы corn/flour. Подтверждённые в карточке метрические эквиваленты имеют приоритет. Прочие объёмы: tsp5ml/tbsp15ml/cup240ml по сохранённой первичной измерительной основе; g↔ml и pcs↔g без основания не выполняются.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "nutrition",
+          "basis": "Используется опубликованная питательность всего готового блюда и опубликованная готовая масса стандартной порции. Неизвестные вклады ингредиентов не приравнены к нулю; неизвестная композиция не заменяет и не отменяет готовые sourceNutrition. Recipe Notes: 1. Be sure to get raw Chorizo that are like sausages which can be removed from their casing and cooked, like you would with mince (ground meat). The more common Spanish Chorizo is cured and can be sliced and eaten as is, like salami / pepperoni. Mexican Chorizo is the authentic option but we can't get that here in Australia (as far as I know), so I make this with spicy Spanish chorizo. If you want to make this with cured chorizo (i.e. the one you get that you can eat without cooking), then dice it as finely as you can and cook for a shorter period of time, just to brown it. 2. The nutrition is per taco and it does not take into account the fat from the chorizo that is drained so the actual calories will be lower. It also does not include the toppings No, it's not the healthiest breakfast in the world. But if you're making these to cure a hangover, then you shouldn't care! ",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "active_min=30: консервативная верхняя оценка active≤total для исходной партии, не измеренное активное время. Источник публикует TotalTime PT30M.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованное totalTime PT30M для исходной партии. Увеличение формы/партии и линейная экстраполяция не разрешены.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Настоящее цельное блюдо для завтрака, не отдельно соус/гарнир. Стандартная готовая порция220g; практический диапазон1–2 порций (220–440g), шаг0.5. Диапазон выбран по виду блюда и готовой массе, не по требуемой калорийности.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на4 стандартных порций. scalable=false,min=max=1. Время/посуда для увеличенной партии не придуманы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Необходимые инструменты перечислены по фактическим операциям исходного метода: источник нагрева, сковорода/форма, крышка, нож/доска, смешивание, отмеривание и специальная оснастка только там, где она нужна. Тип pan/bowl при необходимости обозначает несколько предметов, как прямо сказано в шагах; жаропрочная сковорода капрезе пригодна для духовки. Выбраны только согласованные с шагами способы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полные русские инструкции сохранены с исходными температурами/длительностями, признаками готовности и предупреждениями. Абсолютные количества еды заменены ссылками на таблицу либо долями; размеры посуды и изделий не масштабируются. Оригинальные английские шаги сохранены в RawRecipe и неизменном HTML. Необязательное хранение не включено в время свежей готовки.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "diet_tags пусты. Непроверенные промышленные смеси, сыры, тесто, колбаски, бекон и рыба имеют composition_reviewed=false. Известные аллергены не объявлены исчерпывающими; никаких diet-safe/free-from/vegan гарантий.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 86005,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Деревенская запеканка на завтрак с багетом, картофелем и колбасками",
+      "source": {
+        "name": "recipetineats",
+        "source_id": "sausage-bacon-country-breakfast-casserole",
+        "url": "https://www.recipetineats.com/sausage-bacon-country-breakfast-casserole/",
+        "fetched_at": "2026-12-03T19:18:54.487108+00:00",
+        "content_hash": "8bc1e99056a5ad309335a14995e5e5b3f7ac9880b4c4dd200e564d88a6c1a3c4",
+        "parser_version": "rte-jsonld-breakfast-manual-1",
+        "raw_ref": "data/source-checks/household-rte-artifacts/rte-sausage-bacon-country-breakfast-casserole.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 85031,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "2.5 ft / 80 cm   baguette ((french stick), preferably slightly stale)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 3,
+          "quantity": "7",
+          "unit": "pcs",
+          "original_display": "7  eggs",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85029,
+          "quantity": "360",
+          "unit": "ml",
+          "original_display": "1 1/2 cups milk ((full fat) or half and half (I use milk))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 7,
+          "quantity": "300",
+          "unit": "g",
+          "original_display": "10 oz / 300 g   potatoes (, peeled and diced into 1/2\" / 1.2cm cubes)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85033,
+          "quantity": "300",
+          "unit": "g",
+          "original_display": "10 oz / 300 g   bacon (, roughly chopped)",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85034,
+          "quantity": "500",
+          "unit": "g",
+          "original_display": "1 lb / 500 g  sausage (, removed from casing (use good quality - Note 1))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81016,
+          "quantity": "240",
+          "unit": "ml",
+          "original_display": "1 cup grated cheddar cheese",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81006,
+          "quantity": "15",
+          "unit": "ml",
+          "original_display": "1 tbsp butter (, melted (optional))",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "oven",
+        "stove",
+        "pan",
+        "pot",
+        "baking_dish",
+        "bowl",
+        "whisk",
+        "slotted_spoon",
+        "paper_towel",
+        "colander",
+        "foil",
+        "knife",
+        "board",
+        "grater",
+        "measuring_cup",
+        "measuring_spoons"
+      ],
+      "steps": [
+        "Нарежьте исходный багет ломтиками толщиной около 2 см и уложите в форму для запекания.",
+        "Взбейте яйца с цельным молоком. Вылейте две трети яично-молочной смеси на хлеб. Переверните ломтики, чтобы обе стороны каждого были смочены. Оставьте пропитываться, пока готовится бекон и колбаски.",
+        "Очистите картофель и нарежьте кубиками примерно по 1,2 см. Варите в кипящей воде 2 минуты и слейте воду. Эта вода служит только средой краткого отваривания, в готовое блюдо не переносится.",
+        "Разогрейте духовку до 180 °C / 350 °F. Разогрейте сковороду на сильном огне, положите нарезанный бекон и обжарьте лишь слегка. Переложите шумовкой на бумажные полотенца, чтобы стекал жир.",
+        "Слейте избыток жира со сковороды. Снимите оболочки с колбасок и обжаривайте их в сковороде, разбивая на кусочки, до лёгкого подрумянивания. Переложите на бумажные полотенца для стекания жира.",
+        "К этому моменту большая часть яичной смеси должна впитаться в хлеб. Поставьте ломтики в форме вертикально.",
+        "Распределите между ломтиками половину картофеля, затем половину колбасок, половину бекона и половину сыра. Повторите слои с оставшимися продуктами, завершив сыром.",
+        "Залейте всё оставшейся третью яично-молочной смеси. Неплотно накройте фольгой и запекайте 30 минут.",
+        "Снимите фольгу и полейте хлеб растопленным сливочным маслом из таблицы ингредиентов. Запекайте ещё 10 минут, пока хлеб не станет золотистым. Необязательная ненормированная петрушка для подачи исключена."
+      ],
+      "base_servings": "8",
+      "portion_weight_g": "260",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "248.0769230769230769230769231",
+          "protein_g": "15.11538461538461538461538462",
+          "fat_g": "16.65384615384615384615384615",
+          "carbs_g": "8.730769230769230769230769231"
+        },
+        "per_portion": {
+          "kcal": "645",
+          "protein_g": "39.3",
+          "fat_g": "43.3",
+          "carbs_g": "22.7"
+        },
+        "precision": "estimated",
+        "source_notes": "Питательность опубликованного целого ГОТОВОГО блюда: Serving260g; базовая партия8 стандартных порций. Исходные per_portion не изменены; per_100g=per_portion×100/260, Decimal без раннего округления. Масса не выводится из сырья или калорий. Продуктовые варианты и опубликованные оценки дают precision=estimated. Recipe Notes: 1. You can use any sausage you like. In Australia, I recommend avoiding the very cheap BBQ sausages you can purchase at supermarkets (the pale pink ones). They are mostly fillers, not meat. 2. If making ahead, stop after assembling the casserole before baking it. Cover and refrigerate overnight. 3. Nutrition per serving assuming 8 servings. This does not take into account the fat that is drained from the bacon and sausage.  Source Note3 прямо считает nutrition assuming8 servings: base_servings=8, несмотря на заголовок6–8; стандартная масса260g относится именно к8 порциям. Автор не вычитает слитый жир бекона/колбасок; исходные значения сохранены как estimated, не выдаются за лабораторное измерение. Выбрано цельное молоко и включено количественное необязательное сливочное масло1tbsp; петрушка явно исключена. Багет задан источником80cm:1pcs означает ровно такой багет, не произвольную длину и не выдуманную массу. Вода для краткого отваривания картофеля — сливаемая технологическая среда, не переносимый питательный ингредиент; источник не задаёт её количество, оно не придумано."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 60,
+        "active_min": 60,
+        "allergens": [
+          "eggs",
+          "gluten",
+          "milk",
+          "wheat"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "1",
+        "max": "1.5",
+        "step": "0.25"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Source Note3 прямо считает nutrition assuming8 servings: base_servings=8, несмотря на заголовок6–8; стандартная масса260g относится именно к8 порциям. Автор не вычитает слитый жир бекона/колбасок; исходные значения сохранены как estimated, не выдаются за лабораторное измерение. Выбрано цельное молоко и включено количественное необязательное сливочное масло1tbsp; петрушка явно исключена. Багет задан источником80cm:1pcs означает ровно такой багет, не произвольную длину и не выдуманную массу. Вода для краткого отваривания картофеля — сливаемая технологическая среда, не переносимый питательный ингредиент; источник не задаёт её количество, оно не придумано. Подтверждённые в карточке метрические эквиваленты имеют приоритет. Прочие объёмы: tsp5ml/tbsp15ml/cup240ml по сохранённой первичной измерительной основе; g↔ml и pcs↔g без основания не выполняются.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "nutrition",
+          "basis": "Используется опубликованная питательность всего готового блюда и опубликованная готовая масса стандартной порции. Неизвестные вклады ингредиентов не приравнены к нулю; неизвестная композиция не заменяет и не отменяет готовые sourceNutrition. Recipe Notes: 1. You can use any sausage you like. In Australia, I recommend avoiding the very cheap BBQ sausages you can purchase at supermarkets (the pale pink ones). They are mostly fillers, not meat. 2. If making ahead, stop after assembling the casserole before baking it. Cover and refrigerate overnight. 3. Nutrition per serving assuming 8 servings. This does not take into account the fat that is drained from the bacon and sausage. ",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "active_min=60: консервативная верхняя оценка active≤total для исходной партии, не измеренное активное время. Источник публикует TotalTime PT60M.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Опубликованное totalTime PT60M для исходной партии. Увеличение формы/партии и линейная экстраполяция не разрешены.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Настоящее цельное блюдо для завтрака, не отдельно соус/гарнир. Стандартная готовая порция260g; практический диапазон1–1.5 порций (260–390.0g), шаг0.25. Диапазон выбран по виду блюда и готовой массе, не по требуемой калорийности.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на8 стандартных порций. scalable=false,min=max=1. Время/посуда для увеличенной партии не придуманы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Необходимые инструменты перечислены по фактическим операциям исходного метода: источник нагрева, сковорода/форма, крышка, нож/доска, смешивание, отмеривание и специальная оснастка только там, где она нужна. Тип pan/bowl при необходимости обозначает несколько предметов, как прямо сказано в шагах; жаропрочная сковорода капрезе пригодна для духовки. Выбраны только согласованные с шагами способы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полные русские инструкции сохранены с исходными температурами/длительностями, признаками готовности и предупреждениями. Абсолютные количества еды заменены ссылками на таблицу либо долями; размеры посуды и изделий не масштабируются. Оригинальные английские шаги сохранены в RawRecipe и неизменном HTML. Необязательное хранение не включено в время свежей готовки.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "diet_tags пусты. Непроверенные промышленные смеси, сыры, тесто, колбаски, бекон и рыба имеют composition_reviewed=false. Известные аллергены не объявлены исчерпывающими; никаких diet-safe/free-from/vegan гарантий.",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": 86006,
+      "revision": 1,
+      "status": "approved",
+      "title_ru": "Запечённые рулетики на завтрак с итальянскими колбасками и яйцом",
+      "source": {
+        "name": "recipetineats",
+        "source_id": "spicy-italian-breakfast-roll-ups-breakfast-go-mini-taquitos",
+        "url": "https://www.recipetineats.com/spicy-italian-breakfast-roll-ups-breakfast-go-mini-taquitos/",
+        "fetched_at": "2026-12-03T19:19:02.476356+00:00",
+        "content_hash": "3941bc7b14348fcb5f2f385597fc88d0d2225c695cd8c9b609807e81b515452b",
+        "parser_version": "rte-jsonld-breakfast-manual-1",
+        "raw_ref": "data/source-checks/household-rte-artifacts/rte-spicy-italian-breakfast-roll-ups-breakfast-go-mini-taquitos.html"
+      },
+      "ingredients": [
+        {
+          "ingredient_id": 22,
+          "quantity": "7.5",
+          "unit": "ml",
+          "original_display": "1/2 tbsp olive oil",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85035,
+          "quantity": "300",
+          "unit": "g",
+          "original_display": "10 oz / 300g   spicy Italian Sausages ((Note 1))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81006,
+          "quantity": "15",
+          "unit": "ml",
+          "original_display": "1 tbsp butter",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 9,
+          "quantity": "1",
+          "unit": "pcs",
+          "original_display": "1 small onion (, diced (brown, yellow, white, spanish))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85028,
+          "quantity": "3",
+          "unit": "pcs",
+          "original_display": "3  birds eye chillis (, sliced (adjust amount to taste - Note 2))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81034,
+          "quantity": "2",
+          "unit": "pcs",
+          "original_display": "2 cloves garlic",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 3,
+          "quantity": "6",
+          "unit": "pcs",
+          "original_display": "6  eggs",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85029,
+          "quantity": "15",
+          "unit": "ml",
+          "original_display": "1 tbsp milk",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 14,
+          "quantity": "3.75",
+          "unit": "ml",
+          "original_display": "3/4 tsp salt",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 81016,
+          "quantity": "180",
+          "unit": "ml",
+          "original_display": "3/4 cup grated cheese ((I used cheddar, any other flavoured cheese that melts works fine))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85006,
+          "quantity": "60",
+          "unit": "ml",
+          "original_display": "1/4 cup fresh basil leaves (, thinly sliced (or sub with 1 tbsp dried Italian herbs - basil, parsley, oregano))",
+          "grams_for_nutrition": null
+        },
+        {
+          "ingredient_id": 85030,
+          "quantity": "8",
+          "unit": "pcs",
+          "original_display": "8 small tortillas (, corn or flour (around 6\" / 12 cm rounds))",
+          "grams_for_nutrition": null
+        }
+      ],
+      "tool_ids": [
+        "oven",
+        "stove",
+        "pan",
+        "baking_tray",
+        "parchment",
+        "spoon",
+        "spatula",
+        "knife",
+        "board",
+        "grater",
+        "measuring_cup",
+        "measuring_spoons"
+      ],
+      "steps": [
+        "Разогрейте духовку до 180 °C / 350 °F. Выстелите противень бумагой для выпечки — это прямо разрешённая источником альтернатива смазыванию.",
+        "Снимите оболочки с итальянских колбасок. На сильном огне разогрейте оливковое масло из таблицы ингредиентов в большой сковороде. Обжаривайте колбаски до хорошего подрумянивания, разбивая на крупные кусочки. Переложите из сковороды.",
+        "Уменьшите нагрев до средне-сильного. Не мойте сковороду: растопите в ней сливочное масло, добавьте нарезанные репчатый лук, чили и чеснок. Обжаривайте 3–5 минут, пока лук не станет прозрачным и слегка золотистым.",
+        "Добавьте яйца, молоко и соль из таблицы ингредиентов. Медленно, не взбивая, перемешивайте деревянной ложкой около 5 минут, пока яйца не начнут держаться вместе, но останутся влажными. Ненормированный чёрный перец исключён.",
+        "Снимите сковороду с огня, вмешайте колбаски, сыр и тонко нарезанный свежий базилик.",
+        "Поровну распределите начинку между тортильями. Сверните рулетики и уложите на противень швом вниз. Необязательное дополнительное смазывание маслом исключено.",
+        "Запекайте 15–20 минут, до светло-золотистого цвета и слегка хрустящей поверхности. Подавайте тёплыми.",
+        "Если нужно заморозить, источник предлагает сначала остудить рулетики. Перед последующим разогревом разморозьте: духовка вернёт хрустящую поверхность, а микроволновка оставит тортилью мягкой, как у буррито. Этот вариант хранения и повторного разогрева не входит в подтверждённое время свежего приготовления."
+      ],
+      "base_servings": "8",
+      "portion_weight_g": "120",
+      "nutrition": {
+        "per_100g": {
+          "kcal": "248.3333333333333333333333333",
+          "protein_g": "11.41666666666666666666666667",
+          "fat_g": "18.0",
+          "carbs_g": "10.41666666666666666666666667"
+        },
+        "per_portion": {
+          "kcal": "298",
+          "protein_g": "13.7",
+          "fat_g": "21.6",
+          "carbs_g": "12.5"
+        },
+        "precision": "estimated",
+        "source_notes": "Питательность опубликованного целого ГОТОВОГО блюда: Serving120g; базовая партия8 стандартных порций. Исходные per_portion не изменены; per_100g=per_portion×100/120, Decimal без раннего округления. Масса не выводится из сырья или калорий. Продуктовые варианты и опубликованные оценки дают precision=estimated. Recipe Notes: 1. The tastiness of this depends on the sausages you get. Real Italian sausages are \"chunky\" in texture, you can see white bits of fat and they have great flavour which is used as the \"seasoning\" in this. Better value sausages have fillings to bulk it out so you won't get the same result. If you use the cheaper sausages, I suggest upping the flavours by adding some extra flavours like chilli, paprika and Italian seasoning. 2. The spiciness of the chilli reduces if you freeze it so if you like spicy, add more chillies. 3. Nutrition per roll up. You can reduce the calories by using lean Italian Sausages - see below. Nutrition per roll up assuming you make this using Lean Turkey Italian Sausages.  Выбраны обычные исходные острые итальянские колбаски300g, свежий базилик1/4cup и пшеничные тортильи. Основные жиры1/2tbsp оливкового масла и1tbsp сливочного масла сохранены. Бумага для выпечки прямо разрешена вместо spray; финальное смазывание оливковым маслом явно optional и исключено. Ненормированный перец исключён. Основные nutrition per roll up298kcal и120g не подменены отдельной иллюстрацией облегчённого варианта LeanTurkey. Верхняя оценка времени исправлена до40 минут: источник Prep20/Cook15/Total35 и финальное Bake15–20. До печи выполняется опубликованная подготовительная фаза20 минут, верхняя граница финального запекания20 минут;20+20=40. Отдельная выдуманная длительность обжаривания колбасок не вводится, длительности не масштабируются."
+      },
+      "metadata": {
+        "primary_meal": "zavtrak",
+        "meal_types": [
+          "zavtrak"
+        ],
+        "tags": [],
+        "total_min": 40,
+        "active_min": 40,
+        "allergens": [
+          "eggs",
+          "gluten",
+          "milk",
+          "wheat"
+        ],
+        "diet_tags": []
+      },
+      "portion_rules": {
+        "min": "2",
+        "max": "3",
+        "step": "0.5"
+      },
+      "scale_rules": {
+        "scalable": false,
+        "min": "1",
+        "max": "1"
+      },
+      "issues": [],
+      "manual_overrides": [
+        {
+          "field": "ingredients",
+          "basis": "Выбраны обычные исходные острые итальянские колбаски300g, свежий базилик1/4cup и пшеничные тортильи. Основные жиры1/2tbsp оливкового масла и1tbsp сливочного масла сохранены. Бумага для выпечки прямо разрешена вместо spray; финальное смазывание оливковым маслом явно optional и исключено. Ненормированный перец исключён. Основные nutrition per roll up298kcal и120g не подменены отдельной иллюстрацией облегчённого варианта LeanTurkey. Верхняя оценка времени исправлена до40 минут: источник Prep20/Cook15/Total35 и финальное Bake15–20. До печи выполняется опубликованная подготовительная фаза20 минут, верхняя граница финального запекания20 минут;20+20=40. Отдельная выдуманная длительность обжаривания колбасок не вводится, длительности не масштабируются. Подтверждённые в карточке метрические эквиваленты имеют приоритет. Прочие объёмы: tsp5ml/tbsp15ml/cup240ml по сохранённой первичной измерительной основе; g↔ml и pcs↔g без основания не выполняются.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "nutrition",
+          "basis": "Используется опубликованная питательность всего готового блюда и опубликованная готовая масса стандартной порции. Неизвестные вклады ингредиентов не приравнены к нулю; неизвестная композиция не заменяет и не отменяет готовые sourceNutrition. Recipe Notes: 1. The tastiness of this depends on the sausages you get. Real Italian sausages are \"chunky\" in texture, you can see white bits of fat and they have great flavour which is used as the \"seasoning\" in this. Better value sausages have fillings to bulk it out so you won't get the same result. If you use the cheaper sausages, I suggest upping the flavours by adding some extra flavours like chilli, paprika and Italian seasoning. 2. The spiciness of the chilli reduces if you freeze it so if you like spicy, add more chillies. 3. Nutrition per roll up. You can reduce the calories by using lean Italian Sausages - see below. Nutrition per roll up assuming you make this using Lean Turkey Italian Sausages. ",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.active_min",
+          "basis": "active_min=40: консервативная верхняя оценка active≤total для исходной партии, не измеренное активное время. Выбраны обычные исходные острые итальянские колбаски300g, свежий базилик1/4cup и пшеничные тортильи. Основные жиры1/2tbsp оливкового масла и1tbsp сливочного масла сохранены. Бумага для выпечки прямо разрешена вместо spray; финальное смазывание оливковым маслом явно optional и исключено. Ненормированный перец исключён. Основные nutrition per roll up298kcal и120g не подменены отдельной иллюстрацией облегчённого варианта LeanTurkey. Верхняя оценка времени исправлена до40 минут: источник Prep20/Cook15/Total35 и финальное Bake15–20. До печи выполняется опубликованная подготовительная фаза20 минут, верхняя граница финального запекания20 минут;20+20=40. Отдельная выдуманная длительность обжаривания колбасок не вводится, длительности не масштабируются.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.total_min",
+          "basis": "Выбраны обычные исходные острые итальянские колбаски300g, свежий базилик1/4cup и пшеничные тортильи. Основные жиры1/2tbsp оливкового масла и1tbsp сливочного масла сохранены. Бумага для выпечки прямо разрешена вместо spray; финальное смазывание оливковым маслом явно optional и исключено. Ненормированный перец исключён. Основные nutrition per roll up298kcal и120g не подменены отдельной иллюстрацией облегчённого варианта LeanTurkey. Верхняя оценка времени исправлена до40 минут: источник Prep20/Cook15/Total35 и финальное Bake15–20. До печи выполняется опубликованная подготовительная фаза20 минут, верхняя граница финального запекания20 минут;20+20=40. Отдельная выдуманная длительность обжаривания колбасок не вводится, длительности не масштабируются.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "portion_rules",
+          "basis": "Настоящее цельное блюдо для завтрака, не отдельно соус/гарнир. Стандартная готовая порция120g; практический диапазон2–3 порций (240–360g), шаг0.5. Диапазон выбран по виду блюда и готовой массе, не по требуемой калорийности.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "scale_rules",
+          "basis": "Подтверждена только исходная домашняя партия на8 стандартных порций. scalable=false,min=max=1. Время/посуда для увеличенной партии не придуманы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "tool_ids",
+          "basis": "Необходимые инструменты перечислены по фактическим операциям исходного метода: источник нагрева, сковорода/форма, крышка, нож/доска, смешивание, отмеривание и специальная оснастка только там, где она нужна. Тип pan/bowl при необходимости обозначает несколько предметов, как прямо сказано в шагах; жаропрочная сковорода капрезе пригодна для духовки. Выбраны только согласованные с шагами способы.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "steps",
+          "basis": "Полные русские инструкции сохранены с исходными температурами/длительностями, признаками готовности и предупреждениями. Абсолютные количества еды заменены ссылками на таблицу либо долями; размеры посуды и изделий не масштабируются. Оригинальные английские шаги сохранены в RawRecipe и неизменном HTML. Необязательное хранение не включено в время свежей готовки.",
+          "date": "2026-12-04"
+        },
+        {
+          "field": "metadata.diet_tags",
+          "basis": "diet_tags пусты. Непроверенные промышленные смеси, сыры, тесто, колбаски, бекон и рыба имеют composition_reviewed=false. Известные аллергены не объявлены исчерпывающими; никаких diet-safe/free-from/vegan гарантий.",
+          "date": "2026-12-04"
+        }
+      ]
+    }
+  ]
+}

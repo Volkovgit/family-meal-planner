@@ -1,0 +1,76 @@
+"""Отбор рецептов для меню по ограничениям семьи; каталог их не применяет."""
+from __future__ import annotations
+
+from app.services.contracts import CandidateSet, ExclusionReason, Ingredient, Meal, MenuRequest, Recipe
+
+
+def filter_recipes(
+    recipes: list[Recipe], request: MenuRequest, ingredients: dict[int, Ingredient] | None = None,
+) -> CandidateSet:
+    """Чистый фильтр каталога по параметрам MenuRequest (04 §5).
+
+    В CandidateSet попадают только approved; причины исключения — с кодами.
+    """
+    result = CandidateSet()
+    requested_meals = set(request.meals)
+    available_tools = set(request.available_tool_ids)
+    excluded_ids = set(request.excluded_ingredient_ids) | set(request.menu_excluded_ingredient_ids)
+    allergens = set(request.allergen_exclusions)
+
+    for recipe in recipes:
+        reason = _exclusion_reason(
+            recipe, requested_meals, available_tools, excluded_ids, allergens,
+            request.diet,
+        )
+        if reason is not None:
+            result.excluded.append(ExclusionReason(recipe_id=recipe.id, reason=reason))
+            continue
+        if request.allergen_exclusions or request.diet or excluded_ids:
+            unsafe = None
+            for item in recipe.ingredients:
+                ingredient = ingredients.get(item.ingredient_id) if ingredients is not None else None
+                if ingredient is None or not ingredient.composition_reviewed:
+                    unsafe = f"composition_unknown:{item.ingredient_id}"
+                    break
+                hit = allergens.intersection(ingredient.allergens)
+                if hit:
+                    unsafe = f"allergen:{sorted(hit)[0]}"
+                    break
+            if unsafe is not None:
+                result.excluded.append(ExclusionReason(recipe_id=recipe.id, reason=unsafe))
+                continue
+        for meal in request.meals:
+            if meal in recipe.meals:
+                result.by_meal.setdefault(meal, []).append(recipe)
+    return result
+
+
+def _exclusion_reason(
+    recipe: Recipe,
+    requested_meals: set[Meal],
+    available_tools: set[str],
+    excluded_ids: set[int],
+    allergens: set[str],
+    diet: str | None,
+) -> str | None:
+    if recipe.is_demo:
+        return "demo_recipe"
+    if recipe.status != "approved":
+        return "not_approved"
+    if not requested_meals.intersection(recipe.meals):
+        return "meal_mismatch"
+    hit = allergens.intersection(recipe.metadata.allergens)
+    if hit:
+        return f"allergen:{sorted(hit)[0]}"
+    recipe_ing_ids = {i.ingredient_id for i in recipe.ingredients}
+    hit_ids = excluded_ids.intersection(recipe_ing_ids)
+    if hit_ids:
+        return f"excluded_ingredient:{min(hit_ids)}"
+    if diet is not None and diet not in recipe.metadata.diet_tags:
+        return f"diet:{diet}"
+    missing = [t for t in recipe.tool_ids or [] if t not in available_tools]
+    if missing:
+        return f"tool_missing:{missing[0]}"
+    if recipe.approval_issues():
+        return "incomplete"
+    return None

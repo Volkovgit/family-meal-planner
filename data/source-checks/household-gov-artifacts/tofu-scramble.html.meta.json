@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "tofu-scramble.html",
+  "url": "https://medlineplus.gov/recipes/tofu-scramble/",
+  "fetched_at": "2026-12-03T19:07:24.991856+00:00",
+  "content_hash": "8d7007579d1ef00951efda75ed8d09c83365f6d61ce49fd7703719b1047864de",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/tofu-scramble.html"
+}

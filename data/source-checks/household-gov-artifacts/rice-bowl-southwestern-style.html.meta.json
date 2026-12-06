@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "rice-bowl-southwestern-style.html",
+  "url": "https://medlineplus.gov/recipes/rice-bowl-southwestern-style/",
+  "fetched_at": "2026-12-03T19:08:15.003883+00:00",
+  "content_hash": "0b683fa8fe00e3a8a53a6be08e2ecf057d9f0e12c59ad9b9090dfa7746ede00b",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/rice-bowl-southwestern-style.html"
+}

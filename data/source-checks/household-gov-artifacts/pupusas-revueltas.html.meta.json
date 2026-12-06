@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "pupusas-revueltas.html",
+  "url": "https://medlineplus.gov/recipes/pupusas-revueltas/",
+  "fetched_at": "2026-12-03T19:08:42.871387+00:00",
+  "content_hash": "bdfcc9cb3a5c683e82c089731fa52c527e1d96f09a05ef301dd572d3453b7a85",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/pupusas-revueltas.html"
+}

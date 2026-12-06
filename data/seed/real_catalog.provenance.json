@@ -1,0 +1,1021 @@
+{
+  "schema_version": 1,
+  "documents": "data/seed/real_catalog.documents.json",
+  "source_checks": "data/source-checks/catalog.json",
+  "ingredients": [
+    {
+      "ingredient_id": 41001,
+      "name": "Греча",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "168",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            49,
+            50
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 45 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41002,
+      "name": "Крупа манная",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "179",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            55,
+            56
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 22 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 40.0 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41003,
+      "name": "Молоко",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "179",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            55,
+            56
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 106 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "180-variant-1",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            56,
+            57
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 108 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41004,
+      "name": "Вода водопроводная",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "179",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            55,
+            56
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 53 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "180-variant-1",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            56,
+            57
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 26 g, 18 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "274",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            77,
+            78
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 57 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41005,
+      "name": "Изюм",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "179",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            55,
+            56
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 4 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41006,
+      "name": "Яблоки свежие",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "179",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            55,
+            56
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 37 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "180-variant-1",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            56,
+            57
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 26 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41007,
+      "name": "Сахар",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "179",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            55,
+            56
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 5 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "180-variant-1",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            56,
+            57
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 4 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 14.1 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41008,
+      "name": "Масло сливочное",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "179",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            55,
+            56
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 5 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "180-variant-1",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            56,
+            57
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 6 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "250-hake",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            76,
+            77
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 3 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "274",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            77,
+            78
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 5 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "331",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            100,
+            101
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 5 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41009,
+      "name": "Крупа пшено",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "180-variant-1",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            56,
+            57
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 42 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41010,
+      "name": "Сметана",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "180-variant-1",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            56,
+            57
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 6 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 13.3 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41011,
+      "name": "Хек тихоокеанский, филе промышленного изготовления",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "250-hake",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            76,
+            77
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 37 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41012,
+      "name": "Картофель",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "250-hake",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            76,
+            77
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 55 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "331",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            100,
+            101
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 80 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41013,
+      "name": "Соус №352 или №366, не раскрыт",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "250-hake",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            76,
+            77
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 27 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41014,
+      "name": "Сухари",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "250-hake",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            76,
+            77
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 1.5 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41015,
+      "name": "Говядина (покромка, лопаточная часть, грудинка)",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "274",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            77,
+            78
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 100 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41016,
+      "name": "Морковь",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "274",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            77,
+            78
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 10 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "331",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            100,
+            101
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 20 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41017,
+      "name": "Капуста белокочанная",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "274",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            77,
+            78
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 100 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "331",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            100,
+            101
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 80 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41018,
+      "name": "Яйцо, съедобная часть",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "274",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            77,
+            78
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 7 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41019,
+      "name": "Масло растительное",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "274",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            77,
+            78
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 7 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "331",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            100,
+            101
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 5 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 3.3 g, 1.7 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41020,
+      "name": "Рис",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "274",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            77,
+            78
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 15 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41021,
+      "name": "Лук репчатый",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "274",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            77,
+            78
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 10 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        },
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "331",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            100,
+            101
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 10 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41022,
+      "name": "Мясо, вид не установлен",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "331",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            100,
+            101
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 40 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41023,
+      "name": "Мука пшеничная",
+      "evidence": [
+        {
+          "source": "gosweb_zernyshko",
+          "source_id": "331",
+          "url": "https://ds-zernyshko-repnoe-r64.gosweb.gosuslugi.ru/netcat_files/19/8/TEHNOLOGIChESKIE_KARTY_dopolnitel_nye.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/gosweb_cards.pdf",
+          "content_hash": "e2ee3a8bbf3e5e7c7e7d0202d1f6ddb1e9999a5dce5efb7430d44df68313a97c",
+          "fetched_at": "2026-12-03T15:08:52.186185+00:00",
+          "pdf_pages": [
+            100,
+            101
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 5 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41024,
+      "name": "Кефир",
+      "evidence": [
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 29.3 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41025,
+      "name": "Соль",
+      "evidence": [
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 0.5 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41026,
+      "name": "Какао порошок",
+      "evidence": [
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 2.0 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41027,
+      "name": "Сода пищевая",
+      "evidence": [
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 0.7 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    },
+    {
+      "ingredient_id": 41028,
+      "name": "Сухари панировочные",
+      "evidence": [
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Количественные строки выбранной таблицы; исходные брутто/нетто, альтернативы и группы в RawRecipe. Нормализованные количества: 2.3 g. Редакторские выборы воды/варианта см. manual_overrides Recipe."
+        }
+      ],
+      "composition_verified": false
+    }
+  ],
+  "tools": [
+    {
+      "tool_id": "oven",
+      "name": "Духовка",
+      "evidence": [
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Явно назван жарочный шкаф; пароконвектомат альтернативен, не дополнительное требование."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    },
+    {
+      "tool_id": "stove",
+      "name": "Плита",
+      "evidence": [
+        {
+          "source": "icn_usda",
+          "source_id": "breakfast-bowl-50-100",
+          "url": "https://theicn.org/cnrb/pdfs/schools/11-06-2024/breakfast-bowl-schools-50-100-servings-v1.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/icn_breakfast_bowl.pdf",
+          "content_hash": "dbd4d518e56ba7f654a3b6be96b61c4dfee640ccbdc1b8e4f8a400375398167b",
+          "fetched_at": "2026-12-03T15:07:55.128650+00:00",
+          "pdf_pages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "basis": "Ручной кандидат по saucepan over medium heat; отдельная бытовая процедура ещё не утверждена."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    },
+    {
+      "tool_id": "refrigerator",
+      "name": "Холодильник",
+      "evidence": [
+        {
+          "source": "icn_usda",
+          "source_id": "overnight-oats-with-berries",
+          "url": "https://theicn.org/cicn/resources/116/grab-and-go-recipes/109468/overnight-oats-with-berries.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/icn_overnight_oats.pdf",
+          "content_hash": "55d0429ca17ff83e2d5b688366fd1f4bea8c6013bc21b2293c6fff3f604da443",
+          "fetched_at": "2026-12-03T15:09:33.407608+00:00",
+          "pdf_pages": [
+            1,
+            2
+          ],
+          "basis": "Явное refrigerate overnight и under refrigeration."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    },
+    {
+      "tool_id": "food_processor",
+      "name": "Кухонный комбайн",
+      "evidence": [
+        {
+          "source": "icn_usda",
+          "source_id": "macaroni-and-cheese-50-100",
+          "url": "https://theicn.org/cnrb/pdfs/schools/Macaroni-and-Cheese.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/icn_macaroni_cheese.pdf",
+          "content_hash": "c2cf4cdfdd80beee6eadefd472b1386d50c56f87246d737d3e0cfe40389a92d4",
+          "fetched_at": "2026-12-03T15:10:57.510948+00:00",
+          "pdf_pages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "basis": "Явный food processor для пюрирования цветной капусты."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    },
+    {
+      "tool_id": "baking_tray",
+      "name": "Противень",
+      "evidence": [
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Явный противень для выбранного обычного способа выпечки."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    },
+    {
+      "tool_id": "pot",
+      "name": "Кастрюля",
+      "evidence": [
+        {
+          "source": "icn_usda",
+          "source_id": "breakfast-bowl-50-100",
+          "url": "https://theicn.org/cnrb/pdfs/schools/11-06-2024/breakfast-bowl-schools-50-100-servings-v1.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/icn_breakfast_bowl.pdf",
+          "content_hash": "dbd4d518e56ba7f654a3b6be96b61c4dfee640ccbdc1b8e4f8a400375398167b",
+          "fetched_at": "2026-12-03T15:07:55.128650+00:00",
+          "pdf_pages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "basis": "Явный saucepan для фасоли; русское каноническое имя — кастрюля."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    },
+    {
+      "tool_id": "mixing_bowl",
+      "name": "Миска для смешивания",
+      "evidence": [
+        {
+          "source": "icn_usda",
+          "source_id": "breakfast-bowl-50-100",
+          "url": "https://theicn.org/cnrb/pdfs/schools/11-06-2024/breakfast-bowl-schools-50-100-servings-v1.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/icn_breakfast_bowl.pdf",
+          "content_hash": "dbd4d518e56ba7f654a3b6be96b61c4dfee640ccbdc1b8e4f8a400375398167b",
+          "fetched_at": "2026-12-03T15:07:55.128650+00:00",
+          "pdf_pages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "basis": "Явный large mixing bowl для яично-молочной смеси."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    },
+    {
+      "tool_id": "sieve",
+      "name": "Сито",
+      "evidence": [
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Ручной кандидат по глаголу «просеивают»; отдельным названием инвентарь не перечислен."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    },
+    {
+      "tool_id": "knife",
+      "name": "Нож",
+      "evidence": [
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Ручной кандидат для операции «нарезают на порции»; не исходный список инструментов."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    },
+    {
+      "tool_id": "board",
+      "name": "Разделочная доска",
+      "evidence": [
+        {
+          "source": "edu_by",
+          "source_id": "11-mannik-polosatik-v2",
+          "url": "https://edu.gov.by/pitanie/blyuda-iz-krup-bobovykh-i-makaronnykh-izdeliy/%D0%9C%D0%B0%D0%BD%D0%BD%D0%B8%D0%BA%20%D0%9F%D0%BE%D0%BB%D0%BE%D1%81%D0%B0%D1%82%D0%B8%D0%BA%20%D0%B2%D0%B0%D1%80.2.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/belarus_mannik.pdf",
+          "content_hash": "c3bbd47461a01628a4a750d12bbbd55e80daa778cb83fe2fba52f79973503923",
+          "fetched_at": "2026-12-03T15:07:59.991571+00:00",
+          "pdf_pages": [
+            1
+          ],
+          "basis": "Ручной кандидат для операции «нарезают на порции»; материал/размер поверхности не указан."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    },
+    {
+      "tool_id": "whisk",
+      "name": "Венчик",
+      "evidence": [
+        {
+          "source": "icn_usda",
+          "source_id": "overnight-oats-with-berries",
+          "url": "https://theicn.org/cicn/resources/116/grab-and-go-recipes/109468/overnight-oats-with-berries.pdf",
+          "raw_artifact": "data/source-checks/catalog_artifacts/icn_overnight_oats.pdf",
+          "content_hash": "55d0429ca17ff83e2d5b688366fd1f4bea8c6013bc21b2293c6fff3f604da443",
+          "fetched_at": "2026-12-03T15:09:33.407608+00:00",
+          "pdf_pages": [
+            1,
+            2
+          ],
+          "basis": "Явный Whisk until smooth в шаге смешивания молока, мёда и корицы."
+        }
+      ],
+      "status": "candidate_not_complete_recipe_tool_list"
+    }
+  ],
+  "notes": [
+    "У Tool контракт не имеет поля source; индекс хранит происхождение отдельно, не добавляя запрещённых полей к контракту.",
+    "Списки инструментов рецептов остаются null, пока полный домашний процесс не проверен. Кандидат Tool не означает инструмент, доступный пользователю."
+  ]
+}

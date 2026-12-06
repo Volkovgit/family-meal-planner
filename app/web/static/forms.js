@@ -1,0 +1,156 @@
+"use strict";
+function updateMode(mode) {
+  document.documentElement.dataset.mode = mode;
+  document.querySelectorAll("[data-mode-choice]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.modeChoice === mode));
+  });
+}
+
+function groupInputs(button) {
+  const ids = new Set(button.dataset.ingredientIds.split(","));
+  return Array.from(button.form.querySelectorAll(`input[name="${button.dataset.targetName}"]`))
+    .filter((input) => ids.has(input.value));
+}
+
+function updateGroups(form) {
+  form.querySelectorAll("[data-ingredient-group]").forEach((button) => {
+    const inputs = groupInputs(button);
+    const count = inputs.filter((input) => input.checked).length;
+    button.setAttribute("aria-pressed", count === 0 ? "false" : count === inputs.length ? "true" : "mixed");
+    button.querySelector("[data-group-state]").textContent = `${count ? "Выбрано" : "Не выбрано"}: ${count}/${inputs.length}`;
+  });
+  form.querySelectorAll("[data-preset]").forEach((button) => {
+    const ids = new Set(button.dataset.preset.split(","));
+    const inputs = Array.from(form.querySelectorAll('[name="available_tool_ids"]'));
+    const selected = inputs.filter((input) => input.checked);
+    button.setAttribute("aria-pressed", String(selected.length > 0 && selected.length === ids.size && selected.every((input) => ids.has(input.value))));
+  });
+}
+
+function markRestrictions(form) {
+  const checked = form.querySelector('[name="excluded_ingredient_ids"]:checked, [name="dislikes"]:checked');
+  const hasText = ["allergen_exclusions", "diet"].some((name) => form.elements.namedItem(name)?.value.trim());
+  if (checked || hasText) form.querySelector('[name="restrictions_answer"][value="specified"]').checked = true;
+}
+
+function assignMemberId(row) {
+  const id = row.querySelector('[name="member_id"]');
+  const label = row.querySelector('[name="member_label"]');
+  const kcal = row.querySelector('[name="member_kcal"]');
+  if (!label.value.trim() && !kcal.value.trim()) {
+    id.value = "";
+  } else if (!id.value) {
+    id.value = `member_${crypto.randomUUID()}`;
+  }
+  const started = Boolean(label.value.trim() || kcal.value.trim());
+  label.required = started;
+  kcal.required = started;
+}
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.dataset.modeChoice) {
+    const mode = button.dataset.modeChoice;
+    document.cookie = `mp_mode=${mode}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    updateMode(mode);
+  }
+  if (button.hasAttribute("data-ingredient-group")) {
+    const inputs = groupInputs(button);
+    const checked = !inputs.every((input) => input.checked);
+    inputs.forEach((input) => { input.checked = checked; });
+    markRestrictions(button.form);
+    updateGroups(button.form);
+  }
+  if (button.dataset.preset !== undefined) {
+    const ids = new Set(button.dataset.preset.split(","));
+    const inputs = Array.from(button.form.querySelectorAll('[name="available_tool_ids"]'));
+    inputs.forEach((input) => { input.checked = ids.has(input.value); });
+    const anyChecked = inputs.some((input) => input.checked);
+    button.form.querySelector(`[name="tools_answer"][value="${anyChecked ? "specified" : "none"}"]`).checked = true;
+    updateGroups(button.form);
+  }
+  if (button.id === "add-member") {
+    const rows = document.getElementById("members");
+    const row = rows.querySelector(".member-row").cloneNode(true);
+    row.querySelectorAll("input").forEach((input) => { input.value = ""; });
+    assignMemberId(row);
+    row.querySelector("[data-remove-member]").setAttribute("aria-label", "Удалить участника");
+    rows.appendChild(row);
+    row.querySelector('[name="member_label"]').focus();
+  }
+  if (button.hasAttribute("data-add-ingredient")) {
+    const rows = button.form.querySelector("[data-recipe-ingredients]");
+    const row = rows.querySelector("[data-recipe-ingredient]").cloneNode(true);
+    row.querySelectorAll("input").forEach((input) => { input.value = ""; });
+    row.querySelectorAll("select").forEach((select) => { select.selectedIndex = 0; });
+    rows.appendChild(row);
+    row.querySelector("select").focus();
+  }
+  if (button.hasAttribute("data-remove-ingredient")) {
+    const row = button.closest("[data-recipe-ingredient]");
+    if (row.parentElement.children.length > 1) row.remove();
+    else {
+      row.querySelectorAll("input").forEach((input) => { input.value = ""; });
+      row.querySelectorAll("select").forEach((select) => { select.selectedIndex = 0; });
+    }
+  }
+  if (button.hasAttribute("data-remove-member")) {
+    const row = button.closest(".member-row");
+    if (row.parentElement.children.length > 1) row.remove();
+    else {
+      row.querySelectorAll("input").forEach((input) => { input.value = ""; });
+      assignMemberId(row);
+    }
+  }
+});
+
+document.addEventListener("input", (event) => {
+  const input = event.target;
+  const row = input.closest(".member-row");
+  if (row) assignMemberId(row);
+  if (input.form && ["allergen_exclusions", "diet"].includes(input.name)) markRestrictions(input.form);
+});
+
+document.addEventListener("change", (event) => {
+  const input = event.target;
+  const form = input.form;
+  if (!form) return;
+  if (["excluded_ingredient_ids", "dislikes"].includes(input.name)) {
+    markRestrictions(form);
+    updateGroups(form);
+  }
+  if (["menu_excluded_ingredient_ids", "desired_ingredient_ids"].includes(input.name)) updateGroups(form);
+  if (input.name === "available_tool_ids") {
+    const anyChecked = Boolean(form.querySelector('[name="available_tool_ids"]:checked'));
+    form.querySelector(`[name="tools_answer"][value="${anyChecked ? "specified" : "none"}"]`).checked = true;
+    updateGroups(form);
+  }
+  if (input.name === "tools_answer" && input.value === "none") {
+    form.querySelectorAll('[name="available_tool_ids"]').forEach((checkbox) => { checkbox.checked = false; });
+    updateGroups(form);
+  }
+});
+
+document.addEventListener("submit", (event) => {
+  event.target.querySelectorAll(".member-row").forEach(assignMemberId);
+});
+
+document.addEventListener("invalid", (event) => {
+  const input = event.target;
+  let details = input.closest("details");
+  while (details) {
+    details.open = true;
+    details = details.parentElement.closest("details");
+  }
+  if (document.documentElement.dataset.mode === "user" && input.closest(".admin-only")) {
+    updateMode("admin");
+  }
+}, true);
+
+window.addEventListener("pageshow", () => {
+  document.querySelectorAll("form").forEach(updateGroups);
+});
+document.querySelectorAll("nav a").forEach((link) => {
+  if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
+});

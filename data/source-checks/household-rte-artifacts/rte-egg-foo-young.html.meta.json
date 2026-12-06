@@ -1,0 +1,31 @@
+{
+  "url": "https://www.recipetineats.com/egg-foo-young/",
+  "final_url": "https://www.recipetineats.com/egg-foo-young/",
+  "fetched_at": "2026-12-03T19:17:03.129219+00:00",
+  "status": 200,
+  "sha256": "0650e38fb4b68ada2a2c8204ecd86a7f4b59b47be4e9ddd24df2ad4e384ef8ba",
+  "bytes": 505492,
+  "headers": {
+    "Content-Type": "text/html; charset=UTF-8",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "Date": "Thu, 03 Dec 2026 19:17:01 GMT",
+    "Cache-Control": "max-age=300, must-revalidate",
+    "X-Batcache": "MISS",
+    "Server": "nginx",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-XSS-Protection": "1; mode=block",
+    "Content-Security-Policy": "object-src 'none'; base-uri 'self'",
+    "Link": "<https://www.recipetineats.com/wp-json/>; rel=\"https://api.w.org/\"",
+    "Last-Modified": "Thu, 03 Dec 2026 19:17:01 GMT",
+    "Vary": "Cookie,Origin",
+    "X-Cache": "Miss from cloudfront",
+    "Via": "1.1 0ef7dc2840246d7007570680240d156a.cloudfront.net (CloudFront)",
+    "X-Amz-Cf-Pop": "MAD56-P1",
+    "Alt-Svc": "h3=\":443\"; ma=86400",
+    "X-Amz-Cf-Id": "4MQFe_nfdZ7bwd01Ad43f5jkTRfVMT5WgS4RpO8aVBHjMAN4jv8o0A=="
+  },
+  "raw_ref": "data/source-checks/household-rte-artifacts/rte-egg-foo-young.html"
+}

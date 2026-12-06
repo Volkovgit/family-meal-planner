@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "mccormick-robots.txt",
+  "url": "https://www.mccormick.com/robots.txt",
+  "fetched_at": "2026-12-03T19:17:16.789347+00:00",
+  "content_hash": "92db801ea4e0fb39f54597a4fe129ee31f1a7c009a381686eb16cabd462fc844",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/plain; charset=utf-8",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/mccormick-robots.txt"
+}

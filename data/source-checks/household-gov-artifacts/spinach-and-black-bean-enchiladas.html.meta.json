@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "spinach-and-black-bean-enchiladas.html",
+  "url": "https://medlineplus.gov/recipes/spinach-and-black-bean-enchiladas/",
+  "fetched_at": "2026-12-03T19:10:25.844349+00:00",
+  "content_hash": "7c7b09a067c67a36e9c6b9bcd8d288df7422fdd3344be0b851ca45f341b5e369",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/spinach-and-black-bean-enchiladas.html"
+}

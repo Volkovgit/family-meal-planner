@@ -1,0 +1,1390 @@
+"""Офлайн-проверки настоящего локального HTTP-процесса на synthetic-каталоге."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from decimal import Decimal
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any, cast
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+import httpx
+import pytest
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from app import main
+from app.config import DEFAULTS, Settings
+from app.db.models import JobLogRow, PlanRow, PriceObservationRow
+from app.db.session import session_scope
+from app.services.contracts import (
+    MEALS,
+    FamilyProfile,
+    Ingredient,
+    MenuDraft,
+    MenuPlan,
+    Nutrients,
+    OnHandItem,
+    PortionRules,
+    PriceObservation,
+    Recipe,
+    RecipeIngredient,
+    RecipeMetadata,
+    RecipeNutrition,
+    ScaleRules,
+    SourceRef,
+    StoreContext,
+    StoreProduct,
+)
+from app.services.planner.service import PlannerService
+from app.services.prices.lenta_mcp import LentaMcpClient
+from app.services.prices.service import PricesService
+from app.services.profile.service import ProfileService
+from app.services.recipes.seed_tools import seed
+from app.services.recipes.service import CatalogService
+from app.web.preferences import ingredient_groups
+from app.web.routes import pages
+
+Fields = dict[str, str | list[str]]
+
+
+class FormReader(HTMLParser):
+    def __init__(self, action: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.action = action
+        self.active = False
+        self.fields: dict[str, list[str]] = {}
+        self.textarea: str | None = None
+        self.select: str | None = None
+        self.options: list[tuple[str, bool]] = []
+        self.groups: dict[tuple[str, str], dict[str, str | None]] = {}
+
+    def add(self, name: str, value: str) -> None:
+        self.fields.setdefault(name, []).append(value)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if tag == "form":
+            self.active = attributes.get("action") == self.action
+        if not self.active:
+            return
+        if tag == "button" and attributes.get("data-ingredient-group"):
+            self.groups[
+                (attributes.get("data-target-name") or "", attributes["data-ingredient-group"] or "")
+            ] = attributes
+        name = attributes.get("name")
+        if tag == "input" and name:
+            kind = attributes.get("type", "text")
+            if kind not in {"checkbox", "radio"} or "checked" in attributes:
+                self.add(name, attributes.get("value") or ("on" if kind == "checkbox" else ""))
+        if tag == "textarea":
+            self.textarea = name
+        if tag == "select":
+            self.select = name
+            self.options = []
+        if tag == "option" and self.select:
+            self.options.append((attributes.get("value") or "", "selected" in attributes))
+
+    def handle_data(self, data: str) -> None:
+        if self.active and self.textarea:
+            values = self.fields.setdefault(self.textarea, [""])
+            values[0] += data
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "textarea":
+            self.textarea = None
+        if tag == "select" and self.select:
+            self.add(self.select, next((value for value, chosen in self.options if chosen),
+                                       self.options[0][0] if self.options else ""))
+            self.select = None
+        if tag == "form":
+            self.active = False
+
+
+def fields(client: TestClient, path: str, action: str) -> Fields:
+    response = client.get(path)
+    assert response.status_code == 200, response.text
+    reader = FormReader(action)
+    reader.feed(response.text)
+    return {name: values if len(values) > 1 else values[0] for name, values in reader.fields.items()}
+
+
+def post(client: TestClient, path: str, data: Fields) -> Any:
+    values: Fields = {"csrf_token": client.cookies.get("mp_csrf", ""), **data}
+    return client.post(path, content=urlencode(values, doseq=True),
+                       headers={"Content-Type": "application/x-www-form-urlencoded"}, follow_redirects=False)
+
+
+@pytest.fixture()
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    values = dict(DEFAULTS)
+    for key in ("db_path", "backup_dir", "log_dir", "out_dir", "raw_dir", "imports_dir", "seed_dir",
+                "source_checks_dir"):
+        values[key] = str(tmp_path / ("web.db" if key == "db_path" else key))
+    settings = Settings(values=values)
+    monkeypatch.setattr(main, "load_settings", lambda: settings)
+    monkeypatch.setattr(pages, "load_settings", lambda: settings)
+    # Native PDF setup remains in the real renderer; HTTP fixture needs no GUI libraries.
+    monkeypatch.setattr(main, "setup_native_libs", lambda settings: None)
+    with TestClient(main.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as http:
+        assert http.get("/").status_code == 200
+        yield http
+
+
+def factory(client: TestClient) -> sessionmaker[Session]:
+    return cast(sessionmaker[Session], cast(FastAPI, client.app).state.session_factory)
+
+
+def seed_synthetic(
+    client: TestClient, *, home: bool = False, cooking_minutes: int | None = 30,
+) -> tuple[str, int]:
+    with session_scope(factory(client)) as session:
+        seed(session)
+        catalog = CatalogService(session)
+        ingredient = catalog.add_ingredient(Ingredient(
+            id=0, name="Synthetic крупа", unit="g", department="бакалея", composition_reviewed=True,
+            aliases=["крупа"],
+        ))
+        store = PricesService(session).save_store(StoreContext(
+            id=0, chain="lenta", external_store_id="synthetic", address="Synthetic адрес", channel="lo",
+            resolution_source="manual", resolved_at=datetime.now(UTC),
+        ))
+        for meal, kcal in zip(MEALS, ("450", "600", "450"), strict=True):
+            per_portion = Nutrients(kcal=Decimal(kcal), protein_g=Decimal(15), fat_g=Decimal(15),
+                                     carbs_g=Decimal(60))
+            for index in range(3):
+                recipe = Recipe(
+                    id=0, revision=1, status="needs_review", title_ru=f"Synthetic {meal} {index}",
+                    source=SourceRef(
+                        name="test", source_id=f"{meal}-{index}",
+                        url=f"https://example.test/recipes/{meal}-{index}",
+                    ),
+                    ingredients=[
+                        RecipeIngredient(ingredient_id=ingredient.id, quantity=Decimal(200), unit="g"),
+                    ],
+                    tool_ids=["stove", "pot"],
+                    steps=["Промойте крупу и залейте водой из таблицы ингредиентов.",
+                           "Доведите до кипения, убавьте огонь и варите под крышкой 15 минут."],
+                    base_servings=Decimal(4), portion_weight_g=Decimal(300),
+                    nutrition=RecipeNutrition(
+                        per_portion=per_portion, per_100g=per_portion.scaled(Decimal(1) / 3),
+                        precision="manual",
+                    ),
+                    metadata=RecipeMetadata(
+                        primary_meal=meal, meal_types=[meal],
+                        total_min=cooking_minutes, active_min=cooking_minutes,
+                    ),
+                    portion_rules=PortionRules(min=Decimal("0.5"), max=Decimal(2), step=Decimal("0.25")),
+                    scale_rules=ScaleRules(scalable=True, min=Decimal("0.5"), max=Decimal(3)),
+                )
+                saved = catalog.add_recipe(recipe)
+                catalog.approve_recipe(saved.id)
+        prices = PricesService(session)
+        prices.set_manual_price(store.id, "synthetic", 9999, None, product_snapshot=StoreProduct(
+            sku="synthetic", name="Synthetic крупа 900 г", unit="g", sale_kind="pack", pack_qty=Decimal(900),
+            composition_reviewed=True,
+        ))
+        prices.propose_mapping(ingredient.id, store.id, "synthetic")
+        prices.confirm_mapping(ingredient.id, store.id, "synthetic")
+        profile = FamilyProfile(
+            members=[{"id": "anna", "label": "Анна", "kcal_target": Decimal(1800)},
+                     {"id": "boris", "label": "Борис", "kcal_target": Decimal(2400)}],
+            restrictions_answered=True, tools_answered=True, available_tool_ids=["stove", "pot"],
+            store_id=store.id, no_repeat_days=3,
+        )
+        service = ProfileService(session)
+        service.save_profile(profile)
+        request = service.new_week_request("2026-W50", 700001)
+        if home:
+            request = request.model_copy(update={"on_hand": [OnHandItem(
+                ingredient_id=ingredient.id, enough=True, confirmed_for_qty=None, unit="g",
+            )]})
+        service.save_week_request(request)
+    return "2026-W50", ingredient.id
+
+
+def preview_id(response: Any) -> int:
+    assert response.status_code == 303, response.text
+    return int(parse_qs(urlsplit(response.headers["location"]).query)["id"][0])
+
+
+def test_first_setup_explicit_answers_and_optimistic_profile(client: TestClient) -> None:
+    assert post(client, "/catalog/seed-tools", {}).status_code == 303
+    data = fields(client, "/setup", "/setup")
+    data.update(member_id="anna", member_label="Анна", member_kcal="1800")
+    assert post(client, "/setup", data).status_code == 400
+    data.update(restrictions_answer="none", tools_answer="specified", available_tool_ids=["stove", "pot"])
+    assert post(client, "/setup", data).status_code == 303
+    assert post(client, "/setup", data).status_code == 409
+    with session_scope(factory(client)) as session:
+        profile = ProfileService(session).get_profile()
+        assert profile is not None
+        assert profile.members[0].label == "Анна"
+        assert profile.members[0].kcal_target == Decimal(1800)
+        assert profile.restrictions_answered and profile.tools_answered
+
+
+def test_menu_product_steps_keep_exclusions_and_skip_desired(client: TestClient) -> None:
+    week, ingredient_id = seed_synthetic(client)
+    with session_scope(factory(client)) as session:
+        catalog = CatalogService(session)
+        fish = [catalog.add_ingredient(Ingredient(
+            id=0, name=name, unit="g", composition_reviewed=True, department="рыба",
+        )).id for name in ("Треска", "Лосось")]
+    data = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    assert not any(name.startswith("member_") for name in data)
+    data.update(menu_excluded_ingredient_ids=[str(value) for value in fish], action="next")
+    response = post(client, f"/survey/{week}", data)
+    assert response.headers["location"] == f"/survey?week={week}&step=2"
+    assert post(client, f"/survey/{week}", data).status_code == 409
+    data = fields(client, response.headers["location"], f"/survey/{week}")
+    data.update(desired_ingredient_ids=str(ingredient_id), action="next")
+    assert post(client, f"/survey/{week}", data).headers["location"].endswith("&step=3")
+    data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    data["action"] = "back"
+    assert post(client, f"/survey/{week}", data).headers["location"].endswith("&step=2")
+    data = fields(client, f"/survey?week={week}&step=2", f"/survey/{week}")
+    assert data["desired_ingredient_ids"] == str(ingredient_id)
+    data["action"] = "skip"
+    assert post(client, f"/survey/{week}", data).headers["location"].endswith("&step=3")
+    reader = FormReader(f"/survey/{week}")
+    reader.feed(client.get(f"/survey?week={week}").text)
+    assert reader.groups[("menu_excluded_ingredient_ids", "fish")]["aria-pressed"] == "true"
+    assert set(reader.fields["menu_excluded_ingredient_ids"]) == {str(value) for value in fish}
+    data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    data["action"] = "generate"
+    draft_id = preview_id(post(client, f"/survey/{week}", data))
+    with session_scope(factory(client)) as session:
+        document = PlannerService(session).get_document(draft_id)
+        assert document.request_snapshot.menu_excluded_ingredient_ids == fish
+        assert document.request_snapshot.desired_ingredient_ids == []
+        assert set(document.excluded_ingredients) == set(fish)
+        assert document.request_snapshot.budget_kopecks is None
+        assert document.price_snapshot is None and document.quote is None
+        assert len(document.entries) == 21
+
+
+@pytest.mark.parametrize("cooking_minutes", [None, 1440])
+def test_profile_survey_and_full_week_without_cooking_limits(
+    client: TestClient, cooking_minutes: int | None,
+) -> None:
+    week, _ = seed_synthetic(client, cooking_minutes=cooking_minutes)
+    retired_fields = {
+        "total_weekday", "total_weekend", "active_weekday", "active_weekend",
+        "max_total_min_per_cook", "max_active_min_per_day",
+    }
+    profile_data = fields(client, "/setup", "/setup")
+    assert retired_fields.isdisjoint(profile_data)
+    profile_data["member_label"] = ["Анна", "Борис"]
+    assert post(client, "/setup", profile_data).status_code == 303
+    with session_scope(factory(client)) as session:
+        profile = ProfileService(session).get_profile()
+        assert profile is not None
+        assert [member.label for member in profile.members] == ["Анна", "Борис"]
+    survey_data = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    assert retired_fields.isdisjoint(survey_data)
+    survey_data["action"] = "save"
+    assert post(client, f"/survey/{week}", survey_data).status_code == 303
+    with session_scope(factory(client)) as session:
+        saved = ProfileService(session).get_week_request(week)
+        assert saved is not None and saved[0].budget_kopecks is None
+    survey_data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    assert retired_fields.isdisjoint(survey_data)
+    survey_data["action"] = "generate"
+    draft_id = preview_id(post(client, f"/survey/{week}", survey_data))
+    with session_scope(factory(client)) as session:
+        draft = PlannerService(session).get_document(draft_id)
+        assert isinstance(draft, MenuDraft)
+        assert {(entry.day, entry.meal) for entry in draft.entries if entry.recipe_id is not None} == {
+            (day, meal) for day in range(7) for meal in MEALS
+        }
+        assert all(entry.total_min == cooking_minutes for entry in draft.entries)
+    preview = client.get(f"/preview?id={draft_id}")
+    assert preview.status_code == 200
+    assert "None мин" not in preview.text
+
+
+def test_store_manual_price_mapping_and_no_implicit_selection(client: TestClient) -> None:
+    ingredient = Ingredient(
+        id=0, name="Synthetic рис", unit="g", department="бакалея", composition_reviewed=True,
+    )
+    assert post(client, "/catalog/ingredient", {"document": ingredient.model_dump_json()}).status_code == 303
+    for number in ("1", "2"):
+        store = StoreContext(id=0, chain="lenta", external_store_id=number, address=f"Адрес {number}",
+                             channel="lo", resolution_source="manual", resolved_at=datetime.now(UTC))
+        assert post(client, "/stores/manual", {"document": store.model_dump_json()}).status_code == 303
+    response = client.get("/stores")
+    assert "Адрес 1" in response.text and "Адрес 2" in response.text and "неизвестно" in response.text
+    with session_scope(factory(client)) as session:
+        assert ProfileService(session).get_profile() is None
+    assert post(client, "/stores/select", {"store_id": "2", "version": "0"}).status_code == 303
+    product = StoreProduct(sku="rice", name="Synthetic рис 500 г", unit="g", sale_kind="pack",
+                           pack_qty=Decimal(500), composition_reviewed=True)
+    assert post(client, "/prices/manual", {"store_id": "2", "product": product.model_dump_json(),
+                "price_kopecks": "12345", "ingredient_id": "1", "confirm_mapping": "on",
+                "loyalty_applicable": "on", "conditions": "По карте"}).status_code == 303
+    with session_scope(factory(client)) as session:
+        profile = ProfileService(session).get_profile()
+        assert profile is not None and profile.store_id == 2
+        snapshot = PricesService(session).build_snapshot(2, datetime.now(UTC).date(), True)
+        assert snapshot.mappings[0].status == "confirmed"
+        assert snapshot.observations[0].price_kopecks == 12345
+        assert snapshot.observations[0].product_snapshot == product
+    assert "123.45" in client.get("/prices?store_id=2").text
+    assert post(client, "/stores/select", {"store_id": "1", "version": "0"}).status_code == 409
+
+
+def test_real_generation_persisted_preview_accept_shopping_and_pdf(client: TestClient) -> None:
+    week, ingredient_id = seed_synthetic(client)
+    data = fields(client, f"/candidates?week={week}", "/generate")
+    candidates = client.get(f"/candidates?week={week}")
+    assert candidates.status_code == 200
+    assert "Доступные рецепты" in candidates.text
+    assert "Промойте крупу и залейте водой из таблицы ингредиентов." in candidates.text
+    assert "Базовый рецепт: 4 порций" in candidates.text
+    assert "Synthetic крупа — 200 g" in candidates.text
+    draft_id = preview_id(post(client, "/generate", data))
+    with session_scope(factory(client)) as session:
+        assert isinstance(PlannerService(session).get_document(draft_id), MenuDraft)
+        assert PlannerService(session).get_active_plan(week) is None
+        saved = PlannerService(session).get_document(draft_id)
+        expected_steps = {step for snapshot in saved.recipe_snapshots for step in snapshot.recipe.steps}
+        expected_sources = {snapshot.recipe.source.url for snapshot in saved.recipe_snapshots}
+    preview = client.get(f"/preview?id={draft_id}")
+    assert preview.status_code == 200
+    assert "Анна" in preview.text and "Борис" in preview.text
+    assert "Ингредиенты и пошаговый рецепт" in preview.text
+    assert all(step in preview.text for step in expected_steps)
+    assert all(f'href="{url}"' in preview.text for url in expected_sources)
+    accepted_id = preview_id(post(client, "/accept", fields(client, f"/preview?id={draft_id}", "/accept")))
+    accepted = client.get(f"/plan?id={accepted_id}")
+    assert accepted.status_code == 200 and "7000.01" in accepted.text
+    assert all(step in accepted.text for step in expected_steps)
+    assert all(f'href="{url}"' in accepted.text for url in expected_sources)
+    shopping = client.get(f"/shopping?id={accepted_id}")
+    assert shopping.status_code == 200 and "399.96" in shopping.text
+    assert "МСК" in shopping.text
+    assert post(client, "/shopping/check", {"plan_id": str(accepted_id), "ingredient_id": str(ingredient_id),
+                "previous": "0", "bought": "on"}).status_code == 303
+    assert post(client, "/shopping/check", {"plan_id": str(accepted_id), "ingredient_id": str(ingredient_id),
+                "previous": "0", "bought": "on"}).status_code == 409
+    with session_scope(factory(client)) as session:
+        service = PlannerService(session)
+        assert service.shopping_checks(accepted_id)[ingredient_id]
+        plan = service.get_document(accepted_id)
+        assert isinstance(plan, MenuPlan) and plan.basket_quote.total_kopecks == 39996
+    pdf = client.get(f"/pdf?id={accepted_id}")
+    assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"
+    assert pdf.content.startswith(b"%PDF-")
+    repriced_id = preview_id(post(
+        client, "/reprice", fields(client, f"/plan?id={accepted_id}", "/reprice"),
+    ))
+    with session_scope(factory(client)) as session:
+        service = PlannerService(session)
+        repriced = service.get_result(repriced_id)
+        assert repriced.plan is not None
+        assert repriced.plan.entries == plan.entries
+        assert repriced.plan.provenance.mode == "reprice"
+        assert repriced.plan.provenance.budget_search_attempted is False
+        assert session.scalar(select(PlanRow.id).where(PlanRow.is_active == 1)) == accepted_id
+
+
+@pytest.mark.parametrize("page", ["preview", "plan"])
+def test_historical_demo_recipes_warn_instead_of_showing_placeholder_steps(
+    client: TestClient, page: str,
+) -> None:
+    week, _ = seed_synthetic(client)
+    document_id = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    if page == "plan":
+        document_id = preview_id(post(
+            client, "/accept", fields(client, f"/preview?id={document_id}", "/accept"),
+        ))
+    placeholders = ["Подготовьте ингредиенты из таблицы", "Готовьте до готовности по рецептуре"]
+    with session_scope(factory(client)) as session:
+        document = PlannerService(session).get_document(document_id)
+        for snapshot in document.recipe_snapshots:
+            snapshot.recipe.source.source_id = f"demo-{snapshot.recipe.id}"
+            snapshot.recipe.steps = placeholders
+        row = session.get(PlanRow, document_id)
+        assert row is not None
+        original_json = document.model_dump_json()
+        row.snapshot_json = original_json
+    response = client.get(f"/{page}?id={document_id}")
+    assert response.status_code == 200
+    assert "демонстрацион" in response.text
+    assert "не для готовки" in response.text or "Не используйте его для готовки" in response.text
+    assert "новое меню из реальных рецептов" in response.text
+    assert all(step not in response.text for step in placeholders)
+    assert "Заполнено 0 из 21" in response.text
+    with session_scope(factory(client)) as session:
+        row = session.get(PlanRow, document_id)
+        assert row is not None and row.snapshot_json == original_json
+
+
+def test_home_confirmation_keeps_saved_entries(client: TestClient) -> None:
+    week, _ = seed_synthetic(client, home=True)
+    draft_id = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    with session_scope(factory(client)) as session:
+        before = PlannerService(session).get_document(draft_id)
+        assert isinstance(before, MenuDraft)
+        entries = [entry.model_dump() for entry in before.entries]
+    data = fields(client, f"/preview?id={draft_id}", "/confirm-home")
+    preview_html = client.get(f"/preview?id={draft_id}").text
+    home_section = preview_html.split('id="home-requirements"', 1)[1].split("</section>", 1)[0]
+    assert "Synthetic крупа" in home_section
+    confirmed_id = preview_id(post(client, "/confirm-home", data))
+    with session_scope(factory(client)) as session:
+        service = PlannerService(session)
+        after = service.get_document(confirmed_id)
+        assert [entry.model_dump() for entry in after.entries] == entries
+        result = service.get_result(confirmed_id)
+        assert result.status == "ready", result.reasons
+        assert result.plan is not None and result.plan.basket_quote.total_kopecks == 0
+    accepted_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={confirmed_id}", "/accept"),
+    ))
+    shopping = client.get(f"/shopping?id={accepted_id}")
+    assert shopping.status_code == 200
+    home_section = shopping.text.split('id="home-items"', 1)[1].split("</section>", 1)[0]
+    assert "Synthetic крупа" in home_section
+
+
+def test_stale_preview_cannot_replace_current_request(client: TestClient) -> None:
+    week, _ = seed_synthetic(client)
+    draft_id = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    accept_form = fields(client, f"/preview?id={draft_id}", "/accept")
+    survey = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    survey["budget_rub"] = "7000.02"
+    assert post(client, f"/survey/{week}", survey).status_code == 303
+    assert post(client, "/accept", accept_form).status_code in (400, 409)
+    with session_scope(factory(client)) as session:
+        assert PlannerService(session).get_active_plan(week) is None
+
+
+def test_manual_draft_and_invalid_replacement_leave_active_plan(client: TestClient) -> None:
+    week, _ = seed_synthetic(client)
+    draft_id = preview_id(post(client, "/draft/new", {"week": week, "version": "1"}))
+    preview = client.get(f"/preview?id={draft_id}")
+    assert preview.status_code == 200
+    replacement = fields(client, f"/preview?id={draft_id}", "/replace")
+    replacement.update(servings_anna="1.25", servings_boris="1.75")
+    replaced_id = preview_id(post(client, "/replace", replacement))
+    with session_scope(factory(client)) as session:
+        document = PlannerService(session).get_document(replaced_id)
+        assert document.entries[0].recipe_id is not None
+        assert sum(entry.recipe_id is not None for entry in document.entries) == 1
+        assert PlannerService(session).get_active_plan(week) is None
+    assert post(client, "/accept", {"plan_id": str(replaced_id), "version": "1"}).status_code == 409
+
+
+def test_local_host_origin_csrf_and_offline_assets(client: TestClient) -> None:
+    assert client.get("/", headers={"Host": "evil.example"}).status_code == 400
+    assert client.get("/", headers={"Origin": "https://evil.example"}).status_code == 403
+    assert client.post("/week", content="week_key=2026-W50&budget_rub=1",
+                       headers={"Content-Type": "application/x-www-form-urlencoded"}).status_code == 403
+    assert post(client, "/week", {"csrf_token": "wrong", "week_key": "2026-W50",
+                                 "budget_rub": "1"}).status_code == 403
+    assert client.get("/static/htmx.min.js").status_code == 200
+    assert "https://unpkg.com" not in client.get("/").text
+    remote = TestClient(main.app, base_url="http://localhost", client=("192.0.2.1", 1234))
+    try:
+        assert remote.get("/health").status_code == 403
+    finally:
+        remote.close()
+
+
+def test_catalog_stale_edit_does_not_overwrite(client: TestClient) -> None:
+    seed_synthetic(client)
+    with session_scope(factory(client)) as session:
+        ingredient = CatalogService(session).list_ingredients()[0]
+    old_hash = pages.fingerprint(ingredient.model_dump_json())
+    updated = ingredient.model_copy(update={"name": "Новое имя"})
+    data: Fields = {"document": updated.model_dump_json(), "expected": old_hash}
+    assert post(client, "/catalog/ingredient", data).status_code == 303
+    assert post(client, "/catalog/ingredient", data).status_code == 409
+    with session_scope(factory(client)) as session:
+        assert CatalogService(session).list_ingredients()[0].name == "Новое имя"
+        assert session.scalar(select(PlanRow)) is None
+
+
+def test_full_manual_selection_reaches_ready_without_search(client: TestClient) -> None:
+    week, _ = seed_synthetic(client)
+    draft_id = preview_id(post(client, "/draft/new", {"week": week, "version": "1"}))
+    for day in range(7):
+        for offset, meal in enumerate(MEALS):
+            recipe_id = offset * 3 + day % 3 + 1
+            draft_id = preview_id(post(client, "/replace", {
+                "plan_id": str(draft_id), "version": "1", "day": str(day), "meal": meal,
+                "recipe_id": str(recipe_id), "servings_anna": "1.25",
+                "servings_boris": "1.75" if meal == "obed" else "1.5",
+            }))
+    with session_scope(factory(client)) as session:
+        result = PlannerService(session).get_result(draft_id)
+        assert result.status == "ready", result.reasons
+        assert result.plan is not None and len(result.plan.entries) == 21
+    accepted_id = preview_id(post(client, "/accept", fields(client, f"/preview?id={draft_id}", "/accept")))
+    assert client.get(f"/plan?id={accepted_id}").status_code == 200
+
+
+def test_stale_preview_and_invalid_replacement_preserve_accepted_plan(client: TestClient) -> None:
+    week, _ = seed_synthetic(client)
+    first = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    second = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    accepted_id = preview_id(post(client, "/accept", fields(client, f"/preview?id={second}", "/accept")))
+    assert post(client, "/accept", {"plan_id": str(first), "version": "1"}).status_code == 409
+    invalid = post(client, "/replace", {
+        "plan_id": str(accepted_id), "version": "1", "day": "0", "meal": "zavtrak", "recipe_id": "1",
+        "servings_anna": "1000", "servings_boris": "1000",
+    })
+    assert invalid.status_code == 400
+    with session_scope(factory(client)) as session:
+        active = session.scalar(select(PlanRow).where(PlanRow.is_active == 1))
+        assert active is not None and active.id == accepted_id
+
+
+def test_store_find_offline_protocol_requires_explicit_selection(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content)
+        if payload["method"] == "initialize":
+            result: dict[str, Any] = {"serverInfo": {"name": "synthetic"}}
+        else:
+            assert payload["params"]["arguments"] == {"address": "Synthetic поиск"}
+            hubs = [
+                {"aliasId": "11", "address": "Synthetic первый", "format": "super"},
+                {"aliasId": "22", "address": "Synthetic второй", "format": "hyper"},
+                {"aliasId": "33", "address": "Не продуктовый", "format": "zoo"},
+            ]
+            result = {"content": [{"type": "text", "text": json.dumps({"data": {"hubs": hubs}})}]}
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": payload["id"], "result": result})
+
+    def mcp_client(*, endpoint: str) -> LentaMcpClient:
+        return LentaMcpClient(endpoint=endpoint, transport=httpx.MockTransport(handle))
+
+    monkeypatch.setattr(pages, "LentaMcpClient", mcp_client)
+    assert post(client, "/stores/find", {"address": "Synthetic поиск"}).status_code == 303
+    response = client.get("/stores")
+    assert "Synthetic первый" in response.text and "Synthetic второй" in response.text
+    assert "Не продуктовый" not in response.text
+    with session_scope(factory(client)) as session:
+        assert ProfileService(session).get_profile() is None
+
+
+def test_web_price_refresh_persists_observation_and_finished_job(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.services.interfaces import PriceSource
+    from app.services.prices import refresh as refresh_backend
+    from app.web.routes import prices_refresh
+
+    seed_synthetic(client)
+    with session_scope(factory(client)) as session:
+        row = session.scalar(select(PriceObservationRow))
+        assert row is not None
+        original = PriceObservation.model_validate_json(row.document_json)
+
+    class UpdatedSource:
+        async def observe(
+            self, store: StoreContext, product: StoreProduct, loyalty: bool,
+        ) -> PriceObservation:
+            return original.model_copy(update={
+                "store_id": store.id, "sku": product.sku, "product_snapshot": product,
+                "price_kopecks": 22222, "source": "mcp", "price_kind": "regular",
+                "idempotency_key": "web-refresh-observation", "observed_at": datetime.now(UTC),
+            })
+
+    async def refresh(
+        factory: sessionmaker[Session], store_id: int,
+    ) -> refresh_backend.RefreshReport:
+        return await refresh_backend.refresh_store(factory, store_id, cast(PriceSource, UpdatedSource()))
+
+    monkeypatch.setattr(prices_refresh, "refresh_store", refresh)
+    response = post(client, "/prices/update", fields(
+        client, f"/prices?store_id={original.store_id}", "/prices/update",
+    ))
+    assert response.status_code == 200
+    with session_scope(factory(client)) as session:
+        stored = session.scalar(select(PriceObservationRow).where(
+            PriceObservationRow.idempotency_key == "web-refresh-observation",
+        ))
+        assert stored is not None
+        observation = PriceObservation.model_validate_json(stored.document_json)
+        assert observation.price_kopecks == 22222 and observation.source == "mcp"
+        job = session.scalar(select(JobLogRow).where(JobLogRow.job == f"prices_refresh:{original.store_id}"))
+        assert job is not None and job.status == "ok" and job.finished_at is not None
+
+
+@pytest.mark.parametrize("duration", ["28", "29", "30", "0", "8"])
+def test_menu_rejects_unsupported_period_without_saving(client: TestClient, duration: str) -> None:
+    week, _ = seed_synthetic(client)
+    data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    data.update(action="generate", duration_days=duration)
+    assert post(client, f"/survey/{week}", data).status_code == 400
+    with session_scope(factory(client)) as session:
+        assert ProfileService(session).get_week_request(week)[1] == 1
+        assert session.scalar(select(PlanRow)) is None
+
+
+def test_menu_period_change_preserves_existing_destination(client: TestClient) -> None:
+    week, ingredient_id = seed_synthetic(client)
+    data = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    data.update(menu_excluded_ingredient_ids=str(ingredient_id), action="next")
+    assert post(client, f"/survey/{week}", data).status_code == 303
+    data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    data.update(start_date="2026-12-14", action="save")
+    assert post(client, f"/survey/{week}", data).headers["location"] == "/survey?week=2026-W51&step=3"
+    with session_scope(factory(client)) as session:
+        service = ProfileService(session)
+        original = service.get_week_request(week)
+        target = service.get_week_request("2026-W51")
+        assert target[0].menu_excluded_ingredient_ids == [ingredient_id]
+        assert target[0].shopping_date.isoformat() == "2026-12-13"
+        assert target[0].budget_kopecks is None and target[0].on_hand == []
+    assert post(client, f"/survey/{week}", data).status_code == 409
+    with session_scope(factory(client)) as session:
+        service = ProfileService(session)
+        assert service.get_week_request(week) == original
+        assert service.get_week_request("2026-W51") == target
+
+
+def test_menu_ignores_submitted_budget_and_unknown_products_are_atomic(client: TestClient) -> None:
+    week, _ = seed_synthetic(client)
+    assert post(client, "/week", {"week_key": "2026-W51", "budget_rub": "NaN"}).status_code == 303
+    data = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    data.update(menu_excluded_ingredient_ids="99999")
+    assert post(client, f"/survey/{week}", data).status_code == 400
+    data.pop("menu_excluded_ingredient_ids")
+    data.update(budget_rub="NaN", wishes_json="not-json", action="next")
+    assert post(client, f"/survey/{week}", data).status_code == 303
+    with session_scope(factory(client)) as session:
+        service = ProfileService(session)
+        assert service.get_week_request(week)[0].budget_kopecks is None
+        assert service.get_week_request("2026-W51")[0].budget_kopecks is None
+
+
+@pytest.mark.parametrize("filename", [
+    "real_catalog.documents.json", "initial_breakfast.json", "initial_breakfast_extra.json",
+    "initial_mains.json", "household-rte-sample.json",
+])
+def test_preference_groups_cover_seed_catalog_without_merging_ids(filename: str) -> None:
+    path = Path(__file__).resolve().parents[1] / "data" / "seed" / filename
+    ingredients = [
+        Ingredient.model_validate(value)
+        for value in json.loads(path.read_text(encoding="utf-8-sig"))["ingredients"]
+    ]
+    grouped = ingredient_groups(ingredients)
+    assert grouped == ingredient_groups(list(reversed(ingredients)))
+    assert sorted(item.id for group in grouped for item in group["ingredients"]) == sorted(
+        item.id for item in ingredients
+    )
+    by_name = {item.name: group["id"] for group in grouped for item in group["ingredients"]}
+    expected = {
+        "Филе рыбы": "fish", "Лосось консервированный (слить жидкость)": "fish",
+        "Хек тихоокеанский, филе промышленного изготовления": "fish",
+        "Говядина (покромка, лопаточная часть, грудинка)": "meat",
+        "Куриная грудка готовая без кожи": "meat", "Яйца": "eggs",
+        "Масло сливочное": "dairy", "Яблоки свежие": "fruit",
+        "Капуста белокочанная": "vegetables", "Крупа манная": "grains",
+        "Сухари панировочные": "bread", "Чечевица сухая": "legumes",
+        "Миндаль нарезанный лепестками": "nuts", "Мускатный орех молотый": "other",
+    }
+    for name in expected.keys() & by_name.keys():
+        assert by_name[name] == expected[name]
+
+
+def test_preference_groups_match_whole_food_names_not_substrings() -> None:
+    names = ("Молочный шоколад", "Мускатный орех молотый", "Филе рыбы", "Яйца")
+    ingredients = [
+        Ingredient(id=index, name=name, unit="g", department="прочее")
+        for index, name in enumerate(names, 1)
+    ]
+    grouped = ingredient_groups(ingredients)
+    by_id = {item.id: group["id"] for group in grouped for item in group["ingredients"]}
+    assert by_id == {1: "other", 2: "other", 3: "fish", 4: "eggs"}
+
+
+def test_survey_generation_without_store_or_prices(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    week, _ = seed_synthetic(client)
+    settings = fields(client, "/setup", "/setup")
+    settings["store_id"] = ""
+    assert post(client, "/setup", settings).status_code == 303
+
+    def forbidden(*args: Any, **kwargs: Any) -> None:
+        pytest.fail("Основной сценарий не должен обращаться к ценам")
+
+    monkeypatch.setattr(PricesService, "build_snapshot", forbidden)
+    data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    data["action"] = "generate"
+    draft_id = preview_id(post(client, f"/survey/{week}", data))
+    with session_scope(factory(client)) as session:
+        document = PlannerService(session).get_document(draft_id)
+        assert document.request_snapshot.store_id is None
+        assert document.request_snapshot.budget_kopecks is None
+        assert document.price_snapshot is None and document.quote is None
+        assert len(document.entries) == 21
+
+
+def test_repeated_week_creation_preserves_saved_answers_and_version(client: TestClient) -> None:
+    week, _ = seed_synthetic(client)
+    data = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    data["action"] = "save"
+    assert post(client, f"/survey/{week}", data).status_code == 303
+    with session_scope(factory(client)) as session:
+        original = ProfileService(session).get_week_request(week)
+        assert original is not None and original[1] == 2
+    for budget in ("1.00", "99999.99"):
+        response = post(client, "/week", {"week_key": week, "budget_rub": budget})
+        assert response.status_code == 303
+        assert response.headers["location"] == f"/survey?week={week}"
+    with session_scope(factory(client)) as session:
+        assert ProfileService(session).get_week_request(week) == original
+        assert session.scalar(select(PlanRow)) is None
+
+
+def test_double_submit_new_week_creates_one_unchanged_request(client: TestClient) -> None:
+    seed_synthetic(client)
+    data: Fields = {"week_key": "2026-W51", "budget_rub": "1234.56"}
+    for _ in range(2):
+        response = post(client, "/week", data)
+        assert response.status_code == 303
+        assert response.headers["location"] == "/survey?week=2026-W51"
+    with session_scope(factory(client)) as session:
+        saved = ProfileService(session).get_week_request("2026-W51")
+        assert saved is not None and saved[1] == 1
+        assert saved[0].budget_kopecks is None
+        assert session.scalar(select(PlanRow)) is None
+
+
+@pytest.mark.parametrize("empty_profile", [False, True])
+def test_navigation_without_family_returns_setup_without_mutations(
+    client: TestClient, empty_profile: bool,
+) -> None:
+    if empty_profile:
+        with session_scope(factory(client)) as session:
+            ProfileService(session).save_profile(FamilyProfile())
+    response = post(client, "/week", {"week_key": "2026-W51", "budget_rub": "1000"})
+    assert response.status_code == 303 and response.headers["location"] == "/setup"
+    for page in ("survey", "candidates", "plan", "shopping"):
+        for query in ("", "?week=2026-W51"):
+            response = client.get(f"/{page}{query}", follow_redirects=False)
+            assert response.status_code == 303 and response.headers["location"] == "/setup"
+    with session_scope(factory(client)) as session:
+        assert ProfileService(session).get_week_request("2026-W51") is None
+        assert session.scalar(select(PlanRow)) is None
+
+
+def test_missing_survey_returns_selected_week_start_without_creating_data(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seed_synthetic(client)
+    week = "2026-W51"
+    monkeypatch.setattr(pages, "_week", lambda: week)
+    for page in ("survey", "candidates", "plan", "shopping"):
+        for query in ("", f"?week={week}"):
+            response = client.get(f"/{page}{query}", follow_redirects=False)
+            assert response.status_code == 303
+            assert response.headers["location"] == f"/?week={week}#new-calculation"
+            start = client.get(response.headers["location"])
+            assert start.status_code == 200
+            reader = FormReader("/week")
+            reader.feed(start.text)
+            assert reader.fields["week_key"] == [week]
+    with session_scope(factory(client)) as session:
+        assert ProfileService(session).get_week_request(week) is None
+        assert session.scalar(select(PlanRow)) is None
+
+
+def test_weekless_survey_navigation_returns_start_even_with_saved_request(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    week, _ = seed_synthetic(client)
+    monkeypatch.setattr(pages, "_week", lambda: week)
+    for page in ("survey", "candidates"):
+        response = client.get(f"/{page}", follow_redirects=False)
+        assert response.status_code == 303
+        assert response.headers["location"] == f"/?week={week}#new-calculation"
+
+
+def test_menu_navigation_uses_only_current_draft_then_saved_survey(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    week, _ = seed_synthetic(client)
+    monkeypatch.setattr(pages, "_week", lambda: week)
+    for page in ("plan", "shopping"):
+        response = client.get(f"/{page}?week={week}", follow_redirects=False)
+        assert response.status_code == 303
+        assert response.headers["location"] == f"/survey?week={week}"
+    draft_id = preview_id(post(client, "/draft/new", {"week": week, "version": "1"}))
+    for page in ("plan", "shopping"):
+        for query in ("", f"?week={week}", f"?id={draft_id}"):
+            response = client.get(f"/{page}{query}", follow_redirects=False)
+            assert response.status_code == 303
+            assert response.headers["location"] == f"/preview?id={draft_id}"
+            assert client.get(response.headers["location"]).status_code == 200
+    data = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    data["budget_rub"] = "7000.02"
+    assert post(client, f"/survey/{week}", data).status_code == 303
+    for page in ("plan", "shopping"):
+        response = client.get(f"/{page}?week={week}", follow_redirects=False)
+        assert response.status_code == 303
+        assert response.headers["location"] == f"/survey?week={week}"
+    with session_scope(factory(client)) as session:
+        rows = list(session.scalars(select(PlanRow)))
+        assert len(rows) == 1 and rows[0].id == draft_id and rows[0].state == "draft"
+        assert PlannerService(session).get_active_plan(week) is None
+
+
+def test_recalculation_keeps_accepted_menu_until_accept_and_preserves_history(
+    client: TestClient,
+) -> None:
+    week, _ = seed_synthetic(client)
+    first_draft = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    accepted_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={first_draft}", "/accept"),
+    ))
+    with session_scope(factory(client)) as session:
+        original = PlannerService(session).get_document(accepted_id)
+    reopened = post(client, "/week", {"week_key": week, "budget_rub": "1"})
+    assert reopened.status_code == 303 and reopened.headers["location"] == f"/survey?week={week}"
+    data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    data["action"] = "generate"
+    second_draft = preview_id(post(client, f"/survey/{week}", data))
+    third_draft = preview_id(post(client, "/generate", {"week": week, "version": "2"}))
+    assert len({first_draft, accepted_id, second_draft, third_draft}) == 4
+    for page in ("plan", "shopping"):
+        current = client.get(f"/{page}?week={week}", follow_redirects=False)
+        assert current.status_code == 200
+        assert "7000.01" in current.text
+        draft = client.get(f"/{page}?id={third_draft}", follow_redirects=False)
+        assert draft.status_code == 303
+        assert draft.headers["location"] == f"/preview?id={third_draft}"
+    with session_scope(factory(client)) as session:
+        service = PlannerService(session)
+        assert service.get_active_plan(week) == original
+        assert service.get_metadata(second_draft)["state"] == "draft"
+        assert service.get_metadata(third_draft)["state"] == "draft"
+        assert service.get_document(accepted_id) == original
+    new_accepted_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={third_draft}", "/accept"),
+    ))
+    with session_scope(factory(client)) as session:
+        service = PlannerService(session)
+        active = service.get_active_plan(week)
+        assert active is not None and active.request_snapshot.budget_kopecks is None
+        assert service.get_document(accepted_id) == original
+        assert service.get_metadata(accepted_id)["state"] == "superseded"
+        assert service.get_metadata(new_accepted_id)["state"] == "accepted"
+    for page in ("plan", "shopping"):
+        old = client.get(f"/{page}?id={accepted_id}", follow_redirects=False)
+        new = client.get(f"/{page}?week={week}", follow_redirects=False)
+        assert old.status_code == new.status_code == 200
+        assert "7000.01" in old.text and "7000.01" not in new.text
+        assert "Synthetic крупа" in new.text
+
+
+@pytest.mark.parametrize("path", ["/unknown-route", "/plan?id=999", "/shopping?id=999", "/preview?id=999"])
+def test_unknown_browser_pages_keep_html_404_with_recovery(client: TestClient, path: str) -> None:
+    response = client.get(path, follow_redirects=False)
+    assert response.status_code == 404
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'href="/#new-calculation"' in response.text and 'href="/setup"' in response.text
+
+
+def test_stale_browser_form_keeps_html_409_and_saved_answers(client: TestClient) -> None:
+    week, ingredient_id = seed_synthetic(client)
+    data = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    data["menu_excluded_ingredient_ids"] = str(ingredient_id)
+    assert post(client, f"/survey/{week}", data).status_code == 303
+    response = post(client, f"/survey/{week}", {**data, "menu_excluded_ingredient_ids": []})
+    assert response.status_code == 409
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'href="/#new-calculation"' in response.text and 'href="/setup"' in response.text
+    with session_scope(factory(client)) as session:
+        saved = ProfileService(session).get_week_request(week)
+        assert saved is not None and saved[1] == 2
+        assert saved[0].menu_excluded_ingredient_ids == [ingredient_id]
+
+
+@pytest.mark.parametrize("value", ["wrong", "<script>alert(1)</script>"])
+def test_invalid_preview_id_keeps_html_422_without_injecting_input(client: TestClient, value: str) -> None:
+    response = client.get("/preview", params={"id": value}, follow_redirects=False)
+    assert response.status_code == 422
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'href="/#new-calculation"' in response.text and 'href="/setup"' in response.text
+    if "<" in value:
+        assert value not in response.text
+
+
+def test_invalid_document_input_is_escaped_in_browser_error(client: TestClient) -> None:
+    value = "<script>alert(1)</script>"
+    response = post(client, "/stores/manual", {"document": json.dumps({"address": value})})
+    assert response.status_code == 400
+    assert response.headers["content-type"].startswith("text/html")
+    assert value not in response.text and "&lt;script&gt;" in response.text
+    assert 'href="/#new-calculation"' in response.text
+
+
+def test_asset_update_bypasses_cached_previous_deployment(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class AssetReader(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__(convert_charrefs=True)
+            self.urls: dict[str, str] = {}
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            attributes = dict(attrs)
+            url = attributes.get("src" if tag == "script" else "href") if tag in {"script", "link"} else None
+            if url:
+                filename = Path(urlsplit(url).path).name
+                if filename in {"forms.js", "styles.css"}:
+                    self.urls[filename] = url
+
+    def page_assets() -> dict[str, str]:
+        response = client.get("/setup")
+        assert response.status_code == 200
+        reader = AssetReader()
+        reader.feed(response.text)
+        return reader.urls
+
+    previous_urls = page_assets()
+    assert previous_urls.keys() == {"forms.js", "styles.css"}
+    browser_cache: dict[str, bytes] = {}
+    static_dir = tmp_path / "deployed-static"
+    static_dir.mkdir()
+    updated_contents: dict[str, bytes] = {}
+    for filename, url in previous_urls.items():
+        response = client.get(url)
+        assert response.status_code == 200
+        assert parse_qs(urlsplit(url).query).get("v") == [hashlib.sha256(response.content).hexdigest()]
+        browser_cache[url] = response.content
+        browser_cache[urlsplit(url).path] = response.content
+        target = static_dir / filename
+        target.write_bytes(response.content)
+        stamp = target.stat().st_mtime_ns
+        updated = response.content[:-1] + (b" " if response.content[-1:] != b" " else b"\n")
+        target.write_bytes(updated)
+        os.utime(target, ns=(stamp, stamp))
+        updated_contents[filename] = updated
+
+    # A new server process computes this map once, even when file size and mtime did not change.
+    monkeypatch.setitem(pages.templates.env.globals, "asset_url", pages._asset_urls(static_dir).__getitem__)
+    current_urls = page_assets()
+    assert current_urls.keys() == previous_urls.keys()
+    assert page_assets() == current_urls
+    asset_app = FastAPI()
+    asset_app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
+    with TestClient(asset_app) as assets:
+        for filename, url in current_urls.items():
+            assert url != previous_urls[filename]
+            if url not in browser_cache:
+                response = assets.get(url)
+                assert response.status_code == 200
+                browser_cache[url] = response.content
+            assert browser_cache[url] == updated_contents[filename]
+
+
+def test_catalog_group_selection_add_remove_partial_and_independent_roundtrip(client: TestClient) -> None:
+    with session_scope(factory(client)) as session:
+        catalog = CatalogService(session)
+        seed_dir = Path(__file__).resolve().parents[1] / "data" / "seed"
+        known_names = {ingredient.name for ingredient in catalog.list_ingredients()}
+        for filename in (
+            "real_catalog.documents.json", "initial_breakfast.json", "initial_breakfast_extra.json",
+            "initial_mains.json", "household-rte-sample.json",
+        ):
+            document = json.loads((seed_dir / filename).read_text(encoding="utf-8-sig"))
+            for value in document["ingredients"]:
+                ingredient = Ingredient.model_validate(value)
+                if ingredient.name not in known_names:
+                    catalog.add_ingredient(ingredient.model_copy(update={"id": 0}))
+                    known_names.add(ingredient.name)
+        service = ProfileService(session)
+        service.save_profile(FamilyProfile(
+            members=[{"id": "anna", "label": "Анна", "kcal_target": Decimal(1800)}],
+            restrictions_answered=True, tools_answered=True,
+        ))
+        service.save_week_request(service.new_week_request("2026-W50", 700000))
+
+    path = "/setup"
+    action = "/setup"
+
+    def read_form() -> FormReader:
+        response = client.get(path)
+        assert response.status_code == 200
+        reader = FormReader(action)
+        reader.feed(response.text)
+        return reader
+
+    def save_selection(excluded: list[str], dislikes: list[str]) -> FormReader:
+        data = fields(client, path, action)
+        data.update(restrictions_answer="specified", excluded_ingredient_ids=excluded, dislikes=dislikes)
+        assert post(client, action, data).status_code == 303
+        reader = read_form()
+        assert sorted(reader.fields.get("excluded_ingredient_ids", [])) == sorted(excluded)
+        assert sorted(reader.fields.get("dislikes", [])) == sorted(dislikes)
+        assert reader.fields.get("allergen_exclusions") == [""]
+        return reader
+
+    reader = read_form()
+    fish = (reader.groups[("excluded_ingredient_ids", "fish")]["data-ingredient-ids"] or "").split(",")
+    meat = (reader.groups[("dislikes", "meat")]["data-ingredient-ids"] or "").split(",")
+    reader = save_selection(fish, meat)
+    assert reader.groups[("excluded_ingredient_ids", "fish")]["aria-pressed"] == "true"
+    assert reader.groups[("dislikes", "fish")]["aria-pressed"] == "false"
+    assert reader.groups[("excluded_ingredient_ids", "meat")]["aria-pressed"] == "false"
+    assert reader.groups[("dislikes", "meat")]["aria-pressed"] == "true"
+
+    reader = save_selection(fish[:1], meat)
+    assert reader.groups[("excluded_ingredient_ids", "fish")]["aria-pressed"] == "mixed"
+    assert reader.groups[("dislikes", "meat")]["aria-pressed"] == "true"
+    reader = save_selection([], meat)
+    assert reader.groups[("excluded_ingredient_ids", "fish")]["aria-pressed"] == "false"
+    reader = save_selection(fish, [])
+    assert reader.groups[("excluded_ingredient_ids", "fish")]["aria-pressed"] == "true"
+    assert reader.groups[("dislikes", "meat")]["aria-pressed"] == "false"
+
+
+def test_composition_explanation_counts_recipes_and_names_blocking_ingredients(client: TestClient) -> None:
+    week, _ = seed_synthetic(client)
+    blocked_titles = [f"Блюдо с непроверенным соусом {index + 1}" for index in range(52)]
+    with session_scope(factory(client)) as session:
+        catalog = CatalogService(session)
+        ingredient = catalog.add_ingredient(Ingredient(
+            id=0, name="Соус с неподтверждённым составом", unit="g", department="бакалея",
+        ))
+        template = catalog.list_recipes(status="approved")[0]
+        for index, title in enumerate(blocked_titles):
+            recipe = catalog.add_recipe(template.model_copy(update={
+                "id": 0, "status": "needs_review", "title_ru": title,
+                "source": SourceRef(name="manual", source_id=f"unreviewed-sauce-{index}"),
+                "ingredients": [
+                    RecipeIngredient(ingredient_id=ingredient.id, quantity=Decimal(100), unit="g"),
+                ],
+            }))
+            catalog.approve_recipe(recipe.id)
+        service = ProfileService(session)
+        profile = service.get_profile()
+        assert profile is not None
+        service.save_profile(profile.model_copy(update={"allergen_exclusions": ["milk"]}))
+    response = client.get(f"/candidates?week={week}")
+    assert response.status_code == 200
+    assert "Заблокированных рецептов: 52" in response.text
+    assert "Соус с неподтверждённым составом" in response.text
+    assert all(title in response.text for title in blocked_titles)
+    with session_scope(factory(client)) as session:
+        service = ProfileService(session)
+        profile = service.get_profile()
+        assert profile is not None
+        service.save_profile(profile.model_copy(update={
+            "allergen_exclusions": [], "dislikes": [ingredient.id],
+        }))
+    response = client.get(f"/candidates?week={week}")
+    assert response.status_code == 200
+    assert "Заблокированных рецептов:" not in response.text
+    assert all(title in response.text for title in blocked_titles)
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_menu_selection_discards_hidden_legacy_wishes(client: TestClient, legacy: bool) -> None:
+    from app.services.contracts import WishExclude, WishIngredientMin
+
+    week, ingredient_id = seed_synthetic(client)
+    old_wishes = [WishExclude(ingredient_id=ingredient_id),
+                  WishIngredientMin(ingredient_group="рыба", times=1, meal="uzhin")]
+    with session_scope(factory(client)) as session:
+        service = ProfileService(session)
+        current, version = service.get_week_request(week)
+        current.wishes_freeform = "без крупа; непонятное пожелание"
+        current.wishes = old_wishes
+        current.manual_wishes = None if legacy else old_wishes[1:]
+        current.unresolved_wishes = ["непонятное пожелание"]
+        service.save_week_request(current, expected_version=version)
+    data = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    assert {"wishes_json", "wishes_freeform", "budget_rub"}.isdisjoint(data)
+    data.update(wishes_json=json.dumps([wish.model_dump() for wish in old_wishes]),
+                wishes_freeform="без крупа", action="next")
+    assert post(client, f"/survey/{week}", data).status_code == 303
+    data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    data["action"] = "generate"
+    draft_id = preview_id(post(client, f"/survey/{week}", data))
+    with session_scope(factory(client)) as session:
+        current = PlannerService(session).get_document(draft_id).request_snapshot
+        assert current.wishes_freeform == "" and current.wishes == [] and current.manual_wishes == []
+        assert current.unresolved_wishes == [] and not current.unresolved_wishes_acknowledged
+
+
+def test_unpriced_plan_shopping_and_pdf_without_store(client: TestClient) -> None:
+    from app.services.contracts import Tool
+    from tests.factories import make_ingredient
+    from tests.test_planner import _fixed_cost_catalog, _fixed_request
+
+    with session_scope(factory(client)) as session:
+        catalog = CatalogService(session)
+        catalog.add_ingredient(make_ingredient())
+        for tool_id in ("stove", "pot"):
+            catalog.add_tool(Tool(id=tool_id, name=tool_id, kind="utensil"))
+        for recipe in _fixed_cost_catalog():
+            catalog.add_recipe(recipe)
+        survey = _fixed_request(budget_kopecks=None, store_id=None)
+        ProfileService(session).save_profile(FamilyProfile.model_validate({
+            key: value for key, value in survey.model_dump().items()
+            if key in FamilyProfile.model_fields and key != "schema_version"
+        }))
+        ProfileService(session).save_week_request(survey)
+        service = PlannerService(session)
+        result = service.generate_for_week(survey.week_key)
+        assert result.status == "ready", result.reasons
+        preview_id = service.save_draft(result)
+    preview = client.get(f"/preview?id={preview_id}")
+    assert preview.status_code == 200 and "Принять меню на 7 дней" in preview.text
+    assert "Стоимость продуктов" not in preview.text
+    accepted = post(client, "/accept", {"plan_id": str(preview_id), "version": "1"})
+    assert accepted.status_code == 303
+    plan_path = accepted.headers["location"]
+    plan_id = parse_qs(urlsplit(plan_path).query)["id"][0]
+    page = client.get(plan_path)
+    assert page.status_code == 200 and "Количество продуктов рассчитано по меню" in page.text
+    assert 'action="/reprice"' not in page.text and "Покупка:" not in page.text
+    shopping = client.get(f"/shopping?id={plan_id}")
+    assert shopping.status_code == 200
+    assert "Овсянка" in shopping.text and "2625.000 g" in shopping.text
+    assert "Итого" not in shopping.text and "Магазин:" not in shopping.text
+    checked = post(client, "/shopping/check", {
+        "plan_id": plan_id, "ingredient_id": "1", "previous": "0", "bought": "on",
+    })
+    assert checked.status_code == 303
+    with session_scope(factory(client)) as session:
+        assert PlannerService(session).shopping_checks(int(plan_id)) == {1: True}
+    pdf = client.get(f"/pdf?id={plan_id}")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+
+
+def test_settings_change_refreshes_existing_survey_and_preserves_accepted_snapshot(
+    client: TestClient,
+) -> None:
+    week, ingredient_id = seed_synthetic(client)
+    initial = post(client, "/generate", {"week": week, "version": "1"})
+    first_preview = preview_id(initial)
+    accepted = post(client, "/accept", {"plan_id": str(first_preview), "version": "1"})
+    accepted_id = preview_id(accepted)
+    with session_scope(factory(client)) as session:
+        original_json = session.get(PlanRow, accepted_id).snapshot_json
+        forbidden = CatalogService(session).add_ingredient(Ingredient(
+            id=0, name="Арахис", aliases=["земляной орех"], unit="g", composition_reviewed=True,
+            department="бакалея",
+        ))
+    settings = fields(client, "/setup", "/setup")
+    settings.update(
+        member_id=["anna", "child"], member_label=["Анна", "Ребёнок"], member_kcal=["2400", "1800"],
+        restrictions_answer="specified", excluded_ingredient_ids=str(forbidden.id),
+        address="Москва, Семейная улица, 3", latitude="", longitude="",
+    )
+    assert post(client, "/setup", settings).status_code == 303
+    with session_scope(factory(client)) as session:
+        service = ProfileService(session)
+        profile = service.get_profile()
+        assert profile is not None and profile.location_query is not None
+        assert profile.location_query.address == "Москва, Семейная улица, 3"
+        assert profile.excluded_ingredient_ids == [forbidden.id]
+        assert [member.id for member in profile.members] == ["anna", "child"]
+        assert service.get_week_request(week)[0].members[1].id == "boris"
+        assert session.get(PlanRow, accepted_id).snapshot_json == original_json
+    survey = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    assert not any(name.startswith("member_") for name in survey)
+    # Запрос из уже открытой анкеты: её версия ещё прежняя, профиль уже новый.
+    second_preview = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    with session_scope(factory(client)) as session:
+        service = PlannerService(session)
+        document = service.get_document(second_preview)
+        request = document.request_snapshot
+        assert [(member.id, member.kcal_target) for member in request.members] == [
+            ("anna", Decimal(2400)), ("child", Decimal(1800)),
+        ]
+        assert request.excluded_ingredient_ids == [forbidden.id]
+        assert request.location_query.address == "Москва, Семейная улица, 3"
+        assert all({portion.member_id for portion in entry.portions} == {"anna", "child"}
+                   for entry in document.entries)
+        assert document.excluded_ingredients[forbidden.id].aliases == ["земляной орех"]
+        assert ProfileService(session).get_week_request(week)[1] == 2
+        assert session.get(PlanRow, accepted_id).snapshot_json == original_json
+        assert service.get_active_plan(week).request_snapshot.members[1].id == "boris"
+    assert post(client, "/accept", {"plan_id": str(second_preview), "version": "2"}).status_code == 303
+    # Повторный расчёт через форму не требует ни полей семьи, ни повторного подтверждения ограничений.
+    survey = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    survey["action"] = "generate"
+    survey.update(member_id="intruder", member_label="Подмена", member_kcal="1",
+                  restrictions_answer="none")
+    assert post(client, f"/survey/{week}", survey).status_code == 303
+    with session_scope(factory(client)) as session:
+        assert session.get(PlanRow, accepted_id).snapshot_json == original_json
+    # Новое строгое исключение из настроек немедленно блокирует весь текущий каталог.
+    settings = fields(client, "/setup", "/setup")
+    settings["excluded_ingredient_ids"] = str(ingredient_id)
+    assert post(client, "/setup", settings).status_code == 303
+    survey = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    survey["action"] = "generate"
+    response = post(client, f"/survey/{week}", survey)
+    assert response.status_code == 200 and "Не удалось составить меню на 7 дней" in response.text
+    with session_scope(factory(client)) as session:
+        active = PlannerService(session).get_active_plan(week)
+        assert active.request_snapshot.excluded_ingredient_ids == [forbidden.id]
+        stored = ProfileService(session).get_week_request(week)[0]
+        assert stored.excluded_ingredient_ids == [ingredient_id]
+        assert session.get(PlanRow, accepted_id).snapshot_json == original_json
+
+
+def test_direct_generation_retry_uses_refreshed_version_when_profile_is_incomplete(
+    client: TestClient,
+) -> None:
+    week, _ = seed_synthetic(client)
+    settings = fields(client, "/setup", "/setup")
+    settings["store_id"] = ""
+    assert post(client, "/setup", settings).status_code == 303
+    response = post(client, "/generate", {"week": week, "version": "1"})
+    assert response.status_code == 200 and "не выбрана торговая точка" in response.text
+    reader = FormReader("/generate")
+    reader.feed(response.text)
+    retry = {name: values[0] for name, values in reader.fields.items()}
+    assert retry["version"] == "2"
+    assert post(client, "/generate", retry).status_code == 200
+    with session_scope(factory(client)) as session:
+        stored = ProfileService(session).get_week_request(week)
+        assert stored[1] == 2 and stored[0].store_id is None
+        assert session.scalar(select(PlanRow)) is None
+
+
+@pytest.mark.parametrize("simplified", [False, True])
+def test_menu_replacement_keeps_exclusions_and_original_servings(
+    client: TestClient, simplified: bool,
+) -> None:
+    week, _ = seed_synthetic(client)
+    with session_scope(factory(client)) as session:
+        catalog = CatalogService(session)
+        fish = catalog.add_ingredient(Ingredient(
+            id=0, name="Треска", unit="g", department="рыба", composition_reviewed=True, aliases=["рыба"],
+        ))
+        profile_service = ProfileService(session)
+        profile = profile_service.get_profile()
+        profile.excluded_ingredient_ids = [fish.id]
+        profile_service.save_profile(profile)
+    data = fields(client, f"/survey?week={week}", f"/survey/{week}")
+    data.update(menu_excluded_ingredient_ids=str(fish.id), action="next")
+    assert post(client, f"/survey/{week}", data).status_code == 303
+    data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    data["action"] = "generate"
+    initial_draft = preview_id(post(client, f"/survey/{week}", data))
+    accepted_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={initial_draft}", "/accept"),
+    ))
+    with session_scope(factory(client)) as session:
+        planner = PlannerService(session)
+        original = planner.get_document(accepted_id)
+        original_json = session.get(PlanRow, accepted_id).snapshot_json
+        breakfast = next(entry for entry in original.entries if entry.day == 0 and entry.meal == "zavtrak")
+        recipe = next(
+            snap.recipe for snap in original.recipe_snapshots if snap.recipe.id == breakfast.recipe_id
+        )
+        if simplified:
+            assert recipe.nutrition.per_portion is not None
+            recipe = recipe.model_copy(deep=True, update={
+                "portion_weight_g": None,
+                "nutrition": recipe.nutrition.model_copy(update={
+                    "per_100g": None,
+                    "per_portion": recipe.nutrition.per_portion.scaled(Decimal("1.01")),
+                }),
+            })
+        catalog = CatalogService(session)
+        alternative = catalog.add_recipe(recipe.model_copy(deep=True, update={
+            "id": 0, "title_ru": "Новый завтрак",
+            "source": SourceRef(name="manual", source_id="replacement"),
+        }))
+        catalog.approve_recipe(alternative.id)
+    data = fields(client, f"/plan?id={accepted_id}", "/replace")
+    data.update(day="0", meal="zavtrak", recipe_id=str(alternative.id))
+    new_draft = preview_id(post(client, "/replace", data))
+    accepted_replacement = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={new_draft}", "/accept"),
+    ))
+    with session_scope(factory(client)) as session:
+        planner = PlannerService(session)
+        replacement = planner.get_document(accepted_replacement)
+        assert replacement.request_snapshot.menu_excluded_ingredient_ids == [fish.id]
+        assert replacement.request_snapshot.excluded_ingredient_ids == [fish.id]
+        assert replacement.excluded_ingredients[fish.id].aliases == ["рыба"]
+        entry = next(entry for entry in replacement.entries if entry.day == 0 and entry.meal == "zavtrak")
+        assert entry.recipe_id == alternative.id
+        assert [portion.servings for portion in entry.portions] == [
+            portion.servings for portion in breakfast.portions
+        ]
+        if simplified:
+            assert all(portion.weight_g is None for portion in entry.portions)
+            assert [portion.nutrients.kcal for portion in entry.portions] == [
+                portion.nutrients.kcal * Decimal("1.01") for portion in breakfast.portions
+            ]
+        else:
+            assert entry.portions == breakfast.portions
+        assert replacement.price_snapshot is None and replacement.basket_quote is None
+        assert session.get(PlanRow, accepted_id).snapshot_json == original_json
+        assert planner.get_metadata(accepted_id)["state"] == "superseded"
+
+
+@pytest.mark.parametrize("duration", [7, 31])
+def test_calendar_period_web_generation_last_day_replacement_and_history(client: TestClient, duration: int):
+    from datetime import date
+
+    from tests.factories import make_recipe
+    from tests.test_periods import seed_period_catalog
+
+    with session_scope(factory(client)) as session:
+        seed_period_catalog(session)
+    assert post(client, "/week", {"week_key": "2026-W50"}).status_code == 303
+    data = fields(client, "/survey?week=2026-W50&step=3", "/survey/2026-W50")
+    data.update(start_date="2026-12-29", duration_days=str(duration), action="generate")
+    draft_id = preview_id(post(client, "/survey/2026-W50", data))
+    preview = client.get(f"/preview?id={draft_id}")
+    assert preview.status_code == 200 and f"Принять меню на {duration} дней" in preview.text
+    assert f'max="{duration * 3}"' in preview.text
+    accepted_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={draft_id}", "/accept"),
+    ))
+    with session_scope(factory(client)) as session:
+        original_json = session.get(PlanRow, accepted_id).snapshot_json
+        replacement = CatalogService(session).add_recipe(make_recipe(
+            id=100, title="Замена последнего дня", kcal_per_portion="450",
+        ))
+    data = fields(client, f"/plan?id={accepted_id}", "/replace")
+    data.update(day=str(duration - 1), meal="zavtrak", recipe_id=str(replacement.id))
+    changed_id = preview_id(post(client, "/replace", data))
+    new_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={changed_id}", "/accept"),
+    ))
+    page = client.get(f"/plan?id={new_id}")
+    assert f'data-day="{duration - 1}"' in page.text and "Замена последнего дня" in page.text
+    assert f'data-day="{duration}"' not in page.text
+    key = f"2026-12-29-P{duration}"
+    saved = fields(client, f"/survey?week={key}&step=3", f"/survey/{key}")
+    assert saved["start_date"] == "2026-12-29" and saved["duration_days"] == str(duration)
+    with session_scope(factory(client)) as session:
+        planner = PlannerService(session)
+        plan = planner.get_document(new_id)
+        assert plan.request_snapshot.start_date == date(2026, 12, 29)
+        assert plan.request_snapshot.duration_days == duration and len(plan.entries) == duration * 3
+        assert session.get(PlanRow, accepted_id).snapshot_json == original_json
+    assert client.get(f"/plan?id={accepted_id}").status_code == 200
+    shopping = client.get(f"/shopping?id={new_id}")
+    assert shopping.status_code == 200 and f"{375 * duration}.000 g" in shopping.text
+    pdf = client.get(f"/pdf?id={new_id}")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+    history = client.get("/?week=2026-W48")
+    assert history.text.index(plan.request_snapshot.end_date.isoformat()) < history.text.index("2026-12-13")

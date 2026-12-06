@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+{% set plan = document | default(none) %}
+{% set filled_slots = {} %}
+{% set snapshots = {} %}
+{% if plan %}{% for snapshot in plan.recipe_snapshots %}{% set _ = snapshots.update({snapshot.recipe.id: snapshot}) %}{% endfor %}{% endif %}
+{% set demo_recipes = plan.recipe_snapshots | selectattr('recipe.is_demo') | list if plan else [] %}
+{% if plan %}{% for entry in plan.entries if entry.recipe_id and entry.portions and entry.recipe_id in snapshots and not snapshots[entry.recipe_id].recipe.is_demo %}{% set _ = filled_slots.update({(entry.day, entry.meal): true}) %}{% endfor %}{% endif %}
+{% set period = plan.request_snapshot if plan else req %}
+{% set complete_week = filled_slots | length == period.slot_count %}
+<p class="eyebrow">Результат · Расчёт меню</p>
+<h1>{{ 'Меню на ' ~ period.duration_days ~ ' дней' if complete_week else 'Не удалось составить меню на ' ~ period.duration_days ~ ' дней' }}</h1>
+<p>{{ period.start_date }} — {{ period.end_date }}</p>
+{% set status_labels = {'ready': 'Меню проверено — можно принять', 'needs_home_confirmation': 'Подтвердите продукты дома', 'needs_data': 'Не хватает данных для готового меню', 'no_solution_found': 'Расчёт меню не завершён', 'timed_out': 'Время расчёта закончилось', 'invalid_request': 'Нужно уточнить анкету'} %}
+<p class="status {{ 'ok' if result.status == 'ready' else 'warn' }}">{{ status_labels.get(result.status, 'Черновик меню') }}</p>
+{% if demo_recipes %}<section class="notice" role="alert"><h2>В старом черновике демонстрационные блюда</h2><p>Вместо рецептов в нём сохранены заглушки. Не используйте его для готовки: откройте анкету и составьте новое меню из реальных рецептов. Старый снимок сохранится в истории.</p><a href="/candidates?week={{ week }}#available-recipes">Посмотреть реальные рецепты</a></section>{% endif %}
+{% if not complete_week %}
+<section class="notice" role="alert">
+<h2>Готового меню на {{ period.duration_days }} дней нет</h2>
+{% if filled_slots %}<p>Удалось подобрать {{ filled_slots | length }} из {{ period.slot_count }} приёма пищи. Это только часть расчёта, а не готовое меню на выбранный период.</p>{% endif %}
+<p>Проверьте причины ниже. Повторы и пищевые ограничения не изменяются автоматически.</p>
+</section>
+{% endif %}
+{% if result.reasons %}<section class="card"><h2>{{ 'Что нужно для следующего шага' if complete_week else 'Почему меню не составилось' }}</h2><ul>{% for reason in result.reasons %}<li class="warn">{{ reason }}</li>{% endfor %}</ul></section>{% endif %}
+<div class="actions"><a class="btn {{ 'secondary' if complete_week else '' }}" href="/survey?week={{ week }}">{{ 'Новый расчёт' if complete_week else 'Исправить параметры периода' }}</a>{% if not complete_week %}<a href="/setup#repeat-preferences">Повторы блюд</a><a href="/setup#kitchen-tools">Проверить инструменты</a><a href="/candidates?week={{ week }}#recipe-exclusions">Проверить рецепты и состав</a>{% endif %}</div>
+<p class="small">Принятое меню останется прежним до принятия нового варианта.</p>
+{% if complete_week %}
+{% include "menu_grid.html" %}
+{% elif plan %}
+<details class="card admin-only" id="partial-draft"><summary>Частичный черновик: {{ filled_slots | length }} из {{ period.slot_count }} приёма. Не готовое меню</summary>
+{% include "menu_grid.html" %}
+</details>
+{% endif %}
+{% if document %}
+{% set quote = result.plan.basket_quote if result.plan else document.quote %}
+{% if quote %}
+<section class="card {{ 'admin-only' if not complete_week else '' }}">
+<h2>{{ 'Стоимость продуктов' if complete_week else 'Стоимость подобранной части, не всего периода' }}</h2>
+<p>{{ 'Расчётная покупка' if complete_week else 'Только подобранная часть' }}: <strong>{{ quote.total_kopecks | money }} ₽</strong>. Бюджет периода {{ quote.budget_kopecks | money }} ₽.</p>
+{% if quote.total_kopecks is none %}<p class="warn">Полная стоимость ещё не подтверждена. Известная часть: {{ quote.known_total_kopecks | money }} ₽.</p>{% endif %}
+{% if quote.overrun_kopecks %}<p class="warn">Превышение {{ quote.overrun_kopecks | money }} ₽; предел с резервом {{ quote.limit_kopecks | money }} ₽.</p>{% endif %}
+<p class="admin-only small">Известно {{ quote.known_total_kopecks | money }} ₽; статус {{ quote.budget_status }}.</p>
+{% include "budget_trace.html" %}
+{% if quote.home_items %}
+<section id="home-requirements">
+<h3>🏡 Достаточно ли продуктов дома?</h3>
+<p class="small">Подтвердите именно эти количества для всего периода.</p>
+<ul>{% for home in quote.home_items %}<li>{{ ingredient_names.get(home.ingredient_id, 'Продукт') }} — {{ home.needed_qty }} {{ home.unit }}<span class="admin-only"> · {{ home.confirmation_status }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+</section>
+{% endif %}
+{% if not quote and document.shopping_list and document.shopping_list.home_items %}
+<section class="card" id="home-requirements">
+<h3>🏡 Достаточно ли продуктов дома?</h3>
+<p class="small">Подтвердите именно эти количества для всего периода.</p>
+<ul>{% for home in document.shopping_list.home_items %}<li>{{ ingredient_names.get(home.ingredient_id, 'Продукт') }} — {{ home.needed_qty }} {{ home.unit }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if result.status == 'needs_home_confirmation' %}
+<form method="post" action="/confirm-home">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="version" value="{{ version }}">
+<button>Подтверждаю достаточность показанных количеств дома</button>
+</form>
+{% endif %}
+{% if result.status == 'ready' %}
+<form method="post" action="/accept">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="version" value="{{ version }}">
+<button>✅ Принять меню на {{ period.duration_days }} дней</button>
+</form>
+{% endif %}
+{% if result.status != 'invalid_request' %}{% include "replace_form.html" %}{% endif %}
+{% endif %}
+{% if result.status != 'ready' and version is defined %}
+<section class="card {{ 'admin-only' if not complete_week and result.status != 'timed_out' else '' }}">
+<h2>Повторить без изменения анкеты</h2>
+<p class="small">Повторный расчёт создаст отдельный черновик. Если не хватает продуктов или рецептов, сначала уточните данные — повторение само их не добавит.</p>
+<form method="post" action="/generate">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}"><input type="hidden" name="version" value="{{ current_version | default(version) }}">
+<button>🔄 Повторить расчёт</button>
+</form>
+</section>
+{% endif %}
+<div class="actions admin-only"><a href="/candidates?week={{ week }}">Кандидаты и причины исключения</a></div>
+{% endblock %}

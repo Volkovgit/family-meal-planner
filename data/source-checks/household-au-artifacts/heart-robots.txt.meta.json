@@ -1,0 +1,25 @@
+{
+  "url": "https://www.heartfoundation.org.au/robots.txt",
+  "final_url": "https://www.heartfoundation.org.au/robots.txt",
+  "fetched_at": "2026-12-03T19:06:19.559377+00:00",
+  "status": 200,
+  "sha256": "68da4674a3711bf480acdb76457d1c1fb6dc48176095115567243cddc3dfb16f",
+  "bytes": 217,
+  "headers": {
+    "Date": "Thu, 03 Dec 2026 19:06:19 GMT",
+    "Content-Type": "text/plain",
+    "Content-Length": "217",
+    "Connection": "close",
+    "CF-Cache-Status": "HIT",
+    "Cache-Control": "public, max-age=0, must-revalidate",
+    "ETag": "\"472aa9995ed241a2ad0032deeb47b81a\"",
+    "Vary": "accept-encoding",
+    "Server-Timing": "cfCacheStatus;desc=\"HIT\"",
+    "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=xmT6WLSO%2BRTPPhLqsFslz0zNW9WgL8B0kPmsiLYsW%2BtHkCMiY1PW%2B%2FaSgq4GAjrDV8xWzhvOm%2BN4ofmcoG3JhU%2FHhTc7dd0GAdNNXkrb2x3Aej9M8YON0PyoY4udcqG7GjFya8rNS7WLrlst\"}]}",
+    "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "Server": "cloudflare",
+    "CF-RAY": "a644d90ecf5170b7-MAD",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "raw_ref": "data/source-checks/household-au-artifacts/heart-robots.txt"
+}

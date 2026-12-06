@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "mushroom-bulgur-pilaf.html",
+  "url": "https://medlineplus.gov/recipes/mushroom-bulgur-pilaf/",
+  "fetched_at": "2026-12-03T19:05:42.921639+00:00",
+  "content_hash": "0d8fa9581fc7fc460f33103d68102802430d9e399e0afb8c4dd1d3ddf4ec7912",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/mushroom-bulgur-pilaf.html"
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": "medlineplus",
+  "source_id": "fruity-french-toast-casserole.html",
+  "url": "https://medlineplus.gov/recipes/fruity-french-toast-casserole/",
+  "fetched_at": "2026-12-03T19:07:11.826378+00:00",
+  "content_hash": "f92e887accb848e092b5bfde42da240e025cbbbc1946c3a08a907c7d5bd24967",
+  "parser_version": "household-gov-review-v1",
+  "content_type": "text/html",
+  "http_status": 200,
+  "local_path": "data/source-checks/household-gov-artifacts/fruity-french-toast-casserole.html"
+}
