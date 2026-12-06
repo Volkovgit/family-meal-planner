@@ -70,14 +70,21 @@ manual_overrides не затираются. Resume не перекачивает
 
 ## 5. Команды и приёмка M4
 
-mp sources check --source food_ru;
-mp ingest fetch --source food_ru --manifest data/seed/food_ru_urls.yaml;
-mp ingest parse --from data/raw/food_ru/ --out data/imports/food_ru.jsonl;
-mp ingest run --source food_ru --manifest ... --target-per-meal 20;
-mp ingest report; mp recipes import --file data/imports/food_ru.jsonl.
+```powershell
+uv run mp sources check --source food_ru
+uv run mp sources check --source medlineplus
+uv run mp ingest fetch --source food_ru --manifest data/seed/food_ru_urls.yaml [--force]
+uv run mp ingest parse --source food_ru --from data/raw/food_ru/ --out data/imports/food_ru.jsonl
+uv run mp ingest run --source food_ru --manifest data/seed/food_ru_urls.yaml --target-per-meal 20
+uv run mp ingest report --source food_ru
+uv run mp recipes import --file data/imports/food_ru.jsonl
+```
 
-Run не подтверждает сомнительные поля автоматически. Приёмка: fetch/parse/export
-независимы, повторный импорт безопасен, ручные правки переживают обновление, квоты
-считаются по approved с двумя формами КБЖУ и инструментами. Проверить дроби/меры,
+Парсер знает источники `food_ru` и `medlineplus`. `--manifest` и `--from` должны указывать
+на существующие пути; `--target-per-meal` по умолчанию 20. Run не подтверждает сомнительные
+поля автоматически: проверка и `mp recipes approve` — отдельно. Приёмка: fetch/parse/export
+независимы от профиля, меню и цен; повторный импорт безопасен, ручные правки переживают
+обновление, квоты считаются по approved с калорийностью готовой порции (полные КБЖУ и
+инструменты желательны, но не обязательны для карточки — см. `02`). Проверить дроби/меры,
 сырое/готовое основание, неизвестную массу, инструменты, порядок шагов, конфликты
 источника, дубликаты и resume. Live-импорт и офлайн-парсер принимаются отдельно.
