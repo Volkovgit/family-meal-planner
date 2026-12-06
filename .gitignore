@@ -21,6 +21,7 @@ data/raw/
 data/imports/
 data/backups/
 data/store-search.json
+data/vkusvill/
 gtk/bin/
 gtk/cache/
 gtk/fonts.conf

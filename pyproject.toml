@@ -39,6 +39,8 @@ dev = [
     "ruff>=0.14.8",
     "types-pyyaml>=6.0.12.20251115",
 ]
+# Отдельный сборщик (tools/vkusvill): не нужен приложению и его тестам.
+scraper = ["playwright==1.62.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
