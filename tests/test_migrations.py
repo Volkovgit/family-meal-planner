@@ -1,6 +1,9 @@
 """M0: миграции Alembic создают схему по 02-data-schemas."""
 from __future__ import annotations
 
+import json
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -15,6 +18,48 @@ EXPECTED_TABLES = {
     "price_observations", "family_profile", "week_requests", "plans",
     "shopping_checks", "jobs_log",
 }
+
+PRE_PERIOD_REVISION = "4ce821fa9b71"
+HEAD_REVISION = "71d3b6a849c2"
+UNCHANGED_TABLES = (
+    "ingredients", "tools", "recipes", "stores", "ingredient_map", "price_observations",
+    "family_profile", "plans", "shopping_checks", "jobs_log",
+)
+
+
+def _table_rows(connection: sqlite3.Connection) -> dict[str, list[tuple]]:
+    """Полное содержимое таблиц вне week_requests: миграция периодов их не меняет."""
+    return {
+        table: connection.execute(f"SELECT * FROM {table} ORDER BY rowid").fetchall()
+        for table in UNCHANGED_TABLES
+    }
+
+
+def _request_rows(connection: sqlite3.Connection) -> list[tuple]:
+    """Метаданные строк анкеты (id/ключ/version/updated_at): журнал изменений не теряется."""
+    return connection.execute(
+        "SELECT id, week_key, version, updated_at FROM week_requests ORDER BY id",
+    ).fetchall()
+
+
+def _request_documents(connection: sqlite3.Connection) -> dict[int, str]:
+    return dict(connection.execute("SELECT id, document_json FROM week_requests"))
+
+
+def _legacy_request(document: dict, version: int) -> dict:
+    payload = json.loads(json.dumps(document, ensure_ascii=False))
+    payload.pop("start_date", None)
+    payload.pop("duration_days", None)
+    payload["schema_version"] = version
+    return payload
+
+
+def _legacy_menu(document: dict, version: int) -> dict:
+    payload = json.loads(json.dumps(document, ensure_ascii=False))
+    payload["request_snapshot"] = _legacy_request(payload["request_snapshot"], version)
+    payload["schema_version"] = version
+    payload.pop("shopping_list", None)
+    return payload
 
 
 def test_migration_creates_schema(tmp_path: Path, monkeypatch):
@@ -175,94 +220,413 @@ def test_cooking_limit_removal_preserves_saved_household_and_plan_snapshots(tmp_
     assert list((tmp_path / "backups").glob("mp-backup-*.db")) == backups
 
 
-@pytest.mark.parametrize("version", [1, 2])
-def test_period_migration_backs_up_restores_and_reads_legacy_accepted_menu(tmp_path: Path, version: int):
-    import json
-    import sqlite3
-    from contextlib import closing
+def test_period_migration_downgrade_requires_restore_and_keeps_month_requests(tmp_path: Path):
+    """downgrade() не обрезает месячные меню и явно требует restore, а не потери данных."""
+    db_path = tmp_path / "period-downgrade.db"
+    cfg = Config("alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
+    cfg.attributes["backup_dir"] = tmp_path / "backups"
+    command.upgrade(cfg, "head")
+    month_request = {
+        "schema_version": 3,
+        "week_key": "2026-12-01-P31",
+        "start_date": "2026-12-01",
+        "duration_days": 31,
+        "shopping_date": "2026-12-01",
+        "members": [{"id": "m1", "label": "Аня", "kcal_target": "1800"}],
+        "restrictions_answered": True,
+        "tools_answered": True,
+    }
+    legacy_request = {
+        "schema_version": 1,
+        "week_key": "2020-W01",
+        "shopping_date": "2019-12-28",
+        "members": [{"id": "m1", "label": "Аня", "kcal_target": "1800"}],
+    }
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.execute(
+            "INSERT INTO week_requests (week_key, version, document_json, updated_at)"
+            " VALUES (?, 1, ?, ?)",
+            (month_request["week_key"], json.dumps(month_request, ensure_ascii=False), "2026-12-01"),
+        )
+        connection.execute(
+            "INSERT INTO week_requests (week_key, version, document_json, updated_at)"
+            " VALUES (?, 1, ?, ?)",
+            (legacy_request["week_key"], json.dumps(legacy_request, ensure_ascii=False), "2026-12-01"),
+        )
+        connection.commit()
+    with pytest.raises(RuntimeError, match="восстановите резервную копию"):
+        command.downgrade(cfg, PRE_PERIOD_REVISION)
+    # Отказ не тронул данные: месячная анкета и её длительность целы.
+    with closing(sqlite3.connect(db_path)) as connection:
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == (
+            HEAD_REVISION
+        )
+        rows = dict(connection.execute(
+            "SELECT week_key, document_json FROM week_requests",
+        ).fetchall())
+    assert json.loads(rows["2026-12-01-P31"])["duration_days"] == 31
+    assert json.loads(rows["2020-W01"])["schema_version"] == 1
 
+
+def _seed_legacy_database(db_path: Path, version: int) -> dict[str, str]:
+    """Наполняет базу до ревизии 4ce821fa9b71 полной историей и ценами.
+
+    Возвращает записанные документы (исходные строки JSON), чтобы сравнивать
+    их с содержимым после upgrade и настоящего restore.
+    """
+    from datetime import date
+
+    from app.services.contracts import (
+        FamilyProfile,
+        ManualOverride,
+        MenuDraft,
+        Tool,
+    )
+    from tests.factories import make_ingredient, make_observation, make_plan, make_request, make_store
+
+    request = make_request(week_key="2020-W01")
+    plan = make_plan(request)
+    legacy_request = _legacy_request(request.model_dump(mode="json"), version)
+
+    def _plan_doc(revision: int, marker: str) -> dict:
+        document = _legacy_menu(plan.model_dump(mode="json"), version)
+        document["revision"] = revision
+        document["provenance"]["input_hash"] = marker
+        return document
+
+    superseded_doc = _plan_doc(1, "superseded-snapshot")
+    accepted_doc = _plan_doc(2, "active-snapshot")
+    draft_doc = _legacy_menu(MenuDraft(
+        request_snapshot=request,
+        entries=plan.entries[:3],
+        recipe_snapshots=plan.recipe_snapshots,
+        price_snapshot=plan.price_snapshot,
+        quote=plan.basket_quote,
+        provenance=plan.provenance,
+    ).model_dump(mode="json"), version)
+
+    profile = FamilyProfile(
+        members=request.members,
+        restrictions_answered=True,
+        tools_answered=True,
+        available_tool_ids=["stove", "pot"],
+        store_id=1,
+        no_repeat_days=3,
+    )
+    profile_json = profile.model_dump_json()
+    stored_recipe = plan.recipe_snapshots[0].recipe.model_copy(update={
+        "description": "Проверено вручную",
+        "manual_overrides": [ManualOverride(
+            field="portion_weight_g", basis="кухонные весы", date=date(2026, 11, 30),
+        )],
+    })
+    review_recipe = stored_recipe.model_copy(update={
+        "id": 2,
+        "title_ru": "Салат на проверке",
+        "status": "needs_review",
+        "source": stored_recipe.source.model_copy(update={"source_id": "m2"}),
+        "issues": ["состав требует проверки"],
+    })
+    ingredient_rows = [
+        (1, "Овсянка", make_ingredient(id=1).model_dump_json()),
+        (2, "Молоко", make_ingredient(id=2, name="Молоко", unit="ml").model_dump_json()),
+    ]
+    tool_rows = [
+        ("stove", "Плита", Tool(id="stove", name="Плита", kind="appliance").model_dump_json()),
+        ("pot", "Кастрюля", Tool(id="pot", name="Кастрюля", kind="utensil").model_dump_json()),
+    ]
+    store_json = make_store(1).model_dump_json()
+    observation = make_observation(store_id=1, sku="100", price_kopecks=9999)
+    observation_json = observation.model_dump_json()
+    documents = {
+        "request": json.dumps(legacy_request, ensure_ascii=False),
+        "superseded": json.dumps(superseded_doc, ensure_ascii=False),
+        "accepted": json.dumps(accepted_doc, ensure_ascii=False),
+        "draft": json.dumps(draft_doc, ensure_ascii=False),
+    }
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.execute("PRAGMA foreign_keys=ON")
+        connection.execute("INSERT INTO family_profile VALUES (1, 4, ?, ?)",
+                           (profile_json, "2026-12-01T00:00:00+00:00"))
+        for ingredient_id, name, document in ingredient_rows:
+            connection.execute("INSERT INTO ingredients VALUES (?, ?, ?)",
+                               (ingredient_id, name, document))
+        for tool_id, name, document in tool_rows:
+            connection.execute("INSERT INTO tools VALUES (?, ?, ?)", (tool_id, name, document))
+        for row in (
+            (1, stored_recipe.source.name, stored_recipe.source.source_id, stored_recipe.revision,
+             stored_recipe.status, stored_recipe.model_dump_json()),
+            (2, review_recipe.source.name, review_recipe.source.source_id, review_recipe.revision,
+             review_recipe.status, review_recipe.model_dump_json()),
+        ):
+            connection.execute(
+                "INSERT INTO recipes (id, source, source_id, revision, status, document_json)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                row,
+            )
+        connection.execute(
+            "INSERT INTO stores VALUES (1, 'lenta', '1453', 'lo', ?)", (store_json,),
+        )
+        connection.execute(
+            "INSERT INTO price_observations (id, store_id, sku, observed_at, price_kopecks,"
+            " idempotency_key, document_json) VALUES (1, 1, ?, ?, ?, ?, ?)",
+            ("100", observation.observed_at.isoformat(), observation.price_kopecks,
+             observation.idempotency_key, observation_json),
+        )
+        connection.execute(
+            "INSERT INTO ingredient_map VALUES (1, 1, '100', 'confirmed', ?)",
+            (json.dumps({"note": "подтверждено вручную"}, ensure_ascii=False),),
+        )
+        connection.execute(
+            "INSERT INTO week_requests VALUES (1, ?, 4, ?, ?)",
+            (request.week_key, documents["request"], "2026-12-01T00:00:00+00:00"),
+        )
+        connection.execute(
+            "INSERT INTO plans VALUES (1, 1, 4, 1, 'superseded', 0, ?, ?)",
+            (documents["superseded"], "2026-11-24T00:00:00+00:00"),
+        )
+        connection.execute(
+            "INSERT INTO plans VALUES (2, 1, 4, 2, 'accepted', 1, ?, ?)",
+            (documents["accepted"], "2026-12-01T00:00:00+00:00"),
+        )
+        connection.execute(
+            "INSERT INTO plans VALUES (3, 1, 4, 3, 'draft', 0, ?, ?)",
+            (documents["draft"], "2026-12-02T00:00:00+00:00"),
+        )
+        connection.execute("INSERT INTO shopping_checks VALUES (2, 1, 1)")
+        connection.execute("INSERT INTO shopping_checks VALUES (2, 2, 0)")
+        connection.execute(
+            "INSERT INTO jobs_log VALUES (1, 'weekly-price-refresh', 'ok', ?, ?, ?)",
+            ("2026-12-01T00:00:00+00:00", "2026-12-01T00:01:00+00:00", json.dumps({"updated": 1})),
+        )
+        connection.commit()
+    return documents
+
+
+def _pre_migration_snapshot(path: Path) -> dict[str, object]:
+    with closing(sqlite3.connect(path)) as connection:
+        return {
+            "tables": _table_rows(connection),
+            "requests": _request_rows(connection),
+            "request_docs": _request_documents(connection),
+            "revision": connection.execute("SELECT version_num FROM alembic_version").fetchone()[0],
+        }
+
+
+@pytest.mark.parametrize("version", [1, 2])
+def test_period_migration_backs_up_restores_and_reads_legacy_accepted_menu(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version: int,
+):
+    from fastapi.testclient import TestClient
+
+    import app.main as main
+    from app.config import DEFAULTS, Settings
     from app.db.backup import restore_db
+    from app.db.maintenance import application_lock
     from app.db.session import make_session_factory, session_scope
-    from app.services.contracts import FamilyProfile, MenuRequest
+    from app.services.contracts import IngredientMapping, MenuRequest
     from app.services.planner.service import PlannerService
+    from app.services.prices.service import PricesService
+    from app.services.profile.service import ProfileService
+    from app.services.recipes.service import CatalogService
     from app.services.report import render_html
-    from tests.factories import make_plan, make_request
+    from app.web.routes import pages
 
     db_path = tmp_path / "period-migration.db"
     cfg = Config("alembic.ini")
     cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
     cfg.attributes["backup_dir"] = tmp_path / "backups"
-    command.upgrade(cfg, "4ce821fa9b71")
-    request = make_request(week_key="2020-W01")
-    plan = make_plan(request)
-    legacy_request = request.model_dump(mode="json")
-    legacy_request.pop("start_date")
-    legacy_request.pop("duration_days")
-    legacy_request["schema_version"] = version
-    legacy_plan = plan.model_dump(mode="json")
-    legacy_plan["request_snapshot"] = legacy_request
-    legacy_plan["schema_version"] = version
-    legacy_plan.pop("shopping_list")
-    original_request = json.dumps(legacy_request, ensure_ascii=False)
-    original_plan = json.dumps(legacy_plan, ensure_ascii=False)
-    profile_json = FamilyProfile(members=request.members).model_dump_json()
-    recipe = plan.recipe_snapshots[0].recipe
-    with closing(sqlite3.connect(db_path)) as connection:
-        connection.execute("INSERT INTO family_profile VALUES (1, 4, ?, ?)", (profile_json, "2026-12-01"))
-        connection.execute(
-            "INSERT INTO recipes VALUES (?, ?, ?, ?, ?, ?)",
-            (recipe.id, recipe.source.name, recipe.source.source_id, recipe.revision,
-             recipe.status, recipe.model_dump_json()),
-        )
-        connection.execute(
-            "INSERT INTO week_requests VALUES (1, ?, 3, ?, ?)",
-            (request.week_key, original_request, "2026-12-01"),
-        )
-        connection.execute(
-            "INSERT INTO plans VALUES (1, 1, 3, 1, 'accepted', 1, ?, ?)",
-            (original_plan, "2026-12-01"),
-        )
-        connection.commit()
+    command.upgrade(cfg, PRE_PERIOD_REVISION)
+    documents = _seed_legacy_database(db_path, version)
+    before = _pre_migration_snapshot(db_path)
+    assert before["revision"] == PRE_PERIOD_REVISION
+    assert len(before["requests"]) == 1 and before["requests"][0][3] == "2026-12-01T00:00:00+00:00"
+    # Preflight: до upgrade анкета ещё без start_date и в схеме 1/2, а история уже полная.
+    legacy_request_doc = before["request_docs"][1]
+    assert isinstance(legacy_request_doc, str)
+    assert "start_date" not in json.loads(legacy_request_doc)
+    assert json.loads(legacy_request_doc)["schema_version"] == version
+    assert len(before["tables"]["plans"]) == 3
+
+    # Upgrade: страховочная копия создаётся до изменения анкеты.
     command.upgrade(cfg, "head")
     copies = list((tmp_path / "backups").glob("mp-backup-*.db"))
     assert len(copies) == 1
+    backup = _pre_migration_snapshot(copies[0])
+    assert backup["revision"] == PRE_PERIOD_REVISION
+    assert backup["tables"] == before["tables"]
+    assert backup["requests"] == before["requests"]
+    assert backup["request_docs"] == before["request_docs"]
+    # Копия — именно предмиграционные документы: новое поле периода отсутствует.
+    assert "start_date" not in json.loads(backup["request_docs"][1])
+
+    # Миграция трогает только week_requests: строки, JSON и версии истории целы.
     with closing(sqlite3.connect(db_path)) as connection:
+        after = {
+            "tables": _table_rows(connection),
+            "requests": _request_rows(connection),
+        }
         migrated_json, request_version = connection.execute(
             "SELECT document_json, version FROM week_requests",
         ).fetchone()
-        assert request_version == 3
-        migrated = MenuRequest.model_validate_json(migrated_json)
-        assert migrated.schema_version == 3
-        assert migrated.start_date.isoformat() == "2019-12-30"
-        assert migrated.end_date.isoformat() == "2020-01-05"
-        assert migrated.duration_days == 7
-        assert connection.execute("SELECT snapshot_json FROM plans").fetchone()[0] == original_plan
-        assert connection.execute("SELECT document_json FROM family_profile").fetchone()[0] == profile_json
-        assert connection.execute("SELECT document_json FROM recipes").fetchone()[0] == (
-            recipe.model_dump_json()
-        )
+        original_request = documents["request"]
+        assert isinstance(original_request, str)
+        migrated = json.loads(migrated_json)
+        legacy = json.loads(original_request)
+        assert migrated.pop("schema_version") == 3
+        assert migrated.pop("start_date") == "2019-12-30"
+        assert migrated.pop("duration_days") == 7
+        assert legacy.pop("schema_version") == version
+        assert migrated == legacy
+        assert request_version == 4  # пользовательская version не сброшена новым форматом
+        parsed = MenuRequest.model_validate_json(migrated_json)
+        assert parsed.schema_version == 3
+        assert parsed.start_date.isoformat() == "2019-12-30"
+        assert parsed.end_date.isoformat() == "2020-01-05"
+        assert parsed.duration_days == 7
+        assert parsed.week_key == "2020-W01"
+    assert after["tables"] == before["tables"]
+    assert after["requests"] == before["requests"]
+    plans = {row[0]: row for row in after["tables"]["plans"]}
+    assert plans[1][4] == "superseded" and plans[1][5] == 0
+    assert plans[2][4] == "accepted" and plans[2][5] == 1
+    assert plans[3][4] == "draft" and plans[3][5] == 0
+    assert plans[1][2] == plans[2][2] == plans[3][2] == 4  # request_version не сброшен
+    assert plans[1][6] == documents["superseded"]
+    assert plans[2][6] == documents["accepted"]
+    assert plans[3][6] == documents["draft"]
+    assert after["tables"]["shopping_checks"] == [(2, 1, 1), (2, 2, 0)]
+
+    # Сервис читает старое принятое меню без записи и сохраняет прежние даты/котировку.
     engine = make_engine(db_path)
     try:
         with session_scope(make_session_factory(engine)) as session:
             planner = PlannerService(session)
-            restored = planner.get_active_plan(request.week_key)
+            restored = planner.get_active_plan("2020-W01")
             assert restored is not None
             assert restored.request_snapshot.start_date.isoformat() == "2019-12-30"
+            assert restored.request_snapshot.end_date.isoformat() == "2020-01-05"
+            assert restored.revision == 2 and restored.provenance.input_hash == "active-snapshot"
             assert len(restored.entries) == 21
+            assert restored.basket_quote is not None
+            assert restored.basket_quote.total_kopecks == 39996
+            assert restored.price_snapshot is not None and restored.price_snapshot.id == "snap1"
             html = render_html(restored)
             assert "30.12.2019" in html and "05.01.2020" in html
     finally:
         engine.dispose()
-    isolated = tmp_path / "restored.db"
-    restore_db(copies[0], isolated, tmp_path / "restore-safety")
-    with closing(sqlite3.connect(isolated)) as connection:
-        assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "4ce821fa9b71"
-        assert connection.execute("SELECT document_json FROM week_requests").fetchone()[0] == original_request
-        assert connection.execute("SELECT snapshot_json FROM plans").fetchone()[0] == original_plan
-        assert connection.execute("SELECT document_json FROM family_profile").fetchone()[0] == profile_json
-        assert connection.execute("SELECT document_json FROM recipes").fetchone()[0] == (
-            recipe.model_dump_json()
+    with closing(sqlite3.connect(db_path)) as connection:
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == HEAD_REVISION
+        assert _request_rows(connection) == after["requests"]
+        assert connection.execute("SELECT snapshot_json FROM plans WHERE id = 2").fetchone()[0] == (
+            documents["accepted"]
         )
+
+    # Настоящий restore в отдельную временную базу, не поверх пользовательской.
+    # Кладём в неё посторонние данные до restore, чтобы доказать замену, а не чтение копии.
+    isolated = tmp_path / "restored.db"
+    with closing(sqlite3.connect(isolated)) as connection:
+        connection.execute("CREATE TABLE sentinel(value TEXT)")
+        connection.execute("INSERT INTO sentinel VALUES ('stale')")
+        connection.commit()
+    saved = restore_db(copies[0], isolated, tmp_path / "restore-safety")
+    assert saved != isolated and saved.exists()  # safety-копия посторонней базы сохранена
+    with closing(sqlite3.connect(saved)) as connection:
+        assert connection.execute("SELECT value FROM sentinel").fetchone() == ("stale",)
+    restored_snapshot = _pre_migration_snapshot(isolated)
+    assert restored_snapshot["revision"] == PRE_PERIOD_REVISION
+    assert restored_snapshot["tables"] == before["tables"]
+    assert restored_snapshot["requests"] == before["requests"]
+    assert restored_snapshot["request_docs"] == before["request_docs"]
+    with closing(sqlite3.connect(isolated)) as connection:
+        assert connection.execute(
+            "SELECT name FROM sqlite_master WHERE name='sentinel'",
+        ).fetchone() is None
+        assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert connection.execute(
+            "SELECT bought FROM shopping_checks ORDER BY ingredient_id",
+        ).fetchall() == [(1,), (0,)]
+        assert connection.execute(
+            "SELECT price_kopecks FROM price_observations",
+        ).fetchone()[0] == 9999
+
+    # Домен читает восстановленные рецепты с ручными полями, профиль, цены и галочки.
+    copy_engine = make_engine(isolated)
+    try:
+        with session_scope(make_session_factory(copy_engine)) as session:
+            profile = ProfileService(session).get_profile()
+            assert profile is not None and profile.no_repeat_days == 3
+            catalog = CatalogService(session)
+            restored_recipe = catalog.get_recipe(1)
+            assert restored_recipe.description == "Проверено вручную"
+            assert restored_recipe.manual_overrides[0].basis == "кухонные весы"
+            assert catalog.get_recipe(2).status == "needs_review"
+            prices = PricesService(session)
+            store = prices.get_store(1)
+            assert store.chain == "lenta" and store.external_store_id == "1453"
+            assert prices.confirmed_mappings(1) == [
+                IngredientMapping(ingredient_id=1, store_id=1, sku="100", status="confirmed"),
+            ]
+            planner = PlannerService(session)
+            assert planner.shopping_checks(2) == {1: True, 2: False}
+            # Копия осталась в схеме до миграции: анкета без start_date читается сервисом
+            # как ISO-неделя, а старое принятое меню открывается по прежнему ключу.
+            legacy_service = ProfileService(session).get_week_request("2020-W01")
+            assert legacy_service is not None
+            legacy_doc, legacy_version = legacy_service
+            assert legacy_version == 4
+            assert legacy_doc.schema_version == version
+            assert legacy_doc.start_date.isoformat() == "2019-12-30"
+            old_plan = planner.get_active_plan("2020-W01")
+            assert old_plan is not None and old_plan.revision == 2
+            assert old_plan.request_snapshot.start_date.isoformat() == "2019-12-30"
+    finally:
+        copy_engine.dispose()
+
+    # Веб-представление и PDF на копии читают старый снимок и настоящую котировку.
+    web_engine = make_engine(isolated)
+    settings = Settings(values={**DEFAULTS, "db_path": str(isolated),
+                                "out_dir": str(tmp_path / "out")})
+    monkeypatch.setattr(pages, "load_settings", lambda: settings, raising=False)
+    monkeypatch.setattr(main.app.state, "session_factory", make_session_factory(web_engine),
+                        raising=False)
+    monkeypatch.setattr(main.app.state, "settings", settings, raising=False)
+    client = TestClient(main.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
+    try:
+        page = client.get("/plan?id=2")
+        assert page.status_code == 200, page.text
+        assert "2019-12-30" in page.text and "2020-01-05" in page.text
+        assert "30.12.2019" in page.text and "05.01.2020" in page.text
+        assert "399.96" in page.text
+        response = client.get("/pdf?id=2")
+        assert response.status_code == 200, response.text
+        assert response.headers["content-type"] == "application/pdf"
+        pdf_path = tmp_path / "copy.pdf"
+        pdf_path.write_bytes(response.content)
+        import pymupdf
+        with pymupdf.open(pdf_path) as pdf:  # type: ignore[no-untyped-call]
+            raw = " ".join(page_text.get_text() for page_text in pdf)
+        text = " ".join(raw.split())
+        assert "Меню на 7 дней: 2019-12-30 — 2020-01-05" in text
+        assert "Сумма покупки 399.96 ₽" in text
+        assert "Пн 30.12.2019" in text
+        assert "Вт 31.12.2019" in text
+    finally:
+        client.close()
+        web_engine.dispose()
+
+    # Просмотр копии не переписал старый снимок.
+    after_view = _pre_migration_snapshot(isolated)
+    assert after_view["tables"] == before["tables"]
+    assert after_view["requests"] == before["requests"]
+
+    # Restore эксклюзивен: обычный доступ к той же базе в это время невозможен.
+    with application_lock(isolated, shared=True), pytest.raises(RuntimeError, match="остановите"):
+        restore_db(copies[0], isolated, tmp_path / "restore-blocked")
+
+    # Повторный upgrade head не создаёт лишнюю копию и не переписывает данные.
+    stable = _pre_migration_snapshot(db_path)
     command.upgrade(cfg, "head")
     assert list((tmp_path / "backups").glob("mp-backup-*.db")) == copies
+    assert _pre_migration_snapshot(db_path) == stable
