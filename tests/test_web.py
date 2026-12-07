@@ -1761,14 +1761,20 @@ def test_main_navigation_has_no_saved_weeks_duplicate(client: TestClient) -> Non
 
 
 def test_main_navigation_without_week_falls_back_to_home(client: TestClient) -> None:
-    """E2E-22: без недели «Анкета» ведёт на выбор периода, «Меню» — на главную без якоря."""
+    """E2E-22: простой поток — «Новое меню» и «Рецепты» в основной навигации.
+
+    Старая анкета периода живёт в админ-навигации: обычный путь не требует
+    повторного ввода семьи и не ведёт в многошаговую анкету.
+    """
     seed_synthetic(client)
     response = client.get("/setup")
     assert response.status_code == 200
     nav = response.text.split('aria-label="Основная навигация"', 1)[1].split("</nav>", 1)[0]
-    assert 'href="/">📝 Анкета' in nav
-    assert 'href="/">🍽️ Меню' in nav
+    assert 'href="/start">🍽️ Новое меню' in nav
+    assert 'href="/recipes">📖 Рецепты' in nav
     assert 'href="/#saved-weeks"' not in nav
+    admin_nav = response.text.split('aria-label="Администрирование"', 1)[1].split("</nav>", 1)[0]
+    assert 'href="/setup">👨‍👩‍👧 Семья' in admin_nav
 
 
 def test_admin_nav_links_price_tools_only_in_admin_mode(client: TestClient) -> None:
@@ -1846,7 +1852,7 @@ def test_page_titles_are_human_readable(client: TestClient) -> None:
     """E2E-26: у каждой страницы свой заголовок без «mp»."""
     week, _ = seed_synthetic(client)
     for path, title in [
-        ("/", "Главная"),
+        ("/start", "Составить меню"),
         ("/setup", "Настройки семьи"),
         ("/catalog", "Каталог рецептов и продуктов"),
         (f"/survey?week={week}", "Анкета, шаг 1"),
@@ -1855,6 +1861,10 @@ def test_page_titles_are_human_readable(client: TestClient) -> None:
         assert page.status_code == 200
         assert f"<title>{title} —" in page.text, path
         assert "<title>mp" not in page.text
+    # Периодная история главной по-прежнему называется «Главная».
+    home = client.get(f"/?week={week}")
+    assert home.status_code == 200
+    assert "<title>Главная —" in home.text
 
 
 def test_month_menu_uses_singular_day_word_in_titles(client: TestClient) -> None:
