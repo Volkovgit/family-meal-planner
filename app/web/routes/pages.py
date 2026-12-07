@@ -233,12 +233,27 @@ def _version(actual: int | None, expected: int) -> None:
         raise HTTPException(409, "Конфликт версий: данные изменились. Обновите страницу.")
 
 
+def _with_profile_or_snapshot(service: ProfileService, document: MenuRequest) -> MenuRequest:
+    """Актуальная семья, если она задана в настройках; иначе — семья из самой анкеты.
+
+    Простой поток (`/start`, `generate_quick_menu`) сохраняет анкету недели без
+    строки профиля семьи, поэтому `with_current_profile` для такой анкеты кидает
+    `ValueError`. Для просмотра анкеты/кандидатов это не ошибка: показываем то,
+    что сохранено в самой анкете. Генерация по-прежнему требует профиль —
+    `PlannerService.generate_for_week` остаётся источником `invalid_request`.
+    """
+    try:
+        return service.with_current_profile(document)
+    except ValueError:
+        return document
+
+
 def _request(service: ProfileService, week: str) -> tuple[MenuRequest, int]:
     found = service.get_week_request(week)
     if found is None:
         raise HTTPException(404, "Анкета недели не найдена")
     document, version = found
-    return service.with_current_profile(document), version
+    return _with_profile_or_snapshot(service, document), version
 
 
 def _week_start(service: ProfileService, week: str) -> RedirectResponse:
@@ -383,7 +398,7 @@ def survey(request: Request, week: str | None = None, step: int = 1) -> Response
             "ingredients": ingredients, "ingredient_groups": ingredient_groups(ingredients), "step": step,
             "ingredient_names": {item.id: item.name for item in ingredients},
         }
-        document = service.with_current_profile(document)
+        document = _with_profile_or_snapshot(service, document)
         context.update(week=week, req=document, version=version)
     return templates.TemplateResponse(request, "survey.html", context)
 
@@ -432,7 +447,7 @@ def candidates(request: Request, week: str | None = None) -> Response:
         if found is None:
             return _week_start(service, week or _week())
         document, version = found
-        document = service.with_current_profile(document)
+        document = _with_profile_or_snapshot(service, document)
         catalog = CatalogService(session)
         recipes = catalog.list_recipes(status="approved")
         ingredients = {item.id: item for item in catalog.list_ingredients()}

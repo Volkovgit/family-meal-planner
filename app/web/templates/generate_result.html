@@ -32,7 +32,7 @@
 </section>
 {% endif %}
 {% if result.reasons %}<section class="card"><h2>{{ 'Что нужно для следующего шага' if complete_week else ('Почему расчёт остановился' if timed_out else 'Почему меню не составилось') }}</h2><ul>{% for reason in result.reasons %}<li class="warn">{{ reason }}</li>{% endfor %}</ul></section>{% endif %}
-<div class="actions"><a class="btn {{ 'secondary' if complete_week else '' }}" href="/survey?week={{ week }}">{{ 'Новый расчёт' if complete_week else 'Исправить параметры периода' }}</a>{% if not complete_week and not timed_out %}<a href="/setup#repeat-preferences">Повторы блюд</a><a href="/setup#kitchen-tools">Проверить инструменты</a><a href="/candidates?week={{ week }}#recipe-exclusions">Проверить рецепты и состав</a>{% endif %}</div>
+<div class="actions"><a class="btn {{ 'secondary' if complete_week else '' }}" href="{{ '/start' if complete_week else '/survey?week=' ~ week }}">{{ 'Новый расчёт' if complete_week else 'Исправить параметры периода' }}</a>{% if not complete_week and not timed_out %}<a href="/setup#repeat-preferences">Повторы блюд</a><a href="/setup#kitchen-tools">Проверить инструменты</a><a href="/candidates?week={{ week }}#recipe-exclusions">Проверить рецепты и состав</a>{% endif %}</div>
 <p class="small">Принятое меню останется прежним до принятия нового варианта.</p>
 {% if complete_week %}
 {% include "menu_grid.html" %}
