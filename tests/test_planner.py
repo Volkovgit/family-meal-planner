@@ -12,11 +12,13 @@ from app.services.contracts import (
     OnHandItem,
     PortionRules,
     RecipeIngredient,
+    RecipeMetadata,
     ScaleRules,
     Tool,
     WishIngredientMin,
     WishMustServe,
 )
+from app.services.planner.filtering import filter_recipes
 from app.services.planner.portions import build_entry, portion_grid, scale_allowed
 from app.services.planner.search import generate
 from app.services.planner.validate import validate_menu
@@ -828,3 +830,78 @@ def test_period_exclusions_override_desired_products_and_validate_replacement():
     validation = validate_menu(incompatible, incompatible.request_snapshot)
     assert not validation.ok
     assert any(issue.code == "excluded_ingredient" for issue in validation.issues)
+
+
+# ------------------------------------ точные исключения при непроверенном составе
+
+
+def _recipe_with(*ingredient_ids: int, **kw):
+    return make_recipe(
+        ingredients=[
+            RecipeIngredient(ingredient_id=ingredient_id, quantity=Decimal("100"), unit="g")
+            for ingredient_id in ingredient_ids
+        ],
+        **kw,
+    )
+
+
+def _composition_issues(validation):
+    """Блокирующие ошибки «состав не проверен» по любому слоту."""
+    return [
+        issue for issue in validation.issues
+        if issue.code == "recipe_incomplete" and "состав ингредиентов не проверен" in issue.message
+    ]
+
+
+def test_exact_exclusion_ignores_unreviewed_composition():
+    # Рецепт с исключённым продуктом уходит по точному id, состав не проверяется.
+    blocked = _recipe_with(1, id=1, title="С исключённым продуктом")
+    safe = _recipe_with(2, id=2, title="Без исключённого продукта")
+    request = _request(excluded_ingredient_ids=[1])
+    ingredients = {1: make_ingredient(1), 2: make_ingredient(2, name="Рис")}
+    result = filter_recipes([blocked, safe], request, ingredients)
+    assert [reason.reason for reason in result.excluded] == ["excluded_ingredient:1"]
+    assert result.by_meal["zavtrak"] == [safe]
+
+    # Валидация не требует проверенного состава при одних точных исключениях.
+    plan = make_plan(make_request(excluded_ingredient_ids=[99]))
+    validation = validate_menu(plan, plan.request_snapshot)
+    assert _composition_issues(validation) == []
+
+
+def test_allergen_still_requires_reviewed_composition():
+    recipe = _recipe_with(1, id=1, title="Без данных о составе")
+    request = _request(allergen_exclusions=["milk"])
+    result = filter_recipes([recipe], request, {1: make_ingredient(1)})
+    assert len(result.excluded) == 1
+    assert result.excluded[0].reason == "composition_unknown:1"
+
+    plan = make_plan(make_request(allergen_exclusions=["milk"]))
+    validation = validate_menu(plan, plan.request_snapshot)
+    assert _composition_issues(validation)
+
+
+def test_diet_still_requires_reviewed_composition():
+    recipe = _recipe_with(
+        1, id=1, title="Веган без проверенного состава",
+        metadata=RecipeMetadata(
+            primary_meal="zavtrak", meal_types=["zavtrak"], total_min=30, diet_tags=["vegan"],
+        ),
+    )
+    request = _request(diet="vegan")
+    result = filter_recipes([recipe], request, {1: make_ingredient(1)})
+    assert len(result.excluded) == 1
+    assert result.excluded[0].reason == "composition_unknown:1"
+
+    plan = make_plan(make_request(diet="vegan"))
+    validation = validate_menu(plan, plan.request_snapshot)
+    assert _composition_issues(validation)
+
+
+def test_exact_exclusion_wins_over_allergen_uncertainty():
+    # Точный запрет приоритетнее аллергенной неопределённости.
+    recipe = _recipe_with(1, id=1, title="С исключённым продуктом")
+    request = _request(excluded_ingredient_ids=[1], allergen_exclusions=["milk"])
+    result = filter_recipes([recipe], request, {1: make_ingredient(1)})
+    assert len(result.excluded) == 1
+    assert result.excluded[0].reason == "excluded_ingredient:1"

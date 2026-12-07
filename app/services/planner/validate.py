@@ -160,7 +160,7 @@ def validate_menu(
         if any(item.ingredient_id not in snap.ingredients for item in recipe.ingredients):
             issues.append(ValidationIssue(code="price_missing", message="неполный снимок ингредиентов"))
         if (
-            (request.allergen_exclusions or excluded or request.diet is not None)
+            (request.allergen_exclusions or request.diet is not None)
             and any(not ingredient.composition_reviewed for ingredient in snap.ingredients.values())
         ):
             issues.append(ValidationIssue(

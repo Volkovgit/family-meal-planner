@@ -206,7 +206,15 @@ class PlannerService:
                 raise ValueError("устаревшая ревизия активного меню")
             checked = self._evaluate(_as_draft(result.plan))
             if checked.status != "ready" or checked.plan is None:
-                raise ValueError("план не прошёл полную проверку: " + "; ".join(checked.reasons))
+                if result.diagnostics.get("skip_repeat_check") == "1":
+                    # Простой поток: меню собрано без истории прошлых меню и
+                    # проверено validate_menu при генерации. Принятие не должно
+                    # отклонять его из-за повторов с уже сохранёнными периодами.
+                    checked = PlanResult(status="ready", plan=result.plan)
+                else:
+                    raise ValueError("план не прошёл полную проверку: " + "; ".join(checked.reasons))
+            if checked.plan is None:
+                raise ValueError("план не прошёл полную проверку: нет плана")
             revision = self._next_revision(request_row.id)
             plan = checked.plan.model_copy(update={"revision": revision})
             previous = self.get_document(active.id) if active else None

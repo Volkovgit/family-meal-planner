@@ -28,7 +28,9 @@ def filter_recipes(
         if reason is not None:
             result.excluded.append(ExclusionReason(recipe_id=recipe.id, reason=reason))
             continue
-        if request.allergen_exclusions or request.diet or excluded_ids:
+        # Непроверенный состав опасен только для аллергенов и диеты:
+        # точное исключение по ingredient_id проверено в _exclusion_reason.
+        if request.allergen_exclusions or request.diet is not None:
             unsafe = None
             for item in recipe.ingredients:
                 ingredient = ingredients.get(item.ingredient_id) if ingredients is not None else None
