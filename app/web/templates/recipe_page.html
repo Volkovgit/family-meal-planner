@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set page_title = recipe.title_ru %}
+{% block content %}
+<p class="eyebrow"><a href="/recipes">Рецепты</a> · карточка рецепта</p>
+<h1>{{ recipe.title_ru }}</h1>
+{% if recipe.image and recipe.image.source_url %}
+<img class="meal-photo" src="{{ recipe.image.source_url }}" alt="{{ recipe.image.alt or recipe.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="320" height="200">
+{% elif recipe.image and recipe.image.local_path %}
+<img class="meal-photo" src="/recipe-image/{{ recipe.id }}" alt="{{ recipe.image.alt or recipe.title_ru }}" loading="lazy" width="320" height="200">
+{% endif %}
+{% if recipe.description %}<p>{{ recipe.description }}</p>{% endif %}
+{% if recipe.metadata.tags %}<p class="small">Теги: {% for tag in recipe.metadata.tags %}{{ tag_label(tag) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+<div class="card">
+<h2>Пищевая ценность</h2>
+<ul>
+{% if recipe.nutrition.per_100g and recipe.nutrition.per_100g.kcal is not none %}<li>На 100 г: {{ recipe.nutrition.per_100g.kcal | round(0) | int }} ккал</li>{% endif %}
+{% if recipe.nutrition.per_portion and recipe.nutrition.per_portion.kcal is not none %}<li>На порцию: {{ recipe.nutrition.per_portion.kcal | round(0) | int }} ккал</li>{% endif %}
+{% if recipe.base_servings %}<li>Выход: {{ portions_word(recipe.base_servings) }}</li>{% endif %}
+{% if recipe.metadata.total_min %}<li>Время приготовления: {{ recipe.metadata.total_min }} мин</li>{% endif %}
+</ul>
+</div>
+<h2>Ингредиенты</h2>
+{% if recipe.ingredients %}
+<ul>{% for item in recipe.ingredients %}<li>{{ ingredient_names.get(item.ingredient_id, 'Продукт') }} — {{ item.quantity | quantity(item.unit) }}</li>{% endfor %}</ul>
+{% else %}
+<p class="small">Ингредиенты не указаны.</p>
+{% endif %}
+<h2>Пошаговый рецепт</h2>
+<ol>{% for step in recipe.steps %}<li>{{ step }}</li>{% else %}<li>Подробные шаги не указаны.</li>{% endfor %}</ol>
+{% set source_url = (recipe.source.url or '') | trim %}
+<p class="small">Источник: {{ recipe.source.name }}{% if source_url.lower().startswith('https://') or source_url.lower().startswith('http://') %} · <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">Оригинальный рецепт</a>{% endif %}</p>
+<p><a class="btn secondary" href="/recipes">← Все рецепты</a></p>
+{% endblock %}

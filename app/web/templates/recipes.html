@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set page_title = 'Рецепты' %}
+{% block content %}
+<p class="eyebrow">Каталог · рецепты для меню</p>
+<h1>Рецепты</h1>
+<p class="small">Каждый рецепт — отдельная карточка с фото, описанием, калорийностью, ингредиентами и шагами. Откройте рецепт, чтобы увидеть подробности.</p>
+{% if recipes %}
+<div class="grid">
+{% for recipe in recipes %}
+<article class="card">
+{% if recipe.image and recipe.image.source_url %}
+<img class="meal-photo" src="{{ recipe.image.source_url }}" alt="{{ recipe.image.alt or recipe.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="320" height="200">
+{% elif recipe.image and recipe.image.local_path %}
+<img class="meal-photo" src="/recipe-image/{{ recipe.id }}" alt="{{ recipe.image.alt or recipe.title_ru }}" loading="lazy" width="320" height="200">
+{% endif %}
+<h2>{{ recipe.title_ru }}</h2>
+{% if recipe.description %}<p>{{ recipe.description }}</p>{% endif %}
+{% if recipe.nutrition.per_portion %}<p class="small">{{ recipe.nutrition.per_portion.kcal | round(0) | int }} ккал на порцию</p>{% endif %}
+{% if recipe.metadata.tags %}<p class="small">Теги: {% for tag in recipe.metadata.tags %}{{ tag_label(tag) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+<p><a class="btn" href="/recipes/{{ recipe.id }}">Открыть рецепт</a></p>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<p class="status warn">Пока нет утверждённых рецептов. Добавьте их в <a href="/catalog">каталоге</a>.</p>
+{% endif %}
+{% endblock %}

@@ -53,6 +53,7 @@ from app.services.prices.service import PricesService
 from app.services.profile.service import ProfileService
 from app.services.recipes.seed_tools import SEED_TOOL_PRESETS, seed
 from app.services.recipes.service import CatalogService
+from app.services.recipes.tags import tag_label
 from app.services.shopping.requirements import shopping_list_for
 from app.web.forms import (
     integer,
@@ -188,6 +189,7 @@ templates.env.globals.update(
 templates.env.globals["fingerprint"] = fingerprint
 templates.env.globals["asset_url"] = _asset_urls(Path(__file__).parent.parent / "static").__getitem__
 templates.env.globals["menu_period"] = MenuPeriod.from_key
+templates.env.globals["tag_label"] = tag_label
 
 
 def _factory(request: Request) -> sessionmaker[Session]:
@@ -1074,3 +1076,30 @@ def manual_price(request: Request, form: Posted) -> RedirectResponse:
             if text(form, "confirm_mapping") == "on":
                 service.confirm_mapping(ingredient_id, store_id, product.sku)
     return _redirect(f"/prices?store_id={store_id}")
+
+
+@router.get("/recipes", response_class=HTMLResponse)
+def recipes_page(request: Request) -> HTMLResponse:
+    """Список утверждённых рецептов карточками с фото, описанием и тегами."""
+    with session_scope(_factory(request)) as session:
+        recipes = CatalogService(session).list_recipes(status="approved")
+        ingredients = CatalogService(session).list_ingredients()
+    return templates.TemplateResponse(request, "recipes.html", {
+        "recipes": recipes, "ingredient_names": {item.id: item.name for item in ingredients},
+    })
+
+
+@router.get("/recipes/{recipe_id}", response_class=HTMLResponse)
+def recipe_page(request: Request, recipe_id: int) -> HTMLResponse:
+    """Полная карточка рецепта: фото, КБЖУ, ингредиенты, шаги и источник."""
+    with session_scope(_factory(request)) as session:
+        catalog = CatalogService(session)
+        try:
+            recipe = catalog.get_recipe(recipe_id)
+        except LookupError as exc:
+            raise HTTPException(404, "Рецепт не найден") from exc
+        ingredients = catalog.list_ingredients()
+    return templates.TemplateResponse(request, "recipe_page.html", {
+        "recipe": recipe, "ingredient_names": {item.id: item.name for item in ingredients},
+    })
+

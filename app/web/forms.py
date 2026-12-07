@@ -11,6 +11,7 @@ from app.errors import FieldError
 from app.services.contracts import FamilyProfile, Ingredient, MenuPeriod, MenuRequest, Recipe, Tool
 from app.services.planner.filtering import filter_recipes
 from app.services.recipes.service import CatalogService
+from app.services.recipes.tags import normalize_tags
 from app.services.recipes.tool_kinds import EQUIPMENT, tool_kind
 
 _MEAL_LABELS: dict[str, str] = {"zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин"}
@@ -187,11 +188,18 @@ def recipe_from_form(form: FormData, current: Recipe | None = None) -> Recipe:
         nutrition["per_100g"]["kcal"] = Decimal(text(form, "kcal")) * 100 / current.portion_weight_g
     metadata = current.metadata.model_dump() if current else {}
     metadata["total_min"] = text(form, "total_min") or None
+    metadata["tags"] = normalize_tags(text(form, "tags"))
+    image = current.image.model_dump() if current and current.image is not None else None
+    image_url = text(form, "image_url")
+    if image_url:
+        if not image_url.lower().startswith(("http://", "https://")):
+            raise ValueError("Ссылка на фото должна начинаться с http:// или https://")
+        image = {**(image or {}), "source_url": image_url}
     payload.update({
         "schema_version": 2,
         "title_ru": text(form, "title_ru"), "description": text(form, "description"),
         "steps": [line.strip() for line in text(form, "steps").splitlines() if line.strip()],
         "ingredients": ingredients, "base_servings": text(form, "base_servings"),
-        "nutrition": nutrition, "metadata": metadata,
+        "nutrition": nutrition, "metadata": metadata, "image": image,
     })
     return Recipe.model_validate(payload)
