@@ -36,17 +36,20 @@
     </div>
   </div>
   <nav aria-label="Основная навигация">
-    <a href="/">🏠 Главная</a>
-    <a href="/setup">👨‍👩‍👧 Семья</a>
-    <a href="{{ survey_url }}">📝 Анкета</a>
-    <a href="{{ menu_url }}">🍽️ Меню</a>
+    <a href="/start">🍽️ Новое меню</a>
+    <a href="/recipes">📖 Рецепты</a>
+    {% if menu_url != '/' %}
+      <a href="{{ menu_url }}">🍲 Последнее меню</a>
+    {% endif %}
     {% if shopping_url %}
       <a href="{{ shopping_url }}">🛒 Покупки</a>
     {% else %}
-      <a class="is-empty" href="/" title="Сначала составьте меню">🛒 Покупки: сначала составьте меню</a>
+      <a class="is-empty" href="/start" title="Сначала составьте меню">🛒 Покупки: сначала составьте меню</a>
     {% endif %}
+    <a class="admin-only" href="{{ survey_url }}">📝 Анкета периода</a>
   </nav>
   <nav class="admin-only admin-nav" aria-label="Администрирование">
+    <a href="/setup">👨‍👩‍👧 Семья</a>
     <a href="/catalog">Каталог</a>
     {% if candidates_url != '#' %}<a href="{{ candidates_url }}">Кандидаты</a>{% endif %}
     {% if request.cookies.get('mp_mode') == 'admin' %}<a href="/stores">Магазины</a>

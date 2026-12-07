@@ -23,6 +23,7 @@ from app.log import get_logger, setup_logging
 from app.web.routes.pages import router as pages_router
 from app.web.routes.pages import templates
 from app.web.routes.prices_refresh import router as prices_refresh_router
+from app.web.routes.start import router as start_router
 from app.web.security import LocalOnlyMiddleware
 
 log = get_logger(__name__)
@@ -75,6 +76,10 @@ app = FastAPI(title="mp — семейный планировщик питани
 app.add_middleware(LocalOnlyMiddleware)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
 app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "web" / "static")), name="static")
+# start_router объявляет "/" → "/start"; в FastAPI первый совпавший маршрут
+# выигрывает, поэтому подключаем его раньше pages_router, чтобы прежний
+# pages.index("/") стал недостижим — это ожидаемо для простого потока.
+app.include_router(start_router)
 app.include_router(pages_router)
 app.include_router(prices_refresh_router)
 

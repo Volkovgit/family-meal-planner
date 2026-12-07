@@ -34,7 +34,9 @@ function updateGroups(form) {
 function markRestrictions(form) {
   const checked = form.querySelector('[name="excluded_ingredient_ids"]:checked, [name="dislikes"]:checked');
   const hasText = ["allergen_exclusions", "diet"].some((name) => form.elements.namedItem(name)?.value.trim());
-  if (checked || hasText) form.querySelector('[name="restrictions_answer"][value="specified"]').checked = true;
+  // Простой старт не спрашивает про ограничения отдельным переключателем.
+  const target = form.querySelector('[name="restrictions_answer"][value="specified"]');
+  if (target && (checked || hasText)) target.checked = true;
 }
 
 function assignMemberId(row) {
@@ -66,6 +68,8 @@ document.addEventListener("click", (event) => {
     const checked = !inputs.every((input) => input.checked);
     inputs.forEach((input) => { input.checked = checked; });
     markRestrictions(button.form);
+    // Группа меняет только визуальное состояние кнопки; чекбоксы внутри
+    // <details> не порождают события change, поэтому пересчитываем сами.
     updateGroups(button.form);
   }
   if (button.dataset.preset !== undefined) {
@@ -127,7 +131,7 @@ document.addEventListener("change", (event) => {
     markRestrictions(form);
     updateGroups(form);
   }
-  if (["menu_excluded_ingredient_ids", "desired_ingredient_ids"].includes(input.name)) updateGroups(form);
+  if (["menu_excluded_ingredient_ids", "desired_ingredient_ids", "excluded_ingredient_ids"].includes(input.name)) updateGroups(form);
   if (input.name === "available_tool_ids") {
     const anyChecked = Boolean(form.querySelector('[name="available_tool_ids"]:checked'));
     form.querySelector(`[name="tools_answer"][value="${anyChecked ? "specified" : "none"}"]`).checked = true;

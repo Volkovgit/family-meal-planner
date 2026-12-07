@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "ingredient_picker.html" import ingredient_picker %}
+{% set page_title = 'Составить меню' %}
+{% block content %}
+<p class="eyebrow">Новое меню · один шаг</p>
+<h1>Составим меню для семьи</h1>
+<p class="lead">Укажите, кто ест и сколько калорий в день нужно каждому, отметьте нежелательные продукты и выберите период. Меню считается от сегодняшней даты — техника и магазины не нужны.</p>
+
+{% if problems %}
+<div class="notice warn" role="alert">
+  <p>Меню не удалось составить полностью:</p>
+  <ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" action="/start">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+
+<fieldset>
+<legend>👨‍👩‍👧 Кто ест</legend>
+<p class="small">Добавьте каждого участника. Калорийность вы указываете сами: приложение её не назначает.</p>
+<div id="members">
+<div class="member-row">
+<input type="hidden" name="member_id" value="">
+<label>Имя <input name="member_label" placeholder="Например, Маша" autocomplete="off" required></label>
+<label>ккал в день <input name="member_kcal" type="number" min="1" step="any" placeholder="2000" required></label>
+<button class="secondary" type="button" data-remove-member aria-label="Удалить человека">Убрать</button>
+</div>
+</div>
+<button class="secondary" type="button" id="add-member">＋ Добавить человека</button>
+</fieldset>
+
+<fieldset>
+<legend>🚫 Что нельзя</legend>
+<p class="small">Блюда с этими продуктами не попадут в меню. Оставьте пустым, если ограничений нет.</p>
+{{ ingredient_picker('excluded_ingredient_ids', 'Какие продукты исключить', [], ingredients, ingredient_groups) }}
+</fieldset>
+
+<fieldset>
+<legend>📅 На сколько дней</legend>
+<label><input type="radio" name="duration_days" value="7" required checked> 7 дней — неделя</label>
+<label><input type="radio" name="duration_days" value="31" required> 31 день — месяц</label>
+<p class="small">Меню считается от сегодняшней даты. Техника и магазины не нужны.</p>
+</fieldset>
+
+<div class="actions"><button>🍽️ Составить меню</button></div>
+</form>
+{% endblock %}

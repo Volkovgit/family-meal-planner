@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set page_title = 'Меню на ' ~ (period.duration_days | days_word) %}
+{% set meal_labels = {'zavtrak': 'Завтрак', 'obed': 'Обед', 'uzhin': 'Ужин'} %}
+{% block content %}
+<p class="eyebrow">Готовое меню · {{ period.duration_days | days_word }}</p>
+<h1>Меню на {{ period.duration_days | days_word }}</h1>
+<p class="lead">{{ period.start_date | russian_date }} — {{ period.end_date | russian_date }}. Калории показаны на каждого человека.</p>
+
+{% if not plan %}
+<div class="notice warn" role="alert">
+  <p>Меню пока не готово — это черновик. Соберите его заново или измените условия:</p>
+  <ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+</div>
+<div class="actions"><a class="btn" href="/start">Составить другое меню</a></div>
+{% else %}
+<div class="actions">
+  <a class="btn" href="/pdf?id={{ plan_id }}">Скачать PDF меню</a>
+  <a class="btn secondary" href="/shopping?id={{ plan_id }}">Список покупок</a>
+  <a class="btn secondary" href="/shopping/pdf?id={{ plan_id }}">PDF списка покупок</a>
+  <a class="btn secondary" href="/start">Составить другое меню</a>
+</div>
+
+{% set snapshots = {} %}
+{% for snapshot in plan.recipe_snapshots %}{% set _ = snapshots.update({snapshot.recipe.id: snapshot.recipe}) %}{% endfor %}
+{% set slots = {} %}
+{% for entry in plan.entries %}{% set _ = slots.update({(entry.day, entry.meal): entry}) %}{% endfor %}
+
+<div class="week-grid">
+{% for day in range(period.duration_days) %}
+<section class="day-card" aria-labelledby="day-{{ day }}">
+<h2 id="day-{{ day }}">{{ period.day_label(day) }}</h2>
+{% for meal, label in meal_labels.items() %}
+{% set entry = slots.get((day, meal)) %}
+<article class="meal-slot {{ 'missing-slot' if not entry or not entry.recipe_id else '' }}" data-day="{{ day }}" data-meal="{{ meal }}">
+<h3 class="meal-label">{{ label }}</h3>
+{% if entry and entry.recipe_id %}
+<div class="meal-title"><a href="/recipes/{{ entry.recipe_id }}">{{ snapshots[entry.recipe_id].title_ru if entry.recipe_id in snapshots else 'Блюдо' }}</a></div>
+<ul class="small">
+{% for portion in entry.portions or [] %}
+{% set member = plan.request_snapshot.members | selectattr('id', 'equalto', portion.member_id) | first %}
+<li>{{ member.label if member else portion.member_id }}: {{ portion.nutrients.kcal | round(0) | int }} ккал</li>
+{% else %}<li class="warn">Калории не рассчитаны.</li>{% endfor %}
+</ul>
+{% else %}<div class="meal-title">Не подобрано</div><p class="small">Соберите меню заново.</p>{% endif %}
+</article>
+{% endfor %}
+<div class="day-total small">
+<strong>Итого за день:</strong>
+{% for member in plan.request_snapshot.members %}
+{% set total = namespace(kcal=0) %}
+{% for entry in plan.entries if entry.day == day %}{% for portion in entry.portions or [] if portion.member_id == member.id %}{% set total.kcal = total.kcal + portion.nutrients.kcal %}{% endfor %}{% endfor %}
+{{ member.label }} — {{ total.kcal | round(0) | int }} ккал (цель {{ member.kcal_target | round(0) | int }}){{ '; ' if not loop.last }}
+{% endfor %}
+</div>
+</section>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}
