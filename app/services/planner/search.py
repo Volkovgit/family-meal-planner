@@ -62,6 +62,10 @@ _MEAL_BAND = (Decimal(5) + Decimal(40) / 3) / 100
 _MAX_COMBOS = 96
 _PENDING_CODES = {"price_missing", "price_stale", "home_unconfirmed", "ingredient_data_missing"}
 _MEAL_LABELS = {"zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин"}
+EMPTY_CATALOG_REASON = (
+    "В каталоге нет утверждённых рецептов — добавьте или утвердите их "
+    "в каталоге (раздел «Рецепты»)."
+)
 _EXCLUSION_LABELS = {
     "not_approved": "рецепты не одобрены",
     "demo_recipe": "демонстрационные рецепты не участвуют в расчёте",
@@ -306,6 +310,28 @@ def _meal_exclusion_counts(
     )
 
 
+def _meal_exclusion_suffix(
+    candidates: CandidateSet, recipes: list[Recipe], meal: Meal,
+) -> str:
+    """Честный хвост сообщения «нет рецептов на <приём>».
+
+    Пустой каталог (или каталог без approved-рецептов) — это не «всё
+    отфильтровано»: прежнее «причины исключения: нет» вводило в заблуждение.
+    Если причины исключения есть — перечисляем их; если нет, прямо говорим,
+    что подходящих рецептов нет, без фразы «причины исключения: нет».
+    """
+    if not any(recipe.status == "approved" for recipe in recipes):
+        return f". {EMPTY_CATALOG_REASON}"
+    counts = _meal_exclusion_counts(candidates, recipes, meal)
+    if not counts:
+        return "."
+    details = ", ".join(
+        f"{_EXCLUSION_LABELS.get(key, 'другие ограничения')} — {count}"
+        for key, count in sorted(counts.items())
+    )
+    return f"; причины исключения: {details}"
+
+
 def _missing_tools_reason(
     candidates: CandidateSet, recipes: list[Recipe], request: MenuRequest, tools: dict[str, Tool],
 ) -> str | None:
@@ -523,11 +549,8 @@ def generate(
         meal_recipes = candidates.by_meal.get(meal, [])
         if not meal_recipes:
             reasons = [
-                f"Нет подходящих рецептов на {_MEAL_LABELS[meal]}; причины исключения: "
-                + (", ".join(
-                    f"{_EXCLUSION_LABELS.get(key, 'другие ограничения')} — {count}"
-                    for key, count in sorted(_meal_exclusion_counts(candidates, recipes, meal).items())
-                ) or "нет")
+                f"Нет подходящих рецептов на {_MEAL_LABELS[meal]}"
+                + _meal_exclusion_suffix(candidates, recipes, meal)
             ]
             return PlanResult(status="no_solution_found", reasons=reasons, diagnostics=diagnostics)
         contexts = _build_ctxs(meal_recipes, request, meal)
