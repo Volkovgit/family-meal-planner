@@ -125,6 +125,30 @@ def test_parse_real_food_ru_sample() -> None:
     assert recipe.cooked_yield_g_raw is None
 
 
+def test_parse_name_with_percent_and_quantity(tmp_path: Path) -> None:
+    """«Творог 5% 200 г»: процент в названии не становится количеством."""
+    html = _synthetic_html(_base_ld(recipeIngredient=["Творог 5% 200 г"]))
+    path = tmp_path / "percent.html"
+    path.write_text(html, encoding="utf-8")
+    recipe = FoodRuParser().parse(_artifact(path))
+    item = recipe.ingredients_raw[0]
+    assert item.name == "Творог 5%"
+    assert item.quantity_text == "200"
+    assert item.unit_text == "г"
+
+
+def test_parse_grams_equivalent_from_unit(tmp_path: Path) -> None:
+    """«1 шт. = 210 г»: штука и граммовка разбираются отдельно."""
+    html = _synthetic_html(_base_ld(recipeIngredient=["Баклажан 1 шт. = 210 г"]))
+    path = tmp_path / "grams.html"
+    path.write_text(html, encoding="utf-8")
+    recipe = FoodRuParser().parse(_artifact(path))
+    item = recipe.ingredients_raw[0]
+    assert item.quantity_text == "1"
+    assert item.unit_text == "шт."
+    assert item.grams_equivalent_text == "210"
+
+
 def test_parse_to_taste_and_fractions(tmp_path: Path) -> None:
     # synthetic fixture: «по вкусу» и дробные количества
     html = _synthetic_html(

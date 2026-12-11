@@ -173,6 +173,23 @@ class RecipeUsageRow(Base):
     )
 
 
+class RecipeFeedbackRow(Base):
+    """Локальная оценка рецепта в сессии без авторизации."""
+
+    __tablename__ = "recipe_feedback"
+    session_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    recipe_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("recipes.id"), primary_key=True
+    )
+    verdict: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_at: Mapped[str] = mapped_column(Text, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint("verdict IN ('like','dislike')"),
+        Index("idx_feedback_recipe", "recipe_id"),
+    )
+
+
 class JobLogRow(Base):
     __tablename__ = "jobs_log"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

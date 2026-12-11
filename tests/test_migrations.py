@@ -16,11 +16,11 @@ from app.db.session import make_engine
 EXPECTED_TABLES = {
     "ingredients", "tools", "recipes", "stores", "ingredient_map",
     "price_observations", "family_profile", "week_requests", "plans",
-    "shopping_checks", "jobs_log", "recipe_usage",
+    "shopping_checks", "jobs_log", "recipe_usage", "recipe_feedback",
 }
 
 PRE_PERIOD_REVISION = "4ce821fa9b71"
-HEAD_REVISION = "8b1f4c2d7a90"
+HEAD_REVISION = "c1a2b3d4e5f6"
 UNCHANGED_TABLES = (
     "ingredients", "tools", "recipes", "stores", "ingredient_map", "price_observations",
     "family_profile", "plans", "shopping_checks", "jobs_log",

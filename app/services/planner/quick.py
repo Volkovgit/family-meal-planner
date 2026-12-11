@@ -26,6 +26,7 @@ from app.services.contracts import (
     Recipe,
     ScaleRules,
 )
+from app.services.feedback import FeedbackService
 from app.services.planner.search import generate
 from app.services.planner.service import PlannerService
 from app.services.profile.service import ProfileService
@@ -79,6 +80,7 @@ def generate_quick_menu(
     excluded_ingredient_ids: list[int],
     duration_days: Literal[7, 31],
     start_date: date | None = None,
+    session_id: str | None = None,
 ) -> QuickGeneration:
     """Подобрать и сохранить меню простого потока.
 
@@ -95,10 +97,14 @@ def generate_quick_menu(
         tool.id for tool in catalog.list_tools() if tool_kind(tool.id) == EQUIPMENT
     )
     profiles = ProfileService(session)
+    feedback = FeedbackService(session).verdicts(session_id) if session_id else {}
+    liked = sorted(recipe_id for recipe_id, verdict in feedback.items() if verdict == "like")
+    disliked = sorted(recipe_id for recipe_id, verdict in feedback.items() if verdict == "dislike")
     request = _build_request(
         profiles, week_key=week_key, period=period, members=members,
         excluded_ingredient_ids=excluded_ingredient_ids,
         available_tool_ids=available_tool_ids,
+        liked_recipe_ids=liked, disliked_recipe_ids=disliked,
     )
     stored = profiles.get_week_request(week_key)
     version = profiles.save_week_request(
@@ -142,6 +148,8 @@ def _build_request(
     members: list[Member],
     excluded_ingredient_ids: list[int],
     available_tool_ids: list[str],
+    liked_recipe_ids: list[int] | None = None,
+    disliked_recipe_ids: list[int] | None = None,
 ) -> MenuRequest:
     """Анкета недели поверх профиля или с нуля, если профиля нет."""
     try:
@@ -162,6 +170,8 @@ def _build_request(
         "desired_ingredient_ids": [],
         "allergen_exclusions": [],
         "diet": None,
+        "liked_recipe_ids": list(liked_recipe_ids or []),
+        "disliked_recipe_ids": list(disliked_recipe_ids or []),
         "restrictions_answered": True,
         "tools_answered": True,
         "available_tool_ids": list(available_tool_ids),

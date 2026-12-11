@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Callable
 from decimal import ROUND_CEILING, Decimal, InvalidOperation
 from pathlib import Path
@@ -242,7 +243,7 @@ def _build_recipe(
 
     metadata = _map_metadata(raw, issues)
 
-    base_servings = _parse_dec(raw.servings_raw)
+    base_servings = _parse_leading_number(raw.servings_raw)
     if raw.servings_raw and base_servings is None:
         issues.append(f"не распознано число порций: {raw.servings_raw}")
     portion_weight = _parse_dec(raw.portion_weight_g_raw)
@@ -301,7 +302,7 @@ def _map_nutrition(raw: RawRecipe, issues: list[str]) -> RecipeNutrition:
             if mass is not None and per_100g is None:
                 per_100g = nut.values.scaled(Decimal(100) / mass)
         elif nut.basis == "per_recipe":
-            servings = nut.reference_servings or _parse_dec(raw.servings_raw)
+            servings = nut.reference_servings or _parse_leading_number(raw.servings_raw)
             if servings is None:
                 issues.append("КБЖУ на рецепт без числа порций")
                 notes.append(f"per_recipe без порций: {nut.values}")
@@ -386,6 +387,17 @@ def _parse_dec(text: str | None) -> Decimal | None:
     except InvalidOperation:
         return None
     return value if value.is_finite() and value > 0 else None
+
+
+def _parse_leading_number(text: str | None) -> Decimal | None:
+    """Первое число из строки вида «3 порции»; чистые числа — как _parse_dec."""
+    if not text:
+        return None
+    direct = _parse_dec(text)
+    if direct is not None:
+        return direct
+    match = re.search(r"\d+(?:[.,]\d+)?", text)
+    return _parse_dec(match.group(0)) if match else None
 
 
 def _parse_min(text: str | None) -> int | None:

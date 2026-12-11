@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% set page_title = 'Вкусы' %}
+{% block content %}
+<p class="eyebrow">Подбор под вашу семью</p>
+<h1>Что вам нравится?</h1>
+<p class="lead">Лайк поднимает блюдо в приоритете, дизлайк полностью убирает его из меню. Оценки хранятся только на этом компьютере.</p>
+
+{% if reset_done %}
+<div class="notice" role="status">Все оценки сброшены. Можно начать заново.</div>
+{% endif %}
+
+<p class="small" role="status">Оценено {{ rated }} из {{ total }} · ❤️ {{ liked }} · 👎 {{ disliked }}</p>
+
+{% if current %}
+<article class="card">
+  <p class="eyebrow">{{ 'Готово к меню' if current.status == 'approved' else 'Черновик — участвует после проверки' }}</p>
+  <h2>{{ current.title_ru }}</h2>
+  {% if current.image and current.image.source_url %}
+  <img class="meal-photo" src="{{ current.image.source_url }}" alt="{{ current.image.alt or current.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="320" height="200">
+  {% elif current.image and current.image.local_path %}
+  <img class="meal-photo" src="/recipe-image/{{ current.id }}" alt="{{ current.image.alt or current.title_ru }}" loading="lazy" width="320" height="200">
+  {% else %}
+  <div class="meal-photo photo-placeholder">Без фото</div>
+  {% endif %}
+  <p>{{ description | truncate(260, True, '…') if description else 'Описание не указано.' }}</p>
+  {% if current.metadata.total_min %}<p class="small">Время: {{ current.metadata.total_min }} мин</p>{% endif %}
+  {% if current_verdict %}<p class="small">Ваша оценка: {{ 'нравится' if current_verdict == 'like' else 'не нравится' }}</p>{% endif %}
+  <div class="actions">
+    <form method="post" action="/feedback/vote">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+      <input type="hidden" name="recipe_id" value="{{ current.id }}">
+      <input type="hidden" name="verdict" value="like">
+      <button>❤️ Нравится</button>
+    </form>
+    <form method="post" action="/feedback/vote">
+      <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+      <input type="hidden" name="recipe_id" value="{{ current.id }}">
+      <input type="hidden" name="verdict" value="dislike">
+      <button class="secondary">👎 Не нравится</button>
+    </form>
+  </div>
+</article>
+{% else %}
+<div class="card">
+  <h2>Все рецепты оценены</h2>
+  <p>Изменить решение можно кнопкой сброса или открыть оценки заново.</p>
+</div>
+{% endif %}
+
+<div class="actions">
+  <form method="post" action="/feedback/reset">
+    <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+    <button class="secondary">Сбросить все оценки</button>
+  </form>
+  <a class="btn secondary" href="/start">🍽️ Составить меню</a>
+</div>
+{% endblock %}

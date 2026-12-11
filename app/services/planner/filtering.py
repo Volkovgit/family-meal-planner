@@ -19,11 +19,12 @@ def filter_recipes(
     available_tools = set(request.available_tool_ids) | INVENTORY_TOOL_IDS
     excluded_ids = set(request.excluded_ingredient_ids) | set(request.menu_excluded_ingredient_ids)
     allergens = set(request.allergen_exclusions)
+    disliked = set(request.disliked_recipe_ids)
 
     for recipe in recipes:
         reason = _exclusion_reason(
             recipe, requested_meals, available_tools, excluded_ids, allergens,
-            request.diet,
+            request.diet, disliked,
         )
         if reason is not None:
             result.excluded.append(ExclusionReason(recipe_id=recipe.id, reason=reason))
@@ -57,11 +58,14 @@ def _exclusion_reason(
     excluded_ids: set[int],
     allergens: set[str],
     diet: str | None,
+    disliked: set[int],
 ) -> str | None:
     if recipe.is_demo:
         return "demo_recipe"
     if recipe.status != "approved":
         return "not_approved"
+    if recipe.id in disliked:
+        return "disliked"
     if not requested_meals.intersection(recipe.meals):
         return "meal_mismatch"
     hit = allergens.intersection(recipe.metadata.allergens)

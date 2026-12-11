@@ -110,12 +110,18 @@ class _Solution:
     validation: ValidationResult
 
 
-def _static_score(recipe: Recipe, dislikes: set[int], desired: set[int]) -> float:
+def _static_score(
+    recipe: Recipe, dislikes: set[int], desired: set[int], liked: set[int],
+) -> float:
     score = 1.0
     if any(ri.ingredient_id in dislikes for ri in recipe.ingredients):
         score -= 0.25
     if any(ri.ingredient_id in desired for ri in recipe.ingredients):
         score += 0.25
+    if recipe.id in liked:
+        # Лайк — предпочтение, а не жёсткое ограничение: вес заметный,
+        # но блюдо всё равно проходит проверки калорий и порций.
+        score += 1.0
     return max(0.0, score)
 
 
@@ -124,6 +130,7 @@ def _build_ctxs(
 ) -> list[_RecipeCtx]:
     dislikes = set(request.dislikes)
     desired = set(request.desired_ingredient_ids)
+    liked = set(request.liked_recipe_ids)
     split = request.meal_split_pct.get(meal, 0)  # type: ignore[call-overload]
     targets = [member.kcal_target * split / 100 for member in request.members]
     ctxs: list[_RecipeCtx] = []
@@ -149,7 +156,7 @@ def _build_ctxs(
                     for index, member in enumerate(request.members)
                 },
                 dislike_hit=any(ri.ingredient_id in dislikes for ri in recipe.ingredients),
-                static_score=_static_score(recipe, dislikes, desired),
+                static_score=_static_score(recipe, dislikes, desired, liked),
                 meal_deviation=min(
                     sum(
                         (abs(servings * kcal_pp - target) / target

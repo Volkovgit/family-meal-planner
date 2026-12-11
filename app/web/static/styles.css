@@ -102,3 +102,4 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 @media print { header, footer, button, .admin-only, .actions { display: none !important; } body { background: white; } main { width: 100%; padding: 0; } .day-card, .shopping-item { break-inside: avoid; box-shadow: none; } }
 
 .meal-photo { width: 100%; max-width: 320px; height: auto; border-radius: 12px; display: block; margin: 0 0 8px; }
+.photo-placeholder { display: grid; place-items: center; min-height: 200px; background: var(--cream); color: var(--muted); }

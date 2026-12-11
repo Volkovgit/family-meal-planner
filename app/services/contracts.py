@@ -444,6 +444,8 @@ class MenuRequest(VersionedPeriodDoc, MenuPeriod):
     menu_excluded_ingredient_ids: list[int] = Field(default_factory=list)
     desired_ingredient_ids: list[int] = Field(default_factory=list)
     dislikes: list[int] = Field(default_factory=list)  # ingredient_id, мягкое
+    liked_recipe_ids: list[int] = Field(default_factory=list)
+    disliked_recipe_ids: list[int] = Field(default_factory=list)
     diet: str | None = None
     restrictions_answered: bool = False
     available_tool_ids: list[str] = Field(default_factory=list)
