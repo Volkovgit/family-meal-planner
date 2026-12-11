@@ -14,7 +14,7 @@ from typing import Annotated, Any
 
 import typer
 
-from tools.vkusvill.browser import BrowserSession, SourceBlocked
+from tools.vkusvill.browser import BrowserSession, SourceBlocked, SourceUnavailable
 from tools.vkusvill.images import download_image
 from tools.vkusvill.models import SectionRef
 from tools.vkusvill.parse import card_links, parse_pager_max, parse_recipe
@@ -202,6 +202,13 @@ def scrape(
                         try:
                             page = session.open(url)
                             break
+                        except SourceUnavailable as exc:
+                            # Таймаут/обрыв сети бывает разовым: пробуем ещё,
+                            # прежде чем останавливать прогон (403/429 — сразу).
+                            if attempt == retries:
+                                raise
+                            typer.secho(f"повтор {attempt}/{retries}: {_reason(exc)}",
+                                        fg=typer.colors.YELLOW)
                         except SourceBlocked:
                             raise
                         except Exception as exc:
@@ -233,9 +240,18 @@ def scrape(
                     continue
                 if not no_images and recipe.image is not None and recipe.image.source_url:
                     try:
-                        relative = download_image(
-                            session, recipe.image.source_url, out / "images", slug,
-                        )
+                        relative = None
+                        for attempt in range(1, retries + 1):
+                            try:
+                                relative = download_image(
+                                    session, recipe.image.source_url, out / "images", slug,
+                                )
+                                break
+                            except SourceUnavailable as exc:
+                                if attempt == retries:
+                                    raise
+                                typer.secho(f"повтор картинки {attempt}/{retries}: "
+                                            f"{_reason(exc)}", fg=typer.colors.YELLOW)
                     except SourceBlocked as exc:
                         # Рецепт уже разобран: сохраняем его без картинки и выходим.
                         recipe.issues.append("image_download_failed")

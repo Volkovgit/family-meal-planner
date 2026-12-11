@@ -34,6 +34,10 @@ class _FakeSession:
         self._browser.opened.append(url)
         if url in self._browser.blocked:
             raise SourceUnavailable(f"Page.goto: net::ERR_CONNECTION_TIMED_OUT at {url}")
+        remaining = self._browser.flaky.get(url, 0)
+        if remaining > 0:
+            self._browser.flaky[url] = remaining - 1
+            raise SourceUnavailable(f"Page.goto: Timeout 30000ms exceeded. ({url})")
         if url in self._browser.errors:
             raise self._browser.errors[url]
         html = self._browser.pages[url]
@@ -50,10 +54,12 @@ class _FakeBrowser:
         *,
         blocked: frozenset[str] = frozenset(),
         errors: dict[str, Exception] | None = None,
+        flaky: dict[str, int] | None = None,
     ) -> None:
         self.pages = pages
         self.blocked = blocked
         self.errors = errors or {}
+        self.flaky = dict(flaky or {})
         self.opened: list[str] = []
 
     def __call__(self, *, headless: bool, delay: float) -> _FakeSession:
@@ -150,6 +156,28 @@ def test_scrape_stops_on_blocked_card_with_honest_counters(
     assert "ERR_CONNECTION_TIMED_OUT" in failed[0]["detail"]
     assert CARD_THREE not in browser.opened  # третью карточку не трогали
     assert (tmp_path / "recipes" / "one.json").is_file()
+
+
+def test_scrape_retries_transient_card_timeout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Разовый таймаут карточки повторяется, а не обрывает весь прогон."""
+    browser = _FakeBrowser(
+        pages={SECTION_URL: _list_page([CARD_ONE, CARD_TWO]),
+               CARD_ONE: _minimal_page(),
+               CARD_TWO: _minimal_page()},
+        flaky={CARD_TWO: 2},
+    )
+    monkeypatch.setattr(cli_module, "BrowserSession", browser)
+
+    result = CliRunner().invoke(app, ["scrape", "--out", str(tmp_path), "--delay", "2"])
+
+    assert result.exit_code == 0, result.output
+    run = _run(tmp_path)
+    assert run["cards_fetched"] == 2
+    assert run["cards_written"] == 2
+    assert run["stopped_by"] is None
+    assert browser.opened.count(CARD_TWO) == 3
 
 
 def test_blocked_image_saves_recipe_and_stops(

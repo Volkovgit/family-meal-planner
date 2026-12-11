@@ -175,6 +175,29 @@ def test_generate_accept_replace_last_day_shopping_and_pdf(session: Session, tmp
                 assert 32 <= x0 < x1 <= page.rect.width - 32, word
 
 
+def test_overlapping_short_plan_does_not_block_month_generation(session: Session):
+    """План на 7 дней с тем же началом не считается «прошлым» для месяца (E2E-новый).
+
+    Раньше `_history_recipe_ids` включал дни пересекающегося плана внутрь
+    текущего периода: замена блюда в месячном меню падала на repeat_window.
+    """
+    seed_period_catalog(session)
+    profiles = ProfileService(session)
+    short = profiles.new_week_request(start_date=date(2026, 12, 20), duration_days=7)
+    profiles.save_week_request(short)
+    month = profiles.new_week_request(start_date=date(2026, 12, 20), duration_days=31)
+    profiles.save_week_request(month)
+    planner = PlannerService(session)
+    short_plan = planner.generate_for_week(short.week_key, deadline_s=5)
+    assert short_plan.status == "ready", short_plan.reasons
+    planner.save_plan(short_plan)
+    month_plan = planner.generate_for_week(month.week_key, deadline_s=5)
+    assert month_plan.status == "ready", month_plan.reasons
+    planner.save_plan(month_plan)
+    history = planner._history_recipe_ids(month_plan.plan.request_snapshot)
+    assert all(not 0 <= offset < month.duration_days for offset in history)
+
+
 def test_month_history_uses_last_date_and_future_absolute_offsets(session: Session):
     seed_period_catalog(session)
     profiles = ProfileService(session)

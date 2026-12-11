@@ -846,7 +846,11 @@ def generate(
         overlap = ctx.recipe.metadata.tags and (set(ctx.recipe.metadata.tags) & state.day_tags[day])
         variety = 0.5 if overlap else 1.0
         dislike = 0.0 if ctx.dislike_hit else 1.0
-        return 0.5 * score_kcal + 0.2 * variety + 0.15 * ctx.static_score + 0.15 * dislike
+        # Свежесть внутри периода: спецификация 07 §3 требует разнообразие.
+        # Без неё 31 день с no_repeat_days=2 вырождается в чередование двух блюд.
+        freshness = 1.0 / (1.0 + len(state.used_days.get(ctx.recipe.id, ())))
+        return (0.4 * score_kcal + 0.2 * variety + 0.15 * ctx.static_score
+                + 0.15 * dislike + 0.1 * freshness)
 
     def member_serving(combo: tuple[Decimal, ...], member_id: str) -> Decimal:
         return combo[member_ids.index(member_id)]

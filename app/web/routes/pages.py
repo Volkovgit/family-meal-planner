@@ -8,7 +8,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 from datetime import UTC, date, datetime
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
@@ -55,6 +55,7 @@ from app.services.recipes.seed_tools import SEED_TOOL_PRESETS, seed
 from app.services.recipes.service import CatalogService
 from app.services.recipes.tags import tag_label
 from app.services.shopping.requirements import shopping_list_for
+from app.text import quantity
 from app.web.forms import (
     integer,
     profile_from_form,
@@ -103,41 +104,6 @@ def _moscow_datetime(value: str | datetime | None) -> datetime | None:
 def russian_date(value: datetime | date) -> str:
     """Дата по-русски: «06.12.2026» (E2E-28)."""
     return value.strftime("%d.%m.%Y")
-
-
-_UNITS = {
-    "g": ("г", "г", "г"),
-    "ml": ("мл", "мл", "мл"),
-    "pcs": ("шт.", "шт.", "шт."),
-}
-
-
-def _unit_plural(unit: str, count: Decimal) -> str:
-    forms = _UNITS.get(unit, (unit, unit, unit))
-    if count % 1 != 0:
-        return forms[2]
-    remainder_100 = int(count) % 100
-    if 11 <= remainder_100 <= 14:
-        return forms[2]
-    remainder_10 = int(count) % 10
-    if remainder_10 == 1:
-        return forms[0]
-    if 2 <= remainder_10 <= 4:
-        return forms[1]
-    return forms[2]
-
-
-def quantity(value: Decimal | None, unit: str) -> str:
-    """Количество с единицей и без «хвостов» Decimal: «1,5 кг», «400 г», «2 шт.» (E2E-11)."""
-    if value is None:
-        return "—"
-    amount = Decimal(value)
-    if amount == amount.to_integral_value():
-        number = f"{int(amount):,}".replace(",", "\u00a0")
-    else:
-        trimmed = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP).normalize()
-        number = f"{trimmed:f}".replace(".", ",")
-    return f"{number}\u00a0{_unit_plural(unit, amount)}"
 
 
 def plural_ru(value: int, one: str, few: str, many: str) -> str:
