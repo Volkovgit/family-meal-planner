@@ -10,8 +10,8 @@ from starlette.datastructures import FormData
 
 from app.db.session import session_scope
 from app.errors import BadInputError
-from app.services.feedback import FeedbackService, Verdict
 from app.services.contracts import Recipe
+from app.services.feedback import FeedbackService, Verdict
 from app.services.recipes.service import CatalogService
 from app.web.forms import integer, text
 from app.web.routes.pages import templates
