@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from app.db.models import IngredientRow, RecipeRow
 from app.log import get_logger
 from app.services.contracts import (
-    MEALS,
+    ALL_MEALS,
     Ingredient,
     IngredientRaw,
     Meal,
@@ -329,7 +329,7 @@ def _map_nutrition(raw: RawRecipe, issues: list[str]) -> RecipeNutrition:
 def _map_metadata(raw: RawRecipe, issues: list[str]) -> RecipeMetadata:
     meal_types: list[Meal] = []
     for hint in raw.metadata_raw.meal_hints:
-        if hint in MEALS:
+        if hint in ALL_MEALS:
             meal_types.append(hint)
         else:
             issues.append(f"не распознан приём пищи: {hint}")

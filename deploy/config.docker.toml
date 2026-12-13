@@ -1,0 +1,15 @@
+# Конфигурация контейнера: изменяемые данные живут только в /data.
+# Относительные пути (seed_dir, fonts_dir) разрешаются от /app.
+db_path = "/data/mp.db"
+backup_dir = "/data/backups"
+backup_keep = 8
+log_dir = "/data/logs"
+log_level = "INFO"
+out_dir = "/data/out"
+raw_dir = "/data/raw"
+imports_dir = "/data/imports"
+seed_dir = "data/seed"
+source_checks_dir = "/data/source-checks"
+vkusvill_dir = "/data/vkusvill"
+fonts_dir = "fonts"
+automatic_price_refresh = false

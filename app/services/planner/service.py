@@ -19,6 +19,7 @@ from app.db.models import PlanRow, ShoppingCheckRow, WeekRequestRow
 from app.errors import BadInputError
 from app.log import get_logger
 from app.services.contracts import (
+    SNACK_MEAL,
     Meal,
     MenuDraft,
     MenuEntry,
@@ -39,11 +40,12 @@ from app.services.planner.search import (
     _excluded_ingredients,
     _missing_tools_reason,
     _policy,
+    _snack_fallback_recipe,
     _week_capacity,
     effective_deadline_s,
     generate,
 )
-from app.services.planner.validate import validate_menu
+from app.services.planner.validate import unresolved_message, validate_menu
 from app.services.prices.service import PricesService
 from app.services.profile.service import ProfileService
 from app.services.recipes.service import CatalogService
@@ -53,7 +55,9 @@ from app.text import days_word, meals_count_genitive
 
 log = get_logger(__name__)
 
-_MEAL_RU: dict[Meal, str] = {"zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин"}
+_MEAL_RU: dict[Meal, str] = {
+    "zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин", "perekus": "перекус",
+}
 _ZERO = Decimal(0)
 
 
@@ -406,6 +410,7 @@ class PlannerService:
     def replace_entry(
         self, plan_id: int, day: int, meal: Meal, recipe_id: int,
         member_servings: dict[str, Decimal], explicit_members: frozenset[str] = frozenset(),
+        meal_index: int = 0,
     ) -> PlanResult:
         """Замена — предварительная ревизия; принятие отдельным save_plan.
 
@@ -438,10 +443,17 @@ class PlannerService:
             row.state == "draft" and active is not None and row.revision <= active.revision
         ):
             raise ValueError("устаревшая ревизия меню для замены")
-        slot = next((entry for entry in draft.entries if entry.day == day and entry.meal == meal), None)
+        slot = next((
+            entry for entry in draft.entries
+            if entry.day == day and entry.meal == meal and entry.meal_index == meal_index
+        ), None)
         if slot is None:
             raise ValueError("слот не найден")
         catalog = CatalogService(self._session)
+        snack_fallback = (
+            meal == SNACK_MEAL
+            and not any(SNACK_MEAL in item.meals for item in catalog.list_recipes(status="approved"))
+        )
         replacement_snapshot = next(
             (snap for snap in draft.recipe_snapshots if snap.recipe.id == recipe_id), None,
         )
@@ -449,7 +461,9 @@ class PlannerService:
             recipe = catalog.get_recipe(recipe_id)
         else:
             recipe = replacement_snapshot.recipe
-        recipe = self._replacement_ready(recipe, meal)
+        if snack_fallback:
+            recipe = _snack_fallback_recipe(recipe)
+        recipe = self._replacement_ready(recipe, meal, snack_fallback=snack_fallback)
         targets = self._replacement_targets(slot, member_servings)
         portions = choose_portions(recipe, targets, explicit_members)
         if portions is None:
@@ -460,9 +474,11 @@ class PlannerService:
                     f"с шагом {step}. Укажите порцию в этих пределах или оставьте поле пустым."
                 )
             return self._replacement_needs_data(recipe, targets, meal, request_row)
-        replacement = build_entry(recipe, day, meal, portions)
+        replacement = build_entry(recipe, day, meal, portions, meal_index)
         draft.entries = [
-            replacement if entry.day == day and entry.meal == meal else entry
+            replacement
+            if entry.day == day and entry.meal == meal and entry.meal_index == meal_index
+            else entry
             for entry in draft.entries
         ]
         used_ids = {entry.recipe_id for entry in draft.entries}
@@ -495,14 +511,14 @@ class PlannerService:
         return result
 
     @staticmethod
-    def _replacement_ready(recipe: Recipe, meal: Meal) -> Recipe:
+    def _replacement_ready(recipe: Recipe, meal: Meal, *, snack_fallback: bool = False) -> Recipe:
         """Ранняя проверка пригодности рецепта для слота (до построения черновика).
 
         Несовместимый приём и незаполненный рецепт отклоняются понятным
         `BadInputError`, а не поздней ошибкой в предпросмотре. Демо-заглушки и
         прочие проверки совместимости остаются в `validate_menu`.
         """
-        if meal not in recipe.meals:
+        if meal not in recipe.meals and not (meal == SNACK_MEAL and snack_fallback):
             raise BadInputError(
                 f"Это блюдо не подходит для приёма «{_MEAL_RU[meal]}»; выберите другое."
             )
@@ -643,7 +659,7 @@ class PlannerService:
         if blocking:
             if any(issue.code == "empty_slot" for issue in blocking):
                 filled = len({
-                    (entry.day, entry.meal) for entry in draft.entries
+                    (entry.day, entry.meal, entry.meal_index) for entry in draft.entries
                     if entry.recipe_id is not None and entry.portions
                 })
                 timed_out = (
@@ -712,7 +728,7 @@ class PlannerService:
         if draft.shopping_list.unresolved:
             return PlanResult(
                 status="needs_data", draft=draft,
-                reasons=[f"не уточнены количества ингредиентов {draft.shopping_list.unresolved}"],
+                reasons=[unresolved_message(ingredients, draft.shopping_list.unresolved)],
             )
         if self._pricing_enabled:
             if request.budget_kopecks is None or request.store_id is None:

@@ -105,6 +105,38 @@ def test_feedback_page_vote_and_reset(client: TestClient) -> None:
     assert "Каша с фото" in after_reset.text
 
 
+def test_feedback_page_scoped_vote_and_unknown_slot(client: TestClient) -> None:
+    recipe_id = seed_recipe(client)
+    assert client.get("/feedback").status_code == 200
+
+    voted = _post(client, "/feedback/vote", {
+        "recipe_id": str(recipe_id), "verdict": "like", "meal_slot": "perekus",
+    })
+    assert voted.status_code == 303
+    assert voted.headers["location"] == "/feedback?meal=perekus"
+    with session_scope(factory(client)) as session:
+        rows = session.scalars(select(RecipeFeedbackRow)).all()
+        assert [(row.recipe_id, row.meal_slot, row.verdict) for row in rows] == [
+            (recipe_id, "perekus", "like"),
+        ]
+
+    page = client.get(f"/feedback?meal=perekus&recipe={recipe_id}")
+    assert page.status_code == 200
+    assert "Ваша оценка для этого приёма: нравится" in page.text
+    assert "Завтрак" in page.text
+    assert "Перекус" in page.text
+    other = client.get(f"/feedback?meal=zavtrak&recipe={recipe_id}")
+    assert "Ваша оценка" not in other.text
+
+    assert client.get("/feedback?meal=brunch").status_code == 400
+    rejected = _post(client, "/feedback/vote", {
+        "recipe_id": str(recipe_id), "verdict": "like", "meal_slot": "brunch",
+    })
+    assert rejected.status_code == 400
+    with session_scope(factory(client)) as session:
+        assert len(session.scalars(select(RecipeFeedbackRow)).all()) == 1
+
+
 def test_disliked_recipe_is_excluded_and_liked_scores_higher() -> None:
     ingredient = make_ingredient()
     liked = make_recipe(id=1, tools=None)

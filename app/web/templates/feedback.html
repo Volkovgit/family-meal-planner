@@ -3,7 +3,13 @@
 {% block content %}
 <p class="eyebrow">Подбор под вашу семью</p>
 <h1>Что вам нравится?</h1>
-<p class="lead">Лайк поднимает блюдо в приоритете, дизлайк полностью убирает его из меню. Оценки хранятся только на этом компьютере.</p>
+<p class="lead">Лайк поднимает блюдо в приоритете выбранного приёма, дизлайк убирает его из этого приёма. Оценки хранятся только на этом компьютере.</p>
+
+<nav class="slot-switch" aria-label="Приём пищи">
+{% for value, label in slot_options %}
+<a class="chip" href="/feedback?meal={{ value }}"{% if value == meal_slot %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>
 
 {% if reset_done %}
 <div class="notice" role="status">Все оценки сброшены. Можно начать заново.</div>
@@ -12,9 +18,8 @@
 <p class="small" role="status">Оценено {{ rated }} из {{ total }} · ❤️ {{ liked }} · 👎 {{ disliked }}</p>
 
 {% if current %}
-<article class="card">
-  <p class="eyebrow">{{ 'Готово к меню' if current.status == 'approved' else 'Черновик — участвует после проверки' }}</p>
-  <h2>{{ current.title_ru }}</h2>
+<article class="card feedback-card">
+  <div class="feedback-media">
   {% if current.image and current.image.source_url %}
   <img class="meal-photo" src="{{ current.image.source_url }}" alt="{{ current.image.alt or current.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="320" height="200">
   {% elif current.image and current.image.local_path %}
@@ -22,22 +27,29 @@
   {% else %}
   <div class="meal-photo photo-placeholder">Без фото</div>
   {% endif %}
+  </div>
+  <div class="feedback-body">
+  <p class="eyebrow">{{ 'Готово к меню' if current.status == 'approved' else 'Черновик — участвует после проверки' }}</p>
+  <h2>{{ current.title_ru }}</h2>
   <p>{{ description | truncate(260, True, '…') if description else 'Описание не указано.' }}</p>
   {% if current.metadata.total_min %}<p class="small">Время: {{ current.metadata.total_min }} мин</p>{% endif %}
-  {% if current_verdict %}<p class="small">Ваша оценка: {{ 'нравится' if current_verdict == 'like' else 'не нравится' }}</p>{% endif %}
-  <div class="actions">
+  {% if current_verdict %}<p class="small">Ваша оценка{{ ' для этого приёма' if meal_slot != 'any' }}: {{ 'нравится' if current_verdict == 'like' else 'не нравится' }}</p>{% endif %}
+  <div class="actions feedback-votes">
     <form method="post" action="/feedback/vote">
       <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
       <input type="hidden" name="recipe_id" value="{{ current.id }}">
+      <input type="hidden" name="meal_slot" value="{{ meal_slot }}">
       <input type="hidden" name="verdict" value="like">
       <button>❤️ Нравится</button>
     </form>
     <form method="post" action="/feedback/vote">
       <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
       <input type="hidden" name="recipe_id" value="{{ current.id }}">
+      <input type="hidden" name="meal_slot" value="{{ meal_slot }}">
       <input type="hidden" name="verdict" value="dislike">
       <button class="secondary">👎 Не нравится</button>
     </form>
+  </div>
   </div>
 </article>
 {% else %}
@@ -47,7 +59,7 @@
 </div>
 {% endif %}
 
-<div class="actions">
+<div class="actions feedback-actions">
   <form method="post" action="/feedback/reset">
     <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
     <button class="secondary">Сбросить все оценки</button>

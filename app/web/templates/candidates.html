@@ -15,6 +15,7 @@
 } %}
 {% set counts = namespace(total=0, empty=0) %}
 {% for meal in req.meals %}{% set n = (cs.by_meal.get(meal, []) | length) %}{% set counts.total = counts.total + n %}{% if n == 0 %}{% set counts.empty = counts.empty + 1 %}{% endif %}{% endfor %}
+{% if req.snacks_per_day %}{% set snack_count = (cs.by_meal.get('perekus', []) | length) %}{% set counts.total = counts.total + snack_count %}{% if snack_count == 0 %}{% set counts.empty = counts.empty + 1 %}{% endif %}{% endif %}
 {# Меню не собрать, если анкета неполная или для какого-то приёма пищи нет ни одного кандидата. #}
 {% set failed = (problems | length > 0) or counts.total == 0 or counts.empty > 0 %}
 <p class="eyebrow">Расчёт меню</p>
@@ -57,7 +58,7 @@
 {% endif %}
 </section>
 <div class="card admin-only">
-  <p>Кандидатов: завтрак {{ cs.by_meal.get('zavtrak', []) | length }}, обед {{ cs.by_meal.get('obed', []) | length }}, ужин {{ cs.by_meal.get('uzhin', []) | length }}.</p>
+  <p>Кандидатов: завтрак {{ cs.by_meal.get('zavtrak', []) | length }}, обед {{ cs.by_meal.get('obed', []) | length }}, ужин {{ cs.by_meal.get('uzhin', []) | length }}{% if req.snacks_per_day %}, перекусы {{ cs.by_meal.get('perekus', []) | length }}{% endif %}.</p>
   {% if reasons %}
     <p class="small">Другие причины исключения: {% for code, n in reasons.items() if code != 'composition_unknown' %}{{ reason_labels.get(code, 'Другая причина') }} — {{ n }}{{ ", " if not loop.last }}{% else %}нет{% endfor %}</p>
   {% endif %}
@@ -66,7 +67,9 @@
 <section class="card" id="available-recipes">
 <h2>Доступные рецепты</h2>
 <p class="small">Полные инструкции и исходные количества на базовый рецепт. В составленном меню количества будут рассчитаны для семьи.</p>
-{% for meal, title in [('zavtrak', 'Завтрак'), ('obed', 'Обед'), ('uzhin', 'Ужин')] %}
+{% set meal_sections = [('zavtrak', 'Завтрак'), ('obed', 'Обед'), ('uzhin', 'Ужин')] %}
+{% if req.snacks_per_day %}{% set _ = meal_sections.append(('perekus', 'Перекус (пул)')) %}{% endif %}
+{% for meal, title in meal_sections %}
 {% set meal_count = cs.by_meal.get(meal, []) | length %}
 <details>
 <summary>{{ title }} · {{ meal_count }} {{ meal_count | plural_ru('рецепт', 'рецепта', 'рецептов') }}</summary>

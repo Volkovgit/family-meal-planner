@@ -11,6 +11,9 @@ wheels/
 
 # Local family data, native runtime and generated reports
 .env
+reports/
+test-results/
+playwright-report/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

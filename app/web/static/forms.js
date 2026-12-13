@@ -152,6 +152,13 @@ function applyMealFilter(form) {
   const recipeSelect = form.querySelector("[data-recipe-select]");
   if (!mealSelect || !recipeSelect) return;
   const meal = mealSelect.value;
+  const indexField = form.querySelector("[data-meal-index-field]");
+  const indexSelect = form.querySelector("[data-meal-index]");
+  if (indexField && indexSelect) {
+    const snack = meal === "perekus";
+    indexField.hidden = !snack;
+    indexSelect.disabled = !snack;
+  }
   let firstEnabled = null;
   Array.from(recipeSelect.options).forEach((option) => {
     const meals = (option.dataset.meals || "").split(",").map((value) => value.trim());
@@ -182,6 +189,13 @@ window.addEventListener("pageshow", () => {
   document.querySelectorAll("form").forEach(updateGroups);
   document.querySelectorAll("[data-replace-form]").forEach(applyMealFilter);
 });
-document.querySelectorAll("nav a").forEach((link) => {
+document.querySelectorAll('nav a:not(.is-empty)').forEach((link) => {
   if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
 });
+const adminNav = document.querySelector("details.admin-nav");
+if (adminNav) {
+  const adminNavQuery = window.matchMedia("(max-width: 600px)");
+  const syncAdminNav = () => { adminNav.open = !adminNavQuery.matches; };
+  syncAdminNav();
+  adminNavQuery.addEventListener("change", syncAdminNav);
+}

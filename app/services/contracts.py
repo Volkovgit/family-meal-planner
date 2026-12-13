@@ -22,8 +22,18 @@ from app.errors import BadInputError
 SCHEMA_VERSION: Literal[1] = 1
 
 Unit = Literal["g", "ml", "pcs"]
-Meal = Literal["zavtrak", "obed", "uzhin"]
-MEALS: tuple[Meal, ...] = ("zavtrak", "obed", "uzhin")
+Meal = Literal["zavtrak", "obed", "uzhin", "perekus"]
+MAIN_MEALS: tuple[Meal, ...] = ("zavtrak", "obed", "uzhin")
+SNACK_MEAL: Meal = "perekus"
+ALL_MEALS: tuple[Meal, ...] = (*MAIN_MEALS, SNACK_MEAL)
+# Для обратной совместимости `MEALS` — только основные приёмы.
+MEALS: tuple[Meal, ...] = MAIN_MEALS
+SNACK_KCAL_SHARE_PCT: int = 10
+
+FeedbackSlot = Literal["zavtrak", "obed", "uzhin", "perekus"]
+FeedbackScope = Literal["any", "zavtrak", "obed", "uzhin", "perekus"]
+FEEDBACK_SLOTS: tuple[FeedbackSlot, ...] = ("zavtrak", "obed", "uzhin", "perekus")
+FEEDBACK_SCOPES: tuple[FeedbackScope, ...] = ("any", *FEEDBACK_SLOTS)
 
 Dec = Decimal
 
@@ -432,7 +442,8 @@ class MenuRequest(VersionedPeriodDoc, MenuPeriod):
     week_key: str  # стабильный ключ хранения; даты определяются только MenuPeriod
     shopping_date: date
     members: list[Member] = Field(min_length=1)
-    meals: list[Meal] = Field(default_factory=lambda: list(MEALS))
+    meals: list[Meal] = Field(default_factory=lambda: list(MAIN_MEALS))
+    snacks_per_day: int = Field(default=0, ge=0, le=3)
     budget_kopecks: int | None = Field(default=None, gt=0)
     budget_overrun_pct: int = Field(default=15, ge=0, le=15)
     kcal_tolerance_pct: Literal[5] = 5
@@ -446,6 +457,8 @@ class MenuRequest(VersionedPeriodDoc, MenuPeriod):
     dislikes: list[int] = Field(default_factory=list)  # ingredient_id, мягкое
     liked_recipe_ids: list[int] = Field(default_factory=list)
     disliked_recipe_ids: list[int] = Field(default_factory=list)
+    liked_recipe_ids_by_slot: dict[FeedbackSlot, list[int]] = Field(default_factory=dict)
+    disliked_recipe_ids_by_slot: dict[FeedbackSlot, list[int]] = Field(default_factory=dict)
     diet: str | None = None
     restrictions_answered: bool = False
     available_tool_ids: list[str] = Field(default_factory=list)
@@ -481,6 +494,22 @@ class MenuRequest(VersionedPeriodDoc, MenuPeriod):
         payload["week_key"] = period.key
         return payload
 
+    @property
+    def slot_specs(self) -> tuple[tuple[Meal, int], ...]:
+        """Слоты одного дня: три основных приёма и перекусы по порядку."""
+        return (
+            *((meal, 0) for meal in MAIN_MEALS),
+            *((SNACK_MEAL, index) for index in range(self.snacks_per_day)),
+        )
+
+    @property
+    def slots_per_day(self) -> int:
+        return len(MAIN_MEALS) + self.snacks_per_day
+
+    @property
+    def slot_count(self) -> int:
+        return self.duration_days * self.slots_per_day
+
     @model_validator(mode="after")
     def _wish_days_in_period(self) -> MenuRequest:
         for wish in [*self.wishes, *(self.manual_wishes or [])]:
@@ -488,11 +517,23 @@ class MenuRequest(VersionedPeriodDoc, MenuPeriod):
                 raise ValueError("день обязательного блюда вне периода меню")
         return self
 
+    @field_validator("liked_recipe_ids_by_slot", "disliked_recipe_ids_by_slot")
+    @classmethod
+    def _slot_recipe_ids_positive(
+        cls, value: dict[FeedbackSlot, list[int]],
+    ) -> dict[FeedbackSlot, list[int]]:
+        for slot, recipe_ids in value.items():
+            if any(recipe_id <= 0 for recipe_id in recipe_ids):
+                raise ValueError(f"{slot}: идентификаторы рецептов должны быть положительными")
+        return value
+
     @model_validator(mode="after")
     def _meal_split_sums_100(self) -> MenuRequest:
-        if len(self.meals) != len(MEALS) or set(self.meals) != set(MEALS):
+        if len(self.meals) != len(MAIN_MEALS) or set(self.meals) != set(MAIN_MEALS):
             raise ValueError("meals должен содержать все три приёма ровно по одному разу")
-        if set(self.meal_split_pct) != set(MEALS) or any(v <= 0 for v in self.meal_split_pct.values()):
+        if set(self.meal_split_pct) != set(MAIN_MEALS) or any(
+            v <= 0 for v in self.meal_split_pct.values()
+        ):
             raise ValueError("meal_split_pct требует все три положительные доли")
         if sum(self.meal_split_pct.values()) != 100:
             raise ValueError("meal_split_pct должен давать ровно 100")
@@ -717,6 +758,7 @@ class MenuEntryIngredient(Doc):
 class MenuEntry(Doc):
     day: int = Field(ge=0, le=30)
     meal: Meal
+    meal_index: int = Field(default=0, ge=0, le=3)
     recipe_id: int | None = None  # None только в черновике
     recipe_revision: int | None = None
     recipe_scale: Dec | None = Field(default=None, gt=0)
@@ -778,7 +820,9 @@ class MenuDraft(VersionedPeriodDoc):
     def _period_slots(self) -> MenuDraft:
         if any(entry.day >= self.request_snapshot.duration_days for entry in self.entries):
             raise ValueError("номер дня вне периода меню")
-        if len({(entry.day, entry.meal) for entry in self.entries}) != len(self.entries):
+        if len({(entry.day, entry.meal, entry.meal_index) for entry in self.entries}) != len(
+            self.entries
+        ):
             raise ValueError("повторяются слоты меню")
         return self
 
@@ -802,11 +846,15 @@ class MenuPlan(VersionedPeriodDoc):
     @model_validator(mode="after")
     def _complete_period(self) -> MenuPlan:
         request = self.request_snapshot
-        expected = {(day, meal) for day in range(request.duration_days) for meal in MEALS}
+        expected = {
+            (day, meal, meal_index)
+            for day in range(request.duration_days)
+            for meal, meal_index in request.slot_specs
+        }
         if self.week_key != request.week_key:
             raise ValueError("ключ плана не соответствует периоду запроса")
         if len(self.entries) != request.slot_count or {
-            (entry.day, entry.meal) for entry in self.entries
+            (entry.day, entry.meal, entry.meal_index) for entry in self.entries
         } != expected:
             raise ValueError(f"в плане должно быть ровно {request.slot_count} уникальных приёмов")
         return self

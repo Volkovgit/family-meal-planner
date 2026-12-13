@@ -18,9 +18,12 @@ from typing import cast
 from app.config import DEFAULTS, load_settings
 from app.log import get_logger
 from app.services.contracts import (
+    SNACK_KCAL_SHARE_PCT,
+    SNACK_MEAL,
     BasketQuote,
     BudgetSearchOutcome,
     CandidateSet,
+    FeedbackSlot,
     Ingredient,
     Meal,
     MenuDraft,
@@ -28,11 +31,13 @@ from app.services.contracts import (
     MenuPlan,
     MenuRequest,
     PlanResult,
+    PortionRules,
     PriceSnapshot,
     Provenance,
     QuotePolicy,
     Recipe,
     RecipeSnapshot,
+    ScaleRules,
     ShoppingList,
     Tool,
     Unit,
@@ -43,7 +48,7 @@ from app.services.contracts import (
 )
 from app.services.planner.filtering import filter_recipes
 from app.services.planner.portions import build_entry, portion_grid, scale_allowed
-from app.services.planner.validate import validate_menu
+from app.services.planner.validate import unresolved_message, validate_menu
 from app.services.recipes.tool_kinds import INVENTORY_TOOL_IDS
 from app.services.shopping.quote import quote
 from app.services.shopping.requirements import build_shopping_list, ingredient_needs
@@ -61,7 +66,7 @@ _ZERO = Decimal(0)
 _MEAL_BAND = (Decimal(5) + Decimal(40) / 3) / 100
 _MAX_COMBOS = 96
 _PENDING_CODES = {"price_missing", "price_stale", "home_unconfirmed", "ingredient_data_missing"}
-_MEAL_LABELS = {"zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин"}
+_MEAL_LABELS = {"zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин", "perekus": "перекус"}
 EMPTY_CATALOG_REASON = (
     "В каталоге нет утверждённых рецептов — добавьте или утвердите их "
     "в каталоге (раздел «Рецепты»)."
@@ -77,6 +82,7 @@ _EXCLUSION_LABELS = {
     "tool_missing": "нет нужной кухонной техники",
     "incomplete": "неполные данные рецептов",
     "composition_unknown": "не подтверждён состав ингредиентов",
+    "unit_missing": "не хватает коэффициентов пересчёта единиц",
 }
 
 
@@ -125,14 +131,51 @@ def _static_score(
     return max(0.0, score)
 
 
+_SNACK_FALLBACK_MIN = Decimal("0.25")
+_SNACK_FALLBACK_STEP = Decimal("0.25")
+
+
+def _snack_fallback_recipe(recipe: Recipe) -> Recipe:
+    """Уменьшенные порции для перекусов без явной snack-классификации."""
+    portion = recipe.portion_rules
+    portion_max = portion.max if portion is not None else Decimal("3")
+    return recipe.model_copy(update={
+        "portion_rules": PortionRules(
+            min=_SNACK_FALLBACK_MIN,
+            max=max(portion_max, _SNACK_FALLBACK_MIN),
+            step=_SNACK_FALLBACK_STEP,
+        ),
+        "scale_rules": ScaleRules(
+            scalable=True,
+            min=min(recipe.scale_rules.min, _SNACK_FALLBACK_MIN)
+            if recipe.scale_rules is not None else _SNACK_FALLBACK_MIN,
+            max=max(recipe.scale_rules.max, Decimal("3"))
+            if recipe.scale_rules is not None else Decimal("3"),
+        ),
+    })
+
+
+def _meal_share_pct(request: MenuRequest, meal: str) -> Decimal:
+    """Доля суточной цели на слот: перекус — 10%, основные — остаток по split."""
+    if meal == SNACK_MEAL:
+        return Decimal(SNACK_KCAL_SHARE_PCT)
+    main_share = Decimal(100 - SNACK_KCAL_SHARE_PCT * request.snacks_per_day)
+    return Decimal(request.meal_split_pct.get(meal, 0)) * main_share / 100  # type: ignore[call-overload]
+
+
 def _build_ctxs(
     recipes: list[Recipe], request: MenuRequest, meal: str
 ) -> list[_RecipeCtx]:
     dislikes = set(request.dislikes)
     desired = set(request.desired_ingredient_ids)
-    liked = set(request.liked_recipe_ids)
-    split = request.meal_split_pct.get(meal, 0)  # type: ignore[call-overload]
-    targets = [member.kcal_target * split / 100 for member in request.members]
+    liked_by_slot = request.liked_recipe_ids_by_slot
+    # Слот учитывается только при наличии scoped-оценок; старые снимки — по списку any.
+    liked = (
+        set(liked_by_slot.get(cast(FeedbackSlot, meal)) or ())
+        if liked_by_slot else set(request.liked_recipe_ids)
+    )
+    share = _meal_share_pct(request, meal)
+    targets = [member.kcal_target * share / 100 for member in request.members]
     ctxs: list[_RecipeCtx] = []
     for recipe in recipes:
         per_portion = recipe.nutrition.per_portion
@@ -170,6 +213,14 @@ def _build_ctxs(
     return ctxs
 
 
+def _candidate_cap(request: MenuRequest, meal: Meal, base: int) -> int:
+    """Перекусы требуют пул на весь интервал повторов, иначе beam теряет слоты."""
+    if meal != SNACK_MEAL or request.snacks_per_day <= 0:
+        return base
+    needed = request.snacks_per_day * request.no_repeat_days
+    return max(base, needed + base)
+
+
 def _select_candidates(
     ctxs: list[_RecipeCtx], request: MenuRequest, limit: int
 ) -> list[_RecipeCtx]:
@@ -195,8 +246,8 @@ def _combos(
     grid = portion_grid(recipe)
     if not grid:
         return []
-    split = request.meal_split_pct.get(meal, 0)  # type: ignore[call-overload]
-    targets = [member.kcal_target * split / 100 for member in request.members]
+    share = _meal_share_pct(request, meal)
+    targets = [member.kcal_target * share / 100 for member in request.members]
     minimum_total = base * rules.min if rules is not None else _ZERO
     maximum_total = base * rules.max if rules is not None else grid[-1] * len(targets)
     if rules is not None and not rules.scalable:
@@ -370,6 +421,8 @@ def _week_capacity(
 ) -> tuple[list[str], dict[str, str]]:
     """Prove necessary weekly capacity bounds before running the heuristic search."""
     diagnostics: dict[str, str] = {}
+    slot_counts = Counter(meal for meal, _ in request.slot_specs)
+    slot_meals = list(dict.fromkeys(meal for meal, _ in request.slot_specs))
     pools: list[dict[Meal, list[Recipe]]] = []
     for day in range(request.duration_days):
         by_meal = {
@@ -380,7 +433,7 @@ def _week_capacity(
                     for offset, ids in history.items()
                 )
             ]
-            for meal in request.meals
+            for meal in slot_meals
         }
         pools.append(by_meal)
         for meal, day_recipes in by_meal.items():
@@ -404,24 +457,25 @@ def _week_capacity(
                     recipe.id: recipe
                     for day in range(start_day, end_day) for recipe in pools[day][meal]
                 }
-                for meal in request.meals
+                for meal in slot_meals
             }
+            needed = {meal: length * slot_counts[meal] for meal in slot_meals}
             for meal, recipes in unions.items():
-                if len(recipes) >= length or meal in reported:
+                if len(recipes) >= needed[meal] or meal in reported:
                     continue
                 reported.add(meal)
                 reason = (
                     f"{_MEAL_LABELS[meal].capitalize()}, дни {start_day + 1}–{end_day}: "
-                    f"разных рецептов доступно {len(recipes)}, нужно {length} "
+                    f"разных рецептов доступно {len(recipes)}, нужно {needed[meal]} "
                     f"при интервале повторов {request.no_repeat_days} дн."
                 )
                 reasons.append(reason)
-            if any(len(recipes) < length for recipes in unions.values()):
+            if any(len(recipes) < needed[meal] for meal, recipes in unions.items()):
                 continue
             kcal_maximum = sum(
                 (sum(sorted((max_kcal.get(recipe_id, _ZERO) for recipe_id in recipes),
-                            reverse=True)[:length], _ZERO)
-                 for recipes in unions.values()),
+                            reverse=True)[:needed[meal]], _ZERO)
+                 for meal, recipes in unions.items()),
                 _ZERO,
             )
             for member in request.members:
@@ -541,6 +595,9 @@ def generate(
         recipe for recipe in recipes
         if not any(item.ingredient_id in excluded_wishes for item in recipe.ingredients)
     ]
+    if request.snacks_per_day > 0 and not any(SNACK_MEAL in recipe.meals for recipe in recipes):
+        # Нет явных snack-рецептов: те же блюда готовим меньшими порциями.
+        recipes = [_snack_fallback_recipe(recipe) for recipe in recipes]
     candidates = filter_recipes(recipes, request, ingredients=ingredients)
     diagnostics: dict[str, str] = {
         "candidates_total": str(candidates.total()),
@@ -550,9 +607,10 @@ def generate(
         diagnostics[f"excluded_{reason}"] = str(count)
 
     meals = list(request.meals)
+    slot_meals = list(dict.fromkeys(meal for meal, _ in request.slot_specs))
     ctxs_by_meal: dict[str, list[_RecipeCtx]] = {}
     all_recipes_by_meal: dict[Meal, list[Recipe]] = {}
-    for meal in meals:
+    for meal in slot_meals:
         meal_recipes = candidates.by_meal.get(meal, [])
         if not meal_recipes:
             reasons = [
@@ -566,11 +624,12 @@ def generate(
             wish.recipe_id for wish in request.wishes
             if isinstance(wish, WishMustServe) and wish.meal == meal
         }
-        selected = _select_candidates(contexts, request, max_candidates_per_meal)
+        candidate_cap = _candidate_cap(request, meal, max_candidates_per_meal)
+        selected = _select_candidates(contexts, request, candidate_cap)
         required = [ctx for ctx in contexts if ctx.recipe.id in required_ids]
         ctxs_by_meal[meal] = required + [
             ctx for ctx in selected if ctx.recipe.id not in required_ids
-        ][:max(0, max_candidates_per_meal - len(required))]
+        ][:max(0, candidate_cap - len(required))]
 
     capacity_reasons, capacity_diagnostics = _week_capacity(request, all_recipes_by_meal, history)
     diagnostics.update(capacity_diagnostics)
@@ -617,14 +676,19 @@ def generate(
                 for item in recipe.ingredients
             )
         )
-        for recipe in recipes for meal in meals
+        for recipe in recipes for meal in slot_meals
     }
     member_ids = [m.id for m in request.members]
     targets = {m.id: m.kcal_target for m in request.members}
     tol = request.kcal_tolerance_pct
     window = request.no_repeat_days
-    slots = [(day, meal) for day in range(request.duration_days) for meal in meals]
+    slots = [
+        (day, meal, meal_index)
+        for day in range(request.duration_days)
+        for meal, meal_index in request.slot_specs
+    ]
     n_slots = len(slots)
+    slots_per_day = request.slots_per_day
 
     rejected: Counter[str] = Counter()
 
@@ -654,7 +718,7 @@ def generate(
         """Не оставлять в beam порции, после которых день уже нельзя закончить."""
         min_sum = {mid: _ZERO for mid in member_ids}
         max_sum = {mid: _ZERO for mid in member_ids}
-        for remaining_meal in meals[from_meal_pos:]:
+        for remaining_meal, _remaining_index in request.slot_specs[from_meal_pos:]:
             contexts = [
                 ctx for ctx in ctxs_by_meal[remaining_meal]
                 if ctx.recipe.id != chosen_id and available(ctx, state, day, remaining_meal)
@@ -678,7 +742,7 @@ def generate(
         for future_day in range(day + 1, min(request.duration_days, day + window)):
             maximum = {mid: _ZERO for mid in member_ids}
             minimum = {mid: _ZERO for mid in member_ids}
-            for future_meal in meals:
+            for future_meal, _future_index in request.slot_specs:
                 contexts = [
                     ctx for ctx in ctxs_by_meal[future_meal]
                     if not (ctx.recipe.id == chosen_id and future_day - day < window)
@@ -700,17 +764,19 @@ def generate(
         _future_cache[key] = True
         return True
 
-    _entry_cache: dict[tuple[int, str, int, tuple[Decimal, ...]], MenuEntry | None] = {}
+    _entry_cache: dict[tuple[int, str, int, int, tuple[Decimal, ...]], MenuEntry | None] = {}
 
 
     def entry_of(
-        day: int, meal: Meal, ctx: _RecipeCtx, combo: tuple[Decimal, ...]
+        day: int, meal: Meal, meal_index: int, ctx: _RecipeCtx, combo: tuple[Decimal, ...]
     ) -> MenuEntry | None:
-        key = (day, meal, ctx.recipe.id, combo)
+        key = (day, meal, meal_index, ctx.recipe.id, combo)
         if key not in _entry_cache:
             member_servings = dict(zip(member_ids, combo, strict=True))
             try:
-                _entry_cache[key] = build_entry(ctx.recipe, day, meal, member_servings)
+                _entry_cache[key] = build_entry(
+                    ctx.recipe, day, meal, member_servings, meal_index,
+                )
             except ValueError:
                 _entry_cache[key] = None
         return _entry_cache[key]
@@ -718,7 +784,7 @@ def generate(
     def wishes_possible(
         state: _State, slot_idx: int, chosen_id: int, counts: tuple[int, ...],
     ) -> bool:
-        day, _ = slots[slot_idx]
+        day, _, _ = slots[slot_idx]
         for index, wish in enumerate(ingredient_wishes):
             needed = wish.times - counts[index]
             if needed <= 0:
@@ -728,7 +794,7 @@ def generate(
                 if index not in wish_matches[(wish.meal, ctx.recipe.id)]:
                     continue
                 last_day = day if ctx.recipe.id == chosen_id else -window
-                for future_day, future_meal in slots[slot_idx + 1:]:
+                for future_day, future_meal, _future_index in slots[slot_idx + 1:]:
                     if (
                         future_meal == wish.meal and future_day - last_day >= window
                         and available(ctx, state, future_day, future_meal)
@@ -742,10 +808,10 @@ def generate(
         return True
 
     def expand(state: _State, slot_idx: int, phase_deadline: float) -> list[_State]:
-        day, meal = slots[slot_idx]
-        meal_pos = slot_idx - day * len(meals)
-        split = request.meal_split_pct.get(meal, 0)
-        targets_meal = {m.id: m.kcal_target * split / 100 for m in request.members}
+        day, meal, meal_index = slots[slot_idx]
+        meal_pos = slot_idx - day * slots_per_day
+        share = _meal_share_pct(request, meal)
+        targets_meal = {m.id: m.kcal_target * share / 100 for m in request.members}
         out: list[_State] = []
         recent = tuple(sorted(
             (recipe_id, used_days[-1]) for recipe_id, used_days in state.used_days.items()
@@ -791,7 +857,7 @@ def generate(
                 if not feasible:
                     rejected["kcal"] += 1
                     continue
-                entry = entry_of(day, meal, ctx, combo)
+                entry = entry_of(day, meal, meal_index, ctx, combo)
                 if entry is None:
                     rejected["portion"] += 1
                     continue
@@ -922,7 +988,8 @@ def generate(
         for slot_idx in range(n_slots):
             if time.monotonic() > phase_deadline:
                 return None, best, True
-            _day, meal = slots[slot_idx]
+            _day, meal, _meal_index = slots[slot_idx]
+            meal_pos = slot_idx - _day * slots_per_day
             next_states: list[_State] = []
             for state in beam:
                 next_states.extend(expand(state, slot_idx, phase_deadline))
@@ -935,7 +1002,7 @@ def generate(
             # стоимость — не чаще раза в день: на последнем приёме дня
             next_states.sort(key=lambda state: -state.score)
             next_states = diverse_states(next_states, _day, beam_width * 2)
-            if prices is not None and meal == meals[-1]:
+            if prices is not None and meal_pos == slots_per_day - 1:
                 slots_done = slot_idx + 1
                 for st in next_states:
                     if time.monotonic() > phase_deadline:
@@ -1084,7 +1151,7 @@ def generate(
                     if full_quote is not None else []
                 ),
                 *(
-                    [f"не уточнены количества ингредиентов: {solution.shopping_list.unresolved}"]
+                    [unresolved_message(ingredients, solution.shopping_list.unresolved)]
                     if solution.shopping_list.unresolved else []
                 ),
             ],

@@ -49,7 +49,8 @@ def scale_allowed(recipe: Recipe, scale: Decimal) -> bool:
 
 
 def build_entry(
-    recipe: Recipe, day: int, meal: Meal, member_servings: dict[str, Decimal]
+    recipe: Recipe, day: int, meal: Meal, member_servings: dict[str, Decimal],
+    meal_index: int = 0,
 ) -> MenuEntry:
     """Полный MenuEntry приёма по 07 §2.
 
@@ -108,6 +109,7 @@ def build_entry(
         for ri in recipe.ingredients
     ]
     return MenuEntry(
+        meal_index=meal_index,
         day=day,
         meal=meal,
         recipe_id=recipe.id,

@@ -18,6 +18,9 @@ from sqlalchemy.orm import Session
 
 from app.log import get_logger
 from app.services.contracts import (
+    FEEDBACK_SLOTS,
+    FeedbackScope,
+    FeedbackSlot,
     Member,
     MenuPeriod,
     MenuRequest,
@@ -26,7 +29,7 @@ from app.services.contracts import (
     Recipe,
     ScaleRules,
 )
-from app.services.feedback import FeedbackService
+from app.services.feedback import FeedbackService, Verdict
 from app.services.planner.search import generate
 from app.services.planner.service import PlannerService
 from app.services.profile.service import ProfileService
@@ -81,6 +84,7 @@ def generate_quick_menu(
     duration_days: Literal[7, 31],
     start_date: date | None = None,
     session_id: str | None = None,
+    snacks_per_day: int = 0,
 ) -> QuickGeneration:
     """Подобрать и сохранить меню простого потока.
 
@@ -97,14 +101,26 @@ def generate_quick_menu(
         tool.id for tool in catalog.list_tools() if tool_kind(tool.id) == EQUIPMENT
     )
     profiles = ProfileService(session)
-    feedback = FeedbackService(session).verdicts(session_id) if session_id else {}
-    liked = sorted(recipe_id for recipe_id, verdict in feedback.items() if verdict == "like")
-    disliked = sorted(recipe_id for recipe_id, verdict in feedback.items() if verdict == "dislike")
+    scoped = (
+        FeedbackService(session).scoped_verdicts(session_id) if session_id else {}
+    )
+    liked_by_slot, disliked_by_slot = _effective_feedback(scoped)
+    any_verdicts = {
+        recipe_id: verdict
+        for (recipe_id, scope), verdict in scoped.items() if scope == "any"
+    }
+    liked = sorted(recipe_id for recipe_id, verdict in any_verdicts.items() if verdict == "like")
+    disliked = sorted(
+        recipe_id for recipe_id, verdict in any_verdicts.items() if verdict == "dislike"
+    )
     request = _build_request(
         profiles, week_key=week_key, period=period, members=members,
         excluded_ingredient_ids=excluded_ingredient_ids,
         available_tool_ids=available_tool_ids,
         liked_recipe_ids=liked, disliked_recipe_ids=disliked,
+        liked_recipe_ids_by_slot=liked_by_slot,
+        disliked_recipe_ids_by_slot=disliked_by_slot,
+        snacks_per_day=snacks_per_day,
     )
     stored = profiles.get_week_request(week_key)
     version = profiles.save_week_request(
@@ -141,6 +157,31 @@ def generate_quick_menu(
     return QuickGeneration(result=result, plan_id=plan_id)
 
 
+def _effective_feedback(
+    scoped: dict[tuple[int, FeedbackScope], Verdict],
+) -> tuple[dict[FeedbackSlot, list[int]], dict[FeedbackSlot, list[int]]]:
+    """Действующие оценки каждого слота: `any` как база, слот перекрывает."""
+    any_verdicts = {
+        recipe_id: verdict
+        for (recipe_id, scope), verdict in scoped.items() if scope == "any"
+    }
+    liked_by_slot: dict[FeedbackSlot, list[int]] = {}
+    disliked_by_slot: dict[FeedbackSlot, list[int]] = {}
+    for slot in FEEDBACK_SLOTS:
+        effective = dict(any_verdicts)
+        effective.update({
+            recipe_id: verdict
+            for (recipe_id, scope), verdict in scoped.items() if scope == slot
+        })
+        liked_by_slot[slot] = sorted(
+            recipe_id for recipe_id, verdict in effective.items() if verdict == "like"
+        )
+        disliked_by_slot[slot] = sorted(
+            recipe_id for recipe_id, verdict in effective.items() if verdict == "dislike"
+        )
+    return liked_by_slot, disliked_by_slot
+
+
 def _build_request(
     profiles: ProfileService, *,
     week_key: str,
@@ -150,6 +191,9 @@ def _build_request(
     available_tool_ids: list[str],
     liked_recipe_ids: list[int] | None = None,
     disliked_recipe_ids: list[int] | None = None,
+    liked_recipe_ids_by_slot: dict[FeedbackSlot, list[int]] | None = None,
+    disliked_recipe_ids_by_slot: dict[FeedbackSlot, list[int]] | None = None,
+    snacks_per_day: int = 0,
 ) -> MenuRequest:
     """Анкета недели поверх профиля или с нуля, если профиля нет."""
     try:
@@ -172,6 +216,13 @@ def _build_request(
         "diet": None,
         "liked_recipe_ids": list(liked_recipe_ids or []),
         "disliked_recipe_ids": list(disliked_recipe_ids or []),
+        "liked_recipe_ids_by_slot": {
+            slot: list(ids) for slot, ids in (liked_recipe_ids_by_slot or {}).items()
+        },
+         "disliked_recipe_ids_by_slot": {
+            slot: list(ids) for slot, ids in (disliked_recipe_ids_by_slot or {}).items()
+        },
+        "snacks_per_day": snacks_per_day,
         "restrictions_answered": True,
         "tools_answered": True,
         "available_tool_ids": list(available_tool_ids),

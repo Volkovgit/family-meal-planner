@@ -22,6 +22,7 @@ from app.services.contracts import (
     OnHandItem,
     PurchasePolicy,
     RecipeIngredient,
+    ShoppingList,
     Tool,
 )
 from app.services.planner.filtering import filter_recipes
@@ -278,6 +279,22 @@ def test_unknown_conversion_preserves_raw_needs_not_guessed_amounts() -> None:
     assert shopping.needs == needs
     assert shopping.unresolved == [1]
     assert shopping.items == []
+
+
+def test_validation_names_missing_conversion_coefficients_not_quantities() -> None:
+    """Причина должна называть продукт и требуемую единицу, а не количества. (synthetic)"""
+    plan = make_plan()
+    plan.shopping_list = ShoppingList(unresolved=[1])
+    plan.recipe_snapshots[0].ingredients = {
+        1: make_ingredient(1, name="Молоко", unit="ml"),
+    }
+    result = validate_menu(plan, plan.request_snapshot)
+    issue = next(item for item in result.issues if item.code == "ingredient_data_missing")
+    assert "Молоко" in issue.message
+    assert "ml" in issue.message
+    assert "коэффициент" in issue.message
+    assert "количеств" not in issue.message
+    assert "id=" not in issue.message
 
 
 def test_unpriced_partial_draft_does_not_invent_quote(unpriced_case, monkeypatch: pytest.MonkeyPatch) -> None:

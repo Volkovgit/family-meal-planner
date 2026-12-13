@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set page_title = 'Меню на ' ~ (period.duration_days | days_word) %}
-{% set meal_labels = {'zavtrak': 'Завтрак', 'obed': 'Обед', 'uzhin': 'Ужин'} %}
+{% set meal_labels = {'zavtrak': 'Завтрак', 'obed': 'Обед', 'uzhin': 'Ужин', 'perekus': 'Перекус'} %}
+{% macro slot_label(meal, index) -%}{{ meal_labels[meal] }}{% if meal == 'perekus' %} {{ index + 1 }}{% endif %}{%- endmacro %}
 {% block content %}
 <p class="eyebrow">Готовое меню · {{ period.duration_days | days_word }}</p>
 <h1>Меню на {{ period.duration_days | days_word }}</h1>
@@ -23,16 +24,16 @@
 {% set snapshots = {} %}
 {% for snapshot in plan.recipe_snapshots %}{% set _ = snapshots.update({snapshot.recipe.id: snapshot.recipe}) %}{% endfor %}
 {% set slots = {} %}
-{% for entry in plan.entries %}{% set _ = slots.update({(entry.day, entry.meal): entry}) %}{% endfor %}
+{% for entry in plan.entries %}{% set _ = slots.update({(entry.day, entry.meal, entry.meal_index): entry}) %}{% endfor %}
 
-<div class="week-grid">
+<div class="week-grid" data-slot-count="{{ period.slot_count }}">
 {% for day in range(period.duration_days) %}
 <section class="day-card" aria-labelledby="day-{{ day }}">
 <h2 id="day-{{ day }}">{{ period.day_label(day) }}</h2>
-{% for meal, label in meal_labels.items() %}
-{% set entry = slots.get((day, meal)) %}
-<article class="meal-slot {{ 'missing-slot' if not entry or not entry.recipe_id else '' }}" data-day="{{ day }}" data-meal="{{ meal }}">
-<h3 class="meal-label">{{ label }}</h3>
+{% for meal, meal_index in period.slot_specs %}
+{% set entry = slots.get((day, meal, meal_index)) %}
+<article class="meal-slot {{ 'missing-slot' if not entry or not entry.recipe_id else '' }}" data-day="{{ day }}" data-meal="{{ meal }}" data-meal-index="{{ meal_index }}">
+<h3 class="meal-label">{{ slot_label(meal, meal_index) }}</h3>
 {% if entry and entry.recipe_id %}
 <div class="meal-title"><a href="/recipes/{{ entry.recipe_id }}">{{ snapshots[entry.recipe_id].title_ru if entry.recipe_id in snapshots else 'Блюдо' }}</a></div>
 <ul class="small">

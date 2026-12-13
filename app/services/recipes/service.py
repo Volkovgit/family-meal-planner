@@ -259,10 +259,11 @@ class CatalogService:
         for r in approved:
             if r.metadata.primary_meal is not None:
                 counts = synthetic_by_meal if r.is_demo else by_meal
+                counts.setdefault(r.metadata.primary_meal, 0)
                 counts[r.metadata.primary_meal] += 1
         needs_review = len(self.list_recipes(status="needs_review"))
         raw = len(self.list_recipes(status="raw"))
-        deficit = {m: max(0, QUOTA_PER_MEAL - by_meal[m]) for m in MEALS}
+        deficit = {m: max(0, QUOTA_PER_MEAL - count) for m, count in by_meal.items()}
         return {
             "approved_by_meal": by_meal,
             "synthetic_by_meal": synthetic_by_meal,

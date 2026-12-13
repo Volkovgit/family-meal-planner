@@ -61,7 +61,7 @@ tr { break-inside: avoid; }
 <section class="grid-page">
 <h2>Сетка меню</h2>
 <table class="menu-grid">
-  <thead><tr><th>Дата</th>{% for meal in meals %}<th>{{ meal }}</th>{% endfor %}</tr></thead>
+  <thead><tr><th>Дата</th>{% for meal in report.slots %}<th>{{ meal }}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for cells in report.grid %}
   <tr><th>{{ report.days[loop.index0] }}</th>

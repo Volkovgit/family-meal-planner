@@ -119,6 +119,59 @@ def test_start_page_shows_members_exclusions_and_durations(client: TestClient) -
     assert 'value="7"' in text and "checked" in text
 
 
+def test_start_has_snacks_selector(client: TestClient) -> None:
+    response = client.get("/start")
+    assert response.status_code == 200
+    assert 'name="snacks_per_day"' in response.text
+    assert "Перекусов в день" in response.text
+
+
+def test_start_saves_snacks_and_menu_and_pdf_show_them(client: TestClient) -> None:
+    import pymupdf
+
+    seed_catalog(client)
+    response = post(client, "/start", {
+        **_two_members(), "duration_days": "7", "snacks_per_day": "1",
+    })
+    plan_id = menu_id(response)
+    with session_scope(factory(client)) as session:
+        plan = PlannerService(session).get_document(plan_id)
+    assert plan.request_snapshot.snacks_per_day == 1
+    assert plan.request_snapshot.slot_count == 28
+    assert any(entry.meal == "perekus" for entry in plan.entries)
+
+    page = client.get(f"/menu?id={plan_id}")
+    assert page.status_code == 200
+    assert "Перекус 1" in page.text
+    assert 'data-meal-index="0"' in page.text
+    assert 'data-slot-count="28"' in page.text
+
+    plan_page = client.get(f"/plan?id={plan_id}")
+    assert plan_page.status_code == 200
+    assert "Перекус 1" in plan_page.text
+    assert 'name="meal_index"' in plan_page.text
+    assert 'data-meal-index-field hidden' in plan_page.text
+
+    candidates_page = client.get(f"/candidates?week={plan.request_snapshot.week_key}")
+    assert candidates_page.status_code == 200
+    assert "Перекус (пул)" in candidates_page.text
+    assert "перекусы" in candidates_page.text
+
+    pdf = client.get(f"/pdf?id={plan_id}")
+    assert pdf.status_code == 200
+    document = pymupdf.open(stream=pdf.content, filetype="pdf")
+    text = "".join(page.get_text() for page in document)
+    assert "Перекус 1" in text
+
+
+def test_start_rejects_bad_snacks_count(client: TestClient) -> None:
+    response = post(client, "/start", {
+        **_two_members(), "duration_days": "7", "snacks_per_day": "4",
+    })
+    assert response.status_code == 400
+    assert "от 0 до 3" in response.text
+
+
 def test_start_generates_two_people_and_redirects_to_menu(client: TestClient) -> None:
     seed_catalog(client)
     response = post(client, "/start", {**_two_members(), "duration_days": "7"})

@@ -17,7 +17,6 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from app.config import load_settings, setup_native_libs
 from app.log import get_logger
 from app.services.contracts import (
-    MEALS,
     MenuDraft,
     MenuEntry,
     MenuPlan,
@@ -30,7 +29,7 @@ from app.services.shopping.requirements import shopping_list_for
 
 log = get_logger(__name__)
 
-MEAL_RU = {"zavtrak": "Завтрак", "obed": "Обед", "uzhin": "Ужин"}
+MEAL_RU = {"zavtrak": "Завтрак", "obed": "Обед", "uzhin": "Ужин", "perekus": "Перекус"}
 DEPARTMENT_ORDER = [
     "хлеб-выпечка", "овощи-фрукты", "мясо-рыба", "молочка", "бакалея",
     "заморозка", "прочее",
@@ -70,6 +69,7 @@ class Report:
     summary: list[tuple[str, str]]
     grid: list[list[tuple[str, list[str]]]]
     days: list[str]
+    slots: list[str]
     daily: Table
     cards: list[RecipeCard]
     shopping: list[Table]
@@ -218,6 +218,12 @@ def _price_details(observation: PriceObservation | None) -> str:
     )
 
 
+def _slot_label(meal: str, meal_index: int) -> str:
+    if meal == "perekus":
+        return f"Перекус {meal_index + 1}"
+    return MEAL_RU[meal]
+
+
 def _report(menu: MenuDraft | MenuPlan) -> Report:
     """Готовит только представление сохранённых данных, не рассчитывает закупку."""
     is_plan = isinstance(menu, MenuPlan)
@@ -305,13 +311,13 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
     elif requirements.home_confirmation_pending:
         notices.append("Есть неподтверждённые домашние продукты — подтвердите объёмы перед принятием меню.")
 
-    # Сетка duration_days×3
-    slots = {(entry.day, entry.meal): entry for entry in menu.entries}
+    # Сетка duration_days × слоты дня (перекусы входят динамически)
+    slots = {(entry.day, entry.meal, entry.meal_index): entry for entry in menu.entries}
     grid = []
     for day in range(request.duration_days):
         cells = []
-        for meal in MEALS:
-            entry = slots.get((day, meal))
+        for meal, meal_index in request.slot_specs:
+            entry = slots.get((day, meal, meal_index))
             snapshot = recipes.get(entry.recipe_id) if entry and entry.recipe_id is not None else None
             if entry is None or snapshot is None:
                 cells.append(("Приём пищи не заполнен", ["Порции и время: неизвестны"]))
@@ -329,8 +335,8 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
         for member in request.members:
             total = Decimal(0)
             known = True
-            for meal in request.meals:
-                entry = slots.get((day, meal))
+            for meal, meal_index in request.slot_specs:
+                entry = slots.get((day, meal, meal_index))
                 portion = next((
                     portion for portion in entry.portions or [] if portion.member_id == member.id
                 ), None) if entry and entry.recipe_id is not None else None
@@ -386,7 +392,7 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
         preparations = []
         for entry in entries:
             label = (
-                f"{request.day_label(entry.day)}, {MEAL_RU[entry.meal]}; "
+                f"{request.day_label(entry.day)}, {_slot_label(entry.meal, entry.meal_index)}; "
                 f"масштаб {_number(entry.recipe_scale)}"
             )
             lines = [
@@ -481,6 +487,7 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
         f"{request.start_date} — {request.end_date}",
         not is_plan, summary, grid,
         [request.day_label(day) for day in range(request.duration_days)],
+        [_slot_label(meal, meal_index) for meal, meal_index in request.slot_specs],
         daily, cards, shopping, notices,
     )
 
@@ -496,7 +503,7 @@ def render_html(menu: MenuDraft | MenuPlan) -> str:
     """HTML и PDF используют те же подготовленные значения, что текстовый отчёт."""
     fonts = Path(__file__).resolve().parents[3] / "fonts"
     return _env().get_template("plan.html").render(
-        report=_report(menu), meals=[MEAL_RU[meal] for meal in MEALS],
+        report=_report(menu),
         font_regular=(fonts / "DejaVuSans.ttf").as_uri(),
         font_bold=(fonts / "DejaVuSans-Bold.ttf").as_uri(),
     )
@@ -512,8 +519,8 @@ def render_text(menu: MenuDraft | MenuPlan) -> str:
     lines.extend(report.notices)
     lines.append("\nСетка меню")
     for day, cells in zip(report.days, report.grid, strict=True):
-        for meal, (title, details) in zip(MEALS, cells, strict=True):
-            lines.append(f"{day}, {MEAL_RU[meal]}: {title}")
+        for meal, (title, details) in zip(report.slots, cells, strict=True):
+            lines.append(f"{day}, {meal}: {title}")
             lines.extend(details)
 
     def table(value: Table) -> None:

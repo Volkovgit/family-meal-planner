@@ -10,7 +10,7 @@ from starlette.datastructures import FormData
 
 from app.db.session import session_scope
 from app.errors import BadInputError
-from app.services.contracts import Recipe
+from app.services.contracts import FEEDBACK_SCOPES, FeedbackScope, Recipe
 from app.services.feedback import FeedbackService, Verdict
 from app.services.recipes.service import CatalogService
 from app.web.forms import integer, text
@@ -20,6 +20,13 @@ from app.web.security import posted_form
 router = APIRouter()
 Posted = Annotated[FormData, Depends(posted_form)]
 _VISIBLE = {"approved", "needs_review"}
+_SCOPE_LABELS: dict[FeedbackScope, str] = {
+    "any": "Все",
+    "zavtrak": "Завтрак",
+    "obed": "Обед",
+    "uzhin": "Ужин",
+    "perekus": "Перекус",
+}
 
 
 def _factory(request: Request) -> sessionmaker[Session]:
@@ -45,12 +52,27 @@ def _recipes(session: Session) -> list[Recipe]:
     return recipes
 
 
+def _scope(value: str) -> FeedbackScope:
+    if value not in FEEDBACK_SCOPES:
+        raise BadInputError("Неизвестный приём пищи для оценки")
+    return value
+
+
+def _effective(service: FeedbackService, session_id: str, scope: FeedbackScope) -> dict[int, Verdict]:
+    if scope == "any":
+        return service.verdicts(session_id)
+    return service.effective_verdicts(session_id, scope)
+
+
 @router.get("/feedback", response_class=HTMLResponse)
-def feedback_page(request: Request, recipe: int | None = None, reset: bool = False) -> HTMLResponse:
+def feedback_page(
+    request: Request, recipe: int | None = None, reset: bool = False, meal: str = "any",
+) -> HTMLResponse:
     session_id = _session_id(request)
+    scope = _scope(meal)
     with session_scope(_factory(request)) as session:
         recipes = _recipes(session)
-        verdicts = FeedbackService(session).verdicts(session_id)
+        verdicts = _effective(FeedbackService(session), session_id, scope)
     by_id = {item.id: item for item in recipes}
     current = by_id.get(recipe) if recipe is not None else None
     if current is None:
@@ -66,6 +88,10 @@ def feedback_page(request: Request, recipe: int | None = None, reset: bool = Fal
         "total": len(recipes),
         "rated": len(verdicts),
         "reset_done": reset,
+        "meal_slot": scope,
+        "slot_options": tuple(
+            (value, _SCOPE_LABELS[value]) for value in FEEDBACK_SCOPES
+        ),
     })
 
 
@@ -76,9 +102,13 @@ def vote(request: Request, form: Posted) -> RedirectResponse:
     verdict = text(form, "verdict")
     if verdict not in {"like", "dislike"}:
         raise BadInputError("Неизвестная оценка")
+    slot = _scope(text(form, "meal_slot") or "any")
     with session_scope(_factory(request)) as session:
-        FeedbackService(session).set_verdict(session_id, recipe_id, cast(Verdict, verdict))
-    return RedirectResponse("/feedback", status_code=303)
+        FeedbackService(session).set_verdict(
+            session_id, recipe_id, cast(Verdict, verdict), meal_slot=slot,
+        )
+    location = "/feedback" if slot == "any" else f"/feedback?meal={slot}"
+    return RedirectResponse(location, status_code=303)
 
 
 @router.post("/feedback/reset")

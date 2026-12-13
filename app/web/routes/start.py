@@ -106,6 +106,13 @@ def _duration(form: FormData) -> Literal[7, 31]:
     return 7 if value == "7" else 31
 
 
+def _snacks(form: FormData) -> int:
+    value = str(form.get("snacks_per_day", "0")).strip()
+    if value not in {"0", "1", "2", "3"}:
+        raise BadInputError("Перекусов в день: выберите от 0 до 3")
+    return int(value)
+
+
 def _form_context(session: Session) -> dict[str, object]:
     ingredients = CatalogService(session).list_ingredients()
     return {
@@ -127,17 +134,22 @@ def create_menu(request: Request, form: Posted) -> Response:
     """Собрать меню по простому ответу: ready → `/menu?id=N`, иначе причины."""
     members = _members(form)
     duration = _duration(form)
+    snacks = _snacks(form)
     with session_scope(_factory(request)) as session:
         known_ids = {ingredient.id for ingredient in CatalogService(session).list_ingredients()}
         excluded = _excluded(form, known_ids)
         generation = generate_quick_menu(
             session, members=members, excluded_ingredient_ids=excluded,
             duration_days=duration, session_id=request.state.session_id,
+            snacks_per_day=snacks,
         )
         plan_id = generation.plan_id
         result = generation.result
         context = _form_context(session)
-    log.info("web start: дней=%s, статус=%s, план=%s", duration, result.status, plan_id)
+    log.info(
+        "web start: дней=%s, перекусов=%s, статус=%s, план=%s",
+        duration, snacks, result.status, plan_id,
+    )
     if plan_id is not None:
         return RedirectResponse(f"/menu?id={plan_id}", status_code=303)
     context.update(problems=result.reasons or ["Не удалось подобрать меню; попробуйте изменить условия."])

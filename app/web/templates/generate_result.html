@@ -6,7 +6,7 @@
 {% set snapshots = {} %}
 {% if plan %}{% for snapshot in plan.recipe_snapshots %}{% set _ = snapshots.update({snapshot.recipe.id: snapshot}) %}{% endfor %}{% endif %}
 {% set demo_recipes = plan.recipe_snapshots | selectattr('recipe.is_demo') | list if plan else [] %}
-{% if plan %}{% for entry in plan.entries if entry.recipe_id and entry.portions and entry.recipe_id in snapshots and not snapshots[entry.recipe_id].recipe.is_demo %}{% set _ = filled_slots.update({(entry.day, entry.meal): true}) %}{% endfor %}{% endif %}
+{% if plan %}{% for entry in plan.entries if entry.recipe_id and entry.portions and entry.recipe_id in snapshots and not snapshots[entry.recipe_id].recipe.is_demo %}{% set _ = filled_slots.update({(entry.day, entry.meal, entry.meal_index): true}) %}{% endfor %}{% endif %}
 {% set period = plan.request_snapshot if plan else req %}
 {% set complete_week = filled_slots | length == period.slot_count %}
 {% set timed_out = result.status == 'timed_out' %}

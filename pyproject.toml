@@ -41,15 +41,29 @@ dev = [
 ]
 # Отдельный сборщик (tools/vkusvill): не нужен приложению и его тестам.
 scraper = ["playwright==1.62.*"]
+# Реальные браузерные сценарии: обычный pytest их не запускает.
+e2e = [
+    "playwright==1.62.*",
+    "pytest-playwright",
+    "pytest-html",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+# E2E требует Chromium и поднятый uvicorn; обычный прогон остаётся офлайн.
+addopts = "-m 'not e2e'"
+markers = [
+    "e2e: браузерный сквозной сценарий на реальном uvicorn (нужен --group e2e)",
+]
 
 [tool.ruff]
 target-version = "py312"
 line-length = 110
+# PowerShell-обёртки не Python; явный путь в CLI тоже пропускаем.
+exclude = ["scripts/*.ps1"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
@@ -65,7 +79,7 @@ exclude = ["app/db/migrations"]
 module = ["weasyprint.*", "zstandard"]
 ignore_missing_imports = true
 
-# Playwright — необязательная зависимость группы scraper (tools/vkusvill).
+# Playwright — необязательная зависимость групп scraper и e2e.
 [[tool.mypy.overrides]]
-module = ["playwright.*", "playwright"]
+module = ["playwright.*", "playwright", "pytest_playwright.*", "pytest_html.*"]
 ignore_missing_imports = true

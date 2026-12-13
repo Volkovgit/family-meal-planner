@@ -27,7 +27,8 @@ from app.db.session import session_scope
 from app.errors import BadInputError
 from app.log import get_logger
 from app.services.contracts import (
-    MEALS,
+    ALL_MEALS,
+    SNACK_MEAL,
     FamilyProfile,
     Ingredient,
     LocationQuery,
@@ -477,7 +478,9 @@ def manual_draft(request: Request, form: Posted) -> RedirectResponse:
         draft = MenuDraft(
             request_snapshot=document,
             entries=[
-                MenuEntry(day=day, meal=meal) for day in range(document.duration_days) for meal in MEALS
+                MenuEntry(day=day, meal=meal, meal_index=meal_index)
+                for day in range(document.duration_days)
+                for meal, meal_index in document.slot_specs
             ],
         )
         draft_id = PlannerService(session).save_draft(draft, expected_request_version=version)
@@ -516,6 +519,7 @@ def preview(request: Request, id: int) -> Response:
     return templates.TemplateResponse(request, "generate_result.html", {
         "week": document.request_snapshot.week_key, "result": result, "document": document,
         "plan_id": id, "version": metadata["request_version"], "recipes": recipes,
+        "snack_fallback": not any(SNACK_MEAL in recipe.meals for recipe in recipes),
         "ingredient_names": _snapshot_ingredient_names(document), "current_version": current_version,
         "archive": archive,
     })
@@ -728,7 +732,9 @@ def plan_view(request: Request, week: str | None = None, id: int | None = None) 
         context = _plan_page_context(session, week, id)
         if isinstance(context, RedirectResponse):
             return context
-        context["recipes"] = CatalogService(session).list_recipes(status="approved")
+        recipes = CatalogService(session).list_recipes(status="approved")
+        context["recipes"] = recipes
+        context["snack_fallback"] = not any(SNACK_MEAL in recipe.meals for recipe in recipes)
     return templates.TemplateResponse(request, "plan.html", context)
 
 
@@ -741,11 +747,20 @@ def replace(request: Request, form: Posted) -> RedirectResponse:
         document = service.get_document(plan_id)
         day = integer(form, "day")
         meal = text(form, "meal")
-        if meal not in MEALS:
+        if meal not in ALL_MEALS:
             raise BadInputError("Неизвестный приём пищи")
+        meal_index = 0
+        if meal == SNACK_MEAL:
+            meal_index = integer(form, "meal_index")
+            if not 0 <= meal_index < document.request_snapshot.snacks_per_day:
+                raise BadInputError("Неизвестный перекус")
         recipe_id = integer(form, "recipe_id")
         original = next(
-            (entry for entry in document.entries if entry.day == day and entry.meal == meal), None,
+            (
+                entry for entry in document.entries
+                if entry.day == day and entry.meal == meal and entry.meal_index == meal_index
+            ),
+            None,
         )
         # Порции слота — только ориентир; правила нового блюда применяет сервис.
         original_servings = {
@@ -774,6 +789,7 @@ def replace(request: Request, form: Posted) -> RedirectResponse:
                 )
         result = service.replace_entry(
             plan_id, day, meal, recipe_id, servings, frozenset(explicit),
+            meal_index=meal_index,
         )
         draft_id = _persist_result(service, result, integer(form, "version"))
         if draft_id is None:

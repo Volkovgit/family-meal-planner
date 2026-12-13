@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
@@ -73,11 +74,31 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
                 log.info("app: остановка")
 
 
+# Публичный хостинг завершает TLS на edge и проксирует запросы только через
+# Caddy с loopback-адреса. Host всё равно проверяем отдельно: env расширяет
+# список явных имён, wildcard запрещён, чтобы не открыть DNS-rebinding.
+_LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "[::1]")
+
+
+def _allowed_hosts() -> list[str]:
+    """Список разрешённых Host: loopback-имена плюс явные значения MP_ALLOWED_HOSTS."""
+    allowed = list(_LOOPBACK_HOSTS)
+    for item in os.environ.get("MP_ALLOWED_HOSTS", "").split(","):
+        host = item.strip()
+        if not host:
+            continue
+        if "*" in host:
+            raise ValueError("MP_ALLOWED_HOSTS: шаблоны с '*' запрещены")
+        if host not in allowed:
+            allowed.append(host)
+    return allowed
+
+
 app = FastAPI(title="mp — семейный планировщик питания", lifespan=lifespan)
 
 app.add_middleware(LocalOnlyMiddleware)
 app.add_middleware(SessionMiddleware)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=_allowed_hosts())
 app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "web" / "static")), name="static")
 # start_router объявляет "/" → "/start"; в FastAPI первый совпавший маршрут
 # выигрывает, поэтому подключаем его раньше pages_router, чтобы прежний

@@ -197,6 +197,7 @@ def replace(
     plan_id: int = typer.Option(..., "--plan-id"),
     day: int = typer.Option(..., "--day", min=0, max=30),
     meal: str = typer.Option(..., "--meal"),
+    meal_index: int = typer.Option(0, "--meal-index", min=0, max=3),
     recipe_id: int = typer.Option(..., "--recipe-id"),
     portions: Path = typer.Option(..., "--portions-file", exists=True),
     accept: bool = typer.Option(False, "--accept"),
@@ -204,20 +205,22 @@ def replace(
     """Проверить замену; portions-file содержит JSON {member_id: servings}."""
     import json
     from decimal import Decimal
-    from typing import cast
 
-    from app.services.contracts import Meal
+    from app.services.contracts import ALL_MEALS
     from app.services.planner.service import PlannerService
 
-    if meal not in {"zavtrak", "obed", "uzhin"}:
-        raise typer.BadParameter("--meal: zavtrak, obed или uzhin")
+    if meal not in ALL_MEALS:
+        raise typer.BadParameter("--meal: zavtrak, obed, uzhin или perekus")
     member_servings = {
         key: Decimal(str(value))
         for key, value in json.loads(portions.read_text(encoding="utf-8")).items()
     }
     with session_scope(_factory()) as session:
         service = PlannerService(session)
-        result = service.replace_entry(plan_id, day, cast(Meal, meal), recipe_id, member_servings)
+        result = service.replace_entry(
+            plan_id, day, meal, recipe_id, member_servings,
+            meal_index=meal_index,
+        )
         typer.echo(f"Статус: {result.status}")
         for reason in result.reasons:
             typer.echo(reason)

@@ -20,7 +20,8 @@ EXPECTED_TABLES = {
 }
 
 PRE_PERIOD_REVISION = "4ce821fa9b71"
-HEAD_REVISION = "c1a2b3d4e5f6"
+PRE_FEEDBACK_SCOPE_REVISION = "a9c1e2f3b4d5"
+HEAD_REVISION = "b7e4c9d1a2f3"
 UNCHANGED_TABLES = (
     "ingredients", "tools", "recipes", "stores", "ingredient_map", "price_observations",
     "family_profile", "plans", "shopping_checks", "jobs_log",
@@ -108,6 +109,119 @@ def test_migration_enforces_constraints(tmp_path: Path):
     except sqlite3.IntegrityError:
         pass
     conn.close()
+
+
+def _seed_feedback(db_path: Path, rows: list[tuple[str, int, str]]) -> None:
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.execute("PRAGMA foreign_keys=ON")
+        connection.execute(
+            "INSERT INTO recipes (id, source, source_id, revision, status, document_json)"
+            " VALUES (1, 'test', '1', 1, 'approved', '{}')"
+        )
+        connection.executemany(
+            "INSERT INTO recipe_feedback (session_id, recipe_id, verdict, updated_at)"
+            " VALUES (?, 1, ?, '2026-12-01T00:00:00+00:00')",
+            rows,
+        )
+        connection.commit()
+
+
+def test_feedback_scope_migration_backfills_any_and_keeps_index(tmp_path: Path):
+    db_path = tmp_path / "feedback-scope.db"
+    cfg = Config("alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
+    command.upgrade(cfg, PRE_FEEDBACK_SCOPE_REVISION)
+    _seed_feedback(db_path, [("session-a", "like")])
+
+    command.upgrade(cfg, "head")
+
+    with closing(sqlite3.connect(db_path)) as connection:
+        columns = {
+            row[1]: row for row in connection.execute(
+                "PRAGMA table_info(recipe_feedback)"
+            ).fetchall()
+        }
+        assert columns["meal_slot"][3] == 1  # NOT NULL
+        assert columns["meal_slot"][4] == "'any'"
+        assert columns["meal_slot"][5] == 3  # третий компонент составного PK
+        rows = connection.execute(
+            "SELECT session_id, recipe_id, meal_slot, verdict FROM recipe_feedback"
+        ).fetchall()
+        assert rows == [("session-a", 1, "any", "like")]
+        indexes = {
+            row[0] for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='recipe_feedback'"
+            )
+        }
+        assert "idx_feedback_recipe" in indexes
+        foreign_keys = connection.execute(
+            "PRAGMA foreign_key_list(recipe_feedback)"
+        ).fetchall()
+        assert {(row[2], row[3]) for row in foreign_keys} == {("recipes", "recipe_id")}
+        try:
+            connection.execute(
+                "INSERT INTO recipe_feedback"
+                " (session_id, recipe_id, meal_slot, verdict, updated_at)"
+                " VALUES ('session-b', 1, 'brunch', 'like', '2026-12-01')"
+            )
+            raise AssertionError("CHECK(meal_slot) не сработал")
+        except sqlite3.IntegrityError:
+            pass
+
+
+def test_feedback_scope_downgrade_requires_restore_for_scoped_rows(tmp_path: Path):
+    db_path = tmp_path / "feedback-scope-downgrade.db"
+    cfg = Config("alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
+    cfg.attributes["backup_dir"] = tmp_path / "backups"
+    command.upgrade(cfg, "head")
+    _seed_feedback(db_path, [("session-a", "like")])
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.execute(
+            "INSERT INTO recipe_feedback"
+            " (session_id, recipe_id, meal_slot, verdict, updated_at)"
+            " VALUES ('session-a', 1, 'obed', 'dislike', '2026-12-01')"
+        )
+        connection.commit()
+
+    with pytest.raises(RuntimeError, match="восстановите резервную копию"):
+        command.downgrade(cfg, PRE_FEEDBACK_SCOPE_REVISION)
+
+    with closing(sqlite3.connect(db_path)) as connection:
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == (
+            HEAD_REVISION
+        )
+        assert connection.execute(
+            "SELECT COUNT(*) FROM recipe_feedback WHERE meal_slot <> 'any'"
+        ).fetchone()[0] == 1
+
+
+def test_feedback_scope_downgrade_keeps_any_rows(tmp_path: Path):
+    db_path = tmp_path / "feedback-scope-reversible.db"
+    cfg = Config("alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
+    cfg.attributes["backup_dir"] = tmp_path / "backups"
+    command.upgrade(cfg, "head")
+    _seed_feedback(db_path, [("session-a", "dislike")])
+
+    command.downgrade(cfg, PRE_FEEDBACK_SCOPE_REVISION)
+
+    with closing(sqlite3.connect(db_path)) as connection:
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == (
+            PRE_FEEDBACK_SCOPE_REVISION
+        )
+        columns = {
+            row[1] for row in connection.execute(
+                "PRAGMA table_info(recipe_feedback)"
+            ).fetchall()
+        }
+        assert "meal_slot" not in columns
+        assert connection.execute(
+            "SELECT session_id, recipe_id, verdict FROM recipe_feedback"
+        ).fetchall() == [("session-a", 1, "dislike")]
+        assert connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='index' AND name='idx_feedback_recipe'"
+        ).fetchone() is not None
 
 
 def test_existing_database_is_backed_up_before_upgrade(tmp_path: Path):

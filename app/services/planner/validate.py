@@ -7,6 +7,8 @@ from itertools import pairwise
 
 from app.log import get_logger
 from app.services.contracts import (
+    SNACK_MEAL,
+    Ingredient,
     Meal,
     MenuDraft,
     MenuEntry,
@@ -27,23 +29,34 @@ log = get_logger(__name__)
 _ZERO = Decimal(0)
 
 
+def unresolved_message(ingredients: dict[int, Ingredient], unresolved: list[int]) -> str:
+    """Названия и требуемые единицы вместо сырых id; речь о коэффициентах пересчёта."""
+    known = [
+        (ingredients[item].name, ingredients[item].unit)
+        for item in unresolved if item in ingredients
+    ]
+    if not known:
+        return (
+            "у нескольких продуктов не хватает коэффициентов пересчёта единиц — "
+            "проверьте плотность и граммы на штуку в справочнике ингредиентов"
+        )
+    shown = known[:3]
+    suffix = f" и ещё {len(known) - len(shown)}" if len(known) > len(shown) else ""
+    products = ", ".join(f"{name} ({unit})" for name, unit in shown)
+    return (
+        f"не хватает коэффициентов пересчёта единиц для продуктов: {products}{suffix} — "
+        "проверьте плотность и граммы на штуку в справочнике ингредиентов"
+    )
+
+
 def _unresolved_message(menu: MenuDraft | MenuPlan, unresolved: list[int]) -> str:
-    """Названия продуктов вместо сырых id в причине (E2E-25)."""
-    names = {
-        ingredient_id: ingredient.name
+    """Названия и единицы продуктов вместо сырых id в причине (E2E-25)."""
+    ingredients = {
+        ingredient_id: ingredient
         for snapshot in menu.recipe_snapshots
         for ingredient_id, ingredient in snapshot.ingredients.items()
     }
-    known = [names[item] for item in unresolved if names.get(item)]
-    if not known:
-        return "у нескольких продуктов не указаны количества — проверьте состав рецептов"
-    shown = known[:3]
-    suffix = f" и ещё {len(known) - len(shown)}" if len(known) > len(shown) else ""
-    return (
-        "не указаны количества продуктов: "
-        + ", ".join(shown) + suffix
-        + " — проверьте состав рецептов"
-    )
+    return unresolved_message(ingredients, unresolved)
 
 
 def validate_menu(
@@ -68,12 +81,12 @@ def validate_menu(
         issues.append(ValidationIssue(code="empty_slot", message="нужны все три приёма"))
     if len({member.id for member in request.members}) != len(request.members):
         issues.append(ValidationIssue(code="member_mismatch", message="повторяются участники"))
-    if len({(entry.day, entry.meal) for entry in entries}) != len(entries):
+    if len({(entry.day, entry.meal, entry.meal_index) for entry in entries}) != len(entries):
         issues.append(ValidationIssue(code="duplicate_slot", message="повторяются слоты"))
     # ---------------------------------------------------------- слоты
-    by_slot: dict[tuple[int, Meal], MenuEntry] = {}
+    by_slot: dict[tuple[int, Meal, int], MenuEntry] = {}
     for entry in entries:
-        by_slot[(entry.day, entry.meal)] = entry
+        by_slot[(entry.day, entry.meal, entry.meal_index)] = entry
 
     if is_plan and len(entries) != request.slot_count:
         issues.append(ValidationIssue(
@@ -83,8 +96,8 @@ def validate_menu(
         issues.append(ValidationIssue(code="invalid_day", message="номер дня вне периода меню"))
 
     for day in range(request.duration_days):
-        for meal in request.meals:
-            slot_entry = by_slot.get((day, meal))
+        for meal, meal_index in request.slot_specs:
+            slot_entry = by_slot.get((day, meal, meal_index))
             if slot_entry is None or slot_entry.recipe_id is None or not slot_entry.portions:
                 issues.append(
                     ValidationIssue(
@@ -121,7 +134,7 @@ def validate_menu(
         if (
             recipe.approval_issues()
             or recipe.status != "approved"
-            or entry.meal not in recipe.meals
+            or (entry.meal != SNACK_MEAL and entry.meal not in recipe.meals)
         ):
             issues.append(ValidationIssue(
                 code="recipe_incomplete", message=f"рецепт id={recipe.id} непригоден для слота",
@@ -140,6 +153,7 @@ def validate_menu(
             canonical = build_entry(
                 recipe, entry.day, entry.meal,
                 {portion.member_id: portion.servings for portion in entry.portions or []},
+                entry.meal_index,
             )
         except ValueError as exc:
             issues.append(ValidationIssue(

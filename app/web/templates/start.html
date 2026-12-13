@@ -43,6 +43,19 @@
 <p class="small">Меню считается от сегодняшней даты. Техника и магазины не нужны.</p>
 </fieldset>
 
+<fieldset>
+<legend>🍎 Перекусы</legend>
+<label>Перекусов в день
+<select name="snacks_per_day">
+<option value="0" selected>0 — без перекусов</option>
+<option value="1">1 перекус</option>
+<option value="2">2 перекуса</option>
+<option value="3">3 перекуса</option>
+</select>
+</label>
+<p class="small">Каждый перекус получает 10% дневной калорийности. Основные приёмы делят остаток.</p>
+</fieldset>
+
 <div class="actions"><button>🍽️ Составить меню</button></div>
 </form>
 {% endblock %}
