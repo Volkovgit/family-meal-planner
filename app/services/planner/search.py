@@ -61,7 +61,13 @@ _ZERO = Decimal(0)
 _MEAL_BAND = (Decimal(5) + Decimal(40) / 3) / 100
 _MAX_COMBOS = 96
 _PENDING_CODES = {"price_missing", "price_stale", "home_unconfirmed", "ingredient_data_missing"}
-_MEAL_LABELS = {"zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин"}
+_MEAL_LABELS = {
+    "zavtrak": "завтрак",
+    "obed": "обед",
+    "uzhin": "ужин",
+    "priem": "дополнительный приём",
+    "perekus": "перекус",
+}
 EMPTY_CATALOG_REASON = (
     "В каталоге нет утверждённых рецептов — добавьте или утвердите их "
     "в каталоге (раздел «Рецепты»)."
@@ -120,12 +126,11 @@ def _static_score(recipe: Recipe, dislikes: set[int], desired: set[int]) -> floa
 
 
 def _build_ctxs(
-    recipes: list[Recipe], request: MenuRequest, meal: str
+    recipes: list[Recipe], request: MenuRequest, meal: Meal
 ) -> list[_RecipeCtx]:
     dislikes = set(request.dislikes)
     desired = set(request.desired_ingredient_ids)
-    split = request.meal_split_pct.get(meal, 0)  # type: ignore[call-overload]
-    targets = [member.kcal_target * split / 100 for member in request.members]
+    targets = [request.slot_kcal_target(member, meal) for member in request.members]
     ctxs: list[_RecipeCtx] = []
     for recipe in recipes:
         per_portion = recipe.nutrition.per_portion
@@ -178,18 +183,20 @@ def _select_candidates(
 
 
 def _combos(
-    recipe: Recipe, request: MenuRequest, meal: str,
+    recipe: Recipe, request: MenuRequest, meal: Meal,
 ) -> list[tuple[Decimal, ...]]:
     """Совместимые порции семьи: масштаб проверяется до отсечения комбинаций."""
     per_portion = recipe.nutrition.per_portion
     base = recipe.base_servings
     rules = recipe.scale_rules
     assert per_portion is not None and base is not None
+    snack_cap = request.snack_max_kcal if meal == "perekus" else None
+    if meal == "perekus" and snack_cap is None:
+        raise ValueError("для перекуса не задан snack_max_kcal")
     grid = portion_grid(recipe)
     if not grid:
         return []
-    split = request.meal_split_pct.get(meal, 0)  # type: ignore[call-overload]
-    targets = [member.kcal_target * split / 100 for member in request.members]
+    targets = [request.slot_kcal_target(member, meal) for member in request.members]
     minimum_total = base * rules.min if rules is not None else _ZERO
     maximum_total = base * rules.max if rules is not None else grid[-1] * len(targets)
     if rules is not None and not rules.scalable:
@@ -202,6 +209,9 @@ def _combos(
         for prefix in combos:
             subtotal = sum(prefix, _ZERO)
             for servings in grid:
+                # Лимит перекуса проверяем до обрезки до _MAX_COMBOS.
+                if snack_cap is not None and servings * per_portion.kcal > snack_cap:
+                    continue
                 total = subtotal + servings
                 if total + grid[0] * remaining > maximum_total:
                     continue
@@ -306,7 +316,7 @@ def _meal_exclusion_counts(
     by_id = {recipe.id: recipe for recipe in recipes}
     return Counter(
         item.reason.split(":")[0] for item in candidates.excluded
-        if item.recipe_id in by_id and meal in by_id[item.recipe_id].meals
+        if item.recipe_id in by_id and by_id[item.recipe_id].supports_meal(meal)
     )
 
 
@@ -363,6 +373,7 @@ def _week_capacity(
 ) -> tuple[list[str], dict[str, str]]:
     """Prove necessary weekly capacity bounds before running the heuristic search."""
     diagnostics: dict[str, str] = {}
+    role_counts = Counter(meal for meal, _ in request.slot_specs())
     pools: list[dict[Meal, list[Recipe]]] = []
     for day in range(request.duration_days):
         by_meal = {
@@ -373,7 +384,7 @@ def _week_capacity(
                     for offset, ids in history.items()
                 )
             ]
-            for meal in request.meals
+            for meal in request.slot_roles
         }
         pools.append(by_meal)
         for meal, day_recipes in by_meal.items():
@@ -397,24 +408,34 @@ def _week_capacity(
                     recipe.id: recipe
                     for day in range(start_day, end_day) for recipe in pools[day][meal]
                 }
-                for meal in request.meals
+                for meal in request.slot_roles
             }
             for meal, recipes in unions.items():
-                if len(recipes) >= length or meal in reported:
+                needed = length * role_counts[meal]
+                if len(recipes) >= needed or meal in reported:
                     continue
                 reported.add(meal)
                 reason = (
                     f"{_MEAL_LABELS[meal].capitalize()}, дни {start_day + 1}–{end_day}: "
-                    f"разных рецептов доступно {len(recipes)}, нужно {length} "
+                    f"разных рецептов доступно {len(recipes)}, нужно {needed} "
                     f"при интервале повторов {request.no_repeat_days} дн."
                 )
                 reasons.append(reason)
-            if any(len(recipes) < length for recipes in unions.values()):
+            if any(
+                len(recipes) < length * role_counts[meal] for meal, recipes in unions.items()
+            ):
                 continue
             kcal_maximum = sum(
-                (sum(sorted((max_kcal.get(recipe_id, _ZERO) for recipe_id in recipes),
-                            reverse=True)[:length], _ZERO)
-                 for recipes in unions.values()),
+                (
+                    sum(
+                        sorted(
+                            (max_kcal.get(recipe_id, _ZERO) for recipe_id in recipes),
+                            reverse=True,
+                        )[:length * role_counts[meal]],
+                        _ZERO,
+                    )
+                    for meal, recipes in unions.items()
+                ),
                 _ZERO,
             )
             for member in request.members:
@@ -524,8 +545,6 @@ def generate(
     problems = request.validate_for_generation()
     if prices is not None:
         problems.extend(request.validate_for_pricing())
-    if len(request.meals) != 3 or set(request.meals) != {"zavtrak", "obed", "uzhin"}:
-        problems.append("нужны все три приёма")
     if problems:
         return PlanResult(status="invalid_request", reasons=problems)
 
@@ -542,10 +561,12 @@ def generate(
     for reason, count in sorted(exclusion_counts.items()):
         diagnostics[f"excluded_{reason}"] = str(count)
 
-    meals = list(request.meals)
-    ctxs_by_meal: dict[str, list[_RecipeCtx]] = {}
+    roles = list(request.slot_roles)
+    specs = request.slot_specs()
+    slots_per_day = len(specs)
+    ctxs_by_meal: dict[Meal, list[_RecipeCtx]] = {}
     all_recipes_by_meal: dict[Meal, list[Recipe]] = {}
-    for meal in meals:
+    for meal in roles:
         meal_recipes = candidates.by_meal.get(meal, [])
         if not meal_recipes:
             reasons = [
@@ -583,10 +604,10 @@ def generate(
         )
 
     # must_serve: закреплённые слоты
-    pins: dict[tuple[int, str], int] = {}
+    pins: dict[tuple[int, Meal, int], int] = {}
     for wish in request.wishes:
         if isinstance(wish, WishMustServe):
-            pins[(wish.day, wish.meal)] = wish.recipe_id
+            pins[(wish.day, wish.meal, 0)] = wish.recipe_id
             available_ids = {c.recipe.id for c in ctxs_by_meal.get(wish.meal, [])}
             if wish.recipe_id not in available_ids:
                 return PlanResult(
@@ -610,20 +631,24 @@ def generate(
                 for item in recipe.ingredients
             )
         )
-        for recipe in recipes for meal in meals
+        for recipe in recipes for meal in roles
     }
     member_ids = [m.id for m in request.members]
     targets = {m.id: m.kcal_target for m in request.members}
     tol = request.kcal_tolerance_pct
     window = request.no_repeat_days
-    slots = [(day, meal) for day in range(request.duration_days) for meal in meals]
+    slots = [
+        (day, meal, slot_index)
+        for day in range(request.duration_days)
+        for meal, slot_index in specs
+    ]
     n_slots = len(slots)
 
     rejected: Counter[str] = Counter()
 
-    def available(ctx: _RecipeCtx, state: _State, day: int, meal: str) -> bool:
+    def available(ctx: _RecipeCtx, state: _State, day: int, meal: Meal, slot_index: int) -> bool:
         recipe = ctx.recipe
-        pin = pins.get((day, meal))
+        pin = pins.get((day, meal, slot_index))
         if pin is not None and recipe.id != pin:
             return False
         if any(day - used_day < window for used_day in state.used_days.get(recipe.id, ())):
@@ -633,24 +658,24 @@ def generate(
             rejected["repeat"] += 1
             return False
         if any(
-            pinned_id == recipe.id and (pinned_day, pinned_meal) != (day, meal)
+            pinned_id == recipe.id and (pinned_day, pinned_meal, pinned_slot) != (day, meal, slot_index)
             and 0 <= pinned_day - day < window
-            for (pinned_day, pinned_meal), pinned_id in pins.items()
+            for (pinned_day, pinned_meal, pinned_slot), pinned_id in pins.items()
         ):
             rejected["repeat"] += 1
             return False
         return True
 
     def remaining_bounds(
-        state: _State, day: int, from_meal_pos: int, chosen_id: int,
+        state: _State, day: int, from_slot_pos: int, chosen_id: int,
     ) -> tuple[dict[str, Decimal], dict[str, Decimal]] | None:
         """Не оставлять в beam порции, после которых день уже нельзя закончить."""
         min_sum = {mid: _ZERO for mid in member_ids}
         max_sum = {mid: _ZERO for mid in member_ids}
-        for remaining_meal in meals[from_meal_pos:]:
+        for remaining_meal, remaining_slot in specs[from_slot_pos:]:
             contexts = [
                 ctx for ctx in ctxs_by_meal[remaining_meal]
-                if ctx.recipe.id != chosen_id and available(ctx, state, day, remaining_meal)
+                if ctx.recipe.id != chosen_id and available(ctx, state, day, remaining_meal, remaining_slot)
             ]
             if not contexts:
                 return None
@@ -671,11 +696,11 @@ def generate(
         for future_day in range(day + 1, min(request.duration_days, day + window)):
             maximum = {mid: _ZERO for mid in member_ids}
             minimum = {mid: _ZERO for mid in member_ids}
-            for future_meal in meals:
+            for future_meal, future_slot in specs:
                 contexts = [
                     ctx for ctx in ctxs_by_meal[future_meal]
                     if not (ctx.recipe.id == chosen_id and future_day - day < window)
-                    and available(ctx, state, future_day, future_meal)
+                    and available(ctx, state, future_day, future_meal, future_slot)
                 ]
                 if not contexts:
                     _future_cache[key] = False
@@ -693,17 +718,18 @@ def generate(
         _future_cache[key] = True
         return True
 
-    _entry_cache: dict[tuple[int, str, int, tuple[Decimal, ...]], MenuEntry | None] = {}
-
+    _entry_cache: dict[tuple[int, Meal, int, int, tuple[Decimal, ...]], MenuEntry | None] = {}
 
     def entry_of(
-        day: int, meal: Meal, ctx: _RecipeCtx, combo: tuple[Decimal, ...]
+        day: int, meal: Meal, slot_index: int, ctx: _RecipeCtx, combo: tuple[Decimal, ...]
     ) -> MenuEntry | None:
-        key = (day, meal, ctx.recipe.id, combo)
+        key = (day, meal, slot_index, ctx.recipe.id, combo)
         if key not in _entry_cache:
             member_servings = dict(zip(member_ids, combo, strict=True))
             try:
-                _entry_cache[key] = build_entry(ctx.recipe, day, meal, member_servings)
+                _entry_cache[key] = build_entry(
+                    ctx.recipe, day, meal, member_servings, slot_index=slot_index,
+                )
             except ValueError:
                 _entry_cache[key] = None
         return _entry_cache[key]
@@ -711,7 +737,7 @@ def generate(
     def wishes_possible(
         state: _State, slot_idx: int, chosen_id: int, counts: tuple[int, ...],
     ) -> bool:
-        day, _ = slots[slot_idx]
+        day, _, _ = slots[slot_idx]
         for index, wish in enumerate(ingredient_wishes):
             needed = wish.times - counts[index]
             if needed <= 0:
@@ -721,10 +747,10 @@ def generate(
                 if index not in wish_matches[(wish.meal, ctx.recipe.id)]:
                     continue
                 last_day = day if ctx.recipe.id == chosen_id else -window
-                for future_day, future_meal in slots[slot_idx + 1:]:
+                for future_day, future_meal, future_slot in slots[slot_idx + 1:]:
                     if (
                         future_meal == wish.meal and future_day - last_day >= window
-                        and available(ctx, state, future_day, future_meal)
+                        and available(ctx, state, future_day, future_meal, future_slot)
                     ):
                         capacity += 1
                         last_day = future_day
@@ -735,10 +761,9 @@ def generate(
         return True
 
     def expand(state: _State, slot_idx: int, phase_deadline: float) -> list[_State]:
-        day, meal = slots[slot_idx]
-        meal_pos = slot_idx - day * len(meals)
-        split = request.meal_split_pct.get(meal, 0)
-        targets_meal = {m.id: m.kcal_target * split / 100 for m in request.members}
+        day, meal, slot_index = slots[slot_idx]
+        slot_pos = slot_idx - day * slots_per_day
+        targets_meal = {m.id: request.slot_kcal_target(m, meal) for m in request.members}
         out: list[_State] = []
         recent = tuple(sorted(
             (recipe_id, used_days[-1]) for recipe_id, used_days in state.used_days.items()
@@ -748,13 +773,13 @@ def generate(
             recipe = ctx.recipe
             if time.monotonic() > phase_deadline:
                 return out
-            if not available(ctx, state, day, meal):
+            if not available(ctx, state, day, meal, slot_index):
                 continue
             if not future_days_possible(state, day, recipe.id, recent):
                 rejected["future"] += 1
                 continue
             used = state.used_days.get(recipe.id, [])
-            bounds = remaining_bounds(state, day, meal_pos + 1, recipe.id)
+            bounds = remaining_bounds(state, day, slot_pos + 1, recipe.id)
             if bounds is None:
                 continue
             rem_min, rem_max = bounds
@@ -784,7 +809,7 @@ def generate(
                 if not feasible:
                     rejected["kcal"] += 1
                     continue
-                entry = entry_of(day, meal, ctx, combo)
+                entry = entry_of(day, meal, slot_index, ctx, combo)
                 if entry is None:
                     rejected["portion"] += 1
                     continue
@@ -911,7 +936,7 @@ def generate(
         for slot_idx in range(n_slots):
             if time.monotonic() > phase_deadline:
                 return None, best, True
-            _day, meal = slots[slot_idx]
+            _day, meal, _slot_index = slots[slot_idx]
             next_states: list[_State] = []
             for state in beam:
                 next_states.extend(expand(state, slot_idx, phase_deadline))
@@ -919,17 +944,17 @@ def generate(
                     best = state
             if not next_states:
                 diagnostics["stalled_day"] = str(_day + 1)
-                diagnostics["stalled_meal"] = _MEAL_LABELS[meal]
+                diagnostics["stalled_meal"] = request.slot_label(meal, _slot_index).lower()
                 return None, best, time.monotonic() > phase_deadline
             # стоимость — не чаще раза в день: на последнем приёме дня
             next_states.sort(key=lambda state: -state.score)
             next_states = diverse_states(next_states, _day, beam_width * 2)
-            if prices is not None and meal == meals[-1]:
+            if prices is not None and slot_idx % slots_per_day == slots_per_day - 1:
                 slots_done = slot_idx + 1
                 for st in next_states:
                     if time.monotonic() > phase_deadline:
                         return None, best, True
-                    st.score += cost_score(st.entries, slots_done) * 0.15 * len(meals)
+                    st.score += cost_score(st.entries, slots_done) * 0.15 * slots_per_day
             next_states.sort(key=lambda s: -s.score)
             beam = diverse_states(next_states, _day, beam_width)
             best = max(beam, key=lambda s: (len(s.entries), s.score))

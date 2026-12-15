@@ -90,6 +90,9 @@ portion_rules и scale_rules необязательны; существующи�
     {"id": "member-2", "label": "Участник 2", "kcal_target": 2000}
   ],
   "meals": ["zavtrak", "obed", "uzhin"],
+  "meals_per_day": 3,
+  "snacks_per_day": 0,
+  "snack_max_kcal": null,
   "budget_kopecks": null,
   "budget_overrun_pct": 15,
   "kcal_tolerance_pct": 5,
@@ -123,8 +126,13 @@ store_id, loyalty_card_enabled и location_query входят в контрак�
 необязательному ценовому расчёту. Меню без котировки валидно; `validate_for_pricing()`
 требует бюджет и точку только для явного ценового сценария. Старые версии 1/2 читаются:
 отсутствие бюджетных полей или положительный прежний бюджет не блокируют обычный расчёт.
-Все участники едят все 3 приёма дома; состояние cooking не нужно, свежая готовка — инвариант.
-Пустой список ограничений/инструментов — ответ только при соответствующем answered=true.
+Все участники едят все приёмы дома; состояние cooking не нужно, свежая готовка — инвариант.
+`meals_per_day` (3..6, default 3) задаёт число основных приёмов; `snacks_per_day` (0..3, default 0)
+добавляет перекусы. При перекусах обязателен `snack_max_kcal` > 0, а их суммарный лимит меньше
+суточной цели каждого участника. Дополнительные основные приёмы имеют роль `priem`, перекусы —
+`perekus`; слоты дня различаются `(day, meal, slot_index)`. Слоты: основные `duration_days×meals_per_day`
+плюс перекусы. Дефолт сохраняет 21/93 слота. Пустой список ограничений/инструментов — ответ только
+при соответствующем answered=true.
 
 on_hand — не склад: «пользователь утверждает, что достаточно для этого периода».
 confirmed_for_qty хранит объём итоговой потребности периода, для которого это подтверждено;
@@ -173,20 +181,22 @@ HomeItem: ingredient_id, needed_qty, unit, confirmed_for_qty, confirmation_statu
 
 ## 5. MenuDraft и MenuPlan
 
-MenuEntry: day 0..duration_days−1 (максимум 30), meal, recipe_id, recipe_revision, recipe_scale, cooked_servings,
-unused_servings, portions [{member_id, servings, weight_g, nutrients}], ingredients,
-total_min, active_min. Количества ingredients уже умножены на scale и относятся к одному
-свежему приготовлению. Участники могут получить разные portions одного рецепта.
+MenuEntry: day 0..duration_days−1 (максимум 30), meal, slot_index (default 0), recipe_id,
+recipe_revision, recipe_scale, cooked_servings, unused_servings, portions
+[{member_id, servings, weight_g, nutrients}], ingredients, total_min, active_min.
+Количества ingredients уже умножены на scale и относятся к одному свежему приготовлению.
+Участники могут получить разные portions одного рецепта.
 
-MenuDraft: kind='draft', schema_version, request_snapshot, entries (до 21/93 DraftEntry),
+MenuDraft: kind='draft', schema_version, request_snapshot, entries (до slot_count DraftEntry),
 recipe_snapshots, shopping_list, price_snapshot|null, quote|null, issues, validation, provenance.
 DraftEntry допускает recipe_id=null и portions=null: незаполненный слот не является
 нулевым питанием. Неизвестные итоги nullable. Черновик можно сохранить и показать/PDF
 с пометкой; принять его как готовое меню нельзя.
 
 MenuPlan: kind='plan', schema_version, week_key, revision, request_snapshot,
-recipe_snapshots, shopping_list, price_snapshot|null, history_snapshot, entries (21/93 полных MenuEntry),
-basket_quote|null, validation, provenance, created_at. Все duration_days×3 слота уникальны и заполнены.
+recipe_snapshots, shopping_list, price_snapshot|null, history_snapshot, entries (slot_count полных MenuEntry),
+basket_quote|null, validation, provenance, created_at. Все `duration_days × (meals_per_day + snacks_per_day)`
+слота уникальны по `(day, meal, slot_index)` и заполнены; при дефолте это 21/93.
 Есть известные КБЖУ, нужные инструменты, полный список продуктов и подтверждённые on_hand.
 Котировка и снимок цен необязательны: новое меню основного сценария сохраняется с
 `price_snapshot=null` и `basket_quote=null`, а архивная котировка, если она есть, читается

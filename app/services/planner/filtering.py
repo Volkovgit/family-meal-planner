@@ -15,7 +15,7 @@ def filter_recipes(
     не требует выбора в анкете (E2E-01).
     """
     result = CandidateSet()
-    requested_meals = set(request.meals)
+    requested_meals = set(request.slot_roles)
     available_tools = set(request.available_tool_ids) | INVENTORY_TOOL_IDS
     excluded_ids = set(request.excluded_ingredient_ids) | set(request.menu_excluded_ingredient_ids)
     allergens = set(request.allergen_exclusions)
@@ -44,8 +44,8 @@ def filter_recipes(
             if unsafe is not None:
                 result.excluded.append(ExclusionReason(recipe_id=recipe.id, reason=unsafe))
                 continue
-        for meal in request.meals:
-            if meal in recipe.meals:
+        for meal in request.slot_roles:
+            if recipe.supports_meal(meal):
                 result.by_meal.setdefault(meal, []).append(recipe)
     return result
 
@@ -62,7 +62,7 @@ def _exclusion_reason(
         return "demo_recipe"
     if recipe.status != "approved":
         return "not_approved"
-    if not requested_meals.intersection(recipe.meals):
+    if not any(recipe.supports_meal(meal) for meal in requested_meals):
         return "meal_mismatch"
     hit = allergens.intersection(recipe.metadata.allergens)
     if hit:

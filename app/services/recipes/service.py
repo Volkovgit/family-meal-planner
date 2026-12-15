@@ -257,7 +257,7 @@ class CatalogService:
         by_meal: dict[str, int] = {m: 0 for m in MEALS}
         synthetic_by_meal: dict[str, int] = {m: 0 for m in MEALS}
         for r in approved:
-            if r.metadata.primary_meal is not None:
+            if r.metadata.primary_meal in MEALS:
                 counts = synthetic_by_meal if r.is_demo else by_meal
                 counts[r.metadata.primary_meal] += 1
         needs_review = len(self.list_recipes(status="needs_review"))

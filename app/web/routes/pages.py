@@ -10,7 +10,7 @@ import hashlib
 from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
@@ -27,10 +27,10 @@ from app.db.session import session_scope
 from app.errors import BadInputError
 from app.log import get_logger
 from app.services.contracts import (
-    MEALS,
     FamilyProfile,
     Ingredient,
     LocationQuery,
+    Meal,
     MenuDraft,
     MenuEntry,
     MenuPeriod,
@@ -511,7 +511,9 @@ def manual_draft(request: Request, form: Posted) -> RedirectResponse:
         draft = MenuDraft(
             request_snapshot=document,
             entries=[
-                MenuEntry(day=day, meal=meal) for day in range(document.duration_days) for meal in MEALS
+                MenuEntry(day=day, meal=meal, slot_index=slot_index)
+                for day in range(document.duration_days)
+                for meal, slot_index in document.slot_specs()
             ],
         )
         draft_id = PlannerService(session).save_draft(draft, expected_request_version=version)
@@ -774,12 +776,22 @@ def replace(request: Request, form: Posted) -> RedirectResponse:
         _version(int(service.get_metadata(plan_id)["request_version"]), integer(form, "version"))
         document = service.get_document(plan_id)
         day = integer(form, "day")
-        meal = text(form, "meal")
-        if meal not in MEALS:
+        meal_name, separator, index_text = text(form, "meal").partition(":")
+        try:
+            slot_index = int(index_text) if separator else 0
+        except ValueError:
+            raise BadInputError("Неизвестный приём пищи") from None
+        specs = document.request_snapshot.slot_specs()
+        if (meal_name, slot_index) not in specs:
             raise BadInputError("Неизвестный приём пищи")
+        meal = cast(Meal, meal_name)
         recipe_id = integer(form, "recipe_id")
         original = next(
-            (entry for entry in document.entries if entry.day == day and entry.meal == meal), None,
+            (
+                entry for entry in document.entries
+                if entry.day == day and entry.meal == meal and entry.slot_index == slot_index
+            ),
+            None,
         )
         # Порции слота — только ориентир; правила нового блюда применяет сервис.
         original_servings = {
@@ -807,7 +819,7 @@ def replace(request: Request, form: Posted) -> RedirectResponse:
                     f"Укажите порцию для {member.label}: исходное блюдо ещё не заполнено."
                 )
         result = service.replace_entry(
-            plan_id, day, meal, recipe_id, servings, frozenset(explicit),
+            plan_id, day, meal, recipe_id, servings, frozenset(explicit), slot_index=slot_index,
         )
         draft_id = _persist_result(service, result, integer(form, "version"))
         if draft_id is None:

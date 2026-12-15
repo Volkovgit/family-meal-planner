@@ -34,6 +34,8 @@ _MEALS: dict[str, Meal] = {
     "obed": "obed",
     "ужин": "uzhin",
     "uzhin": "uzhin",
+    "перекус": "perekus",
+    "перекусы": "perekus",
 }
 _MEAL_RE = "|".join(_MEALS)
 

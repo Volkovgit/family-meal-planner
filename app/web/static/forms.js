@@ -39,6 +39,16 @@ function markRestrictions(form) {
   if (target && (checked || hasText)) target.checked = true;
 }
 
+function syncSnackSettings(form) {
+  const toggle = form.querySelector("[data-snack-toggle]");
+  const fields = form.querySelector("[data-snack-settings]");
+  if (!toggle || !fields) return;
+  fields.hidden = !toggle.checked;
+  fields.querySelectorAll("input, select").forEach((input) => {
+    input.disabled = !toggle.checked;
+  });
+}
+
 function assignMemberId(row) {
   const id = row.querySelector('[name="member_id"]');
   const label = row.querySelector('[name="member_label"]');
@@ -127,6 +137,7 @@ document.addEventListener("change", (event) => {
   const form = input.form;
   if (!form) return;
   if (input.matches("[data-meal-select]")) applyMealFilter(form);
+  if (input.matches("[data-snack-toggle]")) syncSnackSettings(form);
   if (["excluded_ingredient_ids", "dislikes"].includes(input.name)) {
     markRestrictions(form);
     updateGroups(form);
@@ -151,7 +162,7 @@ function applyMealFilter(form) {
   const mealSelect = form.querySelector("[data-meal-select]");
   const recipeSelect = form.querySelector("[data-recipe-select]");
   if (!mealSelect || !recipeSelect) return;
-  const meal = mealSelect.value;
+  const meal = mealSelect.value.split(":")[0];
   let firstEnabled = null;
   Array.from(recipeSelect.options).forEach((option) => {
     const meals = (option.dataset.meals || "").split(",").map((value) => value.trim());
@@ -179,7 +190,10 @@ document.addEventListener("invalid", (event) => {
 }, true);
 
 window.addEventListener("pageshow", () => {
-  document.querySelectorAll("form").forEach(updateGroups);
+  document.querySelectorAll("form").forEach((form) => {
+    updateGroups(form);
+    syncSnackSettings(form);
+  });
   document.querySelectorAll("[data-replace-form]").forEach(applyMealFilter);
 });
 document.querySelectorAll("nav a").forEach((link) => {

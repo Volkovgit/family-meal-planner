@@ -75,6 +75,8 @@ _MEAL_BY_COLLECTION: dict[str, Meal] = {
     "на завтрак": "zavtrak",
     "на обед": "obed",
     "на ужин": "uzhin",
+    "на перекус": "perekus",
+    "перекус": "perekus",
 }
 
 # Служебные хвосты сайта: дублируют timing и nutrition (спека §5).

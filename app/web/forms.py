@@ -7,7 +7,7 @@ from typing import Any
 
 from starlette.datastructures import FormData
 
-from app.errors import FieldError
+from app.errors import BadInputError, FieldError
 from app.services.contracts import FamilyProfile, Ingredient, MenuPeriod, MenuRequest, Recipe, Tool
 from app.services.planner.filtering import filter_recipes
 from app.services.recipes.service import CatalogService
@@ -23,6 +23,46 @@ def text(form: FormData, key: str, default: str = "") -> str:
 
 def integer(form: FormData, key: str) -> int:
     return int(text(form, key))
+
+
+def meal_settings_from_form(form: FormData, current: MenuRequest | None = None) -> dict[str, Any]:
+    """Разобрать число основных приёмов и перекусы; без новых полей — 3 и 0."""
+    raw_meals = text(form, "meals_per_day")
+    if raw_meals:
+        try:
+            meals_per_day = int(raw_meals)
+        except ValueError as exc:
+            raise BadInputError("Число основных приёмов пищи должно быть целым от 3 до 6") from exc
+    else:
+        meals_per_day = current.meals_per_day if current is not None else 3
+    if "add_snacks" not in form:
+        return {
+            "meals_per_day": meals_per_day,
+            "snacks_per_day": 0,
+            "snack_max_kcal": None,
+        }
+    raw_snacks = text(form, "snacks_per_day")
+    if raw_snacks:
+        try:
+            snacks_per_day = int(raw_snacks)
+        except ValueError as exc:
+            raise BadInputError("Число перекусов должно быть целым от 1 до 3") from exc
+    else:
+        snacks_per_day = 1
+    raw_kcal = text(form, "snack_max_kcal").replace(",", ".")
+    if not raw_kcal:
+        raise BadInputError("Укажите лимит калорий одного перекуса на человека (например, 150)")
+    try:
+        snack_max_kcal = Decimal(raw_kcal)
+    except ArithmeticError as exc:
+        raise BadInputError("Лимит калорий одного перекуса должен быть числом больше нуля") from exc
+    if not snack_max_kcal.is_finite() or snack_max_kcal <= 0:
+        raise BadInputError("Лимит калорий одного перекуса должен быть числом больше нуля")
+    return {
+        "meals_per_day": meals_per_day,
+        "snacks_per_day": snacks_per_day,
+        "snack_max_kcal": snack_max_kcal,
+    }
 
 
 def split(text_value: str) -> list[str]:
@@ -159,6 +199,7 @@ def week_from_form(form: FormData, current: MenuRequest, catalog: CatalogService
             "duration_days": integer(form, "duration_days"),
         })
         payload.update(period.model_dump(), week_key=period.key)
+        payload.update(meal_settings_from_form(form, current))
     return MenuRequest.model_validate(payload)
 
 

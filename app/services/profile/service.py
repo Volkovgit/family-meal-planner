@@ -78,6 +78,7 @@ class ProfileService:
     def new_week_request(
         self, week_key: str | None = None, budget_kopecks: int | None = None,
         shopping_date: date | None = None, *, start_date: date | None = None, duration_days: int = 7,
+        meals_per_day: int = 3, snacks_per_day: int = 0, snack_max_kcal: Decimal | None = None,
     ) -> MenuRequest:
         """Новая анкета недели из defaults профиля.
 
@@ -100,6 +101,9 @@ class ProfileService:
             week_key=period.key,
             shopping_date=shopping_date,
             budget_kopecks=budget_kopecks,
+            meals_per_day=meals_per_day,
+            snacks_per_day=snacks_per_day,
+            snack_max_kcal=snack_max_kcal,
             **profile.model_dump(exclude={"schema_version"}),
             on_hand=[],
             unresolved_wishes=[],

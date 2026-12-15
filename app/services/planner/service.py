@@ -53,7 +53,13 @@ from app.text import days_word, meals_count_genitive
 
 log = get_logger(__name__)
 
-_MEAL_RU: dict[Meal, str] = {"zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин"}
+_MEAL_RU: dict[Meal, str] = {
+    "zavtrak": "завтрак",
+    "obed": "обед",
+    "uzhin": "ужин",
+    "priem": "дополнительный приём",
+    "perekus": "перекус",
+}
 _ZERO = Decimal(0)
 
 
@@ -401,6 +407,7 @@ class PlannerService:
     def replace_entry(
         self, plan_id: int, day: int, meal: Meal, recipe_id: int,
         member_servings: dict[str, Decimal], explicit_members: frozenset[str] = frozenset(),
+        slot_index: int = 0,
     ) -> PlanResult:
         """Замена — предварительная ревизия; принятие отдельным save_plan.
 
@@ -433,7 +440,13 @@ class PlannerService:
             row.state == "draft" and active is not None and row.revision <= active.revision
         ):
             raise ValueError("устаревшая ревизия меню для замены")
-        slot = next((entry for entry in draft.entries if entry.day == day and entry.meal == meal), None)
+        slot = next(
+            (
+                entry for entry in draft.entries
+                if entry.day == day and entry.meal == meal and entry.slot_index == slot_index
+            ),
+            None,
+        )
         if slot is None:
             raise ValueError("слот не найден")
         catalog = CatalogService(self._session)
@@ -455,9 +468,11 @@ class PlannerService:
                     f"с шагом {step}. Укажите порцию в этих пределах или оставьте поле пустым."
                 )
             return self._replacement_needs_data(recipe, targets, meal, request_row)
-        replacement = build_entry(recipe, day, meal, portions)
+        replacement = build_entry(recipe, day, meal, portions, slot_index=slot_index)
         draft.entries = [
-            replacement if entry.day == day and entry.meal == meal else entry
+            replacement if (
+                entry.day == day and entry.meal == meal and entry.slot_index == slot_index
+            ) else entry
             for entry in draft.entries
         ]
         used_ids = {entry.recipe_id for entry in draft.entries}
@@ -497,7 +512,7 @@ class PlannerService:
         `BadInputError`, а не поздней ошибкой в предпросмотре. Демо-заглушки и
         прочие проверки совместимости остаются в `validate_menu`.
         """
-        if meal not in recipe.meals:
+        if not recipe.supports_meal(meal):
             raise BadInputError(
                 f"Это блюдо не подходит для приёма «{_MEAL_RU[meal]}»; выберите другое."
             )
@@ -638,7 +653,7 @@ class PlannerService:
         if blocking:
             if any(issue.code == "empty_slot" for issue in blocking):
                 filled = len({
-                    (entry.day, entry.meal) for entry in draft.entries
+                    (entry.day, entry.meal, entry.slot_index) for entry in draft.entries
                     if entry.recipe_id is not None and entry.portions
                 })
                 timed_out = (

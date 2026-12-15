@@ -17,7 +17,6 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from app.config import load_settings, setup_native_libs
 from app.log import get_logger
 from app.services.contracts import (
-    MEALS,
     MenuDraft,
     MenuEntry,
     MenuPlan,
@@ -30,7 +29,6 @@ from app.services.shopping.requirements import shopping_list_for
 
 log = get_logger(__name__)
 
-MEAL_RU = {"zavtrak": "Завтрак", "obed": "Обед", "uzhin": "Ужин"}
 DEPARTMENT_ORDER = [
     "хлеб-выпечка", "овощи-фрукты", "мясо-рыба", "молочка", "бакалея",
     "заморозка", "прочее",
@@ -305,13 +303,13 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
     elif requirements.home_confirmation_pending:
         notices.append("Есть неподтверждённые домашние продукты — подтвердите объёмы перед принятием меню.")
 
-    # Сетка duration_days×3
-    slots = {(entry.day, entry.meal): entry for entry in menu.entries}
+    # Сетка duration_days × slots_per_day
+    slots = {(entry.day, entry.meal, entry.slot_index): entry for entry in menu.entries}
     grid = []
     for day in range(request.duration_days):
         cells = []
-        for meal in MEALS:
-            entry = slots.get((day, meal))
+        for meal, slot_index in request.slot_specs():
+            entry = slots.get((day, meal, slot_index))
             snapshot = recipes.get(entry.recipe_id) if entry and entry.recipe_id is not None else None
             if entry is None or snapshot is None:
                 cells.append(("Приём пищи не заполнен", ["Порции и время: неизвестны"]))
@@ -329,8 +327,8 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
         for member in request.members:
             total = Decimal(0)
             known = True
-            for meal in request.meals:
-                entry = slots.get((day, meal))
+            for meal, slot_index in request.slot_specs():
+                entry = slots.get((day, meal, slot_index))
                 portion = next((
                     portion for portion in entry.portions or [] if portion.member_id == member.id
                 ), None) if entry and entry.recipe_id is not None else None
@@ -386,7 +384,8 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
         preparations = []
         for entry in entries:
             label = (
-                f"{request.day_label(entry.day)}, {MEAL_RU[entry.meal]}; "
+                f"{request.day_label(entry.day)}, "
+                f"{request.slot_label(entry.meal, entry.slot_index)}; "
                 f"масштаб {_number(entry.recipe_scale)}"
             )
             lines = [
@@ -494,9 +493,11 @@ def _env() -> Environment:
 
 def render_html(menu: MenuDraft | MenuPlan) -> str:
     """HTML и PDF используют те же подготовленные значения, что текстовый отчёт."""
+    request = menu.request_snapshot
     fonts = Path(__file__).resolve().parents[3] / "fonts"
     return _env().get_template("plan.html").render(
-        report=_report(menu), meals=[MEAL_RU[meal] for meal in MEALS],
+        report=_report(menu),
+        meals=[request.slot_label(meal, slot_index) for meal, slot_index in request.slot_specs()],
         font_regular=(fonts / "DejaVuSans.ttf").as_uri(),
         font_bold=(fonts / "DejaVuSans-Bold.ttf").as_uri(),
     )
@@ -505,6 +506,7 @@ def render_html(menu: MenuDraft | MenuPlan) -> str:
 def render_text(menu: MenuDraft | MenuPlan) -> str:
     """Текстовый отчёт из того же снимка и форматирования, без живых данных."""
     report = _report(menu)
+    request = menu.request_snapshot
     lines = [report.title]
     if report.draft:
         lines.append("Черновик, расчёт не подтверждён. Ограничения могут быть не выполнены.")
@@ -512,8 +514,10 @@ def render_text(menu: MenuDraft | MenuPlan) -> str:
     lines.extend(report.notices)
     lines.append("\nСетка меню")
     for day, cells in zip(report.days, report.grid, strict=True):
-        for meal, (title, details) in zip(MEALS, cells, strict=True):
-            lines.append(f"{day}, {MEAL_RU[meal]}: {title}")
+        for (meal, slot_index), (title, details) in zip(
+            request.slot_specs(), cells, strict=True
+        ):
+            lines.append(f"{day}, {request.slot_label(meal, slot_index)}: {title}")
             lines.extend(details)
 
     def table(value: Table) -> None:

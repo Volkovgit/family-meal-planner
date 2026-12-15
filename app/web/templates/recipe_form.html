@@ -8,7 +8,7 @@
 <label>Описание <textarea name="description" rows="3">{{ recipe.description }}</textarea></label>
 <label>Фото: ссылка <input name="image_url" type="url" value="{{ recipe.image.source_url if recipe.image and recipe.image.source_url else '' }}" placeholder="https://…"></label>
 <label>Теги через запятую <input name="tags" value="{{ recipe.metadata.tags | join(', ') }}" placeholder="завтрак, варка"></label>
-<p class="small">Теги помогают понять приём пищи и способ приготовления; известные теги: завтрак, обед, ужин, жарка, тушёные, запечённые, варка, на пару, салат, суп, выпечка, быстрое.</p>
+<p class="small">Теги помогают понять приём пищи и способ приготовления; известные теги: завтрак, обед, ужин, перекус, жарка, тушёные, запечённые, варка, на пару, салат, суп, выпечка, быстрое.</p>
 <label>Шаги, каждый с новой строки <textarea name="steps" rows="6" required>{{ recipe.steps | join('\n') }}</textarea></label>
 <p class="small">Количество в шагах указывайте ссылкой на таблицу ингредиентов: при расчёте порций таблица масштабируется, текст — нет.</p>
 <fieldset><legend>Ингредиенты на весь рецепт</legend>

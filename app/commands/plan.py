@@ -55,21 +55,42 @@ def profile_week(
     week_key: str | None = typer.Option(None, "--week", help="ISO-неделя или ключ сохранённого периода"),
     start_date: str | None = typer.Option(None, "--start-date", help="Дата начала YYYY-MM-DD"),
     duration_days: int = typer.Option(7, "--duration-days", help="7 или ровно 31 день"),
+    meals_per_day: int = typer.Option(3, "--meals-per-day", min=3, max=6, help="Приёмов пищи в день (3–6)"),
+    snacks_per_day: int = typer.Option(0, "--snacks-per-day", min=0, max=3, help="Перекусов в день (0–3)"),
+    snack_max_kcal: str | None = typer.Option(None, "--snack-max-kcal", help="Лимит ккал на один перекус"),
 ) -> None:
     """Создать анкету периода из профиля (on_hand пустые)."""
+    from decimal import Decimal, InvalidOperation
+
     from app.services.profile.service import ProfileService
 
     if (week_key is None) == (start_date is None):
         raise typer.BadParameter("Укажите либо --week, либо --start-date")
     if week_key is not None and duration_days != 7:
         raise typer.BadParameter("Для выбора длительности используйте --start-date")
+    limit: Decimal | None = None
+    if snack_max_kcal is not None:
+        try:
+            limit = Decimal(snack_max_kcal.strip().replace(",", "."))
+        except InvalidOperation as exc:
+            raise typer.BadParameter("--snack-max-kcal: нужно положительное число ккал") from exc
+        if not limit.is_finite() or limit <= 0:
+            raise typer.BadParameter("--snack-max-kcal: нужно положительное число ккал")
+    if snacks_per_day > 0 and limit is None:
+        raise typer.BadParameter("При --snacks-per-day > 0 укажите --snack-max-kcal")
 
     with session_scope(_factory()) as s:
-        request = ProfileService(s).new_week_request(
-            week_key,
-            start_date=date.fromisoformat(start_date) if start_date is not None else None,
-            duration_days=duration_days,
-        )
+        try:
+            request = ProfileService(s).new_week_request(
+                week_key,
+                start_date=date.fromisoformat(start_date) if start_date is not None else None,
+                duration_days=duration_days,
+                meals_per_day=meals_per_day,
+                snacks_per_day=snacks_per_day,
+                snack_max_kcal=limit,
+            )
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
         ProfileService(s).save_week_request(request)
     typer.echo(request.model_dump_json(indent=2))
 
@@ -199,24 +220,27 @@ def replace(
     recipe_id: int = typer.Option(..., "--recipe-id"),
     portions: Path = typer.Option(..., "--portions-file", exists=True),
     accept: bool = typer.Option(False, "--accept"),
+    slot_index: int = typer.Option(0, "--slot-index", min=0, max=3, help="Индекс доп. приёма или перекуса"),
 ) -> None:
     """Проверить замену; portions-file содержит JSON {member_id: servings}."""
     import json
     from decimal import Decimal
-    from typing import cast
 
-    from app.services.contracts import Meal
+    from app.services.contracts import MEALS
     from app.services.planner.service import PlannerService
 
-    if meal not in {"zavtrak", "obed", "uzhin"}:
-        raise typer.BadParameter("--meal: zavtrak, obed или uzhin")
+    allowed_meals = (*MEALS, "priem", "perekus")
+    if meal not in allowed_meals:
+        raise typer.BadParameter(f"--meal: {', '.join(allowed_meals)}")
     member_servings = {
         key: Decimal(str(value))
         for key, value in json.loads(portions.read_text(encoding="utf-8")).items()
     }
     with session_scope(_factory()) as session:
         service = PlannerService(session)
-        result = service.replace_entry(plan_id, day, cast(Meal, meal), recipe_id, member_servings)
+        result = service.replace_entry(
+            plan_id, day, meal, recipe_id, member_servings, slot_index=slot_index,
+        )
         typer.echo(f"Статус: {result.status}")
         for reason in result.reasons:
             typer.echo(reason)

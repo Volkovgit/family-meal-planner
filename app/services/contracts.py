@@ -22,8 +22,15 @@ from app.errors import BadInputError
 SCHEMA_VERSION: Literal[1] = 1
 
 Unit = Literal["g", "ml", "pcs"]
-Meal = Literal["zavtrak", "obed", "uzhin"]
+Meal = Literal["zavtrak", "obed", "uzhin", "priem", "perekus"]
 MEALS: tuple[Meal, ...] = ("zavtrak", "obed", "uzhin")
+MEAL_LABELS: dict[Meal, str] = {
+    "zavtrak": "Завтрак",
+    "obed": "Обед",
+    "uzhin": "Ужин",
+    "priem": "Дополнительный приём",
+    "perekus": "Перекус",
+}
 
 Dec = Decimal
 
@@ -315,6 +322,22 @@ class Recipe(Doc):
         """Без классификации рецепт доступен для любого приёма пищи."""
         return self.metadata.meal_types or MEALS
 
+    def supports_meal(self, meal: Meal) -> bool:
+        """Совместимость рецепта с ролью слота, включая дополнительные приёмы и перекусы."""
+        meal_types = self.metadata.meal_types
+        if not meal_types:
+            return True
+        if meal in MEALS:
+            return meal in meal_types
+        if meal == "priem":
+            return bool(set(meal_types) & set(MEALS))
+        return "perekus" in meal_types or bool(set(meal_types) & set(MEALS))
+
+    @property
+    def supported_meals(self) -> list[Meal]:
+        """Все роли слотов меню, с которыми совместим рецепт."""
+        return [meal for meal in MEAL_LABELS if self.supports_meal(meal)]
+
     @property
     def is_demo(self) -> bool:
         """Синтетическая карточка, не предназначенная для питания."""
@@ -433,6 +456,9 @@ class MenuRequest(VersionedPeriodDoc, MenuPeriod):
     shopping_date: date
     members: list[Member] = Field(min_length=1)
     meals: list[Meal] = Field(default_factory=lambda: list(MEALS))
+    meals_per_day: int = Field(default=3, ge=3, le=6)
+    snacks_per_day: int = Field(default=0, ge=0, le=3)
+    snack_max_kcal: Dec | None = Field(default=None, gt=0)
     budget_kopecks: int | None = Field(default=None, gt=0)
     budget_overrun_pct: int = Field(default=15, ge=0, le=15)
     kcal_tolerance_pct: Literal[5] = 5
@@ -495,6 +521,64 @@ class MenuRequest(VersionedPeriodDoc, MenuPeriod):
         if sum(self.meal_split_pct.values()) != 100:
             raise ValueError("meal_split_pct должен давать ровно 100")
         return self
+
+    @model_validator(mode="after")
+    def _snacks_within_daily_target(self) -> MenuRequest:
+        if self.snacks_per_day > 0:
+            if self.snack_max_kcal is None:
+                raise ValueError("при snacks_per_day > 0 нужно указать snack_max_kcal")
+            snack_total = self.snacks_per_day * self.snack_max_kcal
+            for member in self.members:
+                if snack_total >= member.kcal_target:
+                    raise ValueError(
+                        f"калории перекусов ({snack_total:f} ккал) должны быть меньше "
+                        f"суточной цели участника {member.id} ({member.kcal_target:f} ккал)"
+                    )
+        return self
+
+    @property
+    def slots_per_day(self) -> int:
+        return self.meals_per_day + self.snacks_per_day
+
+    @property
+    def slot_count(self) -> int:
+        return self.duration_days * self.slots_per_day
+
+    def slot_specs(self) -> list[tuple[Meal, int]]:
+        """Порядок ролей и индексов слотов одного дня."""
+        specs: list[tuple[Meal, int]] = [("zavtrak", 0), ("obed", 0)]
+        specs.extend(("priem", index) for index in range(self.meals_per_day - 3))
+        specs.append(("uzhin", 0))
+        specs.extend(("perekus", index) for index in range(self.snacks_per_day))
+        return specs
+
+    @property
+    def slot_roles(self) -> list[Meal]:
+        """Уникальные роли слотов в порядке их появления в дне."""
+        return list(dict.fromkeys(meal for meal, _ in self.slot_specs()))
+
+    def slot_label(self, meal: Meal, index: int = 0) -> str:
+        """Русская подпись слота с номером дополнительного приёма или перекуса."""
+        if meal == "priem":
+            return f"{MEAL_LABELS[meal]} {index + 1}"
+        if meal == "perekus" and self.snacks_per_day > 1:
+            return f"{MEAL_LABELS[meal]} {index + 1}"
+        return MEAL_LABELS[meal]
+
+    def slot_kcal_target(self, member: Member, meal: Meal) -> Decimal:
+        """Целевая калорийность участника на один слот указанной роли."""
+        if meal == "perekus":
+            if self.snack_max_kcal is None:
+                raise ValueError("для перекуса не задан snack_max_kcal")
+            return self.snack_max_kcal
+        snacks_kcal = (
+            self.snacks_per_day * self.snack_max_kcal
+            if self.snack_max_kcal is not None else Decimal(0)
+        )
+        remaining = member.kcal_target - snacks_kcal
+        if self.meals_per_day == 3:
+            return remaining * self.meal_split_pct[meal] / 100
+        return remaining / self.meals_per_day
 
     def validate_for_generation(self) -> list[str]:
         """Причины, по которым запрос неполный (пустой список = годен)."""
@@ -715,6 +799,7 @@ class MenuEntryIngredient(Doc):
 class MenuEntry(Doc):
     day: int = Field(ge=0, le=30)
     meal: Meal
+    slot_index: int = Field(default=0, ge=0, le=3)
     recipe_id: int | None = None  # None только в черновике
     recipe_revision: int | None = None
     recipe_scale: Dec | None = Field(default=None, gt=0)
@@ -776,7 +861,8 @@ class MenuDraft(VersionedPeriodDoc):
     def _period_slots(self) -> MenuDraft:
         if any(entry.day >= self.request_snapshot.duration_days for entry in self.entries):
             raise ValueError("номер дня вне периода меню")
-        if len({(entry.day, entry.meal) for entry in self.entries}) != len(self.entries):
+        slot_keys = {(entry.day, entry.meal, entry.slot_index) for entry in self.entries}
+        if len(slot_keys) != len(self.entries):
             raise ValueError("повторяются слоты меню")
         return self
 
@@ -800,11 +886,15 @@ class MenuPlan(VersionedPeriodDoc):
     @model_validator(mode="after")
     def _complete_period(self) -> MenuPlan:
         request = self.request_snapshot
-        expected = {(day, meal) for day in range(request.duration_days) for meal in MEALS}
+        expected = {
+            (day, meal, slot_index)
+            for day in range(request.duration_days)
+            for meal, slot_index in request.slot_specs()
+        }
         if self.week_key != request.week_key:
             raise ValueError("ключ плана не соответствует периоду запроса")
         if len(self.entries) != request.slot_count or {
-            (entry.day, entry.meal) for entry in self.entries
+            (entry.day, entry.meal, entry.slot_index) for entry in self.entries
         } != expected:
             raise ValueError(f"в плане должно быть ровно {request.slot_count} уникальных приёмов")
         return self

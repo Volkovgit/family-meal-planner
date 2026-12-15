@@ -68,12 +68,13 @@ def validate_menu(
         issues.append(ValidationIssue(code="empty_slot", message="нужны все три приёма"))
     if len({member.id for member in request.members}) != len(request.members):
         issues.append(ValidationIssue(code="member_mismatch", message="повторяются участники"))
-    if len({(entry.day, entry.meal) for entry in entries}) != len(entries):
+    slot_keys = {(entry.day, entry.meal, entry.slot_index) for entry in entries}
+    if len(slot_keys) != len(entries):
         issues.append(ValidationIssue(code="duplicate_slot", message="повторяются слоты"))
     # ---------------------------------------------------------- слоты
-    by_slot: dict[tuple[int, Meal], MenuEntry] = {}
+    by_slot: dict[tuple[int, Meal, int], MenuEntry] = {}
     for entry in entries:
-        by_slot[(entry.day, entry.meal)] = entry
+        by_slot[(entry.day, entry.meal, entry.slot_index)] = entry
 
     if is_plan and len(entries) != request.slot_count:
         issues.append(ValidationIssue(
@@ -83,13 +84,15 @@ def validate_menu(
         issues.append(ValidationIssue(code="invalid_day", message="номер дня вне периода меню"))
 
     for day in range(request.duration_days):
-        for meal in request.meals:
-            slot_entry = by_slot.get((day, meal))
+        for meal, slot_index in request.slot_specs():
+            slot_entry = by_slot.get((day, meal, slot_index))
             if slot_entry is None or slot_entry.recipe_id is None or not slot_entry.portions:
                 issues.append(
                     ValidationIssue(
                         code="empty_slot",
-                        message=f"слот день {day} {meal} не заполнен",
+                        message=(
+                            f"слот день {day} {request.slot_label(meal, slot_index)} не заполнен"
+                        ),
                         day=day,
                         meal=meal,
                     )
@@ -121,7 +124,7 @@ def validate_menu(
         if (
             recipe.approval_issues()
             or recipe.status != "approved"
-            or entry.meal not in recipe.meals
+            or not recipe.supports_meal(entry.meal)
         ):
             issues.append(ValidationIssue(
                 code="recipe_incomplete", message=f"рецепт id={recipe.id} непригоден для слота",
@@ -140,6 +143,7 @@ def validate_menu(
             canonical = build_entry(
                 recipe, entry.day, entry.meal,
                 {portion.member_id: portion.servings for portion in entry.portions or []},
+                slot_index=entry.slot_index,
             )
         except ValueError as exc:
             issues.append(ValidationIssue(
@@ -156,6 +160,19 @@ def validate_menu(
                     message="порции, КБЖУ или ингредиенты не совпадают с рецептом",
                     day=entry.day, meal=entry.meal,
                 ))
+        if entry.meal == "perekus" and request.snack_max_kcal is not None:
+            for portion in entry.portions or []:
+                if portion.nutrients.kcal > request.snack_max_kcal:
+                    issues.append(ValidationIssue(
+                        code="snack_kcal_exceeded",
+                        message=(
+                            f"порция перекуса {portion.nutrients.kcal:f} ккал превышает "
+                            f"лимит {request.snack_max_kcal:f} ккал"
+                        ),
+                        day=entry.day,
+                        meal=entry.meal,
+                        member_id=portion.member_id,
+                    ))
         snap = next(snap for snap in menu.recipe_snapshots if snap.recipe.id == recipe.id)
         if any(item.ingredient_id not in snap.ingredients for item in recipe.ingredients):
             issues.append(ValidationIssue(code="price_missing", message="неполный снимок ингредиентов"))

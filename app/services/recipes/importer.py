@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.db.models import IngredientRow, RecipeRow
 from app.log import get_logger
 from app.services.contracts import (
-    MEALS,
+    MEAL_LABELS,
     Ingredient,
     IngredientRaw,
     Meal,
@@ -325,13 +325,27 @@ def _map_nutrition(raw: RawRecipe, issues: list[str]) -> RecipeNutrition:
     )
 
 
+_MEAL_BY_HINT: dict[str, Meal] = {
+    **{meal: meal for meal in MEAL_LABELS},
+    "завтрак": "zavtrak",
+    "обед": "obed",
+    "ужин": "uzhin",
+    "дополнительный приём": "priem",
+    "дополнительный прием": "priem",
+    "перекус": "perekus",
+    "перекусы": "perekus",
+    "снек": "perekus",
+}
+
+
 def _map_metadata(raw: RawRecipe, issues: list[str]) -> RecipeMetadata:
     meal_types: list[Meal] = []
     for hint in raw.metadata_raw.meal_hints:
-        if hint in MEALS:
-            meal_types.append(hint)
-        else:
+        meal = _MEAL_BY_HINT.get(hint.strip().casefold())
+        if meal is None:
             issues.append(f"не распознан приём пищи: {hint}")
+        elif meal not in meal_types:
+            meal_types.append(meal)
     primary: Meal | None = meal_types[0] if meal_types else None
     total_min = _parse_min(raw.metadata_raw.total_min_raw)
     active_min = _parse_min(raw.metadata_raw.active_min_raw)

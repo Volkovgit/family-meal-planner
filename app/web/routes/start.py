@@ -23,6 +23,7 @@ from app.services.contracts import Member, MenuPlan
 from app.services.planner.quick import generate_quick_menu
 from app.services.planner.service import PlannerService
 from app.services.recipes.service import CatalogService
+from app.web.forms import meal_settings_from_form
 from app.web.preferences import ingredient_groups
 from app.web.routes import pages
 from app.web.routes.pages import _plan_context, templates
@@ -127,12 +128,16 @@ def create_menu(request: Request, form: Posted) -> Response:
     """Собрать меню по простому ответу: ready → `/menu?id=N`, иначе причины."""
     members = _members(form)
     duration = _duration(form)
+    meal_settings = meal_settings_from_form(form)
     with session_scope(_factory(request)) as session:
         known_ids = {ingredient.id for ingredient in CatalogService(session).list_ingredients()}
         excluded = _excluded(form, known_ids)
         generation = generate_quick_menu(
             session, members=members, excluded_ingredient_ids=excluded,
             duration_days=duration,
+            meals_per_day=meal_settings["meals_per_day"],
+            snacks_per_day=meal_settings["snacks_per_day"],
+            snack_max_kcal=meal_settings["snack_max_kcal"],
         )
         plan_id = generation.plan_id
         result = generation.result

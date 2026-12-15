@@ -1,5 +1,6 @@
 :root { color-scheme: light; --bg: #faf5ed; --surface: #fffdf9; --cream: #f2e7d8; --accent: #805333; --accent-dark: #614027; --text: #34291f; --muted: #766454; --border: #decebb; --success: #386149; --warning: #8d461e; --radius: 20px; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 html[data-mode="user"] .admin-only, html[data-mode="admin"] .user-only { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; }

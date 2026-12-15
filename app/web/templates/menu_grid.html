@@ -1,26 +1,25 @@
 {% from "recipe_content.html" import recipe_content %}
 {% set period = plan.request_snapshot %}
-{% set meal_labels = {'zavtrak': 'Завтрак', 'obed': 'Обед', 'uzhin': 'Ужин'} %}
 {% set snapshots = {} %}
 {% set slots = {} %}
 {% set usable_slots = {} %}
 {% if plan %}
 {% for snapshot in plan.recipe_snapshots %}{% set _ = snapshots.update({snapshot.recipe.id: snapshot}) %}{% endfor %}
-{% for entry in plan.entries %}{% if entry.recipe_id and entry.recipe_id in snapshots %}{% set _ = slots.update({(entry.day, entry.meal): entry}) %}{% if not snapshots[entry.recipe_id].recipe.is_demo %}{% set _ = usable_slots.update({(entry.day, entry.meal): entry}) %}{% endif %}{% endif %}{% endfor %}
+{% for entry in plan.entries %}{% if entry.recipe_id and entry.recipe_id in snapshots %}{% set _ = slots.update({(entry.day, entry.meal, entry.slot_index): entry}) %}{% if not snapshots[entry.recipe_id].recipe.is_demo %}{% set _ = usable_slots.update({(entry.day, entry.meal, entry.slot_index): entry}) %}{% endif %}{% endif %}{% endfor %}
 {% endif %}
 <section class="card" aria-label="Заполнение меню">
 <div class="progress-heading"><h2>Всё меню перед глазами</h2><strong role="status" aria-live="polite">Заполнено {{ usable_slots | length }} из {{ period.slot_count }}</strong></div>
 <progress value="{{ usable_slots | length }}" max="{{ period.slot_count }}" aria-label="Заполненные приёмы пищи">{{ usable_slots | length }} из {{ period.slot_count }}</progress>
-{% if usable_slots | length < period.slot_count %}<p class="warn">Это неполный черновик, не готовое меню. Не заполнено реальными рецептами: {{ period.slot_count - usable_slots | length }}. Для полного периода нужен новый расчёт или изменение анкеты.</p>{% else %}<p class="small">{{ period.duration_days | days_word }} подряд · три приёма пищи каждый день. Рецепты и порции раскрываются по нажатию.</p>{% endif %}
+{% if usable_slots | length < period.slot_count %}<p class="warn">Это неполный черновик, не готовое меню. Не заполнено реальными рецептами: {{ period.slot_count - usable_slots | length }}. Для полного периода нужен новый расчёт или изменение анкеты.</p>{% else %}<p class="small">{{ period.duration_days | days_word }} подряд · {{ period.slots_per_day }} {{ plural_ru(period.slots_per_day, 'приём', 'приёма', 'приёмов') }} пищи каждый день. Рецепты и порции раскрываются по нажатию.</p>{% endif %}
 </section>
 <div class="week-grid">
 {% for day in range(period.duration_days) %}
 <section class="day-card" aria-labelledby="day-{{ day }}">
 <h2 id="day-{{ day }}">{{ period.day_label(day) }}</h2>
-{% for meal, label in meal_labels.items() %}
-{% set entry = slots.get((day, meal)) %}
-<article class="meal-slot {{ 'missing-slot' if not entry else '' }}" data-day="{{ day }}" data-meal="{{ meal }}">
-<h3 class="meal-label">{{ label }}</h3>
+{% for meal, slot_index in period.slot_specs() %}
+{% set entry = slots.get((day, meal, slot_index)) %}
+<article class="meal-slot {{ 'missing-slot' if not entry else '' }}" data-day="{{ day }}" data-meal="{{ meal }}" data-slot="{{ slot_index }}">
+<h3 class="meal-label">{{ period.slot_label(meal, slot_index) }}</h3>
 {% if entry %}
 {% set snapshot = snapshots[entry.recipe_id] %}
 {% if snapshot.recipe.image and snapshot.recipe.image.local_path %}<img class="meal-photo" src="/recipe-image/{{ snapshot.recipe.id }}" alt="{{ snapshot.recipe.image.alt or snapshot.recipe.title_ru }}" loading="lazy" width="320" height="200">{% endif %}
@@ -57,7 +56,7 @@
 <details class="card admin-only"><summary>Калории по дням и участникам</summary>
 <div class="table-scroll"><table><thead><tr><th>День</th>{% for member in plan.request_snapshot.members %}<th>{{ member.label }} / цель {{ member.kcal_target | round(0) | int }} ккал</th>{% endfor %}</tr></thead><tbody>
 {% for day in range(period.duration_days) %}<tr><th>{{ period.day_label(day) }}</th>
-{% for member in plan.request_snapshot.members %}{% set total = namespace(kcal=0, count=0) %}{% for entry in plan.entries if entry.day == day %}{% for portion in entry.portions or [] if portion.member_id == member.id %}{% set total.kcal = total.kcal + portion.nutrients.kcal %}{% set total.count = total.count + 1 %}{% endfor %}{% endfor %}<td>{{ (total.kcal | round(0) | int) if total.count == 3 else 'неполный день' }}</td>{% endfor %}
+{% for member in plan.request_snapshot.members %}{% set total = namespace(kcal=0, count=0) %}{% for entry in plan.entries if entry.day == day %}{% for portion in entry.portions or [] if portion.member_id == member.id %}{% set total.kcal = total.kcal + portion.nutrients.kcal %}{% set total.count = total.count + 1 %}{% endfor %}{% endfor %}<td>{{ (total.kcal | round(0) | int) if total.count == period.slots_per_day else 'неполный день' }}</td>{% endfor %}
 </tr>{% endfor %}</tbody></table></div>
 </details>
 {% endif %}

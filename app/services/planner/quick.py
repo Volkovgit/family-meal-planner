@@ -40,7 +40,8 @@ QUICK_CANDIDATES_PER_MEAL: int = 8
 _QUICK_DEADLINE_S = 240.0
 _QUICK_MIN_SERVING = Decimal("0.25")
 _QUICK_STEP = Decimal("0.25")
-_QUICK_SCALE_MIN = Decimal("0.25")
+# Маленькие перекусы: масштаб готовки ниже порции, portion_rules остаются min 0.25 max 3.
+_QUICK_SCALE_MIN = Decimal("0.0625")
 _QUICK_SCALE_MAX = Decimal("8")
 _ZERO = Decimal(0)
 
@@ -79,6 +80,9 @@ def generate_quick_menu(
     excluded_ingredient_ids: list[int],
     duration_days: Literal[7, 31],
     start_date: date | None = None,
+    meals_per_day: int = 3,
+    snacks_per_day: int = 0,
+    snack_max_kcal: Decimal | None = None,
 ) -> QuickGeneration:
     """Подобрать и сохранить меню простого потока.
 
@@ -99,6 +103,8 @@ def generate_quick_menu(
         profiles, week_key=week_key, period=period, members=members,
         excluded_ingredient_ids=excluded_ingredient_ids,
         available_tool_ids=available_tool_ids,
+        meals_per_day=meals_per_day, snacks_per_day=snacks_per_day,
+        snack_max_kcal=snack_max_kcal,
     )
     stored = profiles.get_week_request(week_key)
     version = profiles.save_week_request(
@@ -108,6 +114,15 @@ def generate_quick_menu(
     ingredients = {ingredient.id: ingredient for ingredient in catalog.list_ingredients()}
     tools = {tool.id: tool for tool in catalog.list_tools()}
     planner = PlannerService(session)
+    # Больше приёмов/перекусов — шире пул кандидатов и beam: общие роли
+    # (доп. приём, перекус) делят рецепты с основными и окном повторов.
+    slots_per_day = request.slots_per_day
+    extra_slots = max(0, slots_per_day - 3)
+    max_candidates = QUICK_CANDIDATES_PER_MEAL
+    if extra_slots:
+        max_candidates = max(
+            QUICK_CANDIDATES_PER_MEAL, request.no_repeat_days * slots_per_day,
+        )
     # Простой поток не опирается на историю прошлых меню: повторная генерация
     # на те же даты (например, 7 дней, затем 31 день) должна быть достижима.
     # Запрет повторов действует только внутри самого периода (`no_repeat_days`).
@@ -118,8 +133,8 @@ def generate_quick_menu(
         prices=None,
         history_recipe_ids={},
         deadline_s=_QUICK_DEADLINE_S,
-        beam_width=QUICK_BEAM_WIDTH,
-        max_candidates_per_meal=QUICK_CANDIDATES_PER_MEAL,
+        beam_width=QUICK_BEAM_WIDTH + extra_slots * 2,
+        max_candidates_per_meal=max_candidates,
         tools=tools,
     )
     result.diagnostics["request_version"] = str(version)
@@ -142,6 +157,9 @@ def _build_request(
     members: list[Member],
     excluded_ingredient_ids: list[int],
     available_tool_ids: list[str],
+    meals_per_day: int = 3,
+    snacks_per_day: int = 0,
+    snack_max_kcal: Decimal | None = None,
 ) -> MenuRequest:
     """Анкета недели поверх профиля или с нуля, если профиля нет."""
     try:
@@ -157,6 +175,9 @@ def _build_request(
         )
     updates: dict[str, object] = {
         "members": members,
+        "meals_per_day": meals_per_day,
+        "snacks_per_day": snacks_per_day,
+        "snack_max_kcal": snack_max_kcal,
         "excluded_ingredient_ids": list(excluded_ingredient_ids),
         "menu_excluded_ingredient_ids": [],
         "desired_ingredient_ids": [],

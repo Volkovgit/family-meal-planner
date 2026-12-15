@@ -43,6 +43,17 @@
 <p class="small">Меню считается от сегодняшней даты. Техника и магазины не нужны.</p>
 </fieldset>
 
+<fieldset>
+<legend>🍽️ Приёмы пищи</legend>
+<label>Основных приёмов пищи в день <select name="meals_per_day">{% for count in [3, 4, 5, 6] %}<option value="{{ count }}"{% if count == 3 %} selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="add_snacks" value="1" data-snack-toggle> Добавить перекусы</label>
+<div class="form-grid" data-snack-settings hidden>
+<label>Перекусов в день <select name="snacks_per_day">{% for count in [1, 2, 3] %}<option value="{{ count }}">{{ count }}</option>{% endfor %}</select></label>
+<label>Не более ккал в одном перекусе (на человека) <input name="snack_max_kcal" type="number" min="1" step="any" value="150"></label>
+</div>
+<p class="small">Перекусы добавляются к основным приёмам пищи и ограничены указанным лимитом калорий на человека.</p>
+</fieldset>
+
 <div class="actions"><button>🍽️ Составить меню</button></div>
 </form>
 {% endblock %}
