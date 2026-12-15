@@ -30,10 +30,34 @@ def test_money_rejects_fractional_kopecks_and_nonfinite(text: str) -> None:
         money_kopecks(text)
 
 
-def test_serve_refuses_external_bind() -> None:
+def test_serve_refuses_external_bind_without_lan_access(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.config import DEFAULTS, Settings
+
+    settings = Settings(values={**DEFAULTS, "lan_access": False})
+    monkeypatch.setattr("app.cli.load_settings", lambda: settings)
     result = CliRunner().invoke(app, ["serve", "--host", "0.0.0.0"])
     assert result.exit_code == 1
-    assert "локальный bind" in result.output
+    assert "lan_access = true" in result.output
+
+
+def test_serve_accepts_private_lan_bind_when_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    import uvicorn
+
+    from app.config import DEFAULTS, Settings
+
+    settings = Settings(values={**DEFAULTS, "lan_access": True})
+    monkeypatch.setattr("app.cli.load_settings", lambda: settings)
+    launched: dict[str, object] = {}
+
+    def fake_run(app_path: str, *, host: str, port: int, log_level: str) -> None:
+        launched.update(app=app_path, host=host, port=port, log_level=log_level)
+
+    monkeypatch.setattr(uvicorn, "run", fake_run)
+    result = CliRunner().invoke(app, ["serve", "--host", "192.168.3.198", "--port", "8123"])
+    assert result.exit_code == 0, result.output
+    assert launched == {
+        "app": "app.main:app", "host": "192.168.3.198", "port": 8123, "log_level": "info",
+    }
 
 
 def test_catalog_cli_starts_with_migrated_empty_database(
