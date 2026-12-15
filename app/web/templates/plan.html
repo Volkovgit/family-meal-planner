@@ -22,7 +22,7 @@
 {% else %}
 <p>Количество продуктов рассчитано по меню, без подбора товаров и стоимости.</p>
 {% endif %}
-<div class="actions"><a class="btn" href="/shopping?id={{ plan_id }}">🛒 Список покупок</a><a class="btn secondary" href="/pdf?id={{ plan_id }}">{{ 'PDF архивной ревизии' if archive_note else 'Скачать PDF' }}</a></div>
+<div class="actions"><a class="btn" href="/shopping?id={{ plan_id }}&amp;from=plan">🛒 Список покупок →</a><a class="btn secondary" href="/pdf?id={{ plan_id }}">{{ 'PDF архивной ревизии' if archive_note else 'Скачать PDF' }}</a></div>
 </div>
 {% if not archive_note %}{% include "replace_form.html" %}{% endif %}
 <details class="card admin-only"><summary>История снимков</summary>

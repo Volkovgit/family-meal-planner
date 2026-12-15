@@ -825,6 +825,12 @@ def shopping(request: Request, week: str | None = None, id: int | None = None) -
         context = _plan_page_context(session, week, id)
         if isinstance(context, RedirectResponse):
             return context
+    origin = request.query_params.get("from", "")
+    if origin not in {"menu", "plan"}:
+        origin = ""
+    plan_id = context["plan_id"]
+    context["back_origin"] = origin
+    context["back_url"] = f"/menu?id={plan_id}" if origin == "menu" else f"/plan?id={plan_id}"
     return templates.TemplateResponse(request, "shopping.html", context)
 
 
@@ -838,7 +844,9 @@ def shopping_check(request: Request, form: Posted) -> RedirectResponse:
         if checks.get(ingredient_id, False) != (text(form, "previous") == "1"):
             raise HTTPException(409, "Галочка уже изменена; обновите список")
         service.set_shopping_check(plan_id, ingredient_id, text(form, "bought") == "on")
-    return _redirect(f"/shopping?id={plan_id}")
+    origin = text(form, "from", "")
+    suffix = f"&from={origin}" if origin in {"menu", "plan"} else ""
+    return _redirect(f"/shopping?id={plan_id}{suffix}")
 
 
 @router.get("/pdf")

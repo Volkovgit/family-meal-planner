@@ -1,6 +1,7 @@
 """Офлайн-проверки простого потока меню: `/start` → `/menu` (спека 2026-12-07)."""
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from decimal import Decimal
 from pathlib import Path
@@ -158,3 +159,30 @@ def test_start_rejects_bad_members(client: TestClient, data: Fields, message: st
     response = post(client, "/start", {**data, "duration_days": "7"})
     assert response.status_code == 400
     assert message in response.text
+
+
+def test_menu_shopping_navigation_shows_back_arrow_and_keeps_origin(client: TestClient) -> None:
+    seed_catalog(client)
+    plan_id = menu_id(post(client, "/start", {**_two_members(), "duration_days": "7"}))
+
+    menu = client.get(f"/menu?id={plan_id}")
+    assert f'href="/shopping?id={plan_id}&amp;from=menu"' in menu.text
+    assert "🛒 Список покупок →" in menu.text
+
+    shopping = client.get(f"/shopping?id={plan_id}&from=menu")
+    assert shopping.status_code == 200
+    assert f'href="/menu?id={plan_id}"' in shopping.text
+    assert "← Вернуться к меню" in shopping.text
+
+    from_plan = client.get(f"/shopping?id={plan_id}&from=plan")
+    assert from_plan.status_code == 200
+    assert f'href="/plan?id={plan_id}"' in from_plan.text
+
+    match = re.search(r'name="ingredient_id" value="(\d+)"', shopping.text)
+    assert match is not None
+    checked = post(client, "/shopping/check", {
+        "plan_id": str(plan_id), "ingredient_id": match.group(1),
+        "previous": "0", "bought": "on", "from": "menu",
+    })
+    assert checked.status_code == 303
+    assert checked.headers["location"] == f"/shopping?id={plan_id}&from=menu"
