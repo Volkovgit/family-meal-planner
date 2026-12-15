@@ -11,13 +11,10 @@
   <p>Меню пока не готово — это черновик. Соберите его заново или измените условия:</p>
   <ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
 </div>
-<div class="actions"><a class="btn" href="/start">← Составить другое меню</a></div>
 {% else %}
 <div class="actions">
-  <a class="btn" href="/pdf?id={{ plan_id }}">Скачать PDF меню</a>
-  <a class="btn secondary" href="/shopping?id={{ plan_id }}&amp;from=menu">🛒 Список покупок →</a>
-  <a class="btn secondary" href="/shopping/pdf?id={{ plan_id }}">PDF списка покупок</a>
-  <a class="btn secondary" href="/start">← Составить другое меню</a>
+  <a class="btn" href="/pdf?id={{ plan_id }}">Скачать меню</a>
+  <a class="btn secondary" href="/shopping?id={{ plan_id }}&amp;from=menu">Список покупок</a>
 </div>
 
 {% set snapshots = {} %}

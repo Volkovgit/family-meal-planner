@@ -131,7 +131,10 @@ def test_start_generates_two_people_and_redirects_to_menu(client: TestClient) ->
     assert "Даша" in text and "Саша" in text
     assert f"/pdf?id={plan_id}" in text
     assert f"/shopping?id={plan_id}" in text
-    assert f"/shopping/pdf?id={plan_id}" in text
+    assert f"/shopping/pdf?id={plan_id}" not in text
+    assert "Скачать меню" in text and "Список покупок" in text
+    assert "PDF списка покупок" not in text
+    assert "Составить другое меню" not in text
     assert "Меню на 7 дней" in text
 
 
@@ -167,7 +170,8 @@ def test_menu_shopping_navigation_shows_back_arrow_and_keeps_origin(client: Test
 
     menu = client.get(f"/menu?id={plan_id}")
     assert f'href="/shopping?id={plan_id}&amp;from=menu"' in menu.text
-    assert "🛒 Список покупок →" in menu.text
+    assert "Список покупок" in menu.text
+    assert "Список покупок →" not in menu.text
 
     shopping = client.get(f"/shopping?id={plan_id}&from=menu")
     assert shopping.status_code == 200
