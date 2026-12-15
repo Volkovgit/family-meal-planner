@@ -51,6 +51,7 @@ from app.services.recipes.seed_tools import seed
 from app.services.recipes.service import CatalogService
 from app.web.preferences import ingredient_groups
 from app.web.routes import pages
+from app.web.security import LocalOnlyMiddleware
 
 Fields = dict[str, str | list[str]]
 
@@ -502,6 +503,30 @@ def test_local_host_origin_csrf_and_offline_assets(client: TestClient) -> None:
         assert remote.get("/health").status_code == 403
     finally:
         remote.close()
+
+
+def test_lan_access_allows_only_private_network_clients_and_hosts() -> None:
+    lan_app = FastAPI()
+    lan_app.state.settings = Settings(values={**DEFAULTS, "lan_access": True})
+    lan_app.add_middleware(LocalOnlyMiddleware)
+
+    @lan_app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    with TestClient(lan_app, base_url="http://192.168.3.198:8000",
+                    client=("192.168.3.50", 54321)) as phone:
+        assert phone.get("/health").status_code == 200
+        origin = {"Origin": "http://192.168.3.198:8000"}
+        assert phone.get("/health", headers=origin).status_code == 200
+        assert phone.get("/health", headers={"Origin": "http://evil.example"}).status_code == 403
+        assert phone.get("/health", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+    with TestClient(lan_app, base_url="http://192.168.3.198:8000",
+                    client=("8.8.8.8", 54321)) as remote:
+        assert remote.get("/health").status_code == 403
+    with TestClient(lan_app, base_url="http://public.example:8000",
+                    client=("192.168.3.50", 54321)) as bad_host:
+        assert bad_host.get("/health").status_code == 400
 
 
 def test_catalog_stale_edit_does_not_overwrite(client: TestClient) -> None:

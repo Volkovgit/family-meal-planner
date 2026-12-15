@@ -12,7 +12,6 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.config import ensure_dirs, load_settings, setup_native_libs
 from app.db.maintenance import application_lock
@@ -42,6 +41,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     refresh_enabled = settings.get("automatic_price_refresh")
     if not isinstance(refresh_enabled, bool):
         raise ValueError("automatic_price_refresh должен быть true или false")
+    if not isinstance(settings.get("lan_access"), bool):
+        raise ValueError("lan_access должен быть true или false")
     server_path = settings.path("db_path").with_suffix(".server")
     with application_lock(server_path), database_access(settings):
         engine = make_engine(settings.path("db_path"))
@@ -74,7 +75,6 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="mp — семейный планировщик питания", lifespan=lifespan)
 
 app.add_middleware(LocalOnlyMiddleware)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
 app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "web" / "static")), name="static")
 # start_router объявляет "/" → "/start"; в FastAPI первый совпавший маршрут
 # выигрывает, поэтому подключаем его раньше pages_router, чтобы прежний

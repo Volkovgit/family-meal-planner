@@ -165,14 +165,29 @@ def doctor() -> None:
 
 @app.command()
 def serve(
-    host: str = typer.Option("127.0.0.1", help="Только локальный bind"),
+    host: str = typer.Option("127.0.0.1", help="Loopback или частный LAN-IP при lan_access=true"),
     port: int = typer.Option(8000),
 ) -> None:
     """Запуск веб-приложения (один локальный процесс)."""
     _bootstrap()
-    if host not in ("127.0.0.1", "localhost", "::1"):
-        typer.secho("Разрешён только локальный bind (127.0.0.1)", fg=typer.colors.RED)
+    settings = load_settings()
+    lan_access = settings.get("lan_access")
+    if not isinstance(lan_access, bool):
+        typer.secho("lan_access должен быть true или false", fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1)
+    from app.web.security import is_lan_host, is_loopback_host
+
+    loopback = host == "localhost" or is_loopback_host(host)
+    if not loopback:
+        if not lan_access:
+            typer.secho(
+                "Для доступа по локальной сети установите lan_access = true в config.toml",
+                fg=typer.colors.RED, err=True,
+            )
+            raise typer.Exit(code=1)
+        if host not in ("0.0.0.0", "::") and not is_lan_host(host):
+            typer.secho("Разрешён только loopback или частный LAN-адрес", fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1)
     import uvicorn
 
     log.info("serve: http://%s:%d", host, port)

@@ -35,6 +35,8 @@ DEFAULTS: dict[str, Any] = {
     "fetch_pause_s": 2.0,
     "price_max_age_days": 7,
     "automatic_price_refresh": False,
+    # Доступ с других устройств локальной сети (RFC1918/link-local).
+    "lan_access": False,
     # Бюджет времени подбора меню (E2E-02). Один источник истины —
     # planner_deadline_s: базовый минимум. Итоговый бюджет масштабируется
     # по числу слотов (7 дней = 21 слот, 31 день = 93 слота) и ограничен

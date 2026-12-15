@@ -1,16 +1,70 @@
-"""Loopback-only HTTP, same-origin mutations and double-submit CSRF tokens."""
+"""HTTP-доступ: loopback или opt-in LAN, same-origin и double-submit CSRF."""
 from __future__ import annotations
 
 import ipaddress
 import secrets
+from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
 from urllib.parse import parse_qsl, urlsplit
 
 from fastapi import HTTPException, Request
 from starlette.datastructures import FormData, UploadFile
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from starlette.responses import Response
+from starlette.responses import PlainTextResponse, Response
 
 COOKIE = "mp_csrf"
+_LAN_V4: tuple[IPv4Network, ...] = (
+    IPv4Network("10.0.0.0/8"),
+    IPv4Network("172.16.0.0/12"),
+    IPv4Network("192.168.0.0/16"),
+    IPv4Network("169.254.0.0/16"),
+)
+_LAN_V6: tuple[IPv6Network, ...] = (
+    IPv6Network("fc00::/7"),
+    IPv6Network("fe80::/10"),
+)
+
+
+def _as_ip(host: str) -> IPv4Address | IPv6Address | None:
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return None
+    if isinstance(address, IPv6Address) and address.ipv4_mapped is not None:
+        return address.ipv4_mapped
+    return address
+
+
+def is_loopback_host(host: str) -> bool:
+    address = _as_ip(host)
+    return address is not None and address.is_loopback
+
+
+def is_lan_host(host: str) -> bool:
+    address = _as_ip(host)
+    if isinstance(address, IPv4Address):
+        return address.is_loopback or any(address in network for network in _LAN_V4)
+    if isinstance(address, IPv6Address):
+        return address.is_loopback or any(address in network for network in _LAN_V6)
+    return False
+
+
+def _request_hostname(request: Request) -> str | None:
+    raw = request.headers.get("host", "").strip()
+    if not raw:
+        return None
+    try:
+        parsed = urlsplit(f"//{raw}")
+        _ = parsed.port
+    except ValueError:
+        return None
+    if parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment:
+        return None
+    return parsed.hostname.lower().rstrip(".") if parsed.hostname else None
+
+
+def _lan_access(request: Request) -> bool:
+    settings = getattr(request.app.state, "settings", None)
+    return settings is not None and settings.get("lan_access") is True
 
 
 def forbidden_page(request: Request, message: str) -> Response:
@@ -30,13 +84,23 @@ def forbidden_page(request: Request, message: str) -> Response:
 
 class LocalOnlyMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        lan = _lan_access(request)
+        host = _request_hostname(request)
+        allowed_host = host == "localhost" or (
+            host is not None and (is_lan_host(host) if lan else is_loopback_host(host))
+        )
+        if not allowed_host:
+            return PlainTextResponse("Invalid host header", status_code=400)
         client = request.client
-        try:
-            local = client is not None and ipaddress.ip_address(client.host).is_loopback
-        except ValueError:
-            local = False
-        if not local:
-            return forbidden_page(request, "Доступ разрешён только с этого компьютера.")
+        client_host = client.host if client is not None else ""
+        allowed_client = is_lan_host(client_host) if lan else is_loopback_host(client_host)
+        if not allowed_client:
+            message = (
+                "Доступ разрешён только с этого компьютера или локальной сети."
+                if lan
+                else "Доступ разрешён только с этого компьютера."
+            )
+            return forbidden_page(request, message)
         origin = request.headers.get("origin")
         if origin is not None:
             parsed = urlsplit(origin)
