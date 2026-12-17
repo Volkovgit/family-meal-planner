@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.commands.common import database_factory
 from app.db.session import session_scope
 from app.log import get_logger
+from app.text import quantity
 
 log = get_logger(__name__)
 
@@ -136,7 +137,7 @@ def plan_show(week_key: str = typer.Option(..., "--week")) -> None:
     from app.services.shopping.requirements import shopping_list_for
 
     for item in shopping_list_for(plan).items:
-        typer.echo(f"{item.name}: {item.quantity} {item.unit}")
+        typer.echo(f"{item.name}: {quantity(item.quantity, item.unit)}")
 
 
 @report_app.command("pdf")

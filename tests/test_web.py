@@ -1136,6 +1136,9 @@ def test_asset_update_bypasses_cached_previous_deployment(
     browser_cache: dict[str, bytes] = {}
     static_dir = tmp_path / "deployed-static"
     static_dir.mkdir()
+    static_src = Path(pages.__file__).resolve().parent.parent / "static"
+    for name in ("feedback.js", "recipes.js"):
+        (static_dir / name).write_bytes((static_src / name).read_bytes())
     updated_contents: dict[str, bytes] = {}
     for filename, url in previous_urls.items():
         response = client.get(url)
@@ -1766,15 +1769,14 @@ def test_survey_marks_current_step_with_accent_marker(client: TestClient) -> Non
 
 
 def test_main_navigation_has_no_saved_weeks_duplicate(client: TestClient) -> None:
-    """E2E-22: «Меню» и «Покупки» не ведут в один и тот же якорь, «Анкета» доступна всегда."""
+    """E2E-22: верхнее меню без дубля «Покупок», «Анкета» доступна всегда."""
     week, _ = seed_synthetic(client)
     home = client.get("/?week=" + week)
     assert home.status_code == 200
     nav = home.text.split('aria-label="Основная навигация"', 1)[1].split("</nav>", 1)[0]
-    # Пункты «Меню» и «Покупки» больше не делят якорь /#saved-weeks.
+    # «Меню» и «Покупки» больше не делят якорь /#saved-weeks, покупки — только из меню.
     assert nav.count('href="/#saved-weeks"') == 0
-    # Нет принятого меню — «Покупки» прямо говорят «сначала составьте меню», а не ведут в тот же якорь.
-    assert "Покупки: сначала составьте меню" in nav
+    assert 'href="/shopping' not in nav and "Покупки" not in nav
     # «Анкета» доступна всегда и ведёт на шаг 1 выбранного периода.
     assert f'href="/survey?week={week}"' in nav
     # Есть анкета периода — «Меню» ведёт на план этого периода.

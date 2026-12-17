@@ -236,7 +236,7 @@ uv run python -m tools.vkusvill index                       # перестрои
 ```
 
 Флаги `scrape`: `--out` (default `data/vkusvill`), `--section` (default URL раздела),
-`--delay` (default 2.5 c, но не меньше 2 — `Crawl-delay`), `--max-pages`, `--limit`,
+`--delay` (default 10 c, но не меньше 2 — `Crawl-delay`), `--max-pages`, `--limit`,
 `--show`, `--headless/--no-headless`, `--no-images`, `--keep-html`, `--force`,
 `--retries` (default 3).
 
@@ -314,7 +314,7 @@ uv run python -m tools.vkusvill index                       # перестрои
 - Gate: `uv run pytest -q`, `uv run ruff check app scripts tests tools`,
   `uv run mypy app`; `uv run mypy tools` — если проходит без ослаблений.
 - Приёмка на живом сайте: `scrape --limit 5` → 5 JSON + 5 картинок + `index.json`,
-  затем полный прогон с `--delay 2.5`; один прогон с `--keep-html` и `reparse`
+  затем полный прогон с `--delay 10`; один прогон с `--keep-html` и `reparse`
   проверяет совпадение JSON.
 
 ## 10. Что остаётся на усмотрение исполнителя

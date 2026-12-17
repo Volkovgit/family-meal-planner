@@ -1,0 +1,48 @@
+{
+  "events": [],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    }
+  ],
+  "failed": [
+    {
+      "url": "http://127.0.0.1:8014/no-such-page",
+      "status": 404,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8014/catalog/ingredient",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8014/survey/2030-W30",
+      "status": 409,
+      "method": "POST"
+    }
+  ],
+  "checks": {
+    "error-page-404": {
+      "ok": true,
+      "detail": "HTTP 404; H1 «Не найдено»; текст: Не найдено |  | Страница не найдена |  | Назад | К новому расчёту | Семья и привычки | Каталог"
+    },
+    "error-page-400 BadInputError": {
+      "ok": false,
+      "detail": "HTTP http://127.0.0.1:8014/catalog/ingredient; H1 «None»; текст: None |  | Укажите название продукта |  | Назад | К новому расчёту | Семья и привычки | Каталог"
+    },
+    "error-page-409": {
+      "ok": false,
+      "detail": "HTTP http://127.0.0.1:8014/survey/2030-W30; H1 «None»; текст: None |  | Конфликт версий: данные изменились. Обновите страницу. |  | Назад | К новому расчёту | Семья и привычки | Каталог"
+    }
+  }
+}

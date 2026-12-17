@@ -1,0 +1,9 @@
+﻿
+# РџСЂРёС‘РјРєР° (СЃС‚РµРЅРґ 2): РєР°С‚Р°Р»РѕРі СЃ РєРѕСЌС„С„РёС†РёРµРЅС‚Р°РјРё, РїРѕСЂС‚ 8014.
+db_path = ".omo/e2e/accept2.db"
+backup_dir = ".omo/e2e/backups"
+log_dir = ".omo/e2e/logs-accept2"
+out_dir = ".omo/e2e/out-accept2"
+automatic_price_refresh = false
+planner_deadline_per_slot_s = 1.5
+planner_deadline_max_s = 300

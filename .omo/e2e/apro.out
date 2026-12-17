@@ -1,0 +1,4 @@
+﻿id 1
+ members: [('╨Ь╨░╤И╨░', '2000')]
+ tools: 38 ['airtight_container', 'baking_dish', 'baking_sheet', 'baking_tray', 'board', 'bowl', 'broiler', 'can_opener', 'colander', 'cooling_rack', 'draining_container', 'foil', 'food_thermometer', 'grater', 'kitchen_scale', 'knife', 'lid', 'masher', 'measuring_cup', 'measuring_spoons', 'microwave', 'mixing_spoon', 'oven', 'oven_gloves', 'pan', 'paper_towel', 'parchment', 'pot', 'refrigerator', 'serving_plate', 'slotted_spoon', 'spatula', 'spoon', 'stove', 'towel', 'two_frying_pans', 'vegetable_brush', 'whisk']
+ no_repeat_days: 4

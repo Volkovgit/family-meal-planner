@@ -116,12 +116,18 @@ class _Solution:
     validation: ValidationResult
 
 
-def _static_score(recipe: Recipe, dislikes: set[int], desired: set[int]) -> float:
+def _static_score(
+    recipe: Recipe, dislikes: set[int], desired: set[int], liked: set[int],
+) -> float:
     score = 1.0
     if any(ri.ingredient_id in dislikes for ri in recipe.ingredients):
         score -= 0.25
     if any(ri.ingredient_id in desired for ri in recipe.ingredients):
         score += 0.25
+    if recipe.id in liked:
+        # Лайк — предпочтение, а не жёсткое ограничение: вес заметный,
+        # но блюдо всё равно проходит проверки калорий и порций.
+        score += 1.0
     return max(0.0, score)
 
 
@@ -130,6 +136,7 @@ def _build_ctxs(
 ) -> list[_RecipeCtx]:
     dislikes = set(request.dislikes)
     desired = set(request.desired_ingredient_ids)
+    liked = set(request.liked_recipe_ids)
     targets = [request.slot_kcal_target(member, meal) for member in request.members]
     ctxs: list[_RecipeCtx] = []
     for recipe in recipes:
@@ -154,7 +161,7 @@ def _build_ctxs(
                     for index, member in enumerate(request.members)
                 },
                 dislike_hit=any(ri.ingredient_id in dislikes for ri in recipe.ingredients),
-                static_score=_static_score(recipe, dislikes, desired),
+                static_score=_static_score(recipe, dislikes, desired, liked),
                 meal_deviation=min(
                     sum(
                         (abs(servings * kcal_pp - target) / target
@@ -871,7 +878,11 @@ def generate(
         overlap = ctx.recipe.metadata.tags and (set(ctx.recipe.metadata.tags) & state.day_tags[day])
         variety = 0.5 if overlap else 1.0
         dislike = 0.0 if ctx.dislike_hit else 1.0
-        return 0.5 * score_kcal + 0.2 * variety + 0.15 * ctx.static_score + 0.15 * dislike
+        # Свежесть внутри периода: спецификация 07 §3 требует разнообразие.
+        # Без неё 31 день с no_repeat_days=2 вырождается в чередование двух блюд.
+        freshness = 1.0 / (1.0 + len(state.used_days.get(ctx.recipe.id, ())))
+        return (0.4 * score_kcal + 0.2 * variety + 0.15 * ctx.static_score
+                + 0.15 * dislike + 0.1 * freshness)
 
     def member_serving(combo: tuple[Decimal, ...], member_id: str) -> Decimal:
         return combo[member_ids.index(member_id)]

@@ -173,6 +173,11 @@ class PlannerService:
             previous_start = document.request_snapshot.start_date
             for entry in document.entries:
                 offset = (previous_start + timedelta(days=entry.day) - start).days
+                # Дни внутри текущего периода — те же даты, которые планируются
+                # заново; они не «прошлое». Иначе пересекающийся по датам план
+                # (например, 7 дней и 31 день с одним началом) блокирует замену.
+                if 0 <= offset < request.duration_days:
+                    continue
                 if 1 - request.no_repeat_days <= offset <= request.duration_days - 2 + request.no_repeat_days:
                     result.setdefault(offset, set()).add(str(entry.recipe_id))
         return {offset: sorted(ids, key=int) for offset, ids in sorted(result.items())}

@@ -1,0 +1,32 @@
+2026-12-07 01:48:57 INFO    app.cli: serve: http://127.0.0.1:8016
+2026-12-07 01:48:58 INFO    app.main: app: запуск, корень C:\Users\Selecty\Documents\family-meal-planner
+2026-12-07 01:49:18 WARNING app.main: web: Укажите название продукта
+2026-12-07 01:49:21 INFO    app.services.profile.service: профиль сохранён, версия 7
+2026-12-07 01:49:23 INFO    app.main: web: не найдено: план id=99999 не найден
+2026-12-07 01:49:23 INFO    app.main: web: не найдено: Меню не найдено
+2026-12-07 01:50:28 INFO    app.services.profile.service: анкета 2030-W04 сохранена, версия 1
+2026-12-07 01:50:29 INFO    app.services.profile.service: анкета 2030-W04 сохранена, версия 2
+2026-12-07 01:50:30 INFO    app.services.profile.service: анкета 2030-W04 сохранена, версия 3
+2026-12-07 01:50:30 INFO    app.services.profile.service: анкета 2030-W04 сохранена, версия 4
+2026-12-07 01:50:36 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:50:36 INFO    app.services.planner.service: черновик сохранён: неделя 2030-W04, ревизия 1
+2026-12-07 01:50:36 INFO    app.web.routes.pages: web generate: week=2030-W04 status=needs_data draft=4
+2026-12-07 01:50:36 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:50:56 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:52:08 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:52:10 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:52:33 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:52:46 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:52:47 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:52:48 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:52:49 INFO    app.main: web: не найдено: план id=5 не найден
+2026-12-07 01:52:49 INFO    app.main: web: не найдено: план id=6 не найден
+2026-12-07 01:52:50 INFO    app.main: web: не найдено: план id=7 не найден
+2026-12-07 01:53:03 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:53:06 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:53:09 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:53:11 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:53:12 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:53:14 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 01:55:40 WARNING app.main: web: Укажите название продукта
+2026-12-07 01:55:42 INFO    app.services.profile.service: профиль сохранён, версия 8

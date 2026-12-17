@@ -1,0 +1,219 @@
+2026-12-06 19:28:24 INFO    app.cli: serve: http://127.0.0.1:8012
+2026-12-06 19:28:25 INFO    alembic.runtime.migration: Context impl SQLiteImpl.
+2026-12-06 19:28:25 INFO    alembic.runtime.migration: Will assume non-transactional DDL.
+2026-12-06 19:28:25 INFO    app.db.backup: backup: C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\run2.db -> C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\backups\mp-backup-20261206-192825-897228.db
+2026-12-06 19:28:25 INFO    app.db.backup: backup готов: C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\backups\mp-backup-20261206-192825-897228.db
+2026-12-06 19:28:25 INFO    alembic.runtime.migration: Context impl SQLiteImpl.
+2026-12-06 19:28:25 INFO    alembic.runtime.migration: Will assume non-transactional DDL.
+2026-12-06 19:28:25 INFO    alembic.runtime.migration: Running upgrade 71d3b6a849c2 -> 8b1f4c2d7a90, Журнал использования рецептов: событие на пару (план, рецепт).
+2026-12-06 19:28:26 INFO    app.main: app: запуск, корень C:\Users\Selecty\Documents\family-meal-planner
+2026-12-06 19:28:56 WARNING app.main: web: конфликт версий анкеты 2027-W03: ожидалась 7, в БД 13
+2026-12-06 19:28:58 WARNING app.main: web: конфликт версий анкеты 2027-W03: ожидалась 7, в БД 13
+2026-12-06 19:29:13 INFO    app.services.profile.service: анкета 2031-W07 сохранена, версия 1
+2026-12-06 19:29:14 INFO    app.services.profile.service: анкета 2031-W07 сохранена, версия 2
+2026-12-06 19:29:15 INFO    app.services.profile.service: анкета 2031-W07 сохранена, версия 3
+2026-12-06 19:29:15 INFO    app.services.profile.service: анкета 2031-W07 сохранена, версия 4
+2026-12-06 19:29:23 INFO    app.services.planner.search: меню готово: 2031-W07, 21 приёмов, total=None коп., 7.3 с
+2026-12-06 19:29:23 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 1
+2026-12-06 19:29:23 INFO    app.web.routes.pages: web generate: week=2031-W07 status=ready draft=10
+2026-12-06 19:29:24 INFO    app.services.recipes.usage: usage: plan=11, новых событий 6
+2026-12-06 19:29:24 INFO    app.services.planner.service: план принят: неделя 2031-W07, ревизия 2
+2026-12-06 19:29:44 WARNING app.main: web: recipe id=21: порция m1=1.75 вне portion_rules
+2026-12-06 19:29:46 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'recipe_incomplete': 1, 'repeat_window': 1}))
+2026-12-06 19:29:46 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 3
+2026-12-06 19:29:46 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'recipe_incomplete': 1, 'repeat_window': 1}))
+2026-12-06 19:29:48 INFO    app.services.planner.validate: validate_menu: 4 проблем (Counter({'repeat_window': 2, 'kcal_out_of_range': 2}))
+2026-12-06 19:29:48 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 4
+2026-12-06 19:29:48 INFO    app.services.planner.validate: validate_menu: 4 проблем (Counter({'repeat_window': 2, 'kcal_out_of_range': 2}))
+2026-12-06 19:31:23 WARNING app.main: web: not enough values to unpack (expected 2, got 1)
+2026-12-06 19:31:24 WARNING app.main: web: Invalid week: 99
+2026-12-06 19:31:25 WARNING app.main: web: 2 validation errors for MenuPeriod
+start_date
+  Input should be a valid date or datetime, input is too short [type=date_from_datetime_parsing, input_value='2026-W49', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing
+duration_days
+  Input should be 7 or 31 [type=literal_error, input_value=77, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+2026-12-06 19:31:29 WARNING app.main: web: Неизвестный шаг создания меню
+2026-12-06 19:31:33 INFO    app.services.profile.service: профиль сохранён, версия 16
+2026-12-06 19:31:37 INFO    app.services.planner.validate: validate_menu: 4 проблем (Counter({'repeat_window': 2, 'kcal_out_of_range': 2}))
+2026-12-06 19:37:22 INFO    app.services.planner.validate: validate_menu: 4 проблем (Counter({'repeat_window': 2, 'kcal_out_of_range': 2}))
+2026-12-06 19:43:37 WARNING app.main: web: конфликт данных: UNIQUE constraint failed: ingredients.name
+2026-12-06 19:51:15 WARNING app.main: web: Укажите идентификатор, имя и введённую цель каждого участника
+2026-12-06 19:51:16 INFO    app.services.profile.service: профиль сохранён, версия 17
+2026-12-06 19:51:21 INFO    app.services.recipes.service: ingredient added id=207 name= 
+2026-12-06 19:53:38 INFO    app.services.recipes.service: recipe added id=61 status=needs_review
+2026-12-06 19:53:38 WARNING app.main: web: recipe id=61 нельзя утвердить: kcal на порцию должен быть > 0
+2026-12-06 19:53:44 INFO    app.services.recipes.service: recipe added id=61 status=needs_review
+2026-12-06 19:53:44 WARNING app.main: web: recipe id=61 нельзя утвердить: нет названия
+2026-12-06 19:54:07 INFO    app.services.recipes.service: recipe added id=61 status=needs_review
+2026-12-06 19:54:43 INFO    app.services.profile.service: анкета 2032-W05 сохранена, версия 1
+2026-12-06 19:54:54 INFO    app.services.report.renderer: report: рендер C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out2\week-2031-W07-r2.pdf (plan)
+2026-12-06 19:54:56 INFO    app.services.report.renderer: report: готов C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out2\week-2031-W07-r2.pdf (60830 байт)
+2026-12-06 19:56:18 INFO    app.services.report.renderer: report: рендер C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out2\week-2031-W07-r2.pdf (plan)
+2026-12-06 19:56:19 INFO    app.services.report.renderer: report: готов C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out2\week-2031-W07-r2.pdf (60830 байт)
+2026-12-06 19:56:22 INFO    app.services.profile.service: анкета 2031-W07 сохранена, версия 5
+2026-12-06 19:56:22 INFO    app.services.profile.service: анкета 2031-W07 сохранена, версия 6
+2026-12-06 19:56:23 INFO    app.services.profile.service: анкета 2031-W07 сохранена, версия 7
+2026-12-06 19:56:32 INFO    app.services.planner.search: меню готово: 2031-W07, 21 приёмов, total=None коп., 8.5 с
+2026-12-06 19:56:32 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 5
+2026-12-06 19:56:32 INFO    app.web.routes.pages: web generate: week=2031-W07 status=ready draft=14
+2026-12-06 19:56:35 INFO    app.services.recipes.usage: usage: plan=15, новых событий 9
+2026-12-06 19:56:35 INFO    app.services.planner.service: план принят: неделя 2031-W07, ревизия 6
+2026-12-06 19:56:38 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 19:57:05 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 19:57:11 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 19:58:05 INFO    app.services.profile.service: анкета 2033-05-01-P31 сохранена, версия 1
+2026-12-06 19:58:05 INFO    app.services.profile.service: анкета 2033-05-01-P31 сохранена, версия 2
+2026-12-06 19:58:06 INFO    app.services.profile.service: анкета 2033-05-01-P31 сохранена, версия 3
+2026-12-06 19:58:07 INFO    app.services.profile.service: анкета 2033-05-01-P31 сохранена, версия 4
+2026-12-06 19:58:37 INFO    app.services.planner.validate: validate_menu: 27 проблем (Counter({'empty_slot': 27}))
+2026-12-06 19:58:37 INFO    app.services.planner.service: черновик сохранён: неделя 2033-05-01-P31, ревизия 1
+2026-12-06 19:58:37 INFO    app.web.routes.pages: web generate: week=2033-05-01-P31 status=timed_out draft=16
+2026-12-06 19:58:37 INFO    app.services.planner.validate: validate_menu: 27 проблем (Counter({'empty_slot': 27}))
+2026-12-06 19:58:39 INFO    app.services.profile.service: анкета 2033-07-01-P31 сохранена, версия 1
+2026-12-06 19:58:39 INFO    app.services.profile.service: анкета 2033-07-01-P31 сохранена, версия 2
+2026-12-06 19:58:40 INFO    app.services.profile.service: анкета 2033-07-01-P31 сохранена, версия 3
+2026-12-06 19:58:41 INFO    app.services.profile.service: анкета 2033-07-01-P31 сохранена, версия 4
+2026-12-06 19:59:11 INFO    app.services.planner.validate: validate_menu: 30 проблем (Counter({'empty_slot': 28, 'kcal_out_of_range': 2}))
+2026-12-06 19:59:11 INFO    app.services.planner.service: черновик сохранён: неделя 2033-07-01-P31, ревизия 1
+2026-12-06 19:59:11 INFO    app.web.routes.pages: web generate: week=2033-07-01-P31 status=timed_out draft=17
+2026-12-06 19:59:11 INFO    app.services.planner.validate: validate_menu: 30 проблем (Counter({'empty_slot': 28, 'kcal_out_of_range': 2}))
+2026-12-06 19:59:13 INFO    app.services.profile.service: анкета 2033-W37 сохранена, версия 1
+2026-12-06 19:59:13 INFO    app.services.profile.service: анкета 2033-W37 сохранена, версия 2
+2026-12-06 19:59:14 INFO    app.services.profile.service: анкета 2033-W37 сохранена, версия 3
+2026-12-06 19:59:15 INFO    app.services.profile.service: анкета 2033-W37 сохранена, версия 4
+2026-12-06 19:59:23 INFO    app.services.planner.search: меню готово: 2033-W37, 21 приёмов, total=None коп., 8.1 с
+2026-12-06 19:59:23 INFO    app.services.planner.service: черновик сохранён: неделя 2033-W37, ревизия 1
+2026-12-06 19:59:23 INFO    app.web.routes.pages: web generate: week=2033-W37 status=ready draft=18
+2026-12-06 20:00:14 INFO    app.services.planner.validate: validate_menu: 4 проблем (Counter({'repeat_window': 2, 'kcal_out_of_range': 2}))
+2026-12-06 20:00:14 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 7
+2026-12-06 20:00:14 INFO    app.services.planner.validate: validate_menu: 4 проблем (Counter({'repeat_window': 2, 'kcal_out_of_range': 2}))
+2026-12-06 20:01:13 WARNING app.main: web: recipe id=3: порция m1=1.75 вне portion_rules
+2026-12-06 20:01:14 WARNING app.main: web: recipe id=4: порция m0=1.50 вне portion_rules
+2026-12-06 20:01:16 WARNING app.main: web: recipe id=5: порция m1=1.75 вне portion_rules
+2026-12-06 20:01:17 WARNING app.main: web: recipe id=6: порция m1=1.75 вне portion_rules
+2026-12-06 20:01:18 WARNING app.main: web: recipe id=7: порция m1=1.75 вне portion_rules
+2026-12-06 20:01:20 WARNING app.main: web: recipe id=8: порция m1=1.75 вне portion_rules
+2026-12-06 20:01:21 WARNING app.main: web: recipe id=9: порция m1=1.75 вне portion_rules
+2026-12-06 20:01:23 WARNING app.main: web: recipe id=10: порция m1=1.75 вне portion_rules
+2026-12-06 20:01:25 WARNING app.main: web: recipe id=22: порция m0=2.5 вне portion_rules
+2026-12-06 20:01:26 WARNING app.main: web: recipe id=23: порция m0=2.5 вне portion_rules
+2026-12-06 20:01:28 WARNING app.main: web: recipe id=24: порция m0=2.5 вне portion_rules
+2026-12-06 20:01:29 WARNING app.main: web: recipe id=25: порция m0=2.5 вне portion_rules
+2026-12-06 20:01:31 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'kcal_out_of_range': 2}))
+2026-12-06 20:01:31 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 8
+2026-12-06 20:01:31 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'kcal_out_of_range': 2}))
+2026-12-06 20:01:32 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'kcal_out_of_range': 2}))
+2026-12-06 20:01:32 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 9
+2026-12-06 20:01:33 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'kcal_out_of_range': 2}))
+2026-12-06 20:01:34 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'kcal_out_of_range': 2}))
+2026-12-06 20:01:34 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 10
+2026-12-06 20:01:34 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'kcal_out_of_range': 2}))
+2026-12-06 20:01:36 WARNING app.main: web: recipe id=30: порция m0=2.5 вне portion_rules
+2026-12-06 20:01:38 WARNING app.main: web: recipe id=22: порция m0=1.75 вне portion_rules
+2026-12-06 20:01:40 WARNING app.main: web: recipe id=23: порция m0=1.75 вне portion_rules
+2026-12-06 20:01:41 WARNING app.main: web: recipe id=24: порция m0=1.75 вне portion_rules
+2026-12-06 20:01:42 WARNING app.main: web: recipe id=25: порция m0=1.75 вне portion_rules
+2026-12-06 20:01:44 WARNING app.main: web: recipe id=26: порция m0=1.75 вне portion_rules
+2026-12-06 20:01:45 WARNING app.main: web: recipe id=27: порция m0=1.75 вне portion_rules
+2026-12-06 20:01:46 WARNING app.main: web: recipe id=29: порция m0=1.75 вне portion_rules
+2026-12-06 20:01:48 WARNING app.main: web: recipe id=30: порция m0=1.75 вне portion_rules
+2026-12-06 20:01:50 WARNING app.main: web: recipe id=3: порция m1=1.25 вне portion_rules
+2026-12-06 20:01:52 WARNING app.main: web: recipe id=4: порция m0=1.00 вне portion_rules
+2026-12-06 20:01:53 WARNING app.main: web: recipe id=5: порция m1=1.25 вне portion_rules
+2026-12-06 20:01:54 WARNING app.main: web: recipe id=6: порция m1=1.25 вне portion_rules
+2026-12-06 20:01:56 WARNING app.main: web: recipe id=7: порция m1=1.25 вне portion_rules
+2026-12-06 20:01:57 WARNING app.main: web: recipe id=8: масштаб 3 вне scale_rules scalable=False min=Decimal('1') max=Decimal('1')
+2026-12-06 20:01:58 WARNING app.main: web: recipe id=9: порция m1=1.25 вне portion_rules
+2026-12-06 20:02:00 WARNING app.main: web: recipe id=10: порция m1=1.25 вне portion_rules
+2026-12-06 20:02:45 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'kcal_out_of_range': 1}))
+2026-12-06 20:02:45 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 11
+2026-12-06 20:02:45 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'kcal_out_of_range': 1}))
+2026-12-06 20:03:12 INFO    app.services.planner.validate: validate_menu: 3 проблем (Counter({'repeat_window': 2, 'kcal_out_of_range': 1}))
+2026-12-06 20:03:12 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 12
+2026-12-06 20:03:12 INFO    app.services.planner.validate: validate_menu: 3 проблем (Counter({'repeat_window': 2, 'kcal_out_of_range': 1}))
+2026-12-06 20:03:15 INFO    app.services.planner.validate: validate_menu: 3 проблем (Counter({'kcal_out_of_range': 2, 'recipe_incomplete': 1}))
+2026-12-06 20:03:16 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 13
+2026-12-06 20:03:16 INFO    app.services.planner.validate: validate_menu: 3 проблем (Counter({'kcal_out_of_range': 2, 'recipe_incomplete': 1}))
+2026-12-06 20:03:19 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'recipe_incomplete': 1, 'kcal_out_of_range': 1}))
+2026-12-06 20:03:19 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 14
+2026-12-06 20:03:19 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'recipe_incomplete': 1, 'kcal_out_of_range': 1}))
+2026-12-06 20:03:23 INFO    app.services.planner.validate: validate_menu: 3 проблем (Counter({'kcal_out_of_range': 2, 'recipe_incomplete': 1}))
+2026-12-06 20:03:23 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 15
+2026-12-06 20:03:23 INFO    app.services.planner.validate: validate_menu: 3 проблем (Counter({'kcal_out_of_range': 2, 'recipe_incomplete': 1}))
+2026-12-06 20:03:27 INFO    app.services.planner.validate: validate_menu: 3 проблем (Counter({'repeat_window': 2, 'recipe_incomplete': 1}))
+2026-12-06 20:03:27 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 16
+2026-12-06 20:03:27 INFO    app.services.planner.validate: validate_menu: 3 проблем (Counter({'repeat_window': 2, 'recipe_incomplete': 1}))
+2026-12-06 20:03:31 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'kcal_out_of_range': 2}))
+2026-12-06 20:03:31 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 17
+2026-12-06 20:03:31 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'kcal_out_of_range': 2}))
+2026-12-06 20:03:35 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 18
+2026-12-06 20:03:36 INFO    app.services.recipes.usage: usage: plan=31, новых событий 10
+2026-12-06 20:03:36 INFO    app.services.planner.service: план принят: неделя 2031-W07, ревизия 19
+2026-12-06 20:06:50 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'recipe_incomplete': 1, 'repeat_window': 1}))
+2026-12-06 20:06:50 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 20
+2026-12-06 20:06:50 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:10:08 INFO    app.services.profile.service: анкета 2034-W06 сохранена, версия 1
+2026-12-06 20:10:09 INFO    app.services.profile.service: анкета 2034-W06 сохранена, версия 2
+2026-12-06 20:10:09 INFO    app.services.profile.service: анкета 2034-W06 сохранена, версия 3
+2026-12-06 20:10:10 INFO    app.services.profile.service: анкета 2034-W06 сохранена, версия 4
+2026-12-06 20:10:18 INFO    app.services.planner.search: меню готово: 2034-W06, 21 приёмов, total=None коп., 8.0 с
+2026-12-06 20:10:18 INFO    app.services.planner.service: черновик сохранён: неделя 2034-W06, ревизия 1
+2026-12-06 20:10:18 INFO    app.web.routes.pages: web generate: week=2034-W06 status=ready draft=33
+2026-12-06 20:10:20 INFO    app.services.recipes.usage: usage: plan=34, новых событий 9
+2026-12-06 20:10:20 INFO    app.services.planner.service: план принят: неделя 2034-W06, ревизия 2
+2026-12-06 20:11:08 INFO    app.services.profile.service: анкета 2034-W06 сохранена, версия 5
+2026-12-06 20:11:09 INFO    app.services.profile.service: анкета 2034-W06 сохранена, версия 6
+2026-12-06 20:11:09 INFO    app.services.profile.service: анкета 2034-W06 сохранена, версия 7
+2026-12-06 20:11:18 INFO    app.services.planner.search: меню готово: 2034-W06, 21 приёмов, total=None коп., 8.1 с
+2026-12-06 20:11:18 INFO    app.services.planner.service: черновик сохранён: неделя 2034-W06, ревизия 3
+2026-12-06 20:11:18 INFO    app.web.routes.pages: web generate: week=2034-W06 status=ready draft=35
+2026-12-06 20:11:19 INFO    app.services.recipes.usage: usage: plan=36, новых событий 9
+2026-12-06 20:11:19 INFO    app.services.planner.service: план принят: неделя 2034-W06, ревизия 4
+2026-12-06 20:11:23 INFO    app.services.planner.service: черновик сохранён: неделя 2034-W06, ревизия 5
+2026-12-06 20:11:25 INFO    app.services.profile.service: анкета 2034-W06 сохранена, версия 8
+2026-12-06 20:12:14 INFO    app.services.profile.service: анкета 2035-W06 сохранена, версия 1
+2026-12-06 20:12:15 INFO    app.services.profile.service: анкета 2035-W06 сохранена, версия 2
+2026-12-06 20:12:15 INFO    app.services.profile.service: анкета 2035-W06 сохранена, версия 3
+2026-12-06 20:12:16 INFO    app.services.profile.service: анкета 2035-W06 сохранена, версия 4
+2026-12-06 20:12:24 INFO    app.services.planner.search: меню готово: 2035-W06, 21 приёмов, total=None коп., 8.0 с
+2026-12-06 20:12:24 INFO    app.services.planner.service: черновик сохранён: неделя 2035-W06, ревизия 1
+2026-12-06 20:12:24 INFO    app.web.routes.pages: web generate: week=2035-W06 status=ready draft=38
+2026-12-06 20:12:25 INFO    app.services.recipes.usage: usage: plan=39, новых событий 9
+2026-12-06 20:12:25 INFO    app.services.planner.service: план принят: неделя 2035-W06, ревизия 2
+2026-12-06 20:12:30 INFO    app.services.planner.service: черновик сохранён: неделя 2035-W06, ревизия 3
+2026-12-06 20:12:31 INFO    app.services.profile.service: анкета 2035-W06 сохранена, версия 5
+2026-12-06 20:12:35 WARNING app.main: web: конфликт версий анкеты 2035-W06: ожидалась 4, в БД 5
+2026-12-06 20:14:22 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'recipe_incomplete': 1, 'repeat_window': 1}))
+2026-12-06 20:14:24 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:26 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:27 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:28 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:29 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:31 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:32 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:33 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:35 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:36 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:37 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:38 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:14:41 WARNING app.main: web: устаревшая ревизия предварительного меню
+2026-12-06 20:15:20 INFO    app.services.profile.service: профиль сохранён, версия 18
+2026-12-06 20:15:21 INFO    app.services.profile.service: анкета 2036-06-01-P31 сохранена, версия 1
+2026-12-06 20:15:22 INFO    app.services.profile.service: анкета 2036-06-01-P31 сохранена, версия 2
+2026-12-06 20:15:23 INFO    app.services.profile.service: анкета 2036-06-01-P31 сохранена, версия 3
+2026-12-06 20:15:23 INFO    app.services.profile.service: анкета 2036-06-01-P31 сохранена, версия 4
+2026-12-06 20:15:38 INFO    app.services.planner.search: меню готово: 2036-06-01-P31, 93 приёмов, total=None коп., 14.4 с
+2026-12-06 20:15:38 INFO    app.services.planner.service: черновик сохранён: неделя 2036-06-01-P31, ревизия 1
+2026-12-06 20:15:38 INFO    app.web.routes.pages: web generate: week=2036-06-01-P31 status=ready draft=41
+2026-12-06 20:16:32 INFO    app.services.planner.validate: validate_menu: 27 проблем (Counter({'empty_slot': 27}))
+2026-12-06 20:16:33 INFO    app.services.planner.validate: validate_menu: 27 проблем (Counter({'empty_slot': 27}))
+2026-12-06 20:16:35 INFO    app.services.planner.validate: validate_menu: 27 проблем (Counter({'empty_slot': 27}))
+2026-12-06 20:18:22 INFO    app.services.recipes.service: recipe added id=62 status=needs_review
+2026-12-06 20:20:40 WARNING app.main: web: конфликт версий анкеты 2035-W06: ожидалась 4, в БД 5
+2026-12-06 20:20:40 WARNING app.main: web: конфликт версий анкеты 2035-W06: ожидалась 4, в БД 5
+2026-12-06 20:20:56 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'recipe_incomplete': 1, 'repeat_window': 1}))
+2026-12-06 20:20:56 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W07, ревизия 21
+2026-12-06 20:20:56 WARNING app.main: web: recipe id=21: порция m0=1.75 вне portion_rules
+2026-12-06 20:21:12 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'recipe_incomplete': 1, 'repeat_window': 1}))

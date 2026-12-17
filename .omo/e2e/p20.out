@@ -1,0 +1,22 @@
+﻿╤Б╨╛╨╖╨┤╨░╨╜: .omo\e2e\config-bom.toml 283 ╨▒╨░╨╣╤В
+╨║╨╛╨┤ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░: 1
+stdout: 
+stderr: Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\Selecty\Documents\family-meal-planner\.venv\Scripts\mp.exe\__main__.py", line 10, in <module>
+  File "C:\Users\Selecty\Documents\family-meal-planner\app\cli.py", line 162, in main
+    _bootstrap()
+  File "C:\Users\Selecty\Documents\family-meal-planner\app\cli.py", line 41, in _bootstrap
+    settings = load_settings()
+               ^^^^^^^^^^^^^^^
+  File "C:\Users\Selecty\Documents\family-meal-planner\app\config.py", line 70, in load_settings
+    user_cfg = tomllib.load(f)
+               ^^^^^^^^^^^^^^^
+  File "C:\Users\Selecty\AppData\Roaming\uv\python\cpython-3.12.13-windows-x86_64-none\Lib\tomllib\_parser.py", line 66, in load
+    return loads(s, parse_float=parse_float)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Selecty\AppData\Roaming\uv\python\cpython-3.12.13-windows-x86_64-none\Lib\tomllib\_parser.py", line 116, in loads
+    raise suffixed_err(src, pos, "Invalid statement")
+tomllib.TOMLDecodeError: Invalid statement (at line 1, column 1)
+

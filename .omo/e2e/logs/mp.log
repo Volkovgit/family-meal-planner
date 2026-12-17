@@ -1,0 +1,435 @@
+2026-12-06 17:31:53 INFO    alembic.runtime.migration: Context impl SQLiteImpl.
+2026-12-06 17:31:53 INFO    alembic.runtime.migration: Will assume non-transactional DDL.
+2026-12-06 17:31:53 INFO    alembic.runtime.migration: Context impl SQLiteImpl.
+2026-12-06 17:31:53 INFO    alembic.runtime.migration: Will assume non-transactional DDL.
+2026-12-06 17:31:53 INFO    alembic.runtime.migration: Running upgrade  -> 26310eb35f1a, initial schema
+2026-12-06 17:31:53 INFO    alembic.runtime.migration: Running upgrade 26310eb35f1a -> 4ce821fa9b71, Remove cooking-time policy from saved profiles, requests and plan snapshots.
+2026-12-06 17:31:53 INFO    alembic.runtime.migration: Running upgrade 4ce821fa9b71 -> 71d3b6a849c2, Store explicit calendar periods in requests without rewriting menu history.
+2026-12-06 17:31:53 INFO    app.services.recipes.service: ingredient added id=1 name=Картофель
+2026-12-06 17:31:53 INFO    app.services.recipes.service: ingredient added id=2 name=Лук репчатый
+2026-12-06 17:31:53 INFO    app.services.recipes.service: ingredient added id=3 name=Масло оливковое
+2026-12-06 17:31:53 INFO    app.services.recipes.service: ingredient added id=4 name=Яйца
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=stove
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=broiler
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=pan
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=lid
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=knife
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=board
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=bowl
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=whisk
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=spatula
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=slotted_spoon
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=colander
+2026-12-06 17:31:53 INFO    app.services.recipes.service: tool added id=serving_plate
+2026-12-06 17:31:53 INFO    app.services.recipes.service: recipe added id=1 status=needs_review
+2026-12-06 17:31:53 INFO    app.services.recipes.service: recipe approved id=1
+2026-12-06 17:31:53 INFO    app.services.recipes.bundle: Пакет каталога импортирован: {'ingredients_added': 4, 'tools_added': 12, 'recipes_added': 1, 'recipes_noop': 0}
+2026-12-06 17:32:05 INFO    app.services.recipes.bundle: Пакет каталога импортирован: {'ingredients_added': 0, 'tools_added': 0, 'recipes_added': 0, 'recipes_noop': 1}
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=5 name=Молоко
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=6 name=Мука
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=7 name=Морковь
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=8 name=Масло растительное
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=9 name=Соль
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=10 name=Хлопья овсяные традиционные
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=11 name=Разрыхлитель теста
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=12 name=Корица молотая
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=13 name=Сахар коричневый
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=14 name=Экстракт ванили
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=15 name=Молоко 1%
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=16 name=Масло сливочное
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=17 name=Малина свежая
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=18 name=Орехи грецкие рубленые
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=19 name=Банан небольшой
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=20 name=Гранола готовая
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=21 name=Йогурт ванильный нежирный
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=22 name=Мёд
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=23 name=Ананас консервированный кусочками без жидкости
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=24 name=Тортилья пшеничная диаметром 25,4 см
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=25 name=Фасоль обжаренная протёртая обезжиренная
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=26 name=Сыр чеддер тёртый
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=27 name=Помидор
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=28 name=Бульон куриный с пониженным содержанием натрия
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=29 name=Овёс дроблёный (steel cut oats)
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=30 name=Сыр чеддер пониженной жирности тёртый
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=31 name=Лук зелёный
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=32 name=Тофу экстра-твёрдый
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=33 name=Перец сладкий
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=34 name=Шпинат замороженный рубленый
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=35 name=Чеснок сушёный молотый
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=36 name=Перец чёрный молотый
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=37 name=Фасоль чёрная консервированная (банка 15 oz)
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=38 name=Сок лимонный
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=39 name=Кумин молотый
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=40 name=Грудка куриная без кожи и костей
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=41 name=Приправа чили молотая
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=42 name=Тортилья пшеничная диаметром 22,86 см
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=43 name=Чеснок (зубчик)
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=44 name=Молоко сухое
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=45 name=Семена подсолнечника очищенные
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=46 name=Изюм
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=47 name=Цветки тыквенных
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=48 name=Перец серрано небольшой
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=49 name=Эпазот (лист)
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=50 name=Тортилья кукурузная среднего размера
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=51 name=Сыр моцарелла
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=52 name=Тунец консервированный в воде (банка 5 oz)
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=53 name=Сельдерей стеблевой
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=54 name=Майонез
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=55 name=Маффин английский цельнозерновой
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=56 name=Миндаль нарезанный лепестками
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=57 name=Сахар
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=58 name=Йогурт натуральный
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=59 name=Йогурт нежирный
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=60 name=Яблоко
+2026-12-06 17:32:13 INFO    app.services.recipes.service: ingredient added id=61 name=Черешня свежая без косточек половинками
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=airtight_container
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=baking_dish
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=baking_tray
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=can_opener
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=foil
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=food_thermometer
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=grater
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=measuring_cup
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=measuring_spoons
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=oven
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=pot
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=refrigerator
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=spoon
+2026-12-06 17:32:13 INFO    app.services.recipes.service: tool added id=towel
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=2 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=2
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=3 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=3
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=4 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=4
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=5 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=5
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=6 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=6
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=7 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=7
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=8 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=8
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=9 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=9
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=10 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=10
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=11 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=11
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=12 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=12
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=13 status=needs_review
+2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe approved id=13
+2026-12-06 17:32:13 INFO    app.services.recipes.bundle: Пакет каталога импортирован: {'ingredients_added': 57, 'tools_added': 14, 'recipes_added': 12, 'recipes_noop': 0}
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=62 name=Фасоль каннеллини консервированная (банка 400 г)
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=63 name=Томаты консервированные измельчённые
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=64 name=Бульон куриный
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=65 name=Смесь сушёных итальянских трав
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=66 name=Помидоры черри
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=67 name=Базилик свежий
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=68 name=Сыр боккончини
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=69 name=Уксус бальзамический
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=70 name=Тортилья пшеничная диаметром 20 см
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=71 name=Кинза свежая
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=72 name=Фасоль чёрная консервированная без жидкости
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=73 name=Паприка молотая
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=74 name=Фарш свиной
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=75 name=Шалфей сушёный молотый
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=76 name=Тимьян сушёный
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=77 name=Лук сушёный молотый
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=78 name=Маффин английский пшеничный
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=79 name=Сыр плавленый ломтиками
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=80 name=Вода водопроводная
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=81 name=Тесто слоёное замороженное (лист 25×25 см)
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=82 name=Сливки
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=83 name=Лосось копчёный
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=84 name=Крем-фреш
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=85 name=Шнитт-лук свежий
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=86 name=Лук красный
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=87 name=Сок лайма
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=88 name=Чоризо сырой для жарки
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=89 name=Перец чили bird’s eye
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=90 name=Молоко цельное
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=91 name=Тортилья пшеничная небольшая (около 12 см)
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=92 name=Багет длиной 80 см
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=93 name=Бекон
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=94 name=Колбаски сырые для жарки
+2026-12-06 17:32:16 INFO    app.services.recipes.service: ingredient added id=95 name=Колбаски итальянские острые сырые
+2026-12-06 17:32:16 INFO    app.services.recipes.service: tool added id=cooling_rack
+2026-12-06 17:32:16 INFO    app.services.recipes.service: tool added id=microwave
+2026-12-06 17:32:16 INFO    app.services.recipes.service: tool added id=two_frying_pans
+2026-12-06 17:32:16 INFO    app.services.recipes.service: tool added id=paper_towel
+2026-12-06 17:32:16 INFO    app.services.recipes.service: tool added id=parchment
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=14 status=needs_review
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe approved id=14
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=15 status=needs_review
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe approved id=15
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=16 status=needs_review
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe approved id=16
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=17 status=needs_review
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe approved id=17
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=18 status=needs_review
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe approved id=18
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=19 status=needs_review
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe approved id=19
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=20 status=needs_review
+2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe approved id=20
+2026-12-06 17:32:16 INFO    app.services.recipes.bundle: Пакет каталога импортирован: {'ingredients_added': 34, 'tools_added': 5, 'recipes_added': 7, 'recipes_noop': 0}
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=96 name=Куриное филе
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=97 name=Капуста
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=98 name=Фарш говяжий нежирный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=99 name=Имбирь молотый
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=100 name=Соевый соус с пониженным содержанием соли
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=101 name=Крахмал кукурузный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=102 name=Масло кунжутное
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=103 name=Перец красный хлопьями
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=104 name=Брокколи
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=105 name=Булгур варёный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=106 name=Чеснок (зубчики)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=107 name=Томаты консервированные кусочками с соком
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=108 name=Фасоль чёрная готовая с жидкостью
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=109 name=Фарш говяжий 15% жира
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=110 name=Фасоль красная консервированная (слить жидкость и промыть)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=111 name=Кукуруза замороженная
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=112 name=Приправа чили (смесь)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=113 name=Орегано сушёный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=114 name=Крупа кукурузная мелкая
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=115 name=Сыр чеддер
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=116 name=Бульон с пониженным содержанием соли
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=117 name=Бекон готовый измельчённый
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=118 name=Бульон куриный сухой
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=119 name=Суп-пюре куриный концентрированный консервированный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=120 name=Макароны ракушки сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=121 name=Соус чили
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=122 name=Базилик сушёный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=123 name=Петрушка сушёная
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=124 name=Перец кайенский молотый
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=125 name=Приправа каджун (смесь)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=126 name=Итальянские травы (смесь)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=127 name=Макароны маникотти сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=128 name=Рикотта пониженной жирности
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=129 name=Петрушка свежая
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=130 name=Соус томатный для пасты
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=131 name=Шпинат замороженный размороженный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=132 name=Филе рыбы
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=133 name=Помидоры
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=134 name=Горошек зелёный консервированный с жидкостью
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=135 name=Бульон куриный с пониженным содержанием соли
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=136 name=Кукуруза консервированная сливочная (cream-style)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=137 name=Ветчина нежирная 8% жира
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=138 name=Чечевица сухая
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=139 name=Куркума
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=140 name=Макароны орзо сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=141 name=Рис белый сухой
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=142 name=Сыр тёртый
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=143 name=Макароны рожки сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=144 name=Кабачок
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=145 name=Макароны пенне сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=146 name=Сыр пармезан
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=147 name=Соус томатный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=148 name=Розмарин сушёный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=149 name=Спагетти сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=150 name=Макароны спирали сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=151 name=Баклажан
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=152 name=Макароны крупные ракушки сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=153 name=Рикотта обезжиренная
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=154 name=Пюре тыквенное консервированное без добавок
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=155 name=Макароны цельнозерновые сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=156 name=Лосось консервированный (слить жидкость)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=157 name=Спагетти цельнозерновые сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=158 name=Соевый соус
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=159 name=Уксус рисовый
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=160 name=Куриная грудка готовая без кожи
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=161 name=Кунжут
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=162 name=Горчица сухая
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=163 name=Спаржа
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=164 name=Горошек зелёный замороженный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=165 name=Лапша яичная сухая
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=166 name=Тунец консервированный в воде (слить жидкость)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=167 name=Горчица готовая
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=168 name=Овощная смесь замороженная
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=169 name=Фарш индейки 15% жира
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=170 name=Фасоль белая great northern консервированная (слить жидкость и промыть)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=171 name=Томаты консервированные измельчённые с соком
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=172 name=Приправа тако (смесь)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=173 name=Шампиньоны свежие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=174 name=Фасоль пинто консервированная (слить жидкость и промыть)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=175 name=Томаты консервированные тушёные с соком
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=176 name=Булгур сухой
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=177 name=Фасоль белая консервированная (слить жидкость и промыть)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=178 name=Перец чили зелёный мягкий консервированный рубленый
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=179 name=Сметана (жирность источником не указана)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=180 name=Фасоль белая navy консервированная (слить жидкость и промыть)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=181 name=Бульон куриный обезжиренный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=182 name=Тортильи кукурузные тонкие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=183 name=Лук-порей
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=184 name=Маргарин
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=185 name=Карри (смесь)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=186 name=Бульон овощной
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=187 name=Молоко концентрированное без сахара
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=188 name=Мускатный орех молотый
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=189 name=Фасоль белая варёная
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=190 name=Капуста кейл
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=191 name=Ананас консервированный кусочками с соком
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=192 name=Уксус
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=193 name=Овощная смесь (сельдерей, сладкий перец, лук, грибы)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=194 name=Сок апельсиновый
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=195 name=Соус из красного чили
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=196 name=Кукуруза хомини консервированная (слить жидкость и промыть)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=197 name=Зернёный творог пониженной жирности
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=198 name=Листы лазаньи сухие
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=199 name=Перец халапеньо
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=200 name=Рис бурый варёный
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=201 name=Масло кунжутное обжаренное
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=202 name=Паста томатная
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=203 name=Томаты тушёные консервированные без соли
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=204 name=Паста арахисовая пониженной жирности
+2026-12-06 17:32:19 INFO    app.services.recipes.service: ingredient added id=205 name=Курица готовая (часть тушки не указана)
+2026-12-06 17:32:19 INFO    app.services.recipes.service: tool added id=baking_sheet
+2026-12-06 17:32:19 INFO    app.services.recipes.service: tool added id=draining_container
+2026-12-06 17:32:19 INFO    app.services.recipes.service: tool added id=kitchen_scale
+2026-12-06 17:32:19 INFO    app.services.recipes.service: tool added id=masher
+2026-12-06 17:32:19 INFO    app.services.recipes.service: tool added id=mixing_spoon
+2026-12-06 17:32:19 INFO    app.services.recipes.service: tool added id=oven_gloves
+2026-12-06 17:32:19 INFO    app.services.recipes.service: tool added id=vegetable_brush
+2026-12-06 17:32:19 INFO    app.services.recipes.service: recipe added id=21 status=needs_review
+2026-12-06 17:32:19 INFO    app.services.recipes.service: recipe approved id=21
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=22 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=22
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=23 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=23
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=24 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=24
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=25 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=25
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=26 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=26
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=27 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=27
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=28 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=28
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=29 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=29
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=30 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=30
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=31 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=31
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=32 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=32
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=33 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=33
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=34 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=34
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=35 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=35
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=36 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=36
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=37 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=37
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=38 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=38
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=39 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=39
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=40 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=40
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=41 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=41
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=42 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=42
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=43 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=43
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=44 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=44
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=45 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=45
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=46 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=46
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=47 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=47
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=48 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=48
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=49 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=49
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=50 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=50
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=51 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=51
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=52 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=52
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=53 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=53
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=54 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=54
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=55 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=55
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=56 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=56
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=57 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=57
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=58 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=58
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=59 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=59
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=60 status=needs_review
+2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe approved id=60
+2026-12-06 17:32:20 INFO    app.services.recipes.bundle: Пакет каталога импортирован: {'ingredients_added': 110, 'tools_added': 7, 'recipes_added': 40, 'recipes_noop': 0}
+2026-12-06 17:32:36 INFO    app.cli: serve: http://127.0.0.1:8011
+2026-12-06 17:32:37 INFO    app.main: app: запуск, корень C:\Users\Selecty\Documents\family-meal-planner
+2026-12-06 17:34:17 INFO    app.services.profile.service: профиль сохранён, версия 1
+2026-12-06 17:34:20 INFO    app.services.profile.service: анкета 2026-W49 сохранена, версия 1
+2026-12-06 17:34:20 INFO    app.services.profile.service: анкета 2026-W49 сохранена, версия 2
+2026-12-06 17:34:21 INFO    app.services.profile.service: анкета 2026-W49 сохранена, версия 3
+2026-12-06 17:34:22 INFO    app.services.profile.service: анкета 2026-W49 сохранена, версия 4
+2026-12-06 17:34:22 INFO    app.web.routes.pages: web generate: week=2026-W49 status=no_solution_found draft=None
+2026-12-06 19:14:38 INFO    app.cli: serve: http://127.0.0.1:8011
+2026-12-06 19:14:39 INFO    app.main: app: запуск, корень C:\Users\Selecty\Documents\family-meal-planner
+2026-12-06 19:22:01 INFO    app.services.profile.service: профиль сохранён, версия 2
+2026-12-06 19:22:02 INFO    app.services.profile.service: анкета 2030-W01 сохранена, версия 1
+2026-12-06 19:22:03 INFO    app.services.profile.service: анкета 2030-W01 сохранена, версия 2
+2026-12-06 19:22:03 INFO    app.services.profile.service: анкета 2030-W01 сохранена, версия 3
+2026-12-06 19:22:04 INFO    app.services.profile.service: анкета 2030-W01 сохранена, версия 4
+2026-12-06 19:22:04 INFO    app.web.routes.pages: web generate: week=2030-W01 status=no_solution_found draft=None
+2026-12-06 19:22:06 INFO    app.services.profile.service: профиль сохранён, версия 3
+2026-12-06 19:22:08 INFO    app.services.profile.service: анкета 2030-W02 сохранена, версия 1
+2026-12-06 19:22:08 INFO    app.services.profile.service: анкета 2030-W02 сохранена, версия 2
+2026-12-06 19:22:09 INFO    app.services.profile.service: анкета 2030-W02 сохранена, версия 3
+2026-12-06 19:22:10 INFO    app.services.profile.service: анкета 2030-W02 сохранена, версия 4
+2026-12-06 19:22:10 INFO    app.web.routes.pages: web generate: week=2030-W02 status=no_solution_found draft=None
+2026-12-06 19:22:12 INFO    app.services.profile.service: профиль сохранён, версия 4
+2026-12-06 19:22:13 INFO    app.services.profile.service: анкета 2030-W03 сохранена, версия 1
+2026-12-06 19:22:14 INFO    app.services.profile.service: анкета 2030-W03 сохранена, версия 2
+2026-12-06 19:22:14 INFO    app.services.profile.service: анкета 2030-W03 сохранена, версия 3
+2026-12-06 19:22:15 INFO    app.services.profile.service: анкета 2030-W03 сохранена, версия 4
+2026-12-06 19:22:15 INFO    app.web.routes.pages: web generate: week=2030-W03 status=no_solution_found draft=None
+2026-12-06 19:22:34 INFO    app.services.profile.service: профиль сохранён, версия 5
+2026-12-06 19:22:36 INFO    app.services.profile.service: анкета 2029-03-01-P31 сохранена, версия 1
+2026-12-06 19:22:36 INFO    app.services.profile.service: анкета 2029-03-01-P31 сохранена, версия 2
+2026-12-06 19:22:37 INFO    app.services.profile.service: анкета 2029-03-01-P31 сохранена, версия 3
+2026-12-06 19:22:38 INFO    app.services.profile.service: анкета 2029-03-01-P31 сохранена, версия 4
+2026-12-06 19:23:08 INFO    app.services.planner.validate: validate_menu: 22 проблем (Counter({'empty_slot': 20, 'kcal_out_of_range': 1, 'ingredient_data_missing': 1}))
+2026-12-06 19:23:08 INFO    app.services.planner.service: черновик сохранён: неделя 2029-03-01-P31, ревизия 1
+2026-12-06 19:23:08 INFO    app.web.routes.pages: web generate: week=2029-03-01-P31 status=timed_out draft=1
+2026-12-06 19:23:08 INFO    app.services.planner.validate: validate_menu: 22 проблем (Counter({'empty_slot': 20, 'kcal_out_of_range': 1, 'ingredient_data_missing': 1}))
+2026-12-06 19:23:23 INFO    app.services.profile.service: профиль сохранён, версия 6
+2026-12-06 19:23:25 INFO    app.services.profile.service: анкета 2029-03-01-P31 сохранена, версия 5
+2026-12-06 19:23:25 INFO    app.services.profile.service: анкета 2029-03-01-P31 сохранена, версия 6
+2026-12-06 19:23:26 INFO    app.services.profile.service: анкета 2029-03-01-P31 сохранена, версия 7
+2026-12-06 19:23:54 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-06 19:23:54 INFO    app.services.planner.service: черновик сохранён: неделя 2029-03-01-P31, ревизия 2
+2026-12-06 19:23:54 INFO    app.web.routes.pages: web generate: week=2029-03-01-P31 status=needs_data draft=2
+2026-12-06 19:23:54 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-06 19:23:57 INFO    app.services.profile.service: анкета 2029-W18 сохранена, версия 1
+2026-12-06 19:23:58 INFO    app.services.profile.service: анкета 2029-W18 сохранена, версия 2
+2026-12-06 19:23:58 INFO    app.services.profile.service: анкета 2029-W18 сохранена, версия 3
+2026-12-06 19:23:59 INFO    app.services.profile.service: анкета 2029-W18 сохранена, версия 4
+2026-12-06 19:24:04 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-06 19:24:04 INFO    app.services.planner.service: черновик сохранён: неделя 2029-W18, ревизия 1
+2026-12-06 19:24:04 INFO    app.web.routes.pages: web generate: week=2029-W18 status=needs_data draft=3
+2026-12-06 19:24:04 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-06 20:27:45 INFO    alembic.runtime.migration: Context impl SQLiteImpl.
+2026-12-06 20:27:45 INFO    alembic.runtime.migration: Will assume non-transactional DDL.
+2026-12-06 20:27:45 INFO    app.db.backup: backup: C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\e2e.db -> C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\backups\mp-backup-20261206-202745-507554.db
+2026-12-06 20:27:45 INFO    app.db.backup: backup готов: C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\backups\mp-backup-20261206-202745-507554.db
+2026-12-06 20:27:45 INFO    alembic.runtime.migration: Context impl SQLiteImpl.
+2026-12-06 20:27:45 INFO    alembic.runtime.migration: Will assume non-transactional DDL.
+2026-12-06 20:27:45 INFO    alembic.runtime.migration: Running upgrade 71d3b6a849c2 -> 8b1f4c2d7a90, Журнал использования рецептов: событие на пару (план, рецепт).

@@ -4,6 +4,10 @@
 <p class="eyebrow">Последний шаг · Покупки</p>
 <h1>🛒 Список покупок на {{ plan.request_snapshot.duration_days | days_word }}: {{ plan.request_snapshot.start_date | russian_date }} — {{ plan.request_snapshot.end_date | russian_date }}</h1>
 <p class="lead">Отмечайте купленное — список сохранится. Покупаем {{ plan.request_snapshot.shopping_date | russian_date }}.</p>
+<nav class="actions page-nav" aria-label="Переходы между меню и покупками">
+  <a class="btn secondary" href="{{ back_url }}">← Вернуться к меню</a>
+  <a class="btn secondary" href="/shopping/pdf?id={{ plan_id }}">Скачать список PDF</a>
+</nav>
 <section class="card">
 {% if quote %}
 <div class="progress-heading"><h2>Итого {{ quote.total_kopecks | money }} ₽</h2><span>Бюджет {{ quote.budget_kopecks | money }} ₽</span></div>
@@ -15,7 +19,6 @@
 <h2>Продукты для меню</h2>
 <p>Количество без подбора товаров и стоимости.</p>
 {% endif %}
-<div class="actions"><a class="btn secondary" href="/shopping/pdf?id={{ plan_id }}">Скачать список PDF</a><a href="/plan?id={{ plan_id }}">🍽️ Вернуться к меню</a></div>
 </section>
 {% set all_items = (quote.items if quote else shopping_list.items) %}
 {% if all_items %}
@@ -26,7 +29,7 @@
 {% for item in items %}
 <article class="shopping-item{{ ' is-bought' if checks.get(item.ingredient_id, false) else '' }}">
 <form class="shopping-check" method="post" action="/shopping/check">
-<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="ingredient_id" value="{{ item.ingredient_id }}"><input type="hidden" name="previous" value="{{ 1 if checks.get(item.ingredient_id, false) else 0 }}">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="ingredient_id" value="{{ item.ingredient_id }}"><input type="hidden" name="previous" value="{{ 1 if checks.get(item.ingredient_id, false) else 0 }}"><input type="hidden" name="from" value="{{ back_origin }}">
 <input type="checkbox" name="bought" aria-label="Куплено {{ item.name }}" {% if checks.get(item.ingredient_id, false) %}checked{% endif %}><button class="secondary">Сохранить</button>
 </form>
 <div>
@@ -50,7 +53,7 @@
 <h2>Покупать пока нечего</h2>
 <p>В меню нет продуктов, которые нужно купить отдельно: либо всё уже подтверждено как имеющееся дома, либо это меню без закупки.</p>
 <p class="small">Проверьте разделы «Уже есть дома» и «Не нужно покупать» ниже или вернитесь к меню.</p>
-<div class="actions"><a class="btn" href="/plan?id={{ plan_id }}">🍽️ Вернуться к меню</a><a href="/survey?week={{ week }}">Изменить анкету</a></div>
+<div class="actions"><a class="btn" href="{{ back_url }}">← Вернуться к меню</a><a href="/survey?week={{ week }}">Изменить анкету</a></div>
 </section>
 {% endif %}
 {% set resources = quote if quote else shopping_list %}

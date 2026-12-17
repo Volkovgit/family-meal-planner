@@ -59,6 +59,14 @@ def resolve_none(raw_ing: IngredientRaw) -> None:
     return None
 
 
+def test_import_parses_servings_with_unit(session: Session) -> None:
+    """Food.ru отдаёт «3 порции», а не чистое число."""
+    raw = make_raw(servings_raw="3 порции")
+    recipe = import_raw_recipe(session, raw, resolve_ok)
+    assert recipe.base_servings == Decimal("3")
+    assert not any("не распознано число порций" in issue for issue in recipe.issues)
+
+
 def test_import_cooked_basis_fills_both_forms(session: Session) -> None:
     recipe = import_raw_recipe(session, make_raw(), resolve_ok)
     assert recipe.nutrition.per_100g == NUT

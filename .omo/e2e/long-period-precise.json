@@ -1,0 +1,71 @@
+[
+  {
+    "tag": "31-день-попытка-1",
+    "week": "2033-05-01-P31",
+    "duration": 31,
+    "elapsed_s": 31.15,
+    "url": "http://127.0.0.1:8012/preview?id=16",
+    "h1": "Не удалось составить меню на 31 дней",
+    "status": "Расчёт меню не завершён",
+    "reasons": [
+      "Меню не составлено: заполнено 66 из 93 приёма. Это черновик, не готовое меню на 31 дней.",
+      "Для полного периода нужен новый расчёт; принятие этого черновика недоступно."
+    ],
+    "accept": 0,
+    "log": [
+      "2026-12-06 19:58:05 INFO    app.services.profile.service: анкета 2033-05-01-P31 сохранена, версия 1",
+      "2026-12-06 19:58:05 INFO    app.services.profile.service: анкета 2033-05-01-P31 сохранена, версия 2",
+      "2026-12-06 19:58:06 INFO    app.services.profile.service: анкета 2033-05-01-P31 сохранена, версия 3",
+      "2026-12-06 19:58:07 INFO    app.services.profile.service: анкета 2033-05-01-P31 сохранена, версия 4",
+      "2026-12-06 19:58:37 INFO    app.services.planner.validate: validate_menu: 27 проблем (Counter({'empty_slot': 27}))",
+      "2026-12-06 19:58:37 INFO    app.services.planner.service: черновик сохранён: неделя 2033-05-01-P31, ревизия 1",
+      "2026-12-06 19:58:37 INFO    app.web.routes.pages: web generate: week=2033-05-01-P31 status=timed_out draft=16",
+      "2026-12-06 19:58:37 INFO    app.services.planner.validate: validate_menu: 27 проблем (Counter({'empty_slot': 27}))"
+    ]
+  },
+  {
+    "tag": "31-день-попытка-2",
+    "week": "2033-07-01-P31",
+    "duration": 31,
+    "elapsed_s": 31.14,
+    "url": "http://127.0.0.1:8012/preview?id=17",
+    "h1": "Не удалось составить меню на 31 дней",
+    "status": "Расчёт меню не завершён",
+    "reasons": [
+      "Меню не составлено: заполнено 65 из 93 приёма. Это черновик, не готовое меню на 31 дней.",
+      "Для полного периода нужен новый расчёт; принятие этого черновика недоступно."
+    ],
+    "accept": 0,
+    "log": [
+      "2026-12-06 19:58:39 INFO    app.services.profile.service: анкета 2033-07-01-P31 сохранена, версия 1",
+      "2026-12-06 19:58:39 INFO    app.services.profile.service: анкета 2033-07-01-P31 сохранена, версия 2",
+      "2026-12-06 19:58:40 INFO    app.services.profile.service: анкета 2033-07-01-P31 сохранена, версия 3",
+      "2026-12-06 19:58:41 INFO    app.services.profile.service: анкета 2033-07-01-P31 сохранена, версия 4",
+      "2026-12-06 19:59:11 INFO    app.services.planner.validate: validate_menu: 30 проблем (Counter({'empty_slot': 28, 'kcal_out_of_range': 2}))",
+      "2026-12-06 19:59:11 INFO    app.services.planner.service: черновик сохранён: неделя 2033-07-01-P31, ревизия 1",
+      "2026-12-06 19:59:11 INFO    app.web.routes.pages: web generate: week=2033-07-01-P31 status=timed_out draft=17",
+      "2026-12-06 19:59:11 INFO    app.services.planner.validate: validate_menu: 30 проблем (Counter({'empty_slot': 28, 'kcal_out_of_range': 2}))"
+    ]
+  },
+  {
+    "tag": "7-дней-контроль",
+    "week": "2033-W37",
+    "duration": 7,
+    "elapsed_s": 9.19,
+    "url": "http://127.0.0.1:8012/preview?id=18",
+    "h1": "Меню на 7 дней",
+    "status": "Меню проверено — можно принять",
+    "reasons": [],
+    "accept": 1,
+    "log": [
+      "2026-12-06 19:59:11 INFO    app.services.planner.validate: validate_menu: 30 проблем (Counter({'empty_slot': 28, 'kcal_out_of_range': 2}))",
+      "2026-12-06 19:59:13 INFO    app.services.profile.service: анкета 2033-W37 сохранена, версия 1",
+      "2026-12-06 19:59:13 INFO    app.services.profile.service: анкета 2033-W37 сохранена, версия 2",
+      "2026-12-06 19:59:14 INFO    app.services.profile.service: анкета 2033-W37 сохранена, версия 3",
+      "2026-12-06 19:59:15 INFO    app.services.profile.service: анкета 2033-W37 сохранена, версия 4",
+      "2026-12-06 19:59:23 INFO    app.services.planner.search: меню готово: 2033-W37, 21 приёмов, total=None коп., 8.1 с",
+      "2026-12-06 19:59:23 INFO    app.services.planner.service: черновик сохранён: неделя 2033-W37, ревизия 1",
+      "2026-12-06 19:59:23 INFO    app.web.routes.pages: web generate: week=2033-W37 status=ready draft=18"
+    ]
+  }
+]

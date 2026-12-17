@@ -1,0 +1,46 @@
+2026-12-07 00:40:48 INFO    app.cli: serve: http://127.0.0.1:8013
+2026-12-07 00:40:49 INFO    app.main: app: запуск, корень C:\Users\Selecty\Documents\family-meal-planner
+2026-12-07 00:43:35 INFO    app.services.profile.service: анкета 2027-W10 сохранена, версия 1
+2026-12-07 00:43:35 INFO    app.services.profile.service: анкета 2027-W10 сохранена, версия 2
+2026-12-07 00:43:36 INFO    app.services.profile.service: анкета 2027-W10 сохранена, версия 3
+2026-12-07 00:43:37 INFO    app.services.profile.service: анкета 2027-W03 сохранена, версия 1
+2026-12-07 00:43:41 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 00:43:41 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W03, ревизия 1
+2026-12-07 00:43:41 INFO    app.web.routes.pages: web generate: week=2027-W03 status=needs_data draft=4
+2026-12-07 00:43:41 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 00:43:44 INFO    app.services.profile.service: анкета 2027-W11 сохранена, версия 1
+2026-12-07 00:43:45 INFO    app.services.profile.service: анкета 2027-W11 сохранена, версия 2
+2026-12-07 00:43:46 INFO    app.services.profile.service: анкета 2027-W11 сохранена, версия 3
+2026-12-07 00:43:49 INFO    app.services.profile.service: анкета 2027-W12 сохранена, версия 1
+2026-12-07 00:43:49 INFO    app.services.profile.service: анкета 2027-W12 сохранена, версия 2
+2026-12-07 00:43:50 INFO    app.services.profile.service: анкета 2027-W12 сохранена, версия 3
+2026-12-07 00:45:40 INFO    app.services.profile.service: анкета 2027-W15 сохранена, версия 1
+2026-12-07 00:45:41 INFO    app.services.profile.service: анкета 2027-W15 сохранена, версия 2
+2026-12-07 00:45:42 INFO    app.services.profile.service: анкета 2027-W15 сохранена, версия 3
+2026-12-07 00:45:42 INFO    app.services.profile.service: анкета 2027-W06 сохранена, версия 1
+2026-12-07 00:45:47 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 00:45:47 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W06, ревизия 1
+2026-12-07 00:45:47 INFO    app.web.routes.pages: web generate: week=2027-W06 status=needs_data draft=5
+2026-12-07 00:45:47 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 00:45:50 INFO    app.services.profile.service: анкета 2027-W16 сохранена, версия 1
+2026-12-07 00:45:51 INFO    app.services.profile.service: анкета 2027-W16 сохранена, версия 2
+2026-12-07 00:45:51 INFO    app.services.profile.service: анкета 2027-W16 сохранена, версия 3
+2026-12-07 00:45:52 INFO    app.services.profile.service: анкета 2027-W08 сохранена, версия 1
+2026-12-07 00:45:56 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 00:45:56 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W08, ревизия 1
+2026-12-07 00:45:56 INFO    app.web.routes.pages: web generate: week=2027-W08 status=needs_data draft=6
+2026-12-07 00:45:56 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 00:46:00 INFO    app.services.profile.service: анкета 2027-W17 сохранена, версия 1
+2026-12-07 00:46:00 INFO    app.services.profile.service: анкета 2027-W17 сохранена, версия 2
+2026-12-07 00:46:01 INFO    app.services.profile.service: анкета 2027-W17 сохранена, версия 3
+2026-12-07 00:46:18 INFO    app.services.profile.service: анкета 2027-W20 сохранена, версия 1
+2026-12-07 00:46:19 INFO    app.services.profile.service: анкета 2027-W20 сохранена, версия 2
+2026-12-07 00:46:20 INFO    app.services.profile.service: анкета 2027-W20 сохранена, версия 3
+2026-12-07 00:46:23 INFO    app.services.profile.service: анкета 2027-W21 сохранена, версия 1
+2026-12-07 00:46:23 INFO    app.services.profile.service: анкета 2027-W21 сохранена, версия 2
+2026-12-07 00:46:24 INFO    app.services.profile.service: анкета 2027-W21 сохранена, версия 3
+2026-12-07 00:46:25 INFO    app.services.profile.service: анкета 2027-W14 сохранена, версия 1
+2026-12-07 00:46:29 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))
+2026-12-07 00:46:29 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W14, ревизия 1
+2026-12-07 00:46:29 INFO    app.web.routes.pages: web generate: week=2027-W14 status=needs_data draft=7
+2026-12-07 00:46:29 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'ingredient_data_missing': 1}))

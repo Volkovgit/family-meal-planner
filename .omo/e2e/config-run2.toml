@@ -1,0 +1,6 @@
+# E2E-прогон №2: копия полной БД с коэффициентами пересчёта единиц, порт 8012.
+db_path = ".omo/e2e/run2.db"
+backup_dir = ".omo/e2e/backups"
+log_dir = ".omo/e2e/logs2"
+out_dir = ".omo/e2e/out2"
+automatic_price_refresh = false

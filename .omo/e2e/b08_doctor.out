@@ -1,0 +1,14 @@
+﻿╨С╨Ф: C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\accept2.db (╨╡╤Б╤В╤М)
+WeasyPrint/Pango: OK
+SQLite: 3.50.4
+╨Ь╨╕╨│╤А╨░╤Ж╨╕╨╕: ╨┐╤А╨╕╨╝╨╡╨╜╨╡╨╜╤Л
+╨┤╨╛╨║╤Г╨╝╨╡╨╜╤В╤Л ╤Б ╨┐╤Г╤Б╤В╤Л╨╝╨╕ ╨╕╨╝╨╡╨╜╨░╨╝╨╕ (╨╕╤Б╨┐╤А╨░╨▓╤М╤В╨╡ ╨▓╤А╤Г╤З╨╜╤Г╤О): ╨┐╤А╨╛╨┤╤Г╨║╤В #206; ╨┐╤А╨╛╨┤╤Г╨║╤В #207; ╤А╨╡╤Ж╨╡╨┐╤В #61
+uv : 2026-12-07 01:00:59 WARNING app.cli: ╨┤╨╛╨║╤Г╨╝╨╡╨╜╤В╤Л ╤Б ╨┐╤Г╤Б╤В╤Л╨╝╨╕ ╨╕╨╝╨╡╨╜╨░╨╝╨╕ (╨╕╤Б╨┐╤А╨░╨▓╤М╤В╨╡ ╨▓╤А╤
+Г╤З╨╜╤Г╤О): ╨┐╤А╨╛╨┤╤Г╨║╤В #206; ╨┐╤А╨╛╨┤╤Г╨║╤В #207; ╤А╨╡╤Ж╨╡╨┐╤В #61
+строка:1 знак:132
++ ... t.toml"; $env:PYTHONIOENCODING="utf-8"; uv run mp doctor 2>&1 | Out-F ...
++                                             ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-07 01:0...А╨╡╤Ж╨╡╨┐╤В #61:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+doctor: ╨▓╤Б╤С ╨▓ ╨┐╨╛╤А╤П╨┤╨║╨╡

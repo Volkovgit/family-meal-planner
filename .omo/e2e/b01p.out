@@ -1,0 +1,10 @@
+﻿
+=== scenario_probe: events=0 console=2 failed=2
+  [OK] candidates-╨С╨░╨╖╨╛╨▓╨░╤П ╨║╤Г╤Е╨╜╤П: []
+  [╨Ф╨Х╨д╨Х╨Ъ╨в] menu-╨С╨░╨╖╨╛╨▓╨░╤П ╨║╤Г╤Е╨╜╤П: H1 ┬л╨Э╨╡ ╤Г╨┤╨░╨╗╨╛╤Б╤М ╤Б╨╛╤Б╤В╨░╨▓╨╕╤В╤М ╨╝╨╡╨╜╤О ╨╜╨░ 7 ╨┤╨╜╨╡╨╣┬╗; ╨║╨╜╨╛╨┐╨╛╨║ ╨┐╤А╨╕╨╜╤П╤В╤М: 0
+  [OK] candidates-╨б ╨┤╤Г╤Е╨╛╨▓╨║╨╛╨╣: []
+  [╨Ф╨Х╨д╨Х╨Ъ╨в] menu-╨б ╨┤╤Г╤Е╨╛╨▓╨║╨╛╨╣: H1 ┬лNone┬╗; ╨║╨╜╨╛╨┐╨╛╨║ ╨┐╤А╨╕╨╜╤П╤В╤М: 0
+  [OK] candidates-╨Ь╨╕╨╜╨╕╨╝╤Г╨╝: []
+  [╨Ф╨Х╨д╨Х╨Ъ╨в] menu-╨Ь╨╕╨╜╨╕╨╝╤Г╨╝: H1 ┬лNone┬╗; ╨║╨╜╨╛╨┐╨╛╨║ ╨┐╤А╨╕╨╜╤П╤В╤М: 0
+  CONSOLE: [{"type": "error", "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"}, {"type": "error", "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"}]
+  HTTP>=400: [{"url": "http://127.0.0.1:8014/survey/2026-W50", "status": 409, "method": "POST"}, {"url": "http://127.0.0.1:8014/survey/2026-W50", "status": 409, "method": "POST"}]

@@ -16,8 +16,8 @@
 | Раздел | `https://vkusvill.ru/media/recipes/mnogobelka/` |
 | Объём | ~660 карточек рецептов, 28 страниц пагинатора |
 | Каталог вывода | `data/vkusvill` (`recipes/<slug>.json`, `images/`, `index.json`) |
-| Пауза по умолчанию в CLI | `--delay 2.5` с (минимум `2`, ниже — команда падает) |
-| Рекомендуемая пауза для длинного сбора | `--delay 8` с |
+| Пауза по умолчанию в CLI | `--delay 10` с (минимум `2`, ниже — команда падает) |
+| Рекомендуемая пауза для длинного сбора | `--delay 10` с (текущий дефолт) |
 | Код выхода при блокировке источника | `2` (прогресс уже сохранён на диск) |
 
 Resume встроен в сборщик: карточка, для которой уже есть `recipes/<slug>.json`,
@@ -33,7 +33,7 @@ Resume встроен в сборщик: карточка, для которой
   подряд пройдёт незамеченной: реальной защите нужен запас.
 - Одна карточка — это **два** запроса: HTML страницы рецепта и файл картинки. То есть
   660 карточек ≈ 1300+ запросов, и пауза действует на каждый из них.
-- Поэтому рабочий режим — `--delay 8` (в 4 раза выше `Crawl-delay`) и/или порции
+- Поэтому рабочий режим — `--delay 10` (в 5 раз выше `Crawl-delay`) и/или порции
   по 10 карточек с перерывом в 15 минут.
 
 ## 3. Подготовка (один раз)
@@ -52,10 +52,10 @@ uv run python -m tools.vkusvill --help        # проверка, что CLI в�
 Самый простой путь: один длинный прогон с большой паузой.
 
 ```powershell
-uv run python -m tools.vkusvill scrape --delay 8 --out data/vkusvill
+uv run python -m tools.vkusvill scrape --delay 10 --out data/vkusvill
 ```
 
-- **Ожидаемое время:** ~660 карточек × ~8 с на запрос + 28 страниц списка ≈ **от 2 часов**,
+- **Ожидаемое время:** ~660 карточек × ~10 с на запрос + 28 страниц списка ≈ **от 3 часов**,
   реально 2–3 часа, потому что пауза идёт и на скачивание картинок.
 - **Resume:** уже скачанные карточки пропускаются, так что прерванный прогон продолжается
   повторным запуском той же команды.
@@ -74,7 +74,7 @@ uv run python -m tools.vkusvill scrape --delay 8 --out data/vkusvill
 маленькими порциями, запуская команду вручную каждые ~15 минут:
 
 ```powershell
-uv run python -m tools.vkusvill scrape --limit 10 --max-pages 1 --delay 8 --out data/vkusvill
+uv run python -m tools.vkusvill scrape --limit 10 --max-pages 1 --delay 10 --out data/vkusvill
 ```
 
 Как это работает (важно понимать механику):
@@ -92,7 +92,7 @@ uv run python -m tools.vkusvill scrape --limit 10 --max-pages 1 --delay 8 --out 
 - Альтернатива — собрать первую страницу целиком (`--limit` без `--max-pages`);
   тогда resume сам пропустит уже собранное, а новые карточки докачаются.
 
-Ориентир: 10 новых карточек ≈ 20 запросов × 8 с ≈ 3–4 минуты работы, остальное время —
+Ориентир: 10 новых карточек ≈ 20 запросов × 10 с ≈ 3–4 минуты работы, остальное время —
 пауза до следующего запуска. Признак «порция исчерпана»: в выводе `resume N`, `записано 0`
 при пустом `run.failed` — просто увеличьте `--limit`.
 
@@ -108,7 +108,7 @@ Get-Command uv | Select-Object -ExpandProperty Source
 Создание задачи (подставьте свой путь к `uv.exe` / `uv.cmd` и корень репозитория):
 
 ```powershell
-schtasks /Create /TN "VkusVillScrape" /SC MINUTE /MO 15 /TR "\"C:\Users\<вы>\AppData\Local\Programs\Python\Python313\Scripts\uv.exe\" run --no-sync python -m tools.vkusvill scrape --limit 10 --max-pages 1 --delay 8 --out data/vkusvill" /ST 10:00 /F
+schtasks /Create /TN "VkusVillScrape" /SC MINUTE /MO 15 /TR "\"C:\Users\<вы>\AppData\Local\Programs\Python\Python313\Scripts\uv.exe\" run --no-sync python -m tools.vkusvill scrape --limit 10 --max-pages 1 --delay 10 --out data/vkusvill" /ST 10:00 /F
 ```
 
 Рабочий каталог задачи `schtasks` по умолчанию не задаёт — чтобы относительный
@@ -189,7 +189,7 @@ uv run mp recipes import-vkusvill --dir data/vkusvill --approve
 ## 10. Чек-лист оператора
 
 - [ ] `uv sync --frozen` и playwright chromium установлены.
-- [ ] Первый шаг — порция 10 карточек (`--limit 10 --max-pages 1 --delay 8`).
+- [ ] Первый шаг — порция 10 карточек (`--limit 10 --max-pages 1 --delay 10`).
 - [ ] `data/vkusvill/index.json` растёт, `run.failed` пуст.
 - [ ] При `403`/`429`/коде 2 — стоп, пауза 2–4 часа, проверка `curl.exe` одним запросом.
 - [ ] В конце — `tools.vkusvill index`, `mp backup`, `mp recipes import-vkusvill`.

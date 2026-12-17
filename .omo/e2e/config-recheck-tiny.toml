@@ -1,0 +1,9 @@
+# Recheck 2026-12-07: копия e2e.db, очень маленький бюджет планировщика, порт 8017.
+db_path = ".omo/e2e/recheck-normal.db"
+backup_dir = ".omo/e2e/backups"
+log_dir = ".omo/e2e/logs-recheck-tiny"
+out_dir = ".omo/e2e/out-recheck-tiny"
+automatic_price_refresh = false
+planner_deadline_s = 0.6
+planner_deadline_per_slot_s = 0.01
+planner_deadline_max_s = 0.6

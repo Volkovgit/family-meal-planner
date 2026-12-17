@@ -1,0 +1,6 @@
+# E2E-стенд: отдельная временная база, порт 8011.
+db_path = ".omo/e2e/e2e.db"
+backup_dir = ".omo/e2e/backups"
+log_dir = ".omo/e2e/logs"
+out_dir = ".omo/e2e/out"
+automatic_price_refresh = false

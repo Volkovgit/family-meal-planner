@@ -1,0 +1,11 @@
+﻿
+=== scenario_12_pdfs: events=3 console=0 failed=0
+  [OK] pdf-different: ╨╝╨╡╨╜╤О: 134c54d4e1ec9272тАж (68921 ╨▒); ╨┐╨╛╨║╤Г╨┐╨║╨╕: d406e7ef5010fc59тАж (20645 ╨▒)
+  [OK] shopping-pdf-no-dishes: ╨▒╨╗╤О╨┤ ╨▓ ╨╝╨╡╨╜╤О: 9; ╨▓ PDF ╨╝╨╡╨╜╤О: 9; ╨▓ PDF ╨┐╨╛╨║╤Г╨┐╨╛╨║: []
+  [OK] shopping-pdf-format: ╨┐╤А╨╛╨▒╨╗╨╡╨╝╤Л: {'╨┐╨╛╨╗╤Г╨┐╤Г╤Б╤В╤Л╨╡ ╤З╨╕╤Б╨╗╨░': [], '╨░╨╜╨│╨╗╨╕╨╣╤Б╨║╨╕╨╡ ╨╡╨┤╨╕╨╜╨╕╤Ж╤Л': [], 'ISO-╨┤╨░╤В╤Л': [], 'None/Decimal': []}
+  [OK] shopping-pack-label: ╤Б╤В╤А╨╛╨║ ╤Б ┬л╤Г╨┐.┬╗: 0; ╨┐╤А╨╕╨╝╨╡╤А╤Л: []
+  -- ╤Б╨║╨░╤З╨╕╨▓╨░╨╜╨╕╨╡ /pdf?id=78 [None] None
+     note: 200 application/pdf 68921 ╨▒
+  -- ╤Б╨║╨░╤З╨╕╨▓╨░╨╜╨╕╨╡ /shopping/pdf?id=78 [None] None
+     note: 200 application/pdf 20645 ╨▒
+  -- ╤В╨╡╨║╤Б╤В ╨┐╨╛╨║╤Г╨┐╨╜╨╛╨│╨╛ PDF [None] None

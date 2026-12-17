@@ -1,0 +1,10 @@
+﻿== .omo/e2e/backups/e2e-before-browser-20261206-192043.db
+   tables: ['alembic_version', 'family_profile', 'ingredient_map', 'ingredients', 'jobs_log', 'plans', 'price_observations', 'recipes', 'shopping_checks', 'stores', 'tools', 'week_requests']
+   recipes: 60 ingredients: 205 tools: 38 ╨╛╤В╨┐╨╡╤З╨░╤В╨╛╨║ ╨║╨░╤В╨░╨╗╨╛╨│╨░: 6b97b201acc7dc19
+   plans: 0 weeks: [] checks: 0 profile: 0
+   integrity: ok
+== .omo/e2e/e2e.db
+   tables: ['alembic_version', 'family_profile', 'ingredient_map', 'ingredients', 'jobs_log', 'plans', 'price_observations', 'recipes', 'shopping_checks', 'stores', 'tools', 'week_requests']
+   recipes: 60 ingredients: 205 tools: 38 ╨╛╤В╨┐╨╡╤З╨░╤В╨╛╨║ ╨║╨░╤В╨░╨╗╨╛╨│╨░: 6b97b201acc7dc19
+   plans: 3 weeks: ['2026-W49', '2029-03-01-P31', '2029-W18', '2030-W01', '2030-W02', '2030-W03'] checks: 0 profile: 1
+   integrity: ok

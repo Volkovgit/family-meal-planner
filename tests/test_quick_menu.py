@@ -67,6 +67,28 @@ def _day_kcal(result, member_id: str, day: int) -> Decimal:
     )
 
 
+def test_quick_menu_uses_feedback(session: Session) -> None:
+    _seed_catalog(session)
+    from app.services.feedback import FeedbackService
+
+    feedback = FeedbackService(session)
+    feedback.set_verdict("s1", 2, "like")
+    feedback.set_verdict("s1", 3, "dislike")
+
+    generation = generate_quick_menu(
+        session, members=MEMBERS, excluded_ingredient_ids=[],
+        duration_days=7, start_date=START, session_id="s1",
+    )
+
+    assert generation.result.status == "ready", generation.result.reasons
+    assert generation.result.plan is not None
+    used = {entry.recipe_id for entry in generation.result.plan.entries}
+    assert 3 not in used
+    assert 2 in used
+    assert generation.result.plan.request_snapshot.liked_recipe_ids == [2]
+    assert generation.result.plan.request_snapshot.disliked_recipe_ids == [3]
+
+
 def test_quick_menu_handles_2600_kcal(session: Session) -> None:
     _seed_catalog(session)
 

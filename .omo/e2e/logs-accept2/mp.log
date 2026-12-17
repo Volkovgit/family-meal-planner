@@ -1,0 +1,339 @@
+2026-12-07 00:49:19 INFO    app.cli: serve: http://127.0.0.1:8014
+2026-12-07 00:49:20 INFO    app.main: app: запуск, корень C:\Users\Selecty\Documents\family-meal-planner
+2026-12-07 00:49:35 INFO    app.services.profile.service: профиль сохранён, версия 19
+2026-12-07 00:49:36 INFO    app.services.profile.service: анкета 2027-W10 сохранена, версия 1
+2026-12-07 00:49:37 INFO    app.services.profile.service: анкета 2027-W10 сохранена, версия 2
+2026-12-07 00:49:38 INFO    app.services.profile.service: анкета 2027-W10 сохранена, версия 3
+2026-12-07 00:49:38 INFO    app.services.profile.service: анкета 2027-W10 сохранена, версия 4
+2026-12-07 00:49:39 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:49:39 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W10, ревизия 1
+2026-12-07 00:49:39 INFO    app.web.routes.pages: web generate: week=2027-W10 status=no_solution_found draft=43
+2026-12-07 00:49:39 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:49:41 INFO    app.services.profile.service: профиль сохранён, версия 20
+2026-12-07 00:49:42 INFO    app.services.profile.service: анкета 2027-W11 сохранена, версия 1
+2026-12-07 00:49:43 INFO    app.services.profile.service: анкета 2027-W11 сохранена, версия 2
+2026-12-07 00:49:44 INFO    app.services.profile.service: анкета 2027-W11 сохранена, версия 3
+2026-12-07 00:49:44 INFO    app.services.profile.service: анкета 2027-W11 сохранена, версия 4
+2026-12-07 00:49:45 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:49:45 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W11, ревизия 1
+2026-12-07 00:49:45 INFO    app.web.routes.pages: web generate: week=2027-W11 status=no_solution_found draft=44
+2026-12-07 00:49:45 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:49:47 INFO    app.services.profile.service: профиль сохранён, версия 21
+2026-12-07 00:49:48 INFO    app.services.profile.service: анкета 2027-W12 сохранена, версия 1
+2026-12-07 00:49:49 INFO    app.services.profile.service: анкета 2027-W12 сохранена, версия 2
+2026-12-07 00:49:50 INFO    app.services.profile.service: анкета 2027-W12 сохранена, версия 3
+2026-12-07 00:49:50 INFO    app.services.profile.service: анкета 2027-W12 сохранена, версия 4
+2026-12-07 00:49:50 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:49:50 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W12, ревизия 1
+2026-12-07 00:49:50 INFO    app.web.routes.pages: web generate: week=2027-W12 status=no_solution_found draft=45
+2026-12-07 00:49:51 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:50:06 INFO    app.services.profile.service: профиль сохранён, версия 22
+2026-12-07 00:50:08 INFO    app.services.profile.service: анкета 2026-W50 сохранена, версия 1
+2026-12-07 00:50:08 INFO    app.services.profile.service: анкета 2026-W50 сохранена, версия 2
+2026-12-07 00:50:09 INFO    app.services.profile.service: анкета 2026-W50 сохранена, версия 3
+2026-12-07 00:50:10 INFO    app.services.profile.service: анкета 2027-W14 сохранена, версия 1
+2026-12-07 00:50:11 INFO    app.services.planner.validate: validate_menu: 15 проблем (Counter({'empty_slot': 15}))
+2026-12-07 00:50:11 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W14, ревизия 1
+2026-12-07 00:50:11 INFO    app.web.routes.pages: web generate: week=2027-W14 status=no_solution_found draft=46
+2026-12-07 00:50:11 INFO    app.services.planner.validate: validate_menu: 15 проблем (Counter({'empty_slot': 15}))
+2026-12-07 00:50:14 INFO    app.services.profile.service: профиль сохранён, версия 23
+2026-12-07 00:50:16 INFO    app.services.profile.service: анкета 2026-W50 сохранена, версия 4
+2026-12-07 00:50:17 INFO    app.services.profile.service: анкета 2026-W50 сохранена, версия 5
+2026-12-07 00:50:20 INFO    app.services.profile.service: профиль сохранён, версия 24
+2026-12-07 00:50:22 INFO    app.services.profile.service: анкета 2026-W50 сохранена, версия 6
+2026-12-07 00:50:23 INFO    app.services.profile.service: анкета 2026-W50 сохранена, версия 7
+2026-12-07 00:50:38 INFO    app.services.profile.service: профиль сохранён, версия 25
+2026-12-07 00:50:39 INFO    app.services.profile.service: анкета 2027-W24 сохранена, версия 1
+2026-12-07 00:50:40 INFO    app.services.profile.service: анкета 2027-W24 сохранена, версия 2
+2026-12-07 00:50:40 INFO    app.services.profile.service: анкета 2027-W24 сохранена, версия 3
+2026-12-07 00:50:42 INFO    app.services.profile.service: анкета 2027-W24 сохранена, версия 4
+2026-12-07 00:50:44 INFO    app.services.planner.validate: validate_menu: 16 проблем (Counter({'empty_slot': 14, 'kcal_out_of_range': 2}))
+2026-12-07 00:50:44 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W24, ревизия 1
+2026-12-07 00:50:44 INFO    app.web.routes.pages: web generate: week=2027-W24 status=no_solution_found draft=47
+2026-12-07 00:50:44 INFO    app.services.planner.validate: validate_menu: 16 проблем (Counter({'empty_slot': 14, 'kcal_out_of_range': 2}))
+2026-12-07 00:50:46 INFO    app.services.profile.service: профиль сохранён, версия 26
+2026-12-07 00:50:47 INFO    app.services.profile.service: анкета 2027-W25 сохранена, версия 1
+2026-12-07 00:50:48 INFO    app.services.profile.service: анкета 2027-W25 сохранена, версия 2
+2026-12-07 00:50:49 INFO    app.services.profile.service: анкета 2027-W25 сохранена, версия 3
+2026-12-07 00:50:52 INFO    app.services.profile.service: профиль сохранён, версия 27
+2026-12-07 00:50:54 INFO    app.services.profile.service: анкета 2027-W26 сохранена, версия 1
+2026-12-07 00:50:54 INFO    app.services.profile.service: анкета 2027-W26 сохранена, версия 2
+2026-12-07 00:50:55 INFO    app.services.profile.service: анкета 2027-W26 сохранена, версия 3
+2026-12-07 00:51:14 INFO    app.services.profile.service: профиль сохранён, версия 28
+2026-12-07 00:51:15 INFO    app.services.profile.service: анкета 2027-W30 сохранена, версия 1
+2026-12-07 00:51:16 INFO    app.services.profile.service: анкета 2027-W30 сохранена, версия 2
+2026-12-07 00:51:16 INFO    app.services.profile.service: анкета 2027-W30 сохранена, версия 3
+2026-12-07 00:51:17 INFO    app.services.profile.service: анкета 2027-W30 сохранена, версия 4
+2026-12-07 00:51:21 INFO    app.services.planner.search: меню готово: 2027-W30, 21 приёмов, total=None коп., 3.3 с
+2026-12-07 00:51:21 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W30, ревизия 1
+2026-12-07 00:51:21 INFO    app.web.routes.pages: web generate: week=2027-W30 status=ready draft=48
+2026-12-07 00:51:22 INFO    app.services.recipes.usage: usage: plan=49, новых событий 6
+2026-12-07 00:51:22 INFO    app.services.planner.service: план принят: неделя 2027-W30, ревизия 2
+2026-12-07 00:51:24 INFO    app.services.profile.service: профиль сохранён, версия 29
+2026-12-07 00:51:25 INFO    app.services.profile.service: анкета 2027-W31 сохранена, версия 1
+2026-12-07 00:51:25 INFO    app.services.profile.service: анкета 2027-W31 сохранена, версия 2
+2026-12-07 00:51:26 INFO    app.services.profile.service: анкета 2027-W31 сохранена, версия 3
+2026-12-07 00:51:27 INFO    app.services.profile.service: анкета 2027-W31 сохранена, версия 4
+2026-12-07 00:51:32 INFO    app.services.planner.search: меню готово: 2027-W31, 21 приёмов, total=None коп., 5.0 с
+2026-12-07 00:51:32 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W31, ревизия 1
+2026-12-07 00:51:32 INFO    app.web.routes.pages: web generate: week=2027-W31 status=ready draft=50
+2026-12-07 00:51:33 INFO    app.services.recipes.usage: usage: plan=51, новых событий 6
+2026-12-07 00:51:33 INFO    app.services.planner.service: план принят: неделя 2027-W31, ревизия 2
+2026-12-07 00:51:35 INFO    app.services.profile.service: профиль сохранён, версия 30
+2026-12-07 00:51:36 INFO    app.services.profile.service: анкета 2027-W32 сохранена, версия 1
+2026-12-07 00:51:37 INFO    app.services.profile.service: анкета 2027-W32 сохранена, версия 2
+2026-12-07 00:51:38 INFO    app.services.profile.service: анкета 2027-W32 сохранена, версия 3
+2026-12-07 00:51:38 INFO    app.services.profile.service: анкета 2027-W32 сохранена, версия 4
+2026-12-07 00:51:39 INFO    app.services.planner.validate: validate_menu: 22 проблем (Counter({'empty_slot': 20, 'kcal_out_of_range': 2}))
+2026-12-07 00:51:39 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W32, ревизия 1
+2026-12-07 00:51:39 INFO    app.web.routes.pages: web generate: week=2027-W32 status=no_solution_found draft=52
+2026-12-07 00:51:39 INFO    app.services.planner.validate: validate_menu: 22 проблем (Counter({'empty_slot': 20, 'kcal_out_of_range': 2}))
+2026-12-07 00:51:47 INFO    app.services.profile.service: профиль сохранён, версия 31
+2026-12-07 00:51:49 INFO    app.services.profile.service: анкета 2027-W33 сохранена, версия 1
+2026-12-07 00:51:49 INFO    app.services.profile.service: анкета 2027-W33 сохранена, версия 2
+2026-12-07 00:51:50 INFO    app.services.profile.service: анкета 2027-W33 сохранена, версия 3
+2026-12-07 00:51:51 INFO    app.services.profile.service: анкета 2027-W33 сохранена, версия 4
+2026-12-07 00:51:51 INFO    app.services.planner.validate: validate_menu: 19 проблем (Counter({'empty_slot': 17, 'kcal_out_of_range': 2}))
+2026-12-07 00:51:51 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W33, ревизия 1
+2026-12-07 00:51:51 INFO    app.web.routes.pages: web generate: week=2027-W33 status=no_solution_found draft=53
+2026-12-07 00:51:51 INFO    app.services.planner.validate: validate_menu: 19 проблем (Counter({'empty_slot': 17, 'kcal_out_of_range': 2}))
+2026-12-07 00:52:34 INFO    app.services.profile.service: профиль сохранён, версия 32
+2026-12-07 00:52:35 INFO    app.services.profile.service: анкета 2027-W34 сохранена, версия 1
+2026-12-07 00:52:36 INFO    app.services.profile.service: анкета 2027-W34 сохранена, версия 2
+2026-12-07 00:52:36 INFO    app.services.profile.service: анкета 2027-W34 сохранена, версия 3
+2026-12-07 00:52:37 INFO    app.services.profile.service: анкета 2027-W34 сохранена, версия 4
+2026-12-07 00:52:37 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:52:37 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W34, ревизия 1
+2026-12-07 00:52:37 INFO    app.web.routes.pages: web generate: week=2027-W34 status=no_solution_found draft=54
+2026-12-07 00:52:37 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:52:39 INFO    app.services.profile.service: профиль сохранён, версия 33
+2026-12-07 00:52:41 INFO    app.services.profile.service: анкета 2027-W35 сохранена, версия 1
+2026-12-07 00:52:41 INFO    app.services.profile.service: анкета 2027-W35 сохранена, версия 2
+2026-12-07 00:52:42 INFO    app.services.profile.service: анкета 2027-W35 сохранена, версия 3
+2026-12-07 00:52:43 INFO    app.services.profile.service: анкета 2027-W35 сохранена, версия 4
+2026-12-07 00:52:43 INFO    app.services.planner.validate: validate_menu: 18 проблем (Counter({'empty_slot': 18}))
+2026-12-07 00:52:43 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W35, ревизия 1
+2026-12-07 00:52:43 INFO    app.web.routes.pages: web generate: week=2027-W35 status=no_solution_found draft=55
+2026-12-07 00:52:43 INFO    app.services.planner.validate: validate_menu: 18 проблем (Counter({'empty_slot': 18}))
+2026-12-07 00:52:45 INFO    app.services.profile.service: профиль сохранён, версия 34
+2026-12-07 00:52:46 INFO    app.services.profile.service: анкета 2027-W36 сохранена, версия 1
+2026-12-07 00:52:47 INFO    app.services.profile.service: анкета 2027-W36 сохранена, версия 2
+2026-12-07 00:52:48 INFO    app.services.profile.service: анкета 2027-W36 сохранена, версия 3
+2026-12-07 00:52:48 INFO    app.services.profile.service: анкета 2027-W36 сохранена, версия 4
+2026-12-07 00:52:48 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:52:48 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W36, ревизия 1
+2026-12-07 00:52:48 INFO    app.web.routes.pages: web generate: week=2027-W36 status=no_solution_found draft=56
+2026-12-07 00:52:49 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:52:51 INFO    app.services.profile.service: профиль сохранён, версия 35
+2026-12-07 00:52:52 INFO    app.services.profile.service: анкета 2027-W37 сохранена, версия 1
+2026-12-07 00:52:52 INFO    app.services.profile.service: анкета 2027-W37 сохранена, версия 2
+2026-12-07 00:52:53 INFO    app.services.profile.service: анкета 2027-W37 сохранена, версия 3
+2026-12-07 00:52:54 INFO    app.services.profile.service: анкета 2027-W37 сохранена, версия 4
+2026-12-07 00:52:54 INFO    app.services.planner.validate: validate_menu: 19 проблем (Counter({'empty_slot': 17, 'kcal_out_of_range': 2}))
+2026-12-07 00:52:54 INFO    app.services.planner.service: черновик сохранён: неделя 2027-W37, ревизия 1
+2026-12-07 00:52:54 INFO    app.web.routes.pages: web generate: week=2027-W37 status=no_solution_found draft=57
+2026-12-07 00:52:54 INFO    app.services.planner.validate: validate_menu: 19 проблем (Counter({'empty_slot': 17, 'kcal_out_of_range': 2}))
+2026-12-07 00:53:34 INFO    app.services.profile.service: профиль сохранён, версия 36
+2026-12-07 00:53:35 INFO    app.services.profile.service: анкета 2028-W10 сохранена, версия 1
+2026-12-07 00:53:36 INFO    app.services.profile.service: анкета 2028-W10 сохранена, версия 2
+2026-12-07 00:53:36 INFO    app.services.profile.service: анкета 2028-W10 сохранена, версия 3
+2026-12-07 00:53:37 INFO    app.services.profile.service: анкета 2028-W10 сохранена, версия 4
+2026-12-07 00:53:39 INFO    app.services.planner.search: меню готово: 2028-W10, 21 приёмов, total=None коп., 1.8 с
+2026-12-07 00:53:39 INFO    app.services.planner.service: черновик сохранён: неделя 2028-W10, ревизия 1
+2026-12-07 00:53:39 INFO    app.web.routes.pages: web generate: week=2028-W10 status=ready draft=58
+2026-12-07 00:53:41 INFO    app.services.recipes.usage: usage: plan=59, новых событий 6
+2026-12-07 00:53:41 INFO    app.services.planner.service: план принят: неделя 2028-W10, ревизия 2
+2026-12-07 00:53:43 INFO    app.services.profile.service: профиль сохранён, версия 37
+2026-12-07 00:53:44 INFO    app.services.profile.service: анкета 2028-W11 сохранена, версия 1
+2026-12-07 00:53:44 INFO    app.services.profile.service: анкета 2028-W11 сохранена, версия 2
+2026-12-07 00:53:45 INFO    app.services.profile.service: анкета 2028-W11 сохранена, версия 3
+2026-12-07 00:53:46 INFO    app.services.profile.service: анкета 2028-W11 сохранена, версия 4
+2026-12-07 00:53:46 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:53:46 INFO    app.services.planner.service: черновик сохранён: неделя 2028-W11, ревизия 1
+2026-12-07 00:53:46 INFO    app.web.routes.pages: web generate: week=2028-W11 status=no_solution_found draft=60
+2026-12-07 00:53:46 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:54:03 INFO    app.services.profile.service: профиль сохранён, версия 38
+2026-12-07 00:54:04 INFO    app.services.profile.service: анкета 2029-W11 сохранена, версия 1
+2026-12-07 00:54:05 INFO    app.services.profile.service: анкета 2029-W11 сохранена, версия 2
+2026-12-07 00:54:05 INFO    app.services.profile.service: анкета 2029-W11 сохранена, версия 3
+2026-12-07 00:54:06 INFO    app.services.profile.service: анкета 2029-03-12-P31 сохранена, версия 1
+2026-12-07 00:54:09 INFO    app.services.planner.validate: validate_menu: 88 проблем (Counter({'empty_slot': 86, 'kcal_out_of_range': 2}))
+2026-12-07 00:54:09 INFO    app.services.planner.service: черновик сохранён: неделя 2029-03-12-P31, ревизия 1
+2026-12-07 00:54:09 INFO    app.web.routes.pages: web generate: week=2029-03-12-P31 status=no_solution_found draft=61
+2026-12-07 00:54:09 INFO    app.services.planner.validate: validate_menu: 88 проблем (Counter({'empty_slot': 86, 'kcal_out_of_range': 2}))
+2026-12-07 00:54:47 INFO    app.services.profile.service: профиль сохранён, версия 39
+2026-12-07 00:54:49 INFO    app.services.profile.service: анкета 2029-W12 сохранена, версия 1
+2026-12-07 00:54:49 INFO    app.services.profile.service: анкета 2029-W12 сохранена, версия 2
+2026-12-07 00:54:50 INFO    app.services.profile.service: анкета 2029-W12 сохранена, версия 3
+2026-12-07 00:54:51 INFO    app.services.profile.service: анкета 2029-03-19-P31 сохранена, версия 1
+2026-12-07 00:55:23 INFO    app.services.planner.search: меню готово: 2029-03-19-P31, 93 приёмов, total=None коп., 31.8 с
+2026-12-07 00:55:23 INFO    app.services.planner.service: черновик сохранён: неделя 2029-03-19-P31, ревизия 1
+2026-12-07 00:55:23 INFO    app.web.routes.pages: web generate: week=2029-03-19-P31 status=ready draft=62
+2026-12-07 00:55:26 INFO    app.services.recipes.usage: usage: plan=63, новых событий 9
+2026-12-07 00:55:26 INFO    app.services.planner.service: план принят: неделя 2029-03-19-P31, ревизия 2
+2026-12-07 00:55:43 INFO    app.services.profile.service: профиль сохранён, версия 40
+2026-12-07 00:55:44 INFO    app.services.profile.service: анкета 2029-W13 сохранена, версия 1
+2026-12-07 00:55:45 INFO    app.services.profile.service: анкета 2029-W13 сохранена, версия 2
+2026-12-07 00:55:45 INFO    app.services.profile.service: анкета 2029-W13 сохранена, версия 3
+2026-12-07 00:55:46 INFO    app.services.profile.service: анкета 2029-W13 сохранена, версия 4
+2026-12-07 00:55:46 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:55:46 INFO    app.services.planner.service: черновик сохранён: неделя 2029-W13, ревизия 1
+2026-12-07 00:55:46 INFO    app.web.routes.pages: web generate: week=2029-W13 status=no_solution_found draft=64
+2026-12-07 00:55:47 INFO    app.services.planner.validate: validate_menu: 21 проблем (Counter({'empty_slot': 21}))
+2026-12-07 00:56:05 INFO    app.services.profile.service: профиль сохранён, версия 41
+2026-12-07 00:56:06 INFO    app.services.profile.service: анкета 2029-W14 сохранена, версия 1
+2026-12-07 00:56:07 INFO    app.services.profile.service: анкета 2029-W14 сохранена, версия 2
+2026-12-07 00:56:07 INFO    app.services.profile.service: анкета 2029-W14 сохранена, версия 3
+2026-12-07 00:56:08 INFO    app.services.profile.service: анкета 2029-W14 сохранена, версия 4
+2026-12-07 00:56:14 INFO    app.services.planner.search: меню готово: 2029-W14, 21 приёмов, total=None коп., 5.7 с
+2026-12-07 00:56:14 INFO    app.services.planner.service: черновик сохранён: неделя 2029-W14, ревизия 1
+2026-12-07 00:56:14 INFO    app.web.routes.pages: web generate: week=2029-W14 status=ready draft=65
+2026-12-07 00:56:16 INFO    app.services.recipes.usage: usage: plan=66, новых событий 9
+2026-12-07 00:56:16 INFO    app.services.planner.service: план принят: неделя 2029-W14, ревизия 2
+2026-12-07 00:56:19 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'repeat_window': 1, 'kcal_out_of_range': 1}))
+2026-12-07 00:56:19 INFO    app.services.planner.service: черновик сохранён: неделя 2029-W14, ревизия 3
+2026-12-07 00:56:20 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'repeat_window': 1, 'kcal_out_of_range': 1}))
+2026-12-07 00:56:22 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'repeat_window': 1, 'kcal_out_of_range': 1}))
+2026-12-07 00:56:22 INFO    app.services.planner.service: черновик сохранён: неделя 2029-W14, ревизия 4
+2026-12-07 00:56:22 INFO    app.services.planner.validate: validate_menu: 2 проблем (Counter({'repeat_window': 1, 'kcal_out_of_range': 1}))
+2026-12-07 00:56:24 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'kcal_out_of_range': 1}))
+2026-12-07 00:56:24 INFO    app.services.planner.service: черновик сохранён: неделя 2029-W14, ревизия 5
+2026-12-07 00:56:25 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'kcal_out_of_range': 1}))
+2026-12-07 00:56:42 INFO    app.web.routes.pages: web: неизвестный период 'плохой-ключ', показан текущий
+2026-12-07 00:56:42 INFO    app.web.routes.pages: web: неизвестный период '2026-W99', показан текущий
+2026-12-07 00:56:43 INFO    app.web.routes.pages: web: неизвестный период '2026-01-05-P8', показан текущий
+2026-12-07 00:56:44 INFO    app.web.routes.pages: web: неизвестный период '2026-W00', показан текущий
+2026-12-07 00:56:44 INFO    app.web.routes.pages: web: неизвестный период '2026-W54', показан текущий
+2026-12-07 00:57:03 INFO    app.services.profile.service: профиль сохранён, версия 42
+2026-12-07 00:57:04 INFO    app.services.profile.service: анкета 2030-W20 сохранена, версия 1
+2026-12-07 00:57:05 INFO    app.services.profile.service: анкета 2030-W20 сохранена, версия 2
+2026-12-07 00:57:06 INFO    app.services.profile.service: анкета 2030-W20 сохранена, версия 3
+2026-12-07 00:57:06 INFO    app.services.profile.service: анкета 2030-W20 сохранена, версия 4
+2026-12-07 00:57:11 INFO    app.services.planner.search: меню готово: 2030-W20, 21 приёмов, total=None коп., 4.8 с
+2026-12-07 00:57:11 INFO    app.services.planner.service: черновик сохранён: неделя 2030-W20, ревизия 1
+2026-12-07 00:57:11 INFO    app.web.routes.pages: web generate: week=2030-W20 status=ready draft=70
+2026-12-07 00:57:13 INFO    app.services.recipes.usage: usage: plan=71, новых событий 9
+2026-12-07 00:57:13 INFO    app.services.planner.service: план принят: неделя 2030-W20, ревизия 2
+2026-12-07 00:57:15 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'kcal_out_of_range': 1}))
+2026-12-07 00:57:15 INFO    app.services.planner.service: черновик сохранён: неделя 2030-W20, ревизия 3
+2026-12-07 00:57:15 INFO    app.services.planner.validate: validate_menu: 1 проблем (Counter({'kcal_out_of_range': 1}))
+2026-12-07 00:57:34 INFO    app.services.profile.service: профиль сохранён, версия 43
+2026-12-07 00:57:35 INFO    app.services.profile.service: анкета 2030-W22 сохранена, версия 1
+2026-12-07 00:57:36 INFO    app.services.profile.service: анкета 2030-W22 сохранена, версия 2
+2026-12-07 00:57:36 INFO    app.services.profile.service: анкета 2030-W22 сохранена, версия 3
+2026-12-07 00:57:37 INFO    app.services.profile.service: анкета 2030-W22 сохранена, версия 4
+2026-12-07 00:57:42 INFO    app.services.planner.search: меню готово: 2030-W22, 21 приёмов, total=None коп., 4.7 с
+2026-12-07 00:57:42 INFO    app.services.planner.service: черновик сохранён: неделя 2030-W22, ревизия 1
+2026-12-07 00:57:42 INFO    app.web.routes.pages: web generate: week=2030-W22 status=ready draft=73
+2026-12-07 00:57:44 INFO    app.services.recipes.usage: usage: plan=74, новых событий 9
+2026-12-07 00:57:44 INFO    app.services.planner.service: план принят: неделя 2030-W22, ревизия 2
+2026-12-07 00:57:45 INFO    app.services.profile.service: анкета 2030-W22 сохранена, версия 5
+2026-12-07 00:57:46 INFO    app.services.profile.service: анкета 2030-W22 сохранена, версия 6
+2026-12-07 00:57:47 INFO    app.services.profile.service: анкета 2030-W22 сохранена, версия 7
+2026-12-07 00:57:52 INFO    app.services.planner.search: меню готово: 2030-W22, 21 приёмов, total=None коп., 4.7 с
+2026-12-07 00:57:52 INFO    app.services.planner.service: черновик сохранён: неделя 2030-W22, ревизия 3
+2026-12-07 00:57:52 INFO    app.web.routes.pages: web generate: week=2030-W22 status=ready draft=75
+2026-12-07 00:57:54 INFO    app.services.recipes.usage: usage: plan=76, новых событий 9
+2026-12-07 00:57:54 INFO    app.services.planner.service: план принят: неделя 2030-W22, ревизия 4
+2026-12-07 00:57:57 INFO    app.services.profile.service: анкета 2030-W23 сохранена, версия 1
+2026-12-07 00:58:09 INFO    app.services.profile.service: профиль сохранён, версия 44
+2026-12-07 00:58:10 INFO    app.services.profile.service: анкета 2030-W30 сохранена, версия 1
+2026-12-07 00:58:12 INFO    app.services.profile.service: анкета 2030-W31 сохранена, версия 1
+2026-12-07 00:58:31 WARNING app.main: web: ValueError: 2 validation errors for Ingredient
+schema_version
+  Value error, schema_version должен быть целым числом из (1,) [type=value_error, input_value=3, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.14/v/value_error
+purchase_policy.kind
+  Input should be 'buy' or 'not_purchased' [type=literal_error, input_value='in_stock', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+2026-12-07 00:58:38 WARNING app.main: web: Укажите название рецепта
+2026-12-07 00:59:45 WARNING app.main: web: Укажите название продукта
+2026-12-07 00:59:52 WARNING app.main: web: Укажите название рецепта
+2026-12-07 01:00:07 WARNING app.main: web: Укажите название продукта
+2026-12-07 01:00:59 WARNING app.cli: документы с пустыми именами (исправьте вручную): продукт #206; продукт #207; рецепт #61
+2026-12-07 01:08:51 INFO    app.services.profile.service: профиль сохранён, версия 45
+2026-12-07 01:08:52 INFO    app.services.profile.service: анкета 2030-W32 сохранена, версия 1
+2026-12-07 01:08:53 INFO    app.services.profile.service: анкета 2030-W32 сохранена, версия 2
+2026-12-07 01:12:04 INFO    app.services.profile.service: профиль сохранён, версия 46
+2026-12-07 01:12:06 INFO    app.services.profile.service: анкета 2030-W32 сохранена, версия 3
+2026-12-07 01:15:19 INFO    app.services.profile.service: профиль сохранён, версия 47
+2026-12-07 01:15:21 INFO    app.services.profile.service: анкета 2030-W32 сохранена, версия 4
+2026-12-07 01:15:22 INFO    app.services.profile.service: анкета 2030-W32 сохранена, версия 5
+2026-12-07 01:15:24 INFO    app.services.profile.service: анкета 2030-W32 сохранена, версия 6
+2026-12-07 01:15:49 INFO    app.services.profile.service: профиль сохранён, версия 48
+2026-12-07 01:15:50 INFO    app.services.profile.service: анкета 2031-W20 сохранена, версия 1
+2026-12-07 01:15:51 INFO    app.services.profile.service: анкета 2031-W20 сохранена, версия 2
+2026-12-07 01:15:52 INFO    app.services.profile.service: анкета 2031-W20 сохранена, версия 3
+2026-12-07 01:15:52 INFO    app.services.profile.service: анкета 2031-W20 сохранена, версия 4
+2026-12-07 01:15:58 INFO    app.services.planner.search: меню готово: 2031-W20, 21 приёмов, total=None коп., 4.8 с
+2026-12-07 01:15:58 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W20, ревизия 1
+2026-12-07 01:15:58 INFO    app.web.routes.pages: web generate: week=2031-W20 status=ready draft=77
+2026-12-07 01:16:00 INFO    app.services.recipes.usage: usage: plan=78, новых событий 9
+2026-12-07 01:16:00 INFO    app.services.planner.service: план принят: неделя 2031-W20, ревизия 2
+2026-12-07 01:16:03 INFO    app.services.report.renderer: report: рендер C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out-accept2\week-2031-W20-r2.pdf (plan)
+2026-12-07 01:16:05 INFO    app.services.report.renderer: report: готов C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out-accept2\week-2031-W20-r2.pdf (68921 байт)
+2026-12-07 01:16:16 INFO    app.services.report.renderer: report: рендер C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out-accept2\week-2031-W20-r2.pdf (plan)
+2026-12-07 01:16:18 INFO    app.services.report.renderer: report: готов C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out-accept2\week-2031-W20-r2.pdf (68921 байт)
+2026-12-07 01:16:18 INFO    app.services.report.renderer: report: рендер списка покупок C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out-accept2\week-2031-W20-r2-shopping.pdf (ревизия 2)
+2026-12-07 01:16:19 INFO    app.services.report.renderer: report: список покупок готов C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out-accept2\week-2031-W20-r2-shopping.pdf (20645 байт)
+2026-12-07 01:16:45 INFO    app.services.profile.service: профиль сохранён, версия 49
+2026-12-07 01:16:46 INFO    app.services.profile.service: анкета 2031-W22 сохранена, версия 1
+2026-12-07 01:16:47 INFO    app.services.profile.service: анкета 2031-W22 сохранена, версия 2
+2026-12-07 01:16:47 INFO    app.services.profile.service: анкета 2031-W22 сохранена, версия 3
+2026-12-07 01:16:48 INFO    app.services.profile.service: анкета 2031-W22 сохранена, версия 4
+2026-12-07 01:16:50 INFO    app.services.planner.validate: validate_menu: 18 проблем (Counter({'empty_slot': 16, 'kcal_out_of_range': 2}))
+2026-12-07 01:16:50 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W22, ревизия 1
+2026-12-07 01:16:50 INFO    app.web.routes.pages: web generate: week=2031-W22 status=no_solution_found draft=79
+2026-12-07 01:16:51 INFO    app.services.planner.validate: validate_menu: 18 проблем (Counter({'empty_slot': 16, 'kcal_out_of_range': 2}))
+2026-12-07 01:20:03 INFO    app.services.profile.service: профиль сохранён, версия 50
+2026-12-07 01:20:05 INFO    app.services.profile.service: анкета 2031-W24 сохранена, версия 1
+2026-12-07 01:20:05 INFO    app.services.profile.service: анкета 2031-W24 сохранена, версия 2
+2026-12-07 01:20:06 INFO    app.services.profile.service: анкета 2031-W24 сохранена, версия 3
+2026-12-07 01:20:06 INFO    app.services.profile.service: анкета 2031-W24 сохранена, версия 4
+2026-12-07 01:20:08 INFO    app.services.planner.validate: validate_menu: 18 проблем (Counter({'empty_slot': 16, 'kcal_out_of_range': 2}))
+2026-12-07 01:20:08 INFO    app.services.planner.service: черновик сохранён: неделя 2031-W24, ревизия 1
+2026-12-07 01:20:08 INFO    app.web.routes.pages: web generate: week=2031-W24 status=no_solution_found draft=80
+2026-12-07 01:20:09 INFO    app.services.planner.validate: validate_menu: 18 проблем (Counter({'empty_slot': 16, 'kcal_out_of_range': 2}))
+2026-12-07 01:24:31 INFO    app.services.report.renderer: report: рендер C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out-accept2\week-2027-W30-r2.pdf (plan)
+2026-12-07 01:24:33 INFO    app.services.report.renderer: report: готов C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out-accept2\week-2027-W30-r2.pdf (57985 байт)
+2026-12-07 01:24:34 INFO    app.services.report.renderer: report: рендер C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out-accept2\week-2029-03-19-P31-r2.pdf (plan)
+2026-12-07 01:24:38 INFO    app.services.report.renderer: report: готов C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\out-accept2\week-2029-03-19-P31-r2.pdf (121696 байт)
+2026-12-07 01:25:21 INFO    app.services.profile.service: профиль сохранён, версия 51
+2026-12-07 01:25:22 INFO    app.services.profile.service: анкета 2032-W10 сохранена, версия 1
+2026-12-07 01:25:23 INFO    app.services.profile.service: анкета 2032-W10 сохранена, версия 2
+2026-12-07 01:25:24 INFO    app.services.profile.service: анкета 2032-W10 сохранена, версия 3
+2026-12-07 01:25:24 INFO    app.services.profile.service: анкета 2032-W10 сохранена, версия 4
+2026-12-07 01:25:30 INFO    app.services.planner.search: меню готово: 2032-W10, 21 приёмов, total=None коп., 5.2 с
+2026-12-07 01:25:30 INFO    app.services.planner.service: черновик сохранён: неделя 2032-W10, ревизия 1
+2026-12-07 01:25:30 INFO    app.web.routes.pages: web generate: week=2032-W10 status=ready draft=81
+2026-12-07 01:25:32 INFO    app.services.recipes.usage: usage: plan=82, новых событий 9
+2026-12-07 01:25:32 INFO    app.services.planner.service: план принят: неделя 2032-W10, ревизия 2
+2026-12-07 01:25:34 INFO    app.services.profile.service: профиль сохранён, версия 52
+2026-12-07 01:25:35 INFO    app.services.profile.service: анкета 2032-W11 сохранена, версия 1
+2026-12-07 01:25:36 INFO    app.services.profile.service: анкета 2032-W11 сохранена, версия 2
+2026-12-07 01:25:36 INFO    app.services.profile.service: анкета 2032-W11 сохранена, версия 3
+2026-12-07 01:25:37 INFO    app.services.profile.service: анкета 2032-W11 сохранена, версия 4
+2026-12-07 01:25:45 INFO    app.services.planner.search: меню готово: 2032-W11, 21 приёмов, total=None коп., 7.8 с
+2026-12-07 01:25:45 INFO    app.services.planner.service: черновик сохранён: неделя 2032-W11, ревизия 1
+2026-12-07 01:25:45 INFO    app.web.routes.pages: web generate: week=2032-W11 status=ready draft=83
+2026-12-07 01:25:48 INFO    app.services.recipes.usage: usage: plan=84, новых событий 9
+2026-12-07 01:25:48 INFO    app.services.planner.service: план принят: неделя 2032-W11, ревизия 2
+2026-12-07 01:25:49 INFO    app.services.profile.service: профиль сохранён, версия 53
+2026-12-07 01:25:51 INFO    app.services.profile.service: анкета 2032-W12 сохранена, версия 1
+2026-12-07 01:25:51 INFO    app.services.profile.service: анкета 2032-W12 сохранена, версия 2
+2026-12-07 01:25:52 INFO    app.services.profile.service: анкета 2032-W12 сохранена, версия 3
+2026-12-07 01:25:52 INFO    app.services.profile.service: анкета 2032-W12 сохранена, версия 4
+2026-12-07 01:25:56 INFO    app.services.planner.search: меню готово: 2032-W12, 21 приёмов, total=None коп., 2.6 с
+2026-12-07 01:25:56 INFO    app.services.planner.service: черновик сохранён: неделя 2032-W12, ревизия 1
+2026-12-07 01:25:56 INFO    app.web.routes.pages: web generate: week=2032-W12 status=ready draft=85
+2026-12-07 01:25:58 INFO    app.services.recipes.usage: usage: plan=86, новых событий 9
+2026-12-07 01:25:58 INFO    app.services.planner.service: план принят: неделя 2032-W12, ревизия 2
+2026-12-07 01:29:02 INFO    app.services.profile.service: профиль сохранён, версия 54
+2026-12-07 01:29:03 INFO    app.services.profile.service: анкета 2033-W20 сохранена, версия 1
+2026-12-07 01:29:04 INFO    app.services.profile.service: анкета 2033-W20 сохранена, версия 2
+2026-12-07 01:29:05 INFO    app.services.profile.service: анкета 2033-W20 сохранена, версия 3
+2026-12-07 01:29:05 INFO    app.services.profile.service: анкета 2033-05-16-P31 сохранена, версия 1
+2026-12-07 01:29:06 INFO    app.services.planner.validate: validate_menu: 93 проблем (Counter({'empty_slot': 93}))
+2026-12-07 01:29:06 INFO    app.services.planner.service: черновик сохранён: неделя 2033-05-16-P31, ревизия 1
+2026-12-07 01:29:06 INFO    app.web.routes.pages: web generate: week=2033-05-16-P31 status=no_solution_found draft=87
+2026-12-07 01:29:06 INFO    app.services.planner.validate: validate_menu: 93 проблем (Counter({'empty_slot': 93}))

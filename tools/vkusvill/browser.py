@@ -74,7 +74,7 @@ def _unavailable(url: str, exc: BaseException) -> SourceUnavailable:
 class BrowserSession:
     """Живой браузер на время прогона: один контекст, один пользовательский агент."""
 
-    def __init__(self, *, headless: bool = True, delay: float = 2.5) -> None:
+    def __init__(self, *, headless: bool = True, delay: float = 10.0) -> None:
         from playwright.sync_api import sync_playwright
 
         self._delay = delay

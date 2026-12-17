@@ -1,0 +1,19 @@
+﻿{'$ref': '#/$defs/PurchasePolicy'}
+{
+  "schema_version": 1,
+  "id": 0,
+  "name": "╨Ь╨╛╤А╨║╨╛╨▓╤М",
+  "unit": "g",
+  "department": "╨╛╨▓╨╛╤Й╨╕-╤Д╤А╤Г╨║╤В╤Л",
+  "aliases": [],
+  "allergens": [],
+  "composition_reviewed": false,
+  "purchase_policy": {
+    "kind": "buy",
+    "reason": null
+  },
+  "nutrition_per_100g": null,
+  "density_g_per_ml": null,
+  "grams_per_piece": null,
+  "source_notes": null
+}

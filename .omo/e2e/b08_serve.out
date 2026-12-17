@@ -1,0 +1,47 @@
+﻿uv : ╨Ю╤И╨╕╨▒╨║╨░ ╨║╨╛╨╜╤Д╨╕╨│╤Г╤А╨░╤Ж╨╕╨╕: config.toml: .omo\e2e\configbroken-accept.toml: ╨╜╨╡╨║╨╛╤А╤А╨╡╨║╤В╨╜╤Л╨╣ TO
+ML ╨╕╨╗╨╕ BOM тАФ ╤Б╨╛╤Е╤А╨░╨╜╨╕╤В╨╡ ╤Д╨░╨╣╨╗ ╨▓ UTF-8 ╨▒╨╡╨╖ BOM
+строка:1 знак:110
++ ... oml"; $env:PYTHONIOENCODING="utf-8"; uv run mp serve --port 8099 2>&1
++                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (╨Ю╤И╨╕╨▒╨║╨░ ╨║...TF-8 ╨▒╨╡╨╖ BOM:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Traceback (most recent call last):
+  File "C:\Users\Selecty\Documents\family-meal-planner\app\config.py", line 81, in load_settings
+    user_cfg = tomllib.loads(path.read_text(encoding="utf-8-sig"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Selecty\AppData\Roaming\uv\python\cpython-3.12.13-windows-x86_64-none\Lib\tomllib\_parser.py", line 10
+2, in loads
+    pos = key_value_rule(src, pos, out, header, parse_float)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Selecty\AppData\Roaming\uv\python\cpython-3.12.13-windows-x86_64-none\Lib\tomllib\_parser.py", line 32
+6, in key_value_rule
+    pos, key, value = parse_key_value_pair(src, pos, parse_float)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Selecty\AppData\Roaming\uv\python\cpython-3.12.13-windows-x86_64-none\Lib\tomllib\_parser.py", line 36
+6, in parse_key_value_pair
+    raise suffixed_err(src, pos, "Expected '=' after a key in a key/value pair")
+tomllib.TOMLDecodeError: Expected '=' after a key in a key/value pair (at line 2, column 6)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Selecty\Documents\family-meal-planner\app\cli.py", line 44, in _bootstrap
+    settings = load_settings()
+               ^^^^^^^^^^^^^^^
+  File "C:\Users\Selecty\Documents\family-meal-planner\app\config.py", line 83, in load_settings
+    raise ValueError(
+ValueError: config.toml: .omo\e2e\configbroken-accept.toml: ╨╜╨╡╨║╨╛╤А╤А╨╡╨║╤В╨╜╤Л╨╣ TOML ╨╕╨╗╨╕ BOM тАФ ╤Б╨╛╤Е╤А╨░╨╜╨╕
+╤В╨╡ ╤Д╨░╨╣╨╗ ╨▓ UTF-8 ╨▒╨╡╨╖ BOM
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\Selecty\Documents\family-meal-planner\.venv\Scripts\mp.exe\__main__.py", line 10, in <module>
+  File "C:\Users\Selecty\Documents\family-meal-planner\app\cli.py", line 227, in main
+    _bootstrap()
+  File "C:\Users\Selecty\Documents\family-meal-planner\app\cli.py", line 48, in _bootstrap
+    raise typer.Exit(code=1) from exc
+typer.exceptions.Exit

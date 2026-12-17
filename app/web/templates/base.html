@@ -20,9 +20,6 @@
 {% set menu_url = ('/preview?id=' ~ known_plan_id) if draft_document
   else (('/plan?week=' ~ week) if (active_menu or (has_week and (req | default(none) or week_req | default(none))))
   else '/') %}
-{% set shopping_available = draft_document or (active_menu and active_menu.kind == 'plan') %}
-{% set shopping_url = ('/shopping?id=' ~ known_plan_id) if (shopping_available and known_plan_id)
-  else (('/shopping?week=' ~ week) if (shopping_available and active_menu and has_week) else '') %}
 {% set survey_url = ('/survey?week=' ~ week) if has_week else '/' %}
 {% set candidates_url = ('/candidates?week=' ~ week)
   if (has_week and (draft_document or req | default(none) or week_req | default(none))) else '#' %}
@@ -38,13 +35,9 @@
   <nav aria-label="Основная навигация">
     <a href="/start">🍽️ Новое меню</a>
     <a href="/recipes">📖 Рецепты</a>
+    <a href="/feedback">❤️ Вкусы</a>
     {% if menu_url != '/' %}
       <a href="{{ menu_url }}">🍲 Последнее меню</a>
-    {% endif %}
-    {% if shopping_url %}
-      <a href="{{ shopping_url }}">🛒 Покупки</a>
-    {% else %}
-      <a class="is-empty" href="/start" title="Сначала составьте меню">🛒 Покупки: сначала составьте меню</a>
     {% endif %}
     <a class="admin-only" href="{{ survey_url }}">📝 Анкета периода</a>
   </nav>

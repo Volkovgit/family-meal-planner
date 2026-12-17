@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Запускает ровно одну порцию: `uv run --no-sync python -m tools.vkusvill scrape
-    --limit 10 --delay 8 --out data/vkusvill`, печатает итог из index.json
+    --limit 10 --delay 10 --out data/vkusvill`, печатает итог из index.json
     (recipes_written, run.failed) и завершается.
 
     Скрипт НЕ повторяет попытки при ненулевом коде выхода и НЕ содержит циклов:
@@ -36,7 +36,7 @@ if ($null -eq $uv) {
     exit 1
 }
 
-& $uv.Source run --no-sync python -m tools.vkusvill scrape --limit 10 --delay 8 --out $outDir
+& $uv.Source run --no-sync python -m tools.vkusvill scrape --limit 10 --delay 10 --out $outDir
 $exitCode = $LASTEXITCODE
 
 $indexPath = Join-Path $outDir "index.json"

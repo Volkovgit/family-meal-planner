@@ -1,0 +1,51 @@
+{
+  "events": [],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    }
+  ],
+  "failed": [
+    {
+      "url": "http://127.0.0.1:8014/survey/2026-W50",
+      "status": 409,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8014/survey/2026-W50",
+      "status": 409,
+      "method": "POST"
+    }
+  ],
+  "checks": {
+    "candidates-Базовая кухня": {
+      "ok": true,
+      "detail": "[]"
+    },
+    "menu-Базовая кухня": {
+      "ok": false,
+      "detail": "H1 «Не удалось составить меню на 7 дней»; кнопок принять: 0"
+    },
+    "candidates-С духовкой": {
+      "ok": true,
+      "detail": "[]"
+    },
+    "menu-С духовкой": {
+      "ok": false,
+      "detail": "H1 «None»; кнопок принять: 0"
+    },
+    "candidates-Минимум": {
+      "ok": true,
+      "detail": "[]"
+    },
+    "menu-Минимум": {
+      "ok": false,
+      "detail": "H1 «None»; кнопок принять: 0"
+    }
+  }
+}

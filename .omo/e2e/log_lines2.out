@@ -1,0 +1,25 @@
+﻿===== .omo/e2e/logs2/mp.log
+21: 2026-12-06 19:29:44 WARNING app.main: web: recipe id=21: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+44: 2026-12-06 19:51:21 INFO    app.services.recipes.service: ingredient added id=207 name= 
+72: 2026-12-06 19:58:37 INFO    app.web.routes.pages: web generate: week=2033-05-01-P31 status=timed_out draft=16
+80: 2026-12-06 19:59:11 INFO    app.web.routes.pages: web generate: week=2033-07-01-P31 status=timed_out draft=17
+92: 2026-12-06 20:01:13 WARNING app.main: web: recipe id=3: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+94: 2026-12-06 20:01:16 WARNING app.main: web: recipe id=5: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+95: 2026-12-06 20:01:17 WARNING app.main: web: recipe id=6: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+96: 2026-12-06 20:01:18 WARNING app.main: web: recipe id=7: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+97: 2026-12-06 20:01:20 WARNING app.main: web: recipe id=8: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+98: 2026-12-06 20:01:21 WARNING app.main: web: recipe id=9: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+99: 2026-12-06 20:01:23 WARNING app.main: web: recipe id=10: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+187: 2026-12-06 20:12:35 WARNING app.main: web: ╨║╨╛╨╜╤Д╨╗╨╕╨║╤В ╨▓╨╡╤А╤Б╨╕╨╣ ╨░╨╜╨║╨╡╤В╤Л 2035-W06: ╨╛╨╢╨╕╨┤╨░╨╗╨░╤Б╤М 4, ╨▓ ╨С╨Ф 5
+209: 2026-12-06 20:15:38 INFO    app.web.routes.pages: web generate: week=2036-06-01-P31 status=ready draft=41
+213: 2026-12-06 20:18:22 INFO    app.services.recipes.service: recipe added id=62 status=needs_review
+214: 2026-12-06 20:20:40 WARNING app.main: web: ╨║╨╛╨╜╤Д╨╗╨╕╨║╤В ╨▓╨╡╤А╤Б╨╕╨╣ ╨░╨╜╨║╨╡╤В╤Л 2035-W06: ╨╛╨╢╨╕╨┤╨░╨╗╨░╤Б╤М 4, ╨▓ ╨С╨Ф 5
+215: 2026-12-06 20:20:40 WARNING app.main: web: ╨║╨╛╨╜╤Д╨╗╨╕╨║╤В ╨▓╨╡╤А╤Б╨╕╨╣ ╨░╨╜╨║╨╡╤В╤Л 2035-W06: ╨╛╨╢╨╕╨┤╨░╨╗╨░╤Б╤М 4, ╨▓ ╨С╨Ф 5
+===== .omo/e2e/logs/mp.log
+383: 2026-12-06 17:34:22 INFO    app.web.routes.pages: web generate: week=2026-W49 status=no_solution_found draft=None
+391: 2026-12-06 19:22:04 INFO    app.web.routes.pages: web generate: week=2030-W01 status=no_solution_found draft=None
+397: 2026-12-06 19:22:10 INFO    app.web.routes.pages: web generate: week=2030-W02 status=no_solution_found draft=None
+403: 2026-12-06 19:22:15 INFO    app.web.routes.pages: web generate: week=2030-W03 status=no_solution_found draft=None
+411: 2026-12-06 19:23:08 INFO    app.web.routes.pages: web generate: week=2029-03-01-P31 status=timed_out draft=1
+419: 2026-12-06 19:23:54 INFO    app.web.routes.pages: web generate: week=2029-03-01-P31 status=needs_data draft=2
+427: 2026-12-06 19:24:04 INFO    app.web.routes.pages: web generate: week=2029-W18 status=needs_data draft=3

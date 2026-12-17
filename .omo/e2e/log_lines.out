@@ -1,0 +1,135 @@
+﻿===== .omo/e2e/logs/mp.log
+24: 2026-12-06 17:31:53 INFO    app.services.recipes.service: recipe added id=1 status=needs_review
+99: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=2 status=needs_review
+101: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=3 status=needs_review
+103: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=4 status=needs_review
+105: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=5 status=needs_review
+107: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=6 status=needs_review
+109: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=7 status=needs_review
+111: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=8 status=needs_review
+113: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=9 status=needs_review
+115: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=10 status=needs_review
+117: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=11 status=needs_review
+119: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=12 status=needs_review
+121: 2026-12-06 17:32:13 INFO    app.services.recipes.service: recipe added id=13 status=needs_review
+163: 2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=14 status=needs_review
+165: 2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=15 status=needs_review
+167: 2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=16 status=needs_review
+169: 2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=17 status=needs_review
+171: 2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=18 status=needs_review
+173: 2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=19 status=needs_review
+175: 2026-12-06 17:32:16 INFO    app.services.recipes.service: recipe added id=20 status=needs_review
+295: 2026-12-06 17:32:19 INFO    app.services.recipes.service: recipe added id=21 status=needs_review
+297: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=22 status=needs_review
+299: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=23 status=needs_review
+301: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=24 status=needs_review
+303: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=25 status=needs_review
+305: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=26 status=needs_review
+307: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=27 status=needs_review
+309: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=28 status=needs_review
+311: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=29 status=needs_review
+313: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=30 status=needs_review
+315: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=31 status=needs_review
+317: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=32 status=needs_review
+319: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=33 status=needs_review
+321: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=34 status=needs_review
+323: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=35 status=needs_review
+325: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=36 status=needs_review
+327: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=37 status=needs_review
+329: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=38 status=needs_review
+331: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=39 status=needs_review
+333: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=40 status=needs_review
+335: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=41 status=needs_review
+337: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=42 status=needs_review
+339: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=43 status=needs_review
+341: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=44 status=needs_review
+343: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=45 status=needs_review
+345: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=46 status=needs_review
+347: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=47 status=needs_review
+349: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=48 status=needs_review
+351: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=49 status=needs_review
+353: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=50 status=needs_review
+355: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=51 status=needs_review
+357: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=52 status=needs_review
+359: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=53 status=needs_review
+361: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=54 status=needs_review
+363: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=55 status=needs_review
+365: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=56 status=needs_review
+367: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=57 status=needs_review
+369: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=58 status=needs_review
+371: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=59 status=needs_review
+373: 2026-12-06 17:32:20 INFO    app.services.recipes.service: recipe added id=60 status=needs_review
+383: 2026-12-06 17:34:22 INFO    app.web.routes.pages: web generate: week=2026-W49 status=no_solution_found draft=None
+391: 2026-12-06 19:22:04 INFO    app.web.routes.pages: web generate: week=2030-W01 status=no_solution_found draft=None
+397: 2026-12-06 19:22:10 INFO    app.web.routes.pages: web generate: week=2030-W02 status=no_solution_found draft=None
+403: 2026-12-06 19:22:15 INFO    app.web.routes.pages: web generate: week=2030-W03 status=no_solution_found draft=None
+411: 2026-12-06 19:23:08 INFO    app.web.routes.pages: web generate: week=2029-03-01-P31 status=timed_out draft=1
+419: 2026-12-06 19:23:54 INFO    app.web.routes.pages: web generate: week=2029-03-01-P31 status=needs_data draft=2
+427: 2026-12-06 19:24:04 INFO    app.web.routes.pages: web generate: week=2029-W18 status=needs_data draft=3
+===== .omo/e2e/logs2/mp.log
+10: 2026-12-06 19:28:56 WARNING app.main: web: ╨║╨╛╨╜╤Д╨╗╨╕╨║╤В ╨▓╨╡╤А╤Б╨╕╨╣ ╨░╨╜╨║╨╡╤В╤Л 2027-W03: ╨╛╨╢╨╕╨┤╨░╨╗╨░╤Б╤М 7, ╨▓ ╨С╨Ф 13
+11: 2026-12-06 19:28:58 WARNING app.main: web: ╨║╨╛╨╜╤Д╨╗╨╕╨║╤В ╨▓╨╡╤А╤Б╨╕╨╣ ╨░╨╜╨║╨╡╤В╤Л 2027-W03: ╨╛╨╢╨╕╨┤╨░╨╗╨░╤Б╤М 7, ╨▓ ╨С╨Ф 13
+18: 2026-12-06 19:29:23 INFO    app.web.routes.pages: web generate: week=2031-W07 status=ready draft=10
+21: 2026-12-06 19:29:44 WARNING app.main: web: recipe id=21: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+28: 2026-12-06 19:31:23 WARNING app.main: web: not enough values to unpack (expected 2, got 1)
+29: 2026-12-06 19:31:24 WARNING app.main: web: Invalid week: 99
+45: 2026-12-06 19:53:38 INFO    app.services.recipes.service: recipe added id=61 status=needs_review
+46: 2026-12-06 19:53:38 WARNING app.main: web: recipe id=61 ╨╜╨╡╨╗╤М╨╖╤П ╤Г╤В╨▓╨╡╤А╨┤╨╕╤В╤М: kcal ╨╜╨░ ╨┐╨╛╤А╤Ж╨╕╤О ╨┤╨╛╨╗╨╢╨╡╨╜ ╨▒╤Л╤В╤М > 0
+47: 2026-12-06 19:53:44 INFO    app.services.recipes.service: recipe added id=61 status=needs_review
+48: 2026-12-06 19:53:44 WARNING app.main: web: recipe id=61 ╨╜╨╡╨╗╤М╨╖╤П ╤Г╤В╨▓╨╡╤А╨┤╨╕╤В╤М: ╨╜╨╡╤В ╨╜╨░╨╖╨▓╨░╨╜╨╕╤П
+49: 2026-12-06 19:54:07 INFO    app.services.recipes.service: recipe added id=61 status=needs_review
+60: 2026-12-06 19:56:32 INFO    app.web.routes.pages: web generate: week=2031-W07 status=ready draft=14
+63: 2026-12-06 19:56:38 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+64: 2026-12-06 19:57:05 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+65: 2026-12-06 19:57:11 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+72: 2026-12-06 19:58:37 INFO    app.web.routes.pages: web generate: week=2033-05-01-P31 status=timed_out draft=16
+80: 2026-12-06 19:59:11 INFO    app.web.routes.pages: web generate: week=2033-07-01-P31 status=timed_out draft=17
+88: 2026-12-06 19:59:23 INFO    app.web.routes.pages: web generate: week=2033-W37 status=ready draft=18
+92: 2026-12-06 20:01:13 WARNING app.main: web: recipe id=3: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+93: 2026-12-06 20:01:14 WARNING app.main: web: recipe id=4: ╨┐╨╛╤А╤Ж╨╕╤П m0=1.50 ╨▓╨╜╨╡ portion_rules
+94: 2026-12-06 20:01:16 WARNING app.main: web: recipe id=5: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+95: 2026-12-06 20:01:17 WARNING app.main: web: recipe id=6: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+96: 2026-12-06 20:01:18 WARNING app.main: web: recipe id=7: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+97: 2026-12-06 20:01:20 WARNING app.main: web: recipe id=8: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+98: 2026-12-06 20:01:21 WARNING app.main: web: recipe id=9: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+99: 2026-12-06 20:01:23 WARNING app.main: web: recipe id=10: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.75 ╨▓╨╜╨╡ portion_rules
+100: 2026-12-06 20:01:25 WARNING app.main: web: recipe id=22: ╨┐╨╛╤А╤Ж╨╕╤П m0=2.5 ╨▓╨╜╨╡ portion_rules
+101: 2026-12-06 20:01:26 WARNING app.main: web: recipe id=23: ╨┐╨╛╤А╤Ж╨╕╤П m0=2.5 ╨▓╨╜╨╡ portion_rules
+102: 2026-12-06 20:01:28 WARNING app.main: web: recipe id=24: ╨┐╨╛╤А╤Ж╨╕╤П m0=2.5 ╨▓╨╜╨╡ portion_rules
+103: 2026-12-06 20:01:29 WARNING app.main: web: recipe id=25: ╨┐╨╛╤А╤Ж╨╕╤П m0=2.5 ╨▓╨╜╨╡ portion_rules
+113: 2026-12-06 20:01:36 WARNING app.main: web: recipe id=30: ╨┐╨╛╤А╤Ж╨╕╤П m0=2.5 ╨▓╨╜╨╡ portion_rules
+114: 2026-12-06 20:01:38 WARNING app.main: web: recipe id=22: ╨┐╨╛╤А╤Ж╨╕╤П m0=1.75 ╨▓╨╜╨╡ portion_rules
+115: 2026-12-06 20:01:40 WARNING app.main: web: recipe id=23: ╨┐╨╛╤А╤Ж╨╕╤П m0=1.75 ╨▓╨╜╨╡ portion_rules
+116: 2026-12-06 20:01:41 WARNING app.main: web: recipe id=24: ╨┐╨╛╤А╤Ж╨╕╤П m0=1.75 ╨▓╨╜╨╡ portion_rules
+117: 2026-12-06 20:01:42 WARNING app.main: web: recipe id=25: ╨┐╨╛╤А╤Ж╨╕╤П m0=1.75 ╨▓╨╜╨╡ portion_rules
+118: 2026-12-06 20:01:44 WARNING app.main: web: recipe id=26: ╨┐╨╛╤А╤Ж╨╕╤П m0=1.75 ╨▓╨╜╨╡ portion_rules
+119: 2026-12-06 20:01:45 WARNING app.main: web: recipe id=27: ╨┐╨╛╤А╤Ж╨╕╤П m0=1.75 ╨▓╨╜╨╡ portion_rules
+120: 2026-12-06 20:01:46 WARNING app.main: web: recipe id=29: ╨┐╨╛╤А╤Ж╨╕╤П m0=1.75 ╨▓╨╜╨╡ portion_rules
+121: 2026-12-06 20:01:48 WARNING app.main: web: recipe id=30: ╨┐╨╛╤А╤Ж╨╕╤П m0=1.75 ╨▓╨╜╨╡ portion_rules
+122: 2026-12-06 20:01:50 WARNING app.main: web: recipe id=3: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.25 ╨▓╨╜╨╡ portion_rules
+123: 2026-12-06 20:01:52 WARNING app.main: web: recipe id=4: ╨┐╨╛╤А╤Ж╨╕╤П m0=1.00 ╨▓╨╜╨╡ portion_rules
+124: 2026-12-06 20:01:53 WARNING app.main: web: recipe id=5: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.25 ╨▓╨╜╨╡ portion_rules
+125: 2026-12-06 20:01:54 WARNING app.main: web: recipe id=6: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.25 ╨▓╨╜╨╡ portion_rules
+126: 2026-12-06 20:01:56 WARNING app.main: web: recipe id=7: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.25 ╨▓╨╜╨╡ portion_rules
+128: 2026-12-06 20:01:58 WARNING app.main: web: recipe id=9: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.25 ╨▓╨╜╨╡ portion_rules
+129: 2026-12-06 20:02:00 WARNING app.main: web: recipe id=10: ╨┐╨╛╤А╤Ж╨╕╤П m1=1.25 ╨▓╨╜╨╡ portion_rules
+156: 2026-12-06 20:06:50 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+163: 2026-12-06 20:10:18 INFO    app.web.routes.pages: web generate: week=2034-W06 status=ready draft=33
+171: 2026-12-06 20:11:18 INFO    app.web.routes.pages: web generate: week=2034-W06 status=ready draft=35
+182: 2026-12-06 20:12:24 INFO    app.web.routes.pages: web generate: week=2035-W06 status=ready draft=38
+187: 2026-12-06 20:12:35 WARNING app.main: web: ╨║╨╛╨╜╤Д╨╗╨╕╨║╤В ╨▓╨╡╤А╤Б╨╕╨╣ ╨░╨╜╨║╨╡╤В╤Л 2035-W06: ╨╛╨╢╨╕╨┤╨░╨╗╨░╤Б╤М 4, ╨▓ ╨С╨Ф 5
+189: 2026-12-06 20:14:24 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+190: 2026-12-06 20:14:26 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+191: 2026-12-06 20:14:27 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+192: 2026-12-06 20:14:28 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+193: 2026-12-06 20:14:29 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+194: 2026-12-06 20:14:31 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+195: 2026-12-06 20:14:32 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+196: 2026-12-06 20:14:33 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+197: 2026-12-06 20:14:35 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+198: 2026-12-06 20:14:36 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+199: 2026-12-06 20:14:37 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+200: 2026-12-06 20:14:38 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+201: 2026-12-06 20:14:41 WARNING app.main: web: ╤Г╤Б╤В╨░╤А╨╡╨▓╤И╨░╤П ╤А╨╡╨▓╨╕╨╖╨╕╤П ╨┐╤А╨╡╨┤╨▓╨░╤А╨╕╤В╨╡╨╗╤М╨╜╨╛╨│╨╛ ╨╝╨╡╨╜╤О
+209: 2026-12-06 20:15:38 INFO    app.web.routes.pages: web generate: week=2036-06-01-P31 status=ready draft=41
+213: 2026-12-06 20:18:22 INFO    app.services.recipes.service: recipe added id=62 status=needs_review

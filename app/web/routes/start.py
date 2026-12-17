@@ -134,7 +134,7 @@ def create_menu(request: Request, form: Posted) -> Response:
         excluded = _excluded(form, known_ids)
         generation = generate_quick_menu(
             session, members=members, excluded_ingredient_ids=excluded,
-            duration_days=duration,
+            duration_days=duration, session_id=request.state.session_id,
             meals_per_day=meal_settings["meals_per_day"],
             snacks_per_day=meal_settings["snacks_per_day"],
             snack_max_kcal=meal_settings["snack_max_kcal"],

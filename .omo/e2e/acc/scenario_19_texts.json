@@ -1,0 +1,93 @@
+{
+  "events": [
+    {
+      "label": "навигация шага 3",
+      "note": [
+        {
+          "text": "🏠 Главная",
+          "href": "/"
+        },
+        {
+          "text": "👨‍👩‍👧 Семья",
+          "href": "/setup"
+        },
+        {
+          "text": "📝 Анкета",
+          "href": "/survey?week=2031-W22"
+        },
+        {
+          "text": "🍽️ Меню",
+          "href": "/plan?week=2031-W22"
+        },
+        {
+          "text": "🛒 Покупки: сначала составьте меню",
+          "href": "/"
+        },
+        {
+          "text": "Каталог",
+          "href": "/catalog"
+        },
+        {
+          "text": "Кандидаты",
+          "href": "/candidates?week=2031-W22"
+        }
+      ]
+    },
+    {
+      "label": "строки порций",
+      "note": [
+        "Стандартная порция: 260 г. Калории / белки / жиры / углеводы:",
+        "Маша: 1 порция · 260 г · 645 ккал; Б 39,3 г / Ж 43,3 г / У 22,7 г.",
+        "Петя: 1,5 порции · 390 г · 968 ккал; Б 58,95 г / Ж 64,95 г / У 34,05 г.",
+        "Приготовлено на 8 порций, 5,5 порции не использовано.",
+        "Стандартная порция: 246 г. Калории / белки / жиры / углеводы:",
+        "Маша: 2 порции · 492 г · 560 ккал; Б 32 г / Ж 16 г / У 72 г."
+      ]
+    },
+    {
+      "label": "TIMEOUT",
+      "url": "http://127.0.0.1:8014/?week=2031-W23#new-calculation",
+      "error": "Page.click: Timeout 180000ms exceeded.\nCall log:\n  - waiting for locator(\"button[name=\\\"action\\\"][value=\\\"next\\\"]\")\n"
+    }
+  ],
+  "console": [],
+  "failed": [],
+  "checks": {
+    "step-highlight-1": {
+      "ok": true,
+      "detail": "шаг 1: {'text': '1. Исключения', 'color': 'rgb(128, 83, 51)', 'weight': '700', 'decoration': 'underline'}"
+    },
+    "step-highlight-2": {
+      "ok": true,
+      "detail": "шаг 2: {'text': '2. Желательные продукты', 'color': 'rgb(128, 83, 51)', 'weight': '700'}"
+    },
+    "step-highlight-3": {
+      "ok": true,
+      "detail": "шаг 3: {'text': '3. Период и генерация', 'color': 'rgb(128, 83, 51)', 'weight': '700'}"
+    },
+    "duration-labels": {
+      "ok": true,
+      "detail": "варианты длительности: [{'value': '7', 'text': 'Неделя — 7 дней'}, {'value': '31', 'text': 'Месяц — ровно 31 день'}]; «31 дней»: []"
+    },
+    "nav-distinct": {
+      "ok": true,
+      "detail": "«Меню» → /plan?week=2031-W22; «Покупки» → /"
+    },
+    "nav-survey": {
+      "ok": true,
+      "detail": "«Анкета» → {'text': '📝 Анкета', 'href': '/survey?week=2031-W22'}"
+    },
+    "days-7": {
+      "ok": true,
+      "detail": "H1 результата: «Не удалось составить меню на 7 дней»"
+    },
+    "accept-button-text": {
+      "ok": false,
+      "detail": "кнопка: «»"
+    },
+    "portions-word": {
+      "ok": false,
+      "detail": "«1 порция»: False; «4 порции»: False; странные формы: False"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+2026-12-07 01:49:30 INFO    app.cli: serve: http://127.0.0.1:8017
+2026-12-07 01:49:31 INFO    app.main: app: запуск, корень C:\Users\Selecty\Documents\family-meal-planner
+2026-12-07 01:49:58 INFO    app.services.profile.service: анкета 2030-W03 сохранена, версия 5
+2026-12-07 01:49:58 INFO    app.services.profile.service: анкета 2030-W03 сохранена, версия 6
+2026-12-07 01:49:59 INFO    app.services.profile.service: анкета 2030-W03 сохранена, версия 7
+2026-12-07 01:50:00 INFO    app.services.planner.validate: validate_menu: 19 проблем (Counter({'empty_slot': 18, 'ingredient_data_missing': 1}))
+2026-12-07 01:50:00 INFO    app.services.planner.service: черновик сохранён: неделя 2030-W03, ревизия 1
+2026-12-07 01:50:00 INFO    app.web.routes.pages: web generate: week=2030-W03 status=timed_out draft=4
+2026-12-07 01:50:00 INFO    app.services.planner.validate: validate_menu: 19 проблем (Counter({'empty_slot': 18, 'ingredient_data_missing': 1}))
+2026-12-07 01:50:14 INFO    app.services.planner.validate: validate_menu: 19 проблем (Counter({'empty_slot': 18, 'ingredient_data_missing': 1}))
+2026-12-07 01:50:24 INFO    app.services.profile.service: анкета 2030-W05 сохранена, версия 1
+2026-12-07 01:50:24 INFO    app.services.profile.service: анкета 2030-W05 сохранена, версия 2
+2026-12-07 01:50:25 INFO    app.services.profile.service: анкета 2030-W05 сохранена, версия 3
+2026-12-07 01:50:26 INFO    app.services.profile.service: анкета 2030-01-28-P31 сохранена, версия 1
+2026-12-07 01:50:26 INFO    app.services.planner.validate: validate_menu: 91 проблем (Counter({'empty_slot': 90, 'ingredient_data_missing': 1}))
+2026-12-07 01:50:26 INFO    app.services.planner.service: черновик сохранён: неделя 2030-01-28-P31, ревизия 1
+2026-12-07 01:50:26 INFO    app.web.routes.pages: web generate: week=2030-01-28-P31 status=timed_out draft=5
+2026-12-07 01:50:26 INFO    app.services.planner.validate: validate_menu: 91 проблем (Counter({'empty_slot': 90, 'ingredient_data_missing': 1}))
+2026-12-07 01:52:16 INFO    app.services.planner.validate: validate_menu: 91 проблем (Counter({'empty_slot': 90, 'ingredient_data_missing': 1}))
+2026-12-07 01:52:18 INFO    app.services.planner.validate: validate_menu: 91 проблем (Counter({'empty_slot': 90, 'ingredient_data_missing': 1}))

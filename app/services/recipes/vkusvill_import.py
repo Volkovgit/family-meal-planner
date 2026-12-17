@@ -56,7 +56,11 @@ _UNIT_TO_MODEL: dict[str, tuple[Unit, Decimal]] = {
     "ч. л.": ("ml", Decimal(5)), "ч.л.": ("ml", Decimal(5)),
     "ст. л.": ("ml", Decimal(15)), "ст.л.": ("ml", Decimal(15)),
     "шт": ("pcs", Decimal(1)), "шт.": ("pcs", Decimal(1)),
+    "кус.": ("pcs", Decimal(1)), "кус": ("pcs", Decimal(1)),
+    "кусок": ("pcs", Decimal(1)), "ломтик": ("pcs", Decimal(1)),
     "зуб.": ("pcs", Decimal(1)), "лист.": ("pcs", Decimal(1)),
+    "пучок": ("g", Decimal(50)), "щепотка": ("g", Decimal(1)),
+    "веточка": ("g", Decimal(3)),
 }
 
 # Масса для оценки КБЖУ: граммы на единицу измерения (спека §5.3).
@@ -67,6 +71,8 @@ _GRAMS_PER_UNIT: dict[str, Decimal] = {
     "ч. л.": Decimal(5), "ч.л.": Decimal(5),
     "ст. л.": Decimal(15), "ст.л.": Decimal(15),
     "шт": Decimal(100), "шт.": Decimal(100),
+    "кус.": Decimal(100), "кус": Decimal(100),
+    "кусок": Decimal(100), "ломтик": Decimal(100),
     "зуб.": Decimal(5), "лист.": Decimal(1),
     "пучок": Decimal(50), "щепотка": Decimal(1), "веточка": Decimal(3),
 }
@@ -343,8 +349,10 @@ def _resolve_ingredients(
                 warnings.append(f"ингредиент без количества: {name} ({row.quantity_text})")
                 continue
             unit = row.unit or ""
-            warnings.append(f"единица не распознана: {name} — {unit!r}")
-            converted = ("pcs", quantity)
+            # Неизвестную единицу нельзя выдавать за штуки: это догадка.
+            # Блокирующий issue не даёт утвердить карточку без ручной правки.
+            issues.append(f"единица не распознана: {name} — {unit!r}")
+            continue
         assert converted is not None
         model_unit, amount = converted
         found = index.match([name])

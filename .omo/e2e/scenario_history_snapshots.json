@@ -1,0 +1,367 @@
+{
+  "events": [
+    {
+      "label": "блок истории найден",
+      "count": 1
+    },
+    {
+      "label": "КЕЙС 10c история снимков",
+      "записи": [
+        {
+          "текст": "Ревизия 20 — Черновик",
+          "href": "/preview?id=32"
+        },
+        {
+          "текст": "Ревизия 19 — Принятое меню",
+          "href": "/plan?id=31"
+        },
+        {
+          "текст": "Ревизия 18 — Черновик",
+          "href": "/preview?id=30"
+        },
+        {
+          "текст": "Ревизия 17 — Черновик",
+          "href": "/preview?id=29"
+        },
+        {
+          "текст": "Ревизия 16 — Черновик",
+          "href": "/preview?id=28"
+        },
+        {
+          "текст": "Ревизия 15 — Черновик",
+          "href": "/preview?id=27"
+        },
+        {
+          "текст": "Ревизия 14 — Черновик",
+          "href": "/preview?id=26"
+        },
+        {
+          "текст": "Ревизия 13 — Черновик",
+          "href": "/preview?id=25"
+        },
+        {
+          "текст": "Ревизия 12 — Черновик",
+          "href": "/preview?id=24"
+        },
+        {
+          "текст": "Ревизия 11 — Черновик",
+          "href": "/preview?id=23"
+        },
+        {
+          "текст": "Ревизия 10 — Черновик",
+          "href": "/preview?id=22"
+        },
+        {
+          "текст": "Ревизия 9 — Черновик",
+          "href": "/preview?id=21"
+        },
+        {
+          "текст": "Ревизия 8 — Черновик",
+          "href": "/preview?id=20"
+        },
+        {
+          "текст": "Ревизия 7 — Черновик",
+          "href": "/preview?id=19"
+        },
+        {
+          "текст": "Ревизия 6 — Принятое меню",
+          "href": "/plan?id=15"
+        },
+        {
+          "текст": "Ревизия 5 — Черновик",
+          "href": "/preview?id=14"
+        },
+        {
+          "текст": "Ревизия 4 — Черновик",
+          "href": "/preview?id=13"
+        },
+        {
+          "текст": "Ревизия 3 — Черновик",
+          "href": "/preview?id=12"
+        },
+        {
+          "текст": "Ревизия 2 — Принятое меню",
+          "href": "/plan?id=11"
+        },
+        {
+          "текст": "Ревизия 1 — Черновик",
+          "href": "/preview?id=10"
+        }
+      ]
+    },
+    {
+      "label": "скриншот КЕЙС10c-история-снимков",
+      "file": ".omo/e2e/shots/scenario_history_snapshots-02-кейс10c-история-снимков.png"
+    },
+    {
+      "label": "КЕЙС 10c переходы",
+      "результаты": [
+        {
+          "запись": "Ревизия 20 — Черновик",
+          "href": "/preview?id=32",
+          "http": 200,
+          "h1": "Меню на 7 дней",
+          "сообщение": ""
+        },
+        {
+          "запись": "Ревизия 19 — Принятое меню",
+          "href": "/plan?id=31",
+          "http": 200,
+          "h1": "Меню 2031-02-10 — 2031-02-16",
+          "сообщение": ""
+        },
+        {
+          "запись": "Ревизия 18 — Черновик",
+          "href": "/preview?id=30",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 17 — Черновик",
+          "href": "/preview?id=29",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 16 — Черновик",
+          "href": "/preview?id=28",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 15 — Черновик",
+          "href": "/preview?id=27",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 14 — Черновик",
+          "href": "/preview?id=26",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 13 — Черновик",
+          "href": "/preview?id=25",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 12 — Черновик",
+          "href": "/preview?id=24",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 11 — Черновик",
+          "href": "/preview?id=23",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 10 — Черновик",
+          "href": "/preview?id=22",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 9 — Черновик",
+          "href": "/preview?id=21",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 8 — Черновик",
+          "href": "/preview?id=20",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 7 — Черновик",
+          "href": "/preview?id=19",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 6 — Принятое меню",
+          "href": "/plan?id=15",
+          "http": 200,
+          "h1": "Меню 2031-02-10 — 2031-02-16",
+          "сообщение": ""
+        },
+        {
+          "запись": "Ревизия 5 — Черновик",
+          "href": "/preview?id=14",
+          "http": 409,
+          "h1": "Не удалось выполнить действие",
+          "сообщение": "устаревшая ревизия предварительного меню"
+        },
+        {
+          "запись": "Ревизия 4 — Черновик",
+          "href": "/preview?id=13",
+          "http": 200,
+          "h1": "Меню на 7 дней",
+          "сообщение": ""
+        },
+        {
+          "запись": "Ревизия 3 — Черновик",
+          "href": "/preview?id=12",
+          "http": 200,
+          "h1": "Меню на 7 дней",
+          "сообщение": ""
+        },
+        {
+          "запись": "Ревизия 2 — Принятое меню",
+          "href": "/plan?id=11",
+          "http": 200,
+          "h1": "Меню 2031-02-10 — 2031-02-16",
+          "сообщение": ""
+        },
+        {
+          "запись": "Ревизия 1 — Черновик",
+          "href": "/preview?id=10",
+          "http": 200,
+          "h1": "Меню на 7 дней",
+          "сообщение": ""
+        }
+      ]
+    },
+    {
+      "label": "скриншот КЕЙС10c-последний-переход",
+      "file": ".omo/e2e/shots/scenario_history_snapshots-04-кейс10c-последний-переход.png"
+    }
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    }
+  ],
+  "failed": [
+    {
+      "url": "http://127.0.0.1:8012/preview?id=30",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=29",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=28",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=27",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=26",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=25",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=24",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=23",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=22",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=21",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=20",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=19",
+      "status": 409,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:8012/preview?id=14",
+      "status": 409,
+      "method": "GET"
+    }
+  ]
+}

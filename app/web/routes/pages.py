@@ -8,7 +8,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 from datetime import UTC, date, datetime
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Any, cast
 from urllib.parse import urlencode
@@ -46,6 +46,7 @@ from app.services.contracts import (
     StoreProduct,
     Tool,
 )
+from app.services.feedback import FeedbackService
 from app.services.planner.filtering import filter_recipes
 from app.services.planner.service import PlannerService
 from app.services.prices.lenta_mcp import LentaMcpClient, LentaMcpError, LentaPriceSource
@@ -55,6 +56,7 @@ from app.services.recipes.seed_tools import SEED_TOOL_PRESETS, seed
 from app.services.recipes.service import CatalogService
 from app.services.recipes.tags import tag_label
 from app.services.shopping.requirements import shopping_list_for
+from app.text import quantity
 from app.web.forms import (
     integer,
     profile_from_form,
@@ -105,41 +107,6 @@ def russian_date(value: datetime | date) -> str:
     return value.strftime("%d.%m.%Y")
 
 
-_UNITS = {
-    "g": ("г", "г", "г"),
-    "ml": ("мл", "мл", "мл"),
-    "pcs": ("шт.", "шт.", "шт."),
-}
-
-
-def _unit_plural(unit: str, count: Decimal) -> str:
-    forms = _UNITS.get(unit, (unit, unit, unit))
-    if count % 1 != 0:
-        return forms[2]
-    remainder_100 = int(count) % 100
-    if 11 <= remainder_100 <= 14:
-        return forms[2]
-    remainder_10 = int(count) % 10
-    if remainder_10 == 1:
-        return forms[0]
-    if 2 <= remainder_10 <= 4:
-        return forms[1]
-    return forms[2]
-
-
-def quantity(value: Decimal | None, unit: str) -> str:
-    """Количество с единицей и без «хвостов» Decimal: «1,5 кг», «400 г», «2 шт.» (E2E-11)."""
-    if value is None:
-        return "—"
-    amount = Decimal(value)
-    if amount == amount.to_integral_value():
-        number = f"{int(amount):,}".replace(",", "\u00a0")
-    else:
-        trimmed = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP).normalize()
-        number = f"{trimmed:f}".replace(".", ",")
-    return f"{number}\u00a0{_unit_plural(unit, amount)}"
-
-
 def plural_ru(value: int, one: str, few: str, many: str) -> str:
     """Русское склонение: plural_ru(31, 'день', 'дня', 'дней')."""
     remainder_100 = abs(value) % 100
@@ -171,7 +138,7 @@ def portions_word(value: Decimal | None) -> str:
 def _asset_urls(static_dir: Path) -> dict[str, str]:
     return {
         name: f"/static/{name}?v={hashlib.sha256((static_dir / name).read_bytes()).hexdigest()}"
-        for name in ("forms.js", "styles.css")
+        for name in ("forms.js", "feedback.js", "recipes.js", "styles.css")
     }
 
 
@@ -837,6 +804,12 @@ def shopping(request: Request, week: str | None = None, id: int | None = None) -
         context = _plan_page_context(session, week, id)
         if isinstance(context, RedirectResponse):
             return context
+    origin = request.query_params.get("from", "")
+    if origin not in {"menu", "plan"}:
+        origin = ""
+    plan_id = context["plan_id"]
+    context["back_origin"] = origin
+    context["back_url"] = f"/menu?id={plan_id}" if origin == "menu" else f"/plan?id={plan_id}"
     return templates.TemplateResponse(request, "shopping.html", context)
 
 
@@ -850,7 +823,9 @@ def shopping_check(request: Request, form: Posted) -> RedirectResponse:
         if checks.get(ingredient_id, False) != (text(form, "previous") == "1"):
             raise HTTPException(409, "Галочка уже изменена; обновите список")
         service.set_shopping_check(plan_id, ingredient_id, text(form, "bought") == "on")
-    return _redirect(f"/shopping?id={plan_id}")
+    origin = text(form, "from", "")
+    suffix = f"&from={origin}" if origin in {"menu", "plan"} else ""
+    return _redirect(f"/shopping?id={plan_id}{suffix}")
 
 
 @router.get("/pdf")
@@ -1108,11 +1083,18 @@ def manual_price(request: Request, form: Posted) -> RedirectResponse:
 @router.get("/recipes", response_class=HTMLResponse)
 def recipes_page(request: Request) -> HTMLResponse:
     """Список утверждённых рецептов карточками с фото, описанием и тегами."""
+    session_id = getattr(request.state, "session_id", None)
     with session_scope(_factory(request)) as session:
         recipes = CatalogService(session).list_recipes(status="approved")
         ingredients = CatalogService(session).list_ingredients()
+        verdicts = (
+            FeedbackService(session).verdicts(session_id)
+            if isinstance(session_id, str) and session_id else {}
+        )
     return templates.TemplateResponse(request, "recipes.html", {
-        "recipes": recipes, "ingredient_names": {item.id: item.name for item in ingredients},
+        "recipes": recipes,
+        "ingredient_names": {item.id: item.name for item in ingredients},
+        "verdicts": verdicts,
     })
 
 

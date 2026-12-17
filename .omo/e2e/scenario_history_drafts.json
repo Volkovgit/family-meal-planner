@@ -1,0 +1,47 @@
+{
+  "events": [
+    {
+      "label": "история снимков недели 2035-W06",
+      "ссылки": []
+    },
+    {
+      "label": "скриншот история-снимков-открыта",
+      "file": ".omo/e2e/shots/scenario_history_drafts-01-история-снимков-открыта.png"
+    },
+    {
+      "label": "переходы по истории снимков",
+      "результаты": []
+    },
+    {
+      "label": "скриншот история-последний-переход",
+      "file": ".omo/e2e/shots/scenario_history_drafts-03-история-последний-переход.png"
+    },
+    {
+      "label": "продукты с пустой подписью (HTML)",
+      "данные": [
+        {
+          "value": "206",
+          "label": "<label><input type=\"checkbox\" name=\"excluded_ingredient_ids\" value=\"206\"> </label>"
+        },
+        {
+          "value": "207",
+          "label": "<label><input type=\"checkbox\" name=\"excluded_ingredient_ids\" value=\"207\">  </label>"
+        },
+        {
+          "value": "206",
+          "label": "<label><input type=\"checkbox\" name=\"dislikes\" value=\"206\"> </label>"
+        },
+        {
+          "value": "207",
+          "label": "<label><input type=\"checkbox\" name=\"dislikes\" value=\"207\">  </label>"
+        }
+      ]
+    },
+    {
+      "label": "скриншот setup-пустой-продукт-html",
+      "file": ".omo/e2e/shots/scenario_history_drafts-05-setup-пустой-продукт-html.png"
+    }
+  ],
+  "console": [],
+  "failed": []
+}

@@ -1,0 +1,21 @@
+﻿31-╨┤╨╡╨╜╤М-╨┐╨╛╨┐╤Л╤В╨║╨░-1 elapsed: 31.15 | status: ╨а╨░╤Б╤З╤С╤В ╨╝╨╡╨╜╤О ╨╜╨╡ ╨╖╨░╨▓╨╡╤А╤И╤С╨╜ | accept: 0
+  reasons: ['╨Ь╨╡╨╜╤О ╨╜╨╡ ╤Б╨╛╤Б╤В╨░╨▓╨╗╨╡╨╜╨╛: ╨╖╨░╨┐╨╛╨╗╨╜╨╡╨╜╨╛ 66 ╨╕╨╖ 93 ╨┐╤А╨╕╤С╨╝╨░. ╨н╤В╨╛ ╤З╨╡╤А╨╜╨╛╨▓╨╕╨║, ╨╜╨╡ ╨│╨╛╤В╨╛╨▓╨╛╨╡ ╨╝╨╡╨╜╤О ╨╜╨░ 31 ╨┤╨╜╨╡╨╣.', '╨Ф╨╗╤П ╨┐╨╛╨╗╨╜╨╛╨│╨╛ ╨┐╨╡╤А╨╕╨╛╨┤╨░ ╨╜╤Г╨╢╨╡╨╜ ╨╜╨╛╨▓╤Л╨╣ ╤А╨░╤Б╤З╤С╤В; ╨┐╤А╨╕╨╜╤П╤В╨╕╨╡ ╤Н╤В╨╛╨│╨╛ ╤З╨╡╤А╨╜╨╛╨▓╨╕╨║╨░ ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╜╨╛.']
+  ╨╗╨╛╨│:
+    2026-12-06 19:58:37 INFO    app.services.planner.validate: validate_menu: 27 ╨┐╤А╨╛╨▒╨╗╨╡╨╝ (Counter({'empty_slot': 27}))
+    2026-12-06 19:58:37 INFO    app.web.routes.pages: web generate: week=2033-05-01-P31 status=timed_out draft=16
+    2026-12-06 19:58:37 INFO    app.services.planner.validate: validate_menu: 27 ╨┐╤А╨╛╨▒╨╗╨╡╨╝ (Counter({'empty_slot': 27}))
+
+31-╨┤╨╡╨╜╤М-╨┐╨╛╨┐╤Л╤В╨║╨░-2 elapsed: 31.14 | status: ╨а╨░╤Б╤З╤С╤В ╨╝╨╡╨╜╤О ╨╜╨╡ ╨╖╨░╨▓╨╡╤А╤И╤С╨╜ | accept: 0
+  reasons: ['╨Ь╨╡╨╜╤О ╨╜╨╡ ╤Б╨╛╤Б╤В╨░╨▓╨╗╨╡╨╜╨╛: ╨╖╨░╨┐╨╛╨╗╨╜╨╡╨╜╨╛ 65 ╨╕╨╖ 93 ╨┐╤А╨╕╤С╨╝╨░. ╨н╤В╨╛ ╤З╨╡╤А╨╜╨╛╨▓╨╕╨║, ╨╜╨╡ ╨│╨╛╤В╨╛╨▓╨╛╨╡ ╨╝╨╡╨╜╤О ╨╜╨░ 31 ╨┤╨╜╨╡╨╣.', '╨Ф╨╗╤П ╨┐╨╛╨╗╨╜╨╛╨│╨╛ ╨┐╨╡╤А╨╕╨╛╨┤╨░ ╨╜╤Г╨╢╨╡╨╜ ╨╜╨╛╨▓╤Л╨╣ ╤А╨░╤Б╤З╤С╤В; ╨┐╤А╨╕╨╜╤П╤В╨╕╨╡ ╤Н╤В╨╛╨│╨╛ ╤З╨╡╤А╨╜╨╛╨▓╨╕╨║╨░ ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╜╨╛.']
+  ╨╗╨╛╨│:
+    2026-12-06 19:59:11 INFO    app.services.planner.validate: validate_menu: 30 ╨┐╤А╨╛╨▒╨╗╨╡╨╝ (Counter({'empty_slot': 28, 'kcal_out_of_range': 2}))
+    2026-12-06 19:59:11 INFO    app.web.routes.pages: web generate: week=2033-07-01-P31 status=timed_out draft=17
+    2026-12-06 19:59:11 INFO    app.services.planner.validate: validate_menu: 30 ╨┐╤А╨╛╨▒╨╗╨╡╨╝ (Counter({'empty_slot': 28, 'kcal_out_of_range': 2}))
+
+7-╨┤╨╜╨╡╨╣-╨║╨╛╨╜╤В╤А╨╛╨╗╤М elapsed: 9.19 | status: ╨Ь╨╡╨╜╤О ╨┐╤А╨╛╨▓╨╡╤А╨╡╨╜╨╛ тАФ ╨╝╨╛╨╢╨╜╨╛ ╨┐╤А╨╕╨╜╤П╤В╤М | accept: 1
+  reasons: []
+  ╨╗╨╛╨│:
+    2026-12-06 19:59:11 INFO    app.services.planner.validate: validate_menu: 30 ╨┐╤А╨╛╨▒╨╗╨╡╨╝ (Counter({'empty_slot': 28, 'kcal_out_of_range': 2}))
+    2026-12-06 19:59:23 INFO    app.services.planner.search: ╨╝╨╡╨╜╤О ╨│╨╛╤В╨╛╨▓╨╛: 2033-W37, 21 ╨┐╤А╨╕╤С╨╝╨╛╨▓, total=None ╨║╨╛╨┐., 8.1 ╤Б
+    2026-12-06 19:59:23 INFO    app.web.routes.pages: web generate: week=2033-W37 status=ready draft=18
+

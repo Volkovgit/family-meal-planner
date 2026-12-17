@@ -1,0 +1,385 @@
+{
+  "events": [
+    {
+      "label": "КЕЙС 11b текущее меню",
+      "блюда": [
+        "Запечённая овсянка с малиной и грецкими орехами",
+        "Рис с говядиной, фасолью и кукурузой",
+        "Испанская тортилья с картофелем и луком",
+        "Запечённые яйца капрезе с фасолью и бальзамическим сиропом",
+        "Запечённая курица с перцем и картофелем",
+        "Ракушки с тыквой и рикоттой",
+        "Уэвос ранчерос в мисочках из тортильи",
+        "Кунжутная лапша с брокколи и курицей",
+        "Говядина с брокколи и булгуром",
+        "Запечённая овсянка с малиной и грецкими орехами",
+        "Рис с говядиной, фасолью и кукурузой",
+        "Испанская тортилья с картофелем и луком",
+        "Запечённые яйца капрезе с фасолью и бальзамическим сиропом",
+        "Запечённая курица с перцем и картофелем",
+        "Ракушки с тыквой и рикоттой",
+        "Уэвос ранчерос в мисочках из тортильи",
+        "Кунжутная лапша с брокколи и курицей",
+        "Говядина с брокколи и булгуром",
+        "Запечённая овсянка с малиной и грецкими орехами",
+        "Рис с говядиной, фасолью и кукурузой",
+        "Испанская тортилья с картофелем и луком"
+      ]
+    },
+    {
+      "label": "КЕЙС 11b попытки",
+      "попытки": [
+        {
+          "day": "6",
+          "meal": "zavtrak",
+          "recipe": "#3 Банан с гранолой, йогуртом и ананасом / zavtrak",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "6",
+          "meal": "zavtrak",
+          "recipe": "#4 Буррито на завтрак с яйцами и фасолью / zavtrak",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "6",
+          "meal": "zavtrak",
+          "recipe": "#5 Несладкая овсяная каша с чеддером и помидорами / zavtrak",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "6",
+          "meal": "zavtrak",
+          "recipe": "#6 Скрамбл из тофу со шпинатом и чеддером / zavtrak",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "6",
+          "meal": "zavtrak",
+          "recipe": "#7 Пышный запечённый блин с черешней и миндалём / zavtrak",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "6",
+          "meal": "zavtrak",
+          "recipe": "#8 Ночная овсянка с йогуртом и яблоком на одну порцию / zavtrak",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "6",
+          "meal": "zavtrak",
+          "recipe": "#9 Ночная овсянка с ягодами и яблоком / zavtrak",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "6",
+          "meal": "zavtrak",
+          "recipe": "#10 Буррито с куриной грудкой, чёрной фасолью и сыром / zavtrak",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "5",
+          "meal": "obed",
+          "recipe": "#22 Суп из чёрной фасоли с картофелем / obed, uzhin",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "5",
+          "meal": "obed",
+          "recipe": "#23 Мясной пирог с фасолью и сырной полентой / obed, uzhin",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "5",
+          "meal": "obed",
+          "recipe": "#24 Картофельный суп с чеддером и беконом / obed, uzhin",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        },
+        {
+          "day": "5",
+          "meal": "obed",
+          "recipe": "#25 Курица с брокколи, макаронами и сыром / obed, uzhin",
+          "статус": "",
+          "url": "http://127.0.0.1:8012/replace"
+        }
+      ],
+      "успех": false
+    }
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    }
+  ],
+  "failed": [
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/replace",
+      "status": 400,
+      "method": "POST"
+    }
+  ]
+}

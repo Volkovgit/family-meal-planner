@@ -1,0 +1,14 @@
+﻿== .omo/e2e/accept2.db
+  2032-W12 plan=86 accepted ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 2562}
+  2032-W12 plan=85 draft ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 2562}
+  2032-W11 plan=84 accepted ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 7766}
+  2032-W11 plan=83 draft ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 7766}
+  2032-W10 plan=82 accepted ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 5234}
+  2032-W10 plan=81 draft ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 5234}
+== .omo/e2e/accept3.db
+  2032-W21 plan=88 draft ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 2422}
+  2032-W20 plan=87 draft ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 2484}
+  2032-W12 plan=86 accepted ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 2562}
+  2032-W12 plan=85 draft ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 2562}
+  2032-W11 plan=84 accepted ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 7766}
+  2032-W11 plan=83 draft ╤Б╨╗╨╛╤В╨╛╨▓=None prov={'budget_search_outcome': 'not_attempted', 'duration_ms': 7766}

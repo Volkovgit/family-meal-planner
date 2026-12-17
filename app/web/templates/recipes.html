@@ -5,23 +5,43 @@
 <h1>Рецепты</h1>
 <p class="small">Каждый рецепт — отдельная карточка с фото, описанием, калорийностью, ингредиентами и шагами. Откройте рецепт, чтобы увидеть подробности.</p>
 {% if recipes %}
-<div class="grid">
+<div class="grid recipes-grid">
 {% for recipe in recipes %}
-<article class="card">
-{% if recipe.image and recipe.image.source_url %}
-<img class="meal-photo" src="{{ recipe.image.source_url }}" alt="{{ recipe.image.alt or recipe.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="320" height="200">
-{% elif recipe.image and recipe.image.local_path %}
+{% set verdict = verdicts.get(recipe.id) if verdicts is defined else none %}
+<article class="card recipe-card" id="recipe-{{ recipe.id }}">
+{% if recipe.image and recipe.image.local_path %}
 <img class="meal-photo" src="/recipe-image/{{ recipe.id }}" alt="{{ recipe.image.alt or recipe.title_ru }}" loading="lazy" width="320" height="200">
+{% elif recipe.image and recipe.image.source_url %}
+<img class="meal-photo" src="{{ recipe.image.source_url }}" alt="{{ recipe.image.alt or recipe.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="320" height="200">
 {% endif %}
 <h2>{{ recipe.title_ru }}</h2>
-{% if recipe.description %}<p>{{ recipe.description }}</p>{% endif %}
+<p class="recipe-description{% if not recipe.description %} recipe-description-empty{% endif %}">{{ recipe.description or 'Описание не указано.' }}</p>
+<div class="recipe-meta">
 {% if recipe.nutrition.per_portion %}<p class="small">{{ recipe.nutrition.per_portion.kcal | round(0) | int }} ккал на порцию</p>{% endif %}
-{% if recipe.metadata.tags %}<p class="small">Теги: {% for tag in recipe.metadata.tags %}{{ tag_label(tag) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
-<p><a class="btn" href="/recipes/{{ recipe.id }}">Открыть рецепт</a></p>
+{% if recipe.metadata.tags %}<p class="small recipe-tags">Теги: {% for tag in recipe.metadata.tags %}{{ tag_label(tag) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+</div>
+<div class="recipe-vote" role="group" aria-label="Оценка рецепта">
+<form method="post" action="/feedback/vote" data-recipe-vote>
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+<input type="hidden" name="verdict" value="like">
+<input type="hidden" name="source" value="recipes">
+<button class="recipe-vote-btn" type="submit" data-verdict="like" aria-pressed="{{ 'true' if verdict == 'like' else 'false' }}" aria-label="Нравится: {{ recipe.title_ru }}">❤️ Лайк</button>
+</form>
+<form method="post" action="/feedback/vote" data-recipe-vote>
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+<input type="hidden" name="verdict" value="dislike">
+<input type="hidden" name="source" value="recipes">
+<button class="recipe-vote-btn" type="submit" data-verdict="dislike" aria-pressed="{{ 'true' if verdict == 'dislike' else 'false' }}" aria-label="Не нравится: {{ recipe.title_ru }}">👎 Дизлайк</button>
+</form>
+</div>
+<p class="recipe-card-action"><a class="btn" href="/recipes/{{ recipe.id }}">Открыть рецепт</a></p>
 </article>
 {% endfor %}
 </div>
 {% else %}
 <p class="status warn">Пока нет утверждённых рецептов. Добавьте их в <a href="/catalog">каталоге</a>.</p>
 {% endif %}
+<script src="{{ asset_url('recipes.js') }}" defer></script>
 {% endblock %}

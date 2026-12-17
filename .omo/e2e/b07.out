@@ -1,0 +1,12 @@
+﻿
+=== scenario_07_catalog: events=3 console=2 failed=2
+  [╨Ф╨Х╨д╨Х╨Ъ╨в] empty-ingredient: HTTP: http://127.0.0.1:8014/catalog/ingredient; H1 ┬лNone┬╗; ╤Б╨╛╨╛╨▒╤Й╨╡╨╜╨╕╨╡: ['╨г╨║╨░╨╢╨╕╤В╨╡ ╨╜╨░╨╖╨▓╨░╨╜╨╕╨╡ ╨┐╤А╨╛╨┤╤Г╨║╤В╨░']; ╨░╨╜╨│╨╗╨╕╨╣╤Б╨║╨╕╨╡/╤В╨╡╤Е╨╜╨╕╤З╨╡╤Б╨║╨╕╨╡ ╤Б╨╗╨╛╨▓╨░: []
+  [OK] empty-recipe: HTTP: http://127.0.0.1:8014/catalog/recipe; H1 ┬лNone┬╗; ╤Б╨╛╨╛╨▒╤Й╨╡╨╜╨╕╨╡: ['╨г╨║╨░╨╢╨╕╤В╨╡ ╨╜╨░╨╖╨▓╨░╨╜╨╕╨╡ ╤А╨╡╤Ж╨╡╨┐╤В╨░']; ╨░╨╜╨│╨╗╨╕╨╣╤Б╨║╨╕╨╡/╤В╨╡╤Е╨╜╨╕╤З╨╡╤Б╨║╨╕╨╡ ╤Б╨╗╨╛╨▓╨░: []
+  -- ╨║╨░╤В╨░╨╗╨╛╨│ ╨▓ ╤А╨╡╨╢╨╕╨╝╨╡ ╨░╨┤╨╝╨╕╨╜ [200] http://127.0.0.1:8014/catalog
+     H1: ╨Э╨░╤Б╤В╤А╨╛╨╣╨║╨░ ╨║╨░╤В╨░╨╗╨╛╨│╨░
+  -- ╨┐╤Г╤Б╤В╨╛╨╡ ╨╕╨╝╤П ╨┐╤А╨╛╨┤╤Г╨║╤В╨░ [400] http://127.0.0.1:8014/catalog/ingredient
+     H1: None
+  -- ╨┐╤Г╤Б╤В╨╛╨╡ ╨╜╨░╨╖╨▓╨░╨╜╨╕╨╡ ╤А╨╡╤Ж╨╡╨┐╤В╨░ [400] http://127.0.0.1:8014/catalog/recipe
+     H1: None
+  CONSOLE: [{"type": "error", "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"}, {"type": "error", "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"}]
+  HTTP>=400: [{"url": "http://127.0.0.1:8014/catalog/ingredient", "status": 400, "method": "POST"}, {"url": "http://127.0.0.1:8014/catalog/recipe", "status": 400, "method": "POST"}]

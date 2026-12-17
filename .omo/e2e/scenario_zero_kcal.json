@@ -1,0 +1,73 @@
+{
+  "events": [
+    {
+      "label": "каталог: рецепт с 0 ккал отправлен на утверждение",
+      "url": "http://127.0.0.1:8012/catalog/recipe",
+      "h1": "Не удалось выполнить действие",
+      "status": 400,
+      "method": "POST",
+      "text": "Не удалось выполнить действие\n\nrecipe id=61 нельзя утвердить: kcal на порцию должен быть > 0\n\nК новому расчёту\nСемья и привычки"
+    },
+    {
+      "label": "скриншот 0-ккал-результат",
+      "file": ".omo/e2e/shots/scenario_zero_kcal-01-0-ккал-результат.png"
+    },
+    {
+      "label": "карточка в каталоге",
+      "строки": []
+    },
+    {
+      "label": "скриншот 0-ккал-каталог",
+      "file": ".omo/e2e/shots/scenario_zero_kcal-03-0-ккал-каталог.png"
+    },
+    {
+      "label": "в кандидатах",
+      "есть": false,
+      "счётчики": [
+        "Кандидатов: завтрак 20, обед 41, ужин 41."
+      ]
+    },
+    {
+      "label": "скриншот 0-ккал-кандидаты",
+      "file": ".omo/e2e/shots/scenario_zero_kcal-05-0-ккал-кандидаты.png"
+    },
+    {
+      "label": "каталог: рецепт с названием из пробелов (required снят в DOM)",
+      "url": "http://127.0.0.1:8012/catalog/recipe",
+      "h1": "Не удалось выполнить действие",
+      "status": 400,
+      "method": "POST",
+      "text": "Не удалось выполнить действие\n\nrecipe id=61 нельзя утвердить: нет названия\n\nК новому расчёту\nСемья и привычки"
+    },
+    {
+      "label": "скриншот пустое-название-результат",
+      "file": ".omo/e2e/shots/scenario_zero_kcal-07-пустое-название-результат.png"
+    },
+    {
+      "label": "карточки рецептов с пустой подписью",
+      "строки": []
+    }
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    }
+  ],
+  "failed": [
+    {
+      "url": "http://127.0.0.1:8012/catalog/recipe",
+      "status": 400,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:8012/catalog/recipe",
+      "status": 400,
+      "method": "POST"
+    }
+  ]
+}

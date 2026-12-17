@@ -1,0 +1,9 @@
+﻿
+=== scenario_setup_minimum: events=3 console=0 failed=0
+  [OK] setup-minimum-saved: checked=2; answer=specified; H1=╨Э╨░╤Б╤В╤А╨╛╨╣╨║╨╕ ╤Б╨╡╨╝╤М╨╕
+  -- ╨┤╨╛ ╨╛╤В╨┐╤А╨░╨▓╨║╨╕ [None] None
+     note: {"checked": 2, "tools_answer": "specified", "ids": ["pan", "stove"]}
+  -- ╨┐╨╛╤Б╨╗╨╡ ╨╛╤В╨┐╤А╨░╨▓╨║╨╕ setup [200] http://127.0.0.1:8013/setup
+     H1: ╨Э╨░╤Б╤В╤А╨╛╨╣╨║╨╕ ╤Б╨╡╨╝╤М╨╕
+  -- ╨│╨╗╨░╨▓╨╜╨░╤П ╨┐╨╛╤Б╨╗╨╡ ╤Б╨╛╤Е╤А╨░╨╜╨╡╨╜╨╕╤П [200] http://127.0.0.1:8013/
+     H1: ╨з╤В╨╛ ╨▒╤Г╨┤╨╡╨╝ ╨╡╤Б╤В╤М ╨▓╤Б╨╡╨╣ ╤Б╨╡╨╝╤М╤С╨╣?

@@ -1,0 +1,13 @@
+﻿ingredients 206 '' {"schema_version":1,"id":206,"name":"","unit":"g","department":"╨┐╤А╨╛╤З╨╡╨╡","aliases":[],"allergens":[],"composition_reviewed":false,"purchase_policy":{"kind":"buy"
+ingredients 207 ' ' {"schema_version":1,"id":207,"name":" ","unit":"g","department":"╨┐╤А╨╛╤З╨╡╨╡","aliases":[],"allergens":[],"composition_reviewed":false,"purchase_policy":{"kind":"buy
+python : Traceback (most recent call last):
+строка:1 знак:83
++ ... v:PYTHONIOENCODING="utf-8"; python .omo\e2e\b08_probe.py 2>&1 | Out-F ...
++                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\Selecty\Documents\family-meal-planner\.omo\e2e\b08_probe.py", line 9, in <module>
+    for rid, name, raw in conn.execute(f"select id, name, document_json from {table}"):
+                          ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: name

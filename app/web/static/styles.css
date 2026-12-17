@@ -103,3 +103,73 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 @media print { header, footer, button, .admin-only, .actions { display: none !important; } body { background: white; } main { width: 100%; padding: 0; } .day-card, .shopping-item { break-inside: avoid; box-shadow: none; } }
 
 .meal-photo { width: 100%; max-width: 320px; height: auto; border-radius: 12px; display: block; margin: 0 0 8px; }
+.photo-placeholder { display: grid; place-items: center; min-height: 200px; background: var(--cream); color: var(--muted); }
+
+.feedback-stage { max-width: 560px; margin: 0 auto; }
+.feedback-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px; margin: 0 0 18px; }
+.feedback-photo { display: block; width: 100%; max-width: 420px; aspect-ratio: 4 / 3; height: auto; object-fit: cover; border-radius: 16px; margin: 0 auto 16px; background: var(--cream); }
+.feedback-photo.photo-placeholder { display: grid; place-items: center; min-height: 0; color: var(--muted); }
+.feedback-copy { width: 100%; }
+.feedback-copy h2 { margin-bottom: 8px; }
+.feedback-copy p { max-width: 46ch; margin-left: auto; margin-right: auto; }
+.feedback-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 0 0 14px; }
+.feedback-actions form { margin: 0; }
+.feedback-actions button { min-width: 150px; min-height: 52px; border-radius: 16px; }
+.feedback-dislike { background: var(--surface); color: var(--text); border-color: var(--border); }
+.feedback-dislike:hover { background: var(--cream); color: var(--text); }
+.swipe-hint { display: none; text-align: center; color: var(--muted); font-size: .9rem; margin: 0 0 18px; }
+.swipe-badge { display: none; }
+.feedback-list { display: grid; gap: 14px; margin: 18px 0; }
+.feedback-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.feedback-thumb img, .feedback-thumb .photo-placeholder { width: 120px; height: 90px; border-radius: 12px; object-fit: cover; display: block; margin: 0; }
+.feedback-thumb .photo-placeholder { min-height: 0; font-size: .8rem; }
+.feedback-row-info h2 { font-size: 1.05rem; margin: 0 0 4px; }
+.feedback-row-info p { margin: 0; }
+.feedback-verdict { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+.feedback-verdict-like { background: #e3f2e7; color: #2f5e42; }
+.feedback-verdict-dislike { background: #fbe4e1; color: #99392f; }
+.feedback-row-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.feedback-row-actions form { margin: 0; }
+.feedback-row-actions button { min-height: 38px; padding: 8px 12px; font-size: .85rem; }
+@media (max-width: 720px) {
+  .feedback-card { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; transition: transform .2s ease, opacity .2s ease, border-color .15s ease, box-shadow .15s ease; will-change: transform; }
+  .feedback-card.is-dragging { transition: none; cursor: grabbing; }
+  .feedback-card.is-like { border-color: var(--success); box-shadow: 0 0 0 2px var(--success); }
+  .feedback-card.is-dislike { border-color: var(--warning); box-shadow: 0 0 0 2px var(--warning); }
+  .feedback-card img { pointer-events: none; }
+  .swipe-badge { display: block; position: absolute; top: 14px; padding: 6px 12px; border-radius: 99px; border: 2px solid currentColor; background: var(--surface); font-weight: 800; font-size: .8rem; opacity: 0; transition: opacity .1s ease; pointer-events: none; z-index: 2; }
+  .swipe-like { right: 14px; color: var(--success); transform: rotate(8deg); }
+  .swipe-dislike { left: 14px; color: var(--warning); transform: rotate(-8deg); }
+  .feedback-card.is-like .swipe-like, .feedback-card.is-dislike .swipe-dislike { opacity: 1; }
+  .swipe-hint { display: block; }
+  .feedback-actions button { flex: 1 1 140px; min-width: 0; }
+  .feedback-row { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .feedback-thumb img, .feedback-thumb .photo-placeholder { width: 88px; height: 66px; }
+  .feedback-row-actions { grid-column: 1 / -1; justify-content: stretch; }
+  .feedback-row-actions form { flex: 1 1 140px; }
+  .feedback-row-actions button { width: 100%; }
+}
+
+.recipes-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); align-items: stretch; }
+.recipe-card { display: flex; flex-direction: column; height: 100%; }
+.recipe-card .meal-photo { width: 100%; max-width: none; aspect-ratio: 4 / 3; height: auto; object-fit: cover; margin: 0 0 14px; }
+.recipe-card h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.7em; margin-bottom: 8px; }
+.recipe-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 4.8em; margin-bottom: 10px; }
+.recipe-meta { min-height: 3.2rem; margin-bottom: 8px; }
+.recipe-meta p { margin: 0 0 4px; }
+.recipe-tags { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recipe-card-action { margin: auto 0 0; padding-top: 4px; }
+.recipe-card-action .btn { width: 100%; }
+@media (max-width: 600px) {
+  .recipes-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.recipe-description-empty { color: var(--muted); }
+
+.recipe-vote { display: flex; gap: 6px; margin-top: auto; }
+.recipe-vote form { flex: 1 1 0; min-width: 0; margin: 0; }
+.recipe-vote-btn { width: 100%; min-height: 34px; padding: 5px 6px; border-radius: 10px; background: var(--surface); color: var(--text); border: 1px solid var(--border); font-size: .75rem; white-space: nowrap; }
+.recipe-vote-btn:hover { background: var(--cream); color: var(--text); }
+.recipe-vote-btn[aria-pressed="true"][data-verdict="like"] { background: var(--success); color: #fffdf9; border-color: var(--success); }
+.recipe-vote-btn[aria-pressed="true"][data-verdict="dislike"] { background: var(--warning); color: #fffdf9; border-color: var(--warning); }
+.recipe-vote-btn:disabled { opacity: .6; cursor: wait; }
+.recipe-card-action { margin: 8px 0 0; padding-top: 0; }

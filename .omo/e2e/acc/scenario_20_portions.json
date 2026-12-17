@@ -1,0 +1,21 @@
+{
+  "events": [
+    {
+      "label": "TIMEOUT",
+      "url": "http://127.0.0.1:8014/preview?id=80",
+      "error": "Locator.click: Timeout 180000ms exceeded.\nCall log:\n  - waiting for locator(\"details\").filter(has=locator(\"summary:text-is('Порции для семьи')\")).first.locator(\"summary\").first\n    - locator resolved to <summary>Частичный черновик: 5 из 21 приёма. Не готовое ме…</summary>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    346 × waiting for element to be visible, enabled and stable\n        - element is not visible\n      - retrying click action\n        - waiting 500ms\n"
+    }
+  ],
+  "console": [],
+  "failed": [],
+  "checks": {
+    "result-h1-7": {
+      "ok": false,
+      "detail": "H1: «Не удалось составить меню на 7 дней»"
+    },
+    "accept-button-text": {
+      "ok": false,
+      "detail": "кнопка: «»"
+    }
+  }
+}

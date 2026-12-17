@@ -1,0 +1,8 @@
+﻿== .omo/e2e/backups/e2e-before-browser-20261206-192043.db 909312
+   recipes: 60 ingredients: 205 plans: 0 checks: 0
+   weeks: []
+   ╨╛╤И╨╕╨▒╨║╨░: 'NoneType' object is not subscriptable
+== .omo/e2e/e2e.db 909312
+   recipes: 60 ingredients: 205 plans: 3 checks: 0
+   weeks: ['2026-W49', '2029-03-01-P31', '2029-W18', '2030-W01', '2030-W02', '2030-W03']
+   profile v: 6 | tools: 38

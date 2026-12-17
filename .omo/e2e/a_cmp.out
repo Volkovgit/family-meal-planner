@@ -1,0 +1,20 @@
+﻿== .omo/e2e/e2e.db
+  1 ╨Ъ╨░╤А╤В╨╛╤Д╨╡╨╗╤М unit g density None gpp None kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  2 ╨Ы╤Г╨║ ╤А╨╡╨┐╤З╨░╤В╤Л╨╣ unit pcs density None gpp None kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  6 ╨Ь╤Г╨║╨░ unit g density None gpp None kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  7 ╨Ь╨╛╤А╨║╨╛╨▓╤М unit g density None gpp None kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  9 ╨б╨╛╨╗╤М unit g density None gpp None kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  26 ╨б╤Л╤А ╤З╨╡╨┤╨┤╨╡╤А ╤В╤С╤А╤В╤Л╨╣ unit g density None gpp None kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  33 ╨Я╨╡╤А╨╡╤Ж ╤Б╨╗╨░╨┤╨║╨╕╨╣ unit pcs density None gpp None kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  115 ╨б╤Л╤А ╤З╨╡╨┤╨┤╨╡╤А unit ml density None gpp None kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+ rec count (60,)
+== .omo/e2e/run2.db
+  1 ╨Ъ╨░╤А╤В╨╛╤Д╨╡╨╗╤М unit g density 1 gpp 100 kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  2 ╨Ы╤Г╨║ ╤А╨╡╨┐╤З╨░╤В╤Л╨╣ unit pcs density 1 gpp 100 kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  6 ╨Ь╤Г╨║╨░ unit g density 1 gpp 100 kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  7 ╨Ь╨╛╤А╨║╨╛╨▓╤М unit g density 1 gpp 100 kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  9 ╨б╨╛╨╗╤М unit g density 1 gpp 100 kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  26 ╨б╤Л╤А ╤З╨╡╨┤╨┤╨╡╤А ╤В╤С╤А╤В╤Л╨╣ unit g density 1 gpp 100 kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  33 ╨Я╨╡╤А╨╡╤Ж ╤Б╨╗╨░╨┤╨║╨╕╨╣ unit pcs density 1 gpp 100 kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+  115 ╨б╤Л╤А ╤З╨╡╨┤╨┤╨╡╤А unit ml density 1 gpp 100 kp ['schema_version', 'id', 'name', 'unit', 'department', 'aliases', 'allergens', 'composition_reviewed', 'purchase_policy', 'nutrition_per_100g', 'density_g_per_ml', 'grams_per_piece', 'source_notes']
+ rec count (62,)

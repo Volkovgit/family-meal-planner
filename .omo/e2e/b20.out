@@ -1,0 +1,23 @@
+﻿
+=== scenario_20_portions: events=1 console=0 failed=0
+  [╨Ф╨Х╨д╨Х╨Ъ╨в] result-h1-7: H1: ┬л╨Э╨╡ ╤Г╨┤╨░╨╗╨╛╤Б╤М ╤Б╨╛╤Б╤В╨░╨▓╨╕╤В╤М ╨╝╨╡╨╜╤О ╨╜╨░ 7 ╨┤╨╜╨╡╨╣┬╗
+  [╨Ф╨Х╨д╨Х╨Ъ╨в] accept-button-text: ╨║╨╜╨╛╨┐╨║╨░: ┬л┬╗
+  -- TIMEOUT [None] http://127.0.0.1:8014/preview?id=80
+     ERROR: Locator.click: Timeout 180000ms exceeded.
+Call log:
+  - waiting for locator("details").filter(has=locator("summary:text-is('╨Я╨╛╤А╤Ж╨╕╨╕ ╨┤╨╗╤П ╤Б╨╡╨╝╤М╨╕')")).first.locator("summary").first
+    - locator resolved to <summary>╨з╨░╤Б╤В╨╕╤З╨╜╤Л╨╣ ╤З╨╡╤А╨╜╨╛╨▓╨╕╨║: 5 ╨╕╨╖ 21 ╨┐╤А╨╕╤С╨╝╨░. ╨Э╨╡ ╨│╨╛╤В╨╛╨▓╨╛╨╡ ╨╝╨╡тАж</summary>
+  - attempting click action
+    2 ├Ч waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 ├Ч waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    346 ├Ч waiting for element to be visible, enabled and stable
+        - element is not visible
+      - retrying click action
+        - waiting 500ms
+

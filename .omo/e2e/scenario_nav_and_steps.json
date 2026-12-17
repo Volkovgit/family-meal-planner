@@ -1,0 +1,369 @@
+{
+  "events": [
+    {
+      "label": "навигация: главная (неделя с планом)",
+      "url": "http://127.0.0.1:8012/?week=2031-W07",
+      "ссылки": [
+        {
+          "text": "🏠 Главная",
+          "href": "/"
+        },
+        {
+          "text": "👨‍👩‍👧 Семья",
+          "href": "/setup"
+        },
+        {
+          "text": "📝 Анкета",
+          "href": "/survey?week=2031-W07"
+        },
+        {
+          "text": "🍽️ Меню",
+          "href": "/plan?week=2031-W07"
+        },
+        {
+          "text": "🛒 Покупки",
+          "href": "/shopping?week=2031-W07"
+        },
+        {
+          "text": "Каталог",
+          "href": "/catalog"
+        },
+        {
+          "text": "Кандидаты",
+          "href": "/candidates?week=2031-W07"
+        }
+      ],
+      "одинаковые href": {}
+    },
+    {
+      "label": "навигация: главная (неделя без плана)",
+      "url": "http://127.0.0.1:8012/?week=2099-W20",
+      "ссылки": [
+        {
+          "text": "🏠 Главная",
+          "href": "/"
+        },
+        {
+          "text": "👨‍👩‍👧 Семья",
+          "href": "/setup"
+        },
+        {
+          "text": "📝 Анкета",
+          "href": "/survey?week=2099-W20"
+        },
+        {
+          "text": "🍽️ Меню",
+          "href": "/#saved-weeks"
+        },
+        {
+          "text": "🛒 Покупки",
+          "href": "/#saved-weeks"
+        },
+        {
+          "text": "Каталог",
+          "href": "/catalog"
+        },
+        {
+          "text": "Кандидаты",
+          "href": "/candidates?week=2099-W20"
+        }
+      ],
+      "одинаковые href": {
+        "/#saved-weeks": [
+          "🍽️ Меню",
+          "🛒 Покупки"
+        ]
+      }
+    },
+    {
+      "label": "навигация: меню",
+      "url": "http://127.0.0.1:8012/plan?week=2031-W07",
+      "ссылки": [
+        {
+          "text": "🏠 Главная",
+          "href": "/"
+        },
+        {
+          "text": "👨‍👩‍👧 Семья",
+          "href": "/setup"
+        },
+        {
+          "text": "📝 Анкета",
+          "href": "/survey?week=2031-W07"
+        },
+        {
+          "text": "🍽️ Меню",
+          "href": "/plan?week=2031-W07"
+        },
+        {
+          "text": "🛒 Покупки",
+          "href": "/shopping?id=31"
+        },
+        {
+          "text": "Каталог",
+          "href": "/catalog"
+        },
+        {
+          "text": "Кандидаты",
+          "href": "/candidates?week=2031-W07"
+        }
+      ],
+      "одинаковые href": {}
+    },
+    {
+      "label": "навигация: покупки",
+      "url": "http://127.0.0.1:8012/shopping?week=2031-W07",
+      "ссылки": [
+        {
+          "text": "🏠 Главная",
+          "href": "/"
+        },
+        {
+          "text": "👨‍👩‍👧 Семья",
+          "href": "/setup"
+        },
+        {
+          "text": "📝 Анкета",
+          "href": "/survey?week=2031-W07"
+        },
+        {
+          "text": "🍽️ Меню",
+          "href": "/plan?week=2031-W07"
+        },
+        {
+          "text": "🛒 Покупки",
+          "href": "/shopping?id=31"
+        },
+        {
+          "text": "Каталог",
+          "href": "/catalog"
+        },
+        {
+          "text": "Кандидаты",
+          "href": "/candidates?week=2031-W07"
+        }
+      ],
+      "одинаковые href": {}
+    },
+    {
+      "label": "навигация: анкета",
+      "url": "http://127.0.0.1:8012/survey?week=2031-W07",
+      "ссылки": [
+        {
+          "text": "🏠 Главная",
+          "href": "/"
+        },
+        {
+          "text": "👨‍👩‍👧 Семья",
+          "href": "/setup"
+        },
+        {
+          "text": "📝 Анкета",
+          "href": "/survey?week=2031-W07"
+        },
+        {
+          "text": "🍽️ Меню",
+          "href": "/#saved-weeks"
+        },
+        {
+          "text": "🛒 Покупки",
+          "href": "/#saved-weeks"
+        },
+        {
+          "text": "Каталог",
+          "href": "/catalog"
+        },
+        {
+          "text": "Кандидаты",
+          "href": "/candidates?week=2031-W07"
+        }
+      ],
+      "одинаковые href": {
+        "/#saved-weeks": [
+          "🍽️ Меню",
+          "🛒 Покупки"
+        ]
+      }
+    },
+    {
+      "label": "навигация: каталог",
+      "url": "http://127.0.0.1:8012/catalog",
+      "ссылки": [
+        {
+          "text": "🏠 Главная",
+          "href": "/"
+        },
+        {
+          "text": "👨‍👩‍👧 Семья",
+          "href": "/setup"
+        },
+        {
+          "text": "🍽️ Меню",
+          "href": "/#saved-weeks"
+        },
+        {
+          "text": "🛒 Покупки",
+          "href": "/#saved-weeks"
+        },
+        {
+          "text": "Каталог",
+          "href": "/catalog"
+        }
+      ],
+      "одинаковые href": {
+        "/#saved-weeks": [
+          "🍽️ Меню",
+          "🛒 Покупки"
+        ]
+      }
+    },
+    {
+      "label": "шаг 1: вид пунктов",
+      "пункты": [
+        {
+          "text": "1. Исключения",
+          "current": "step",
+          "weight": "400",
+          "color": "rgb(118, 100, 84)",
+          "decoration": "none",
+          "borderBottom": "rgb(118, 100, 84) 0px",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "text": "2. Желательные продукты",
+          "current": null,
+          "weight": "400",
+          "color": "rgb(118, 100, 84)",
+          "decoration": "none",
+          "borderBottom": "rgb(118, 100, 84) 0px",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "text": "3. Период и генерация",
+          "current": null,
+          "weight": "400",
+          "color": "rgb(118, 100, 84)",
+          "decoration": "none",
+          "borderBottom": "rgb(118, 100, 84) 0px",
+          "background": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "eyebrow": "СОЗДАНИЕ МЕНЮ · ШАГ 1 ИЗ 3"
+    },
+    {
+      "label": "шаг 2: вид пунктов",
+      "пункты": [
+        {
+          "text": "1. Исключения",
+          "current": null,
+          "weight": "400",
+          "color": "rgb(118, 100, 84)",
+          "decoration": "none",
+          "borderBottom": "rgb(118, 100, 84) 0px",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "text": "2. Желательные продукты",
+          "current": "step",
+          "weight": "400",
+          "color": "rgb(118, 100, 84)",
+          "decoration": "none",
+          "borderBottom": "rgb(118, 100, 84) 0px",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "text": "3. Период и генерация",
+          "current": null,
+          "weight": "400",
+          "color": "rgb(118, 100, 84)",
+          "decoration": "none",
+          "borderBottom": "rgb(118, 100, 84) 0px",
+          "background": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "eyebrow": "СОЗДАНИЕ МЕНЮ · ШАГ 2 ИЗ 3"
+    },
+    {
+      "label": "шаг 3: вид пунктов",
+      "пункты": [
+        {
+          "text": "1. Исключения",
+          "current": null,
+          "weight": "400",
+          "color": "rgb(118, 100, 84)",
+          "decoration": "none",
+          "borderBottom": "rgb(118, 100, 84) 0px",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "text": "2. Желательные продукты",
+          "current": null,
+          "weight": "400",
+          "color": "rgb(118, 100, 84)",
+          "decoration": "none",
+          "borderBottom": "rgb(118, 100, 84) 0px",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "text": "3. Период и генерация",
+          "current": "step",
+          "weight": "400",
+          "color": "rgb(118, 100, 84)",
+          "decoration": "none",
+          "borderBottom": "rgb(118, 100, 84) 0px",
+          "background": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "eyebrow": "СОЗДАНИЕ МЕНЮ · ШАГ 3 ИЗ 3"
+    },
+    {
+      "label": "скриншот анкета-шаг1",
+      "file": ".omo/e2e/shots/scenario_nav_and_steps-09-анкета-шаг1.png"
+    },
+    {
+      "label": "повторы формулировки о принятом меню",
+      "по страницам": [
+        {
+          "url": "/?week=2031-W07",
+          "совпадения": {
+            "Принятое меню останется прежним": 1
+          }
+        },
+        {
+          "url": "/survey?week=2031-W07&step=3",
+          "совпадения": {
+            "Принятое меню останется прежним до принятия нового варианта": 1,
+            "Принятое меню останется прежним": 1
+          }
+        },
+        {
+          "url": "/plan?week=2031-W07",
+          "совпадения": {
+            "останется принятым": 1
+          }
+        },
+        {
+          "url": "/preview?id=13",
+          "совпадения": {
+            "Принятое меню останется прежним до принятия нового варианта": 1,
+            "Принятое меню останется прежним": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "блок порций (админ): сырой текст",
+      "текст": "ЗАВТРАК\n\nЗапечённая овсянка с малиной и грецкими орехами\nИнгредиенты и пошаговый рецепт\nПорции для семьи\n\nМасштаб 1; приготовлено 6 порций; не съедено 2.75."
+    },
+    {
+      "label": "режим пользователя: админ-строка видна",
+      "видна": false
+    },
+    {
+      "label": "скриншот порции-в-режиме-пользователя",
+      "file": ".omo/e2e/shots/scenario_nav_and_steps-13-порции-в-режиме-пользователя.png"
+    }
+  ],
+  "console": [],
+  "failed": []
+}

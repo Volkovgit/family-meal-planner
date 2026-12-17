@@ -1,0 +1,11 @@
+﻿# РџСЂРёС‘РјРєР° E2E-02: РёСЃРєСѓСЃСЃС‚РІРµРЅРЅРѕ РјР°Р»С‹Р№ Р±СЋРґР¶РµС‚ вЂ” РїСЂРѕРІРµСЂРєР° СЌРєСЂР°РЅР° В«Р Р°СЃС‡С‘С‚ РїСЂРµСЂРІР°РЅ РїРѕ РІСЂРµРјРµРЅРёВ».
+db_path = ".omo/e2e/accept3.db"
+backup_dir = ".omo/e2e/backups"
+log_dir = ".omo/e2e/logs-accept3"
+out_dir = ".omo/e2e/out-accept3"
+automatic_price_refresh = false
+planner_deadline_s = 0.3
+planner_deadline_per_slot_s = 0.01
+planner_deadline_max_s = 0.6
+
+

@@ -33,9 +33,9 @@ _JSONLD_RE = re.compile(
 _H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.DOTALL | re.IGNORECASE)
 _TAG_RE = re.compile(r"<[^>]+>")
 _NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
-# "Овсянка 100 г", "Сахар 1/2 стакана", "Мука 1 1/2 стакана"
-_INGREDIENT_RE = re.compile(
-    r"^(?P<name>.+?)\s+(?P<qty>(?:\d+\s+)?\d+/\d+|\d+(?:[.,]\d+)?)\s*(?P<unit>[^\d\s].*)?$"
+# Хвост строки: «100 г», «1/2 стакана», «1 1/2 стакана», «200 г» после «5%».
+_QUANTITY_TAIL_RE = re.compile(
+    r"(?P<qty>(?:\d+\s+)?\d+/\d+|\d+(?:[.,]\d+)?)\s*(?P<unit>[^\d\s][^\d]*)?$"
 )
 _TO_TASTE_RE = re.compile(r"\bпо вкусу\b", re.IGNORECASE)
 
@@ -53,6 +53,17 @@ def _to_decimal(text: str) -> Decimal | None:
         return None
 
 
+def _tail_parts(text: str) -> tuple[str, str, str | None] | None:
+    match = _QUANTITY_TAIL_RE.search(text)
+    if match is None:
+        return None
+    name = text[:match.start()].strip()
+    if not name:
+        return None
+    unit = (match.group("unit") or "").strip() or None
+    return name, match.group("qty").strip(), unit
+
+
 def _parse_ingredient(line: str) -> tuple[IngredientRaw, str | None]:
     """Разбор строки вида «Овсянка 100 г». Неизвестное количество — None + issue."""
     display = line.strip()
@@ -63,18 +74,26 @@ def _parse_ingredient(line: str) -> tuple[IngredientRaw, str | None]:
             IngredientRaw(name=name, original_display=display),
             issue,
         )
-    match = _INGREDIENT_RE.match(display)
-    if not match:
+    grams: str | None = None
+    source = display
+    if "=" in display:
+        # food.ru: «1 шт. = 210 г», «3 ст. л. = 51 г». Граммовка — отдельное поле.
+        source, grams_text = display.split("=", 1)
+        number = _NUMBER_RE.search(grams_text)
+        grams = number.group(0) if number is not None else None
+    parts = _tail_parts(source)
+    if parts is None:
         return (
             IngredientRaw(name=display, original_display=display),
             f"quantity_unparsed:{display}",
         )
-    unit = (match.group("unit") or "").strip() or None
+    name, quantity, unit = parts
     return (
         IngredientRaw(
-            name=match.group("name").strip(),
-            quantity_text=match.group("qty").strip(),
+            name=name,
+            quantity_text=quantity,
             unit_text=unit,
+            grams_equivalent_text=grams,
             original_display=display,
         ),
         None,

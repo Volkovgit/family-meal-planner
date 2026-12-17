@@ -105,6 +105,27 @@ def test_import_range_servings_uses_min(session, tmp_path: Path) -> None:
     assert "3–4" in " ".join(recipe.issues)
 
 
+def test_unknown_unit_blocks_approval_without_guessing_pieces(session, tmp_path: Path) -> None:
+    """«стакан» не повод считать ингредиент штукой: карточка уходит в review."""
+    write_recipe_json(tmp_path, ingredients=[("Мука", "1", "стакан"), ("Соль", "2", "г")])
+    report = import_vkusvill_dir(session, tmp_path, approve=True)
+    assert report["approved"] == 0
+    assert report["needs_review"] == 1
+    recipe = CatalogService(session).list_recipes()[0]
+    assert recipe.status == "needs_review"
+    assert any("единица не распознана" in issue for issue in recipe.issues)
+    assert "Мука" not in {item.name for item in CatalogService(session).list_ingredients()}
+
+
+def test_piece_units_are_recognized(session, tmp_path: Path) -> None:
+    write_recipe_json(tmp_path, ingredients=[("Ветчина", "4", "кус.")])
+    report = import_vkusvill_dir(session, tmp_path, approve=True)
+    assert report["approved"] == 1
+    recipe = CatalogService(session).list_recipes()[0]
+    assert recipe.ingredients[0].unit == "pcs"
+    assert not any("единица не распознана" in issue for issue in recipe.issues)
+
+
 def test_second_import_same_hash_is_noop(session, tmp_path: Path) -> None:
     write_recipe_json(tmp_path)
     import_vkusvill_dir(session, tmp_path)

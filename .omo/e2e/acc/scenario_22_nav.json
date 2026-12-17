@@ -1,0 +1,57 @@
+{
+  "events": [
+    {
+      "label": "навигация на принятом меню",
+      "note": [
+        {
+          "text": "🏠 Главная",
+          "href": "/"
+        },
+        {
+          "text": "👨‍👩‍👧 Семья",
+          "href": "/setup"
+        },
+        {
+          "text": "📝 Анкета",
+          "href": "/survey?week=2027-W30"
+        },
+        {
+          "text": "🍽️ Меню",
+          "href": "/plan?week=2027-W30"
+        },
+        {
+          "text": "🛒 Покупки",
+          "href": "/shopping?id=49"
+        },
+        {
+          "text": "Каталог",
+          "href": "/catalog"
+        }
+      ]
+    }
+  ],
+  "console": [],
+  "failed": [],
+  "checks": {
+    "nav-distinct": {
+      "ok": true,
+      "detail": "«Меню» → /plan?week=2027-W30; «Покупки» → /shopping?id=49"
+    },
+    "nav-меню": {
+      "ok": true,
+      "detail": "/plan?week=2027-W30 → 200; «Меню 2027-07-26 — 2027-08-01»"
+    },
+    "nav-покупки": {
+      "ok": true,
+      "detail": "/shopping?id=49 → 200; «🛒 Список покупок на 7 дней: 26.07.2027 — 01.08.2027»"
+    },
+    "nav-анкета": {
+      "ok": true,
+      "detail": "/survey?week=2027-W30 → 200; «Какие продукты исключить?»"
+    },
+    "index-accepted-link": {
+      "ok": true,
+      "detail": "ссылка «Принятое меню»: /plan?id=39"
+    }
+  }
+}

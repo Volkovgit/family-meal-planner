@@ -1,7 +1,9 @@
 """Русские склонения в текстах: «31 день», «из 93 приёмов» (E2E-02, E2E-19)."""
 from __future__ import annotations
 
-from app.text import days_word, meals_count_genitive, plural_ru
+from decimal import Decimal
+
+from app.text import days_word, meals_count_genitive, plural_ru, quantity
 
 
 def test_days_word_singular_and_plural() -> None:
@@ -28,3 +30,13 @@ def test_plural_ru_boundaries() -> None:
     assert plural_ru(7, "день", "дня", "дней") == "дней"
     assert plural_ru(11, "день", "дня", "дней") == "дней"
     assert plural_ru(21, "день", "дня", "дней") == "день"
+
+
+def test_quantity_trims_decimal_tail_and_translates_units() -> None:
+    """E2E-11: «8,7 шт.», «1 360,78 г», без хвостов Decimal и латинских кодов."""
+    assert quantity(Decimal("8.7000000000000000000000000"), "pcs") == "8,7\u00a0шт."
+    assert quantity(Decimal("1360.77711"), "g") == "1360,78\u00a0г"
+    assert quantity(Decimal("1920"), "ml") == "1\u00a0920\u00a0мл"
+    assert quantity(Decimal("1"), "pcs") == "1\u00a0шт."
+    assert quantity(None, "g") == "—"
+    assert quantity(Decimal("2.5"), "pack") == "2,5\u00a0pack"

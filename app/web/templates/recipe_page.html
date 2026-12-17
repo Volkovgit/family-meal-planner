@@ -3,10 +3,10 @@
 {% block content %}
 <p class="eyebrow"><a href="/recipes">Рецепты</a> · карточка рецепта</p>
 <h1>{{ recipe.title_ru }}</h1>
-{% if recipe.image and recipe.image.source_url %}
-<img class="meal-photo" src="{{ recipe.image.source_url }}" alt="{{ recipe.image.alt or recipe.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="320" height="200">
-{% elif recipe.image and recipe.image.local_path %}
+{% if recipe.image and recipe.image.local_path %}
 <img class="meal-photo" src="/recipe-image/{{ recipe.id }}" alt="{{ recipe.image.alt or recipe.title_ru }}" loading="lazy" width="320" height="200">
+{% elif recipe.image and recipe.image.source_url %}
+<img class="meal-photo" src="{{ recipe.image.source_url }}" alt="{{ recipe.image.alt or recipe.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="320" height="200">
 {% endif %}
 {% if recipe.description %}<p>{{ recipe.description }}</p>{% endif %}
 {% if recipe.metadata.tags %}<p class="small">Теги: {% for tag in recipe.metadata.tags %}{{ tag_label(tag) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
