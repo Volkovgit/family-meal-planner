@@ -71,7 +71,7 @@ EXPOSE 8080
 VOLUME ["/data"]
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=6 \
-    CMD-SHELL curl -fsS "http://127.0.0.1:${PORT:-8080}/health" || exit 1
+    CMD curl -fsS "http://127.0.0.1:${PORT:-8080}/health" || exit 1
 
 STOPSIGNAL SIGTERM
 ENTRYPOINT ["/usr/bin/tini", "--", "/app/deploy/entrypoint.sh"]
