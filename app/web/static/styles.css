@@ -19,6 +19,10 @@
   --space-6: 32px;
 }
 * { box-sizing: border-box; }
+/* P1-06: атрибут hidden должен скрывать элемент даже там, где авторский CSS
+   задаёт display (например, .preference-options label { display: flex } в пикере
+   продуктов и .form-grid у настроек перекусов) — иначе поиск не фильтрует список. */
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 html[data-mode="user"] .admin-only, html[data-mode="admin"] .user-only { display: none !important; }
 body {
@@ -309,7 +313,10 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 }
 .shopping-check { display: contents; }
 .shopping-check input[type="checkbox"] { grid-area: check; width: 20px; height: 20px; margin: 10px 0 0; }
-.shopping-check button { grid-area: save; justify-self: end; align-self: end; min-height: 32px; padding: 3px 10px; font-size: .78rem; border-radius: 8px; }
+.shopping-check button { grid-area: save; justify-self: end; align-self: end; min-height: 32px; padding: 3px 10px; font-size: .9rem; border-radius: 8px; }
+/* P1-02: при работающем JS отметка сохраняется по change — кнопки «Сохранить»
+   у строк не нужны в Tab-порядке и скрываются; без JS (.has-js нет) остаются. */
+.has-js .shopping-check .shopping-save { display: none; }
 .shopping-body { grid-area: body; min-width: 0; }
 .shopping-body p { margin: var(--space-1) 0 0; font-size: .88rem; color: var(--muted); }
 .shopping-body details { margin: 2px 0 0; font-size: .85rem; }

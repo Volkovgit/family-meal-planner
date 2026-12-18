@@ -1,4 +1,8 @@
 "use strict";
+// Признак работающего JS: на него опираются прогрессивные улучшения в styles.css
+// (например, скрытие кнопок «Сохранить» в списке покупок при автосохранении).
+document.documentElement.classList.add("has-js");
+
 function updateMode(mode) {
   document.documentElement.dataset.mode = mode;
   document.querySelectorAll("[data-mode-choice]").forEach((button) => {
@@ -54,6 +58,20 @@ function markRestrictions(form) {
   // Простой старт не спрашивает про ограничения отдельным переключателем.
   const target = form.querySelector('[name="restrictions_answer"][value="specified"]');
   if (target && (checked || hasText)) target.checked = true;
+}
+
+// P1-05: выбор «Едим всё, ограничений нет» очищает старые аллергены, диету и
+// отмеченные продукты, иначе сервер вернёт конфликт «заполнены ограничения».
+// Без JS значения остаются в полях, а серверная ошибка объясняет, что не так.
+function clearRestrictionsForNone(form) {
+  ["allergen_exclusions", "diet"].forEach((name) => {
+    const field = form.querySelector(`[name="${name}"]`);
+    if (field) field.value = "";
+  });
+  form.querySelectorAll('[name="excluded_ingredient_ids"], [name="dislikes"]').forEach((input) => {
+    input.checked = false;
+  });
+  updateGroups(form);
 }
 
 function syncSnackSettings(form) {
@@ -122,6 +140,10 @@ function assignMemberId(row) {
   const id = row.querySelector('[name="member_id"]');
   const label = row.querySelector('[name="member_label"]');
   const kcal = row.querySelector('[name="member_kcal"]');
+  // Класс `.member-row` используется и вне формы участников (например, строки
+  // кладовой «Что уже есть дома» на /shopping) — без полей участника выходим,
+  // иначе submit/input падает с TypeError Cannot read properties of null.
+  if (!id || !label || !kcal) return;
   if (!label.value.trim() && !kcal.value.trim()) {
     id.value = "";
   } else if (!id.value) {
@@ -272,6 +294,7 @@ document.addEventListener("change", (event) => {
   const input = event.target;
   const form = input.form;
   if (!form) return;
+  if (input.name === "restrictions_answer" && input.value === "none") clearRestrictionsForNone(form);
   if (input.matches("[data-meal-select]")) applyMealFilter(form);
   if (input.matches("[data-snack-toggle]")) syncSnackSettings(form);
   if (["excluded_ingredient_ids", "dislikes"].includes(input.name)) {
@@ -292,6 +315,7 @@ document.addEventListener("change", (event) => {
 
 document.addEventListener("submit", (event) => {
   event.target.querySelectorAll(".member-row").forEach(assignMemberId);
+  rememberNavigationFocus();
 });
 
 function applyMealFilter(form) {
@@ -412,9 +436,47 @@ document.addEventListener("invalid", (event) => {
 // (сводка `#form-errors` или блок ошибки `[data-error-message]`), чтобы скринридер
 // объявил, что пошло не так. Работает без JS: сообщения уже `role="alert"`.
 function focusErrorTarget() {
-  const target = document.querySelector("#form-errors, [data-error-message]");
+  let target = document.querySelector("#form-errors, [data-error-message]");
+  if (!target) target = document.querySelector('[aria-invalid="true"]');
+  if (!target) {
+    const fieldError = document.querySelector(".field-error");
+    if (fieldError) {
+      fieldError.setAttribute("tabindex", "-1");
+      target = fieldError;
+    }
+  }
   if (!target || typeof target.focus !== "function") return;
   target.focus({ preventScroll: false });
+}
+
+// P1-04: после успешной отправки формы (POST → 303) фокус на новой странице
+// не должен оставаться на BODY. Запоминаем отправку в sessionStorage и на
+// следующей странице переводим фокус на <main> (tabindex="-1"), если нет ошибок
+// и фокус не установлен полем/скриптом (тогда не перехватываем).
+const NAV_FOCUS_KEY = "mp_focus_main_after_navigation";
+
+function rememberNavigationFocus() {
+  try {
+    sessionStorage.setItem(NAV_FOCUS_KEY, "1");
+  } catch (error) {
+    // sessionStorage может быть недоступен — навигация без переноса фокуса.
+  }
+}
+
+function focusMainAfterNavigation() {
+  let pending = false;
+  try {
+    pending = sessionStorage.getItem(NAV_FOCUS_KEY) === "1";
+    sessionStorage.removeItem(NAV_FOCUS_KEY);
+  } catch (error) {
+    return;
+  }
+  if (!pending) return;
+  if (document.querySelector("#form-errors, [data-error-message], .field-error")) return;
+  const active = document.activeElement;
+  if (active && active !== document.body && active !== document.documentElement) return;
+  const main = document.getElementById("main-content") || document.querySelector("main");
+  if (main && typeof main.focus === "function") main.focus({ preventScroll: true });
 }
 
 window.addEventListener("pageshow", () => {
@@ -424,13 +486,18 @@ window.addEventListener("pageshow", () => {
   });
   document.querySelectorAll("[data-replace-form]").forEach(applyMealFilter);
   focusErrorTarget();
+  focusMainAfterNavigation();
 });
 // P1-04: если после перезагрузки по ошибке фокус остался на BODY,
 // переносим его на сообщение об ошибке (`#form-errors`/заголовок error.html).
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", focusErrorTarget);
+  document.addEventListener("DOMContentLoaded", () => {
+    focusErrorTarget();
+    focusMainAfterNavigation();
+  });
 } else {
   focusErrorTarget();
+  focusMainAfterNavigation();
 }
 // P1-04: сервер уже помечает активный раздел `aria-current` (span внутри ссылки);
 // JS дублирует маркер на самой ссылке для CSS `nav a[aria-current="page"]`.

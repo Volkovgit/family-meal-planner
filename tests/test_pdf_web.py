@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 
+import pymupdf
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -111,11 +112,17 @@ def _disposition(response: Any) -> str:
     return cast(str, response.headers["content-disposition"])
 
 
+def _pdf_text(content: bytes) -> str:
+    with pymupdf.open(stream=content, filetype="pdf") as document:  # type: ignore[no-untyped-call]
+        return re.sub(r"\s+", " ", " ".join(page.get_text() for page in document)).strip()
+
+
 def test_pdf_route_caches_second_request(client: TestClient) -> None:
     """Повторный GET /pdf не перегенерирует файл и отдаёт тот же PDF (P1-09)."""
     plan_id = create_menu(client)
     first = client.get(f"/pdf?id={plan_id}")
     assert first.status_code == 200, first.text
+    assert first.headers["content-type"] == "application/pdf"
     assert first.content.startswith(b"%PDF-")
     files = _cache_files(client, "week-*-r*-*.pdf")
     assert len(files) == 1
@@ -191,6 +198,44 @@ def test_pdf_button_shows_hint_and_busy_state_for_31_days(client: TestClient) ->
     assert "Готовим PDF…" in plan.text
     assert "data-pdf-download" in plan.text
     assert "id=\"pdf-hint\"" in plan.text
+
+
+def test_menu_and_plan_link_to_compact_pdf_and_download_script(client: TestClient) -> None:
+    """P1-03: на /menu и /plan есть «Компактно для печати», ссылка /pdf скачивает файл."""
+    plan_id = create_menu(client)
+    for path in (f"/menu?id={plan_id}", f"/plan?id={plan_id}"):
+        page = client.get(path)
+        assert page.status_code == 200, page.text
+        assert f'href="/pdf/compact?id={plan_id}"' in page.text
+        assert "Компактно для печати" in page.text
+        assert f'href="/pdf?id={plan_id}"' in page.text
+        assert "data-pdf-download" in page.text
+        assert 'id="pdf-hint"' in page.text
+        # Индикатор «Готовим PDF…» не должен оставлять кнопку занятой навсегда:
+        # скачивание идёт через fetch/blob и состояние сбрасывается в then/catch.
+        assert "Готовим PDF…" in page.text
+        assert "createObjectURL" in page.text
+        assert "60000" not in page.text
+
+    compact = client.get(f"/pdf/compact?id={plan_id}")
+    assert compact.status_code == 200, compact.text
+    assert compact.headers["content-type"] == "application/pdf"
+    assert compact.content.startswith(b"%PDF-")
+
+
+def test_shopping_pdf_route_matches_web_labels_date_and_checkbox(client: TestClient) -> None:
+    """P1-03: /shopping/pdf отдаёт PDF с веб-отделами, датой старта и квадратиком."""
+    plan_id = create_menu(client)
+    response = client.get(f"/shopping/pdf?id={plan_id}")
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.content.startswith(b"%PDF-")
+    text = _pdf_text(response.content)
+    assert "Крупы и бакалея" in text
+    assert "Молочные-яйца" not in text
+    assert re.search(r"Покупки к меню с \d{2}\.\d{2}\.\d{4}", text)
+    assert "Дата покупки" not in text
+    assert "☐" in text
 
 
 def test_pdf_button_31_day_hint_mentions_ten_seconds(client: TestClient) -> None:

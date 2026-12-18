@@ -190,15 +190,15 @@ def generate_quick_menu(
     ingredients = {ingredient.id: ingredient for ingredient in catalog.list_ingredients()}
     tools = {tool.id: tool for tool in catalog.list_tools()}
     planner = PlannerService(session)
-    # Больше приёмов/перекусов — шире пул кандидатов и beam: общие роли
-    # (доп. приём, перекус) делят рецепты с основными и окном повторов.
+    # Пул кандидатов на приём должен покрывать всё окно повторов: один рецепт
+    # нельзя повторять раньше `no_repeat_days`, а роли делят рецепты (особенно
+    # обед/ужин и перекусы). Иначе top-N по весу могут совпасть для ролей и
+    # поиск упрётся в запрет повторов, даже когда в каталоге хватает блюд.
     slots_per_day = request.slots_per_day
     extra_slots = max(0, slots_per_day - 3)
-    max_candidates = QUICK_CANDIDATES_PER_MEAL
-    if extra_slots:
-        max_candidates = max(
-            QUICK_CANDIDATES_PER_MEAL, request.no_repeat_days * slots_per_day,
-        )
+    max_candidates = max(
+        QUICK_CANDIDATES_PER_MEAL, request.no_repeat_days * slots_per_day,
+    )
     # Простой поток не опирается на историю прошлых меню: повторная генерация
     # на те же даты (например, 7 дней, затем 31 день) должна быть достижима.
     # Запрет повторов действует только внутри самого периода (`no_repeat_days`).

@@ -846,10 +846,11 @@ def _recipe_with(*ingredient_ids: int, **kw):
 
 
 def _composition_issues(validation):
-    """Блокирующие ошибки «состав не проверен» по любому слоту."""
+    """Предупреждения «состав не проверен» по слотам (неблокирующие для поиска)."""
     return [
         issue for issue in validation.issues
-        if issue.code == "recipe_incomplete" and "состав ингредиентов не проверен" in issue.message
+        if issue.code == "ingredient_data_missing"
+        and "состав ингредиентов не проверен" in issue.message
     ]
 
 

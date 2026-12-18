@@ -14,6 +14,11 @@
 <h1>Меню {{ plan.request_snapshot.start_date }} — {{ plan.request_snapshot.end_date }}</h1>
 {% if archive_note %}<p class="status warn" role="status">🗂️ {{ archive_note }}. Меню доступно только для чтения.</p>{% endif %}
 {% if demo_recipes %}<p class="status warn" role="alert">Это старое меню с демонстрационными блюдами, не для готовки. Откройте анкету и составьте новое меню из реальных рецептов. Старый снимок сохранится в истории.</p>{% else %}{% if archive_note %}<p class="status ok">Ревизия {{ plan.revision }} сохранена в истории</p>{% else %}<p class="status ok">Меню принято · все {{ plan.request_snapshot.duration_days | days_word }}</p>{% endif %}{% endif %}
+{% if plan_warnings %}
+<div class="notice warn" role="status" id="plan-warnings">
+  <ul>{% for warning in plan_warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
 <p><a href="/candidates?week={{ week }}#available-recipes">Посмотреть доступные рецепты</a></p>
 <p class="small admin-only">Ревизия {{ plan.revision }}</p>
 {% if not archive_note %}<p class="small">Хотите изменить продукты или период? Начните новый расчёт: это меню останется принятым, пока вы не примете новый вариант. Заменить одно блюдо можно в разделе «Заменить блюдо» ниже.</p>
@@ -30,17 +35,58 @@
 <p class="small">Количество продуктов рассчитано по меню.</p>
 {% include "quote_note.html" %}
 {% endif %}
-<div class="actions"><a class="btn" href="/shopping?id={{ plan_id }}&amp;from=plan">🛒 Список покупок →</a><a class="btn secondary" href="/pdf?id={{ plan_id }}" data-pdf-download data-pdf-long="{{ '1' if plan.request_snapshot.duration_days > 7 else '0' }}" aria-describedby="pdf-hint">{{ 'PDF архивной ревизии' if archive_note else 'Скачать PDF' }}</a></div>
-<p class="small" id="pdf-hint">{% if plan.request_snapshot.duration_days > 7 %}PDF на {{ plan.request_snapshot.duration_days | days_word }} готовится дольше — примерно 10 секунд. Подождите после нажатия.{% else %}PDF готовится несколько секунд; кнопка покажет «Готовим PDF…».{% endif %}</p>
+<div class="actions"><a class="btn" href="/shopping?id={{ plan_id }}&amp;from=plan">🛒 Список покупок →</a><a class="btn secondary" href="/pdf?id={{ plan_id }}" data-pdf-download data-pdf-long="{{ '1' if plan.request_snapshot.duration_days > 7 else '0' }}" aria-describedby="pdf-hint">{{ 'PDF архивной ревизии' if archive_note else 'Скачать PDF' }}</a><a class="btn secondary" href="/pdf/compact?id={{ plan_id }}" title="1–2 страницы: блюда по дням">Компактно для печати</a></div>
+<p class="small" id="pdf-hint" aria-live="polite">{% if plan.request_snapshot.duration_days > 7 %}PDF на {{ plan.request_snapshot.duration_days | days_word }} готовится дольше — примерно 10 секунд. Подождите после нажатия.{% else %}PDF готовится несколько секунд; кнопка покажет «Готовим PDF…».{% endif %} Нужен короткий лист на холодильник — «Компактно для печати».</p>
 <script>
-document.querySelectorAll("[data-pdf-download]").forEach(function (link) {
-  link.addEventListener("click", function () {
-    var label = link.textContent;
-    link.setAttribute("aria-busy", "true");
-    link.textContent = "Готовим PDF…";
-    setTimeout(function () { link.removeAttribute("aria-busy"); link.textContent = label; }, 60000);
-  }, { once: true });
-});
+(function () {
+  var hint = document.getElementById("pdf-hint");
+  document.querySelectorAll("[data-pdf-download]").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (link.getAttribute("aria-busy") === "true") { event.preventDefault(); return; }
+      if (!window.fetch || !window.URL || !URL.createObjectURL) return;
+      // Скачиваем через fetch/blob, чтобы кнопка вернулась в исходное состояние
+      // после получения файла (обычная ссылка без JS тоже скачивает PDF).
+      event.preventDefault();
+      var label = link.textContent;
+      link.setAttribute("aria-busy", "true");
+      link.textContent = "Готовим PDF…";
+      if (hint) hint.textContent = "PDF готовится… Не закрывайте страницу.";
+      fetch(link.href, { credentials: "same-origin" }).then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        var disposition = response.headers.get("Content-Disposition") || "";
+        var filename = "PDF.pdf";
+        var star = /filename\*\s*=\s*utf-8''([^;]+)/i.exec(disposition);
+        var plain = /filename\s*=\s*"?([^";]+)"?/i.exec(disposition);
+        if (star) {
+          try { filename = decodeURIComponent(star[1].trim()); }
+          catch (error) { filename = star[1].trim(); }
+        } else if (plain) {
+          filename = plain[1].trim();
+        }
+        return response.blob().then(function (blob) {
+          return { blob: blob, filename: filename };
+        });
+      }).then(function (result) {
+        var objectUrl = URL.createObjectURL(result.blob);
+        var anchor = document.createElement("a");
+        anchor.href = objectUrl;
+        anchor.download = result.filename;
+        anchor.style.display = "none";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 10000);
+        if (hint) hint.textContent = "PDF скачан: " + result.filename;
+      }).catch(function () {
+        if (hint) hint.textContent = "Не удалось подготовить PDF. Попробуйте ещё раз.";
+      }).then(function () {
+        link.removeAttribute("aria-busy");
+        link.textContent = label;
+      });
+    });
+  });
+})();
 </script>
 </div>
 {% if not archive_note %}{% include "replace_form.html" %}{% endif %}

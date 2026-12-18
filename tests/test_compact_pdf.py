@@ -13,6 +13,7 @@ import io
 import re
 from collections.abc import Iterator
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -165,6 +166,38 @@ def test_shopping_print_html_uses_empty_checkbox_instead_of_yes_no() -> None:
     assert ">да<" not in html and ">нет<" not in html
     assert "Овсянка 900г" in html
     assert "Куплено" in html
+    # P1-03: печатный список использует те же отделы, дату и количества, что витрина.
+    assert "Крупы и бакалея" in html
+    assert ">Бакалея<" not in html
+    assert "Покупки к меню с" in html and "07.12.2026" in html
+    assert "06.12.2026" not in html
+    assert "4\u00a0500\u00a0г" in html
+
+
+def test_shopping_print_quantities_are_rounded_like_web() -> None:
+    """P1-03: в печатном списке нет дробных штук и «хвостов» Decimal."""
+    plan = make_plan(make_request(budget_kopecks=700000))
+    assert plan.basket_quote is not None
+    item = plan.basket_quote.items[0]
+    item.unit = "pcs"
+    item.needed_qty = Decimal("9.1")
+    item.purchase_qty = Decimal("9.75")
+    item.leftover_qty = Decimal("0.69")
+    item.sale_kind = "weighed"
+    html = render_shopping_print_html(plan, checks={})
+    assert "10\u00a0шт." in html
+    assert "1\u00a0шт." in html
+    assert "9,75" not in html and "0,69" not in html and "9,1" not in html
+
+
+def test_shopping_print_shows_checked_box_and_blank_clears_it() -> None:
+    """P1-03: отмеченное — ☑; пустой бланк `blank=1` всегда с ☐ и без сумм."""
+    plan = _make_plan()
+    checked = render_shopping_print_html(plan, checks={1: True})
+    assert "☑" in checked
+    blank = render_shopping_print_html(plan, checks={1: True}, blank=True)
+    assert "☐" in blank and "☑" not in blank
+    assert "499.95" not in blank and "Сумма" not in blank
 
 
 def test_shopping_print_blank_has_no_sums_and_checkbox_only() -> None:
@@ -183,11 +216,13 @@ def test_shopping_print_pdf_and_blank(tmp_path: Path) -> None:
     plan = _make_plan()
     printed = _pdf_text(render_shopping_print_pdf(plan, tmp_path / "print.pdf", checks={}))
     assert "☐" in printed and "Овсянка 900г" in printed
+    assert "Крупы и бакалея" in printed and "Покупки к меню с 07.12.2026" in printed
     bought_column = printed.split("Куплено", 1)[1].split("Овсянка", 1)[0]
     assert "да" not in bought_column and "нет" not in bought_column
     blank = _pdf_text(render_shopping_print_pdf(plan, tmp_path / "blank.pdf", checks={}, blank=True))
     assert "☐" in blank and "499.95" not in blank and "₽" not in blank
     assert "пустой бланк" in blank.lower()
+    assert "Покупки к меню с" not in blank
 
 
 def test_shopping_csv_columns_bom_and_cyrillic() -> None:

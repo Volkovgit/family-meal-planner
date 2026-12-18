@@ -28,13 +28,12 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from app.config import load_settings, setup_native_libs
 from app.log import get_logger
 from app.services.contracts import MenuDraft, MenuEntry, MenuPlan, QuoteItem, ShoppingItem
-from app.services.report.renderer import _DEPARTMENT_NAMES, _number, _shopping_report
+from app.services.report.renderer import CHECKBOX, _number, _shopping_report
 from app.services.shopping.requirements import shopping_list_for
-from app.text import days_word
+from app.text import days_word, department_label
 
 log = get_logger(__name__)
 
-CHECKBOX = "☐"
 CSV_BOM = "\ufeff"
 CSV_COLUMNS = ("Отдел", "Продукт", "Количество", "Единица", "Куплено")
 CSV_UNIT_LABELS = {"g": "г", "ml": "мл", "pcs": "шт."}
@@ -173,9 +172,8 @@ def render_compact_pdf(
 
 
 def _department_label(department: str) -> str:
-    """Подпись отдела как в `renderer.py`: «Бакалея», «Молочные продукты»."""
-    cleaned = department.strip() or "прочее"
-    return _DEPARTMENT_NAMES.get(cleaned.casefold(), cleaned[:1].upper() + cleaned[1:])
+    """Подпись отдела для CSV как в отчёте: «Бакалея», «Молочные продукты»."""
+    return department_label(department)
 
 
 def _print_sections(
@@ -183,9 +181,9 @@ def _print_sections(
 ) -> list[tuple[str, tuple[str, ...], list[tuple[str, ...]]]]:
     """Секции списка покупок с квадратиком в колонке «Куплено».
 
-    В `renderer._shopping_report` вместо квадратика стоят «да/нет»; здесь
-    заменяем их на `☐` (пустой квадратик для печати) или `☑`, если позиция
-    уже отмечена в цифровой выгрузке. `blank=True` — всегда `☐` и без сумм.
+    `renderer._shopping_report` уже ставит `☐`/`☑` по отметкам; здесь
+    дополнительно очищаем колонку для пустого бланка (`blank=True` — всегда
+    `☐`, без сумм), чтобы лист можно было заполнять от руки.
     """
     report = _shopping_report(menu, checks)
     sections: list[tuple[str, tuple[str, ...], list[tuple[str, ...]]]] = []
@@ -199,7 +197,7 @@ def _print_sections(
         rows: list[tuple[str, ...]] = []
         for row in section.rows:
             values = list(row)
-            if bought_index is not None:
+            if bought_index is not None and blank:
                 values[bought_index] = CHECKBOX
             if blank and sum_index is not None:
                 values[sum_index] = ""

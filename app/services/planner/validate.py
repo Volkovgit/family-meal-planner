@@ -325,8 +325,15 @@ def validate_menu(
             (request.allergen_exclusions or request.diet is not None)
             and any(not ingredient.composition_reviewed for ingredient in snap.ingredients.values())
         ):
+            # Fallback-меню с непроверенным составом допустимо (когда строгий
+            # пул не покрыл слоты), но это предупреждение, а не «всё проверено»:
+            # код входит в неблокирующие для поиска и сервиса, validation.ok=False.
             issues.append(ValidationIssue(
-                code="recipe_incomplete", message="состав ингредиентов не проверен",
+                code="ingredient_data_missing",
+                message=(
+                    "состав ингредиентов не проверен — проверьте аллергены "
+                    "в карточке/настройках"
+                ),
                 day=entry.day, meal=entry.meal,
             ))
         for ingredient in snap.ingredients.values():

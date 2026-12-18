@@ -146,6 +146,8 @@ def test_render_plan_pdf(tmp_path: Path) -> None:
     text = _pdf_text(render_pdf(plan, tmp_path / "week-2026-W50-r3.pdf"))
     assert "Меню на 7 дней: 2026-12-07 — 2026-12-13" in text
     assert "Версия меню 3" in text
+    assert "Покупки к меню с 07.12.2026" in text
+    assert "Дата покупки" not in text and "06.12.2026" not in text
     assert "Сумма покупки 499.95 ₽" in text
     assert "3750 г" in text and "4500 г; 5 упак. по 900 г" in text
     assert "750 г" in text
@@ -395,7 +397,7 @@ def test_pdf_uses_human_labels_and_singular_days(tmp_path: Path) -> None:
     assert "Что не покупаем" in text
     assert "Непокупные ресурсы" not in text
     assert "порц." not in text
-    assert "Бакалея" in text or "Мясо и рыба" in text or "Овощи и фрукты" in text
+    assert "Крупы и бакалея" in text
     assert "7 дней" in text
 
 
@@ -441,3 +443,103 @@ def test_download_names_are_readable_russian() -> None:
     request = plan.request_snapshot.model_copy(update={"duration_days": 31})
     plan.request_snapshot = request
     assert download_name(plan) == "Меню на 31 день 07.12.2026.pdf"
+
+
+def _plan_with_varied_quote() -> MenuPlan:
+    """Снимок с разными отделами и дробными количествами для проверки PDF покупок."""
+    plan = _make_plan()
+    plan.recipe_snapshots[0].ingredients.update({
+        5: make_ingredient(id=5, name="Молоко", unit="ml", department="молочные-яйца"),
+        6: make_ingredient(id=6, name="Яйца", unit="pcs", department="прочее"),
+        7: make_ingredient(id=7, name="Кумин молотый", unit="ml", department="бакалея"),
+        8: make_ingredient(id=8, name="Яблоко", unit="g", department="овощи-фрукты"),
+    })
+    extra = [
+        QuoteItem(
+            ingredient_id=6, sku="206", name="Яйца", department="прочее", unit="pcs",
+            needed_qty=Decimal("9"), purchase_qty=Decimal("9.75"), package_count=1,
+            sale_kind="weighed", leftover_qty=Decimal("0.75"), cost_kopecks=12000,
+            price_kind="manual",
+        ),
+        QuoteItem(
+            ingredient_id=8, sku="208", name="Яблоко", department="овощи-фрукты", unit="g",
+            needed_qty=Decimal("350"), purchase_qty=Decimal("361.12"), package_count=1,
+            sale_kind="weighed", leftover_qty=Decimal("11.12"), cost_kopecks=5000,
+            price_kind="manual",
+        ),
+        QuoteItem(
+            ingredient_id=5, sku="205", name="Молоко", department="молочные-яйца", unit="ml",
+            needed_qty=Decimal("1000"), purchase_qty=Decimal("1055.25"), package_count=1,
+            sale_kind="weighed", leftover_qty=Decimal("44.75"), cost_kopecks=8000,
+            price_kind="manual",
+        ),
+        QuoteItem(
+            ingredient_id=7, sku="207", name="Кумин молотый", department="бакалея", unit="ml",
+            needed_qty=Decimal("5"), purchase_qty=Decimal("6.33"), package_count=1,
+            sale_kind="weighed", leftover_qty=Decimal("1.33"), cost_kopecks=3000,
+            price_kind="manual",
+        ),
+    ]
+    assert plan.basket_quote is not None
+    plan.basket_quote.items = [*extra, *plan.basket_quote.items]
+    return plan
+
+
+def test_shopping_pdf_matches_web_quantities_departments_and_date(tmp_path: Path) -> None:
+    """P1-03: список покупок в PDF как в вебе: shop_quantity, отделы и дата старта."""
+    from app.services.report import render_shopping_html, render_shopping_pdf
+
+    plan = _plan_with_varied_quote()
+    html = render_shopping_html(plan, {})
+    assert "Покупки к меню с" in html and "07.12.2026" in html
+    assert "06.12.2026" not in html and "Дата покупки" not in html
+    assert "Овощи и фрукты" in html
+    assert "Молочные продукты и яйца" in html
+    assert "Крупы и бакалея" in html
+    assert ">Бакалея<" not in html and "Молочные-яйца" not in html
+
+    labels = ("Овощи и фрукты", "Молочные продукты и яйца", "Крупы и бакалея", "Прочее")
+    positions = [html.index(f"<h2>{label}</h2>") for label in labels]
+    assert positions == sorted(positions), "отделы должны идти в порядке веба"
+
+    for expected in ("365\u00a0г", "1\u00a0060\u00a0мл", "10\u00a0шт.", "≈ 1 упаковка"):
+        assert expected in html, expected
+    for old in ("9,75\u00a0шт.", "1,46", "41,25", "361,12"):
+        assert old not in html, old
+
+    text = _pdf_text(render_shopping_pdf(plan, tmp_path / "shopping.pdf", {}))
+    assert "Покупки к меню с 07.12.2026" in text
+    assert "06.12.2026" not in text and "Дата покупки" not in text
+    assert "365 г" in text and "1 060 мл" in text and "10 шт." in text
+    assert "≈ 1 упаковка" in text
+    assert "9,75 шт." not in text and "361,12" not in text
+    assert [text.index(label) for label in labels] == sorted(text.index(label) for label in labels)
+
+
+def test_shopping_pdf_uses_print_checkboxes(tmp_path: Path) -> None:
+    """P1-03: в колонке «Куплено» — квадратики ☐/☑, а не «да/нет»."""
+    from app.services.report import render_shopping_html, render_shopping_pdf
+
+    plan = _plan_with_varied_quote()
+    html = render_shopping_html(plan, {})
+    assert "<td>☐</td>" in html
+    assert ">да<" not in html and ">нет<" not in html
+    checked_html = render_shopping_html(plan, {1: True})
+    assert "<td>☑</td>" in checked_html
+
+    text = _pdf_text(render_shopping_pdf(plan, tmp_path / "shopping.pdf", {}))
+    assert "☐" in text and "Куплено" in text
+    assert " да " not in f" {text} "
+
+
+def test_pdf_cache_name_changes_with_render_format_version(monkeypatch: pytest.MonkeyPatch) -> None:
+    """P1-03: версия формата рендера входит в хэш кэша PDF."""
+    from app.services.report import menu_cache_name, shopping_cache_name
+    from app.services.report import renderer as report_renderer
+
+    plan = _make_plan()
+    before_menu = menu_cache_name(plan)
+    before_shopping = shopping_cache_name(plan, {})
+    monkeypatch.setattr(report_renderer, "PDF_FORMAT_VERSION", "test-next")
+    assert menu_cache_name(plan) != before_menu
+    assert shopping_cache_name(plan, {}) != before_shopping

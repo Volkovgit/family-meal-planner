@@ -47,7 +47,8 @@ from app.services.contracts import (
     WishIngredientMin,
     WishMustServe,
 )
-from app.services.planner.affordability import cost_tier
+from app.services.diets import parse_diet
+from app.services.planner.affordability import cost_tier, estimate_cost
 from app.services.planner.filtering import filter_recipes
 from app.services.planner.portions import build_entry, portion_grid, scale_allowed
 from app.services.planner.preferences import (
@@ -86,6 +87,17 @@ _MEAL_LABELS = {
 EMPTY_CATALOG_REASON = (
     "В каталоге нет утверждённых рецептов — добавьте или утвердите их "
     "в каталоге (раздел «Рецепты»)."
+)
+COMPOSITION_WARNING = (
+    "У части блюд состав не проверен — проверьте аллергены в карточке/настройках"
+)
+ECONOMY_WARNING = (
+    "В режиме «эконом» не хватило недорогих рецептов для всего меню — "
+    "часть блюд может быть дороже."
+)
+RESTRICTIONS_HINT = (
+    "Часть блюд исключена из-за аллергенов, исключённых продуктов или непроверенного "
+    "состава — проверьте аллергены и исключения в настройках семьи и в карточках блюд."
 )
 _EXCLUSION_LABELS = {
     "not_approved": "рецепты не одобрены",
@@ -175,7 +187,9 @@ def _static_score(
         score += 1.0
     if budget_mode == "economy":
         tier = cost_tier(recipe, ingredients)
-        score += 0.5 if tier == 0 else -0.25 if tier == 1 else -1.0
+        # Заметный бонус недорогим блюдам: поиск выбирает их, когда это
+        # позволяет калорийность/повторы, но не ломает фиксированные проверки.
+        score += 1.5 if tier == 0 else 0.25 if tier == 1 else -1.5
     if max_total_min is not None:
         total = recipe.metadata.total_min
         if total is None:
@@ -229,6 +243,45 @@ def _meal_share_pct(request: MenuRequest, meal: str) -> Decimal:
     return Decimal(request.meal_split_pct.get(meal, 0)) * main_share / 100  # type: ignore[call-overload]
 
 
+def _recipe_has_unreviewed_composition(
+    recipe: Recipe, ingredients: dict[int, Ingredient] | None,
+) -> bool:
+    """True, если состав хотя бы одного ингредиента рецепта не проверен."""
+    for item in recipe.ingredients:
+        ingredient = ingredients.get(item.ingredient_id) if ingredients is not None else None
+        if ingredient is None or not ingredient.composition_reviewed:
+            return True
+    return False
+
+
+def _has_unreviewed_candidates(
+    candidates: CandidateSet, ingredients: dict[int, Ingredient],
+) -> bool:
+    seen: set[int] = set()
+    for recipes in candidates.by_meal.values():
+        for recipe in recipes:
+            if recipe.id in seen:
+                continue
+            seen.add(recipe.id)
+            if _recipe_has_unreviewed_composition(recipe, ingredients):
+                return True
+    return False
+
+
+def _has_expensive_candidates(
+    candidates: CandidateSet, ingredients: dict[int, Ingredient] | None,
+) -> bool:
+    seen: set[int] = set()
+    for recipes in candidates.by_meal.values():
+        for recipe in recipes:
+            if recipe.id in seen:
+                continue
+            seen.add(recipe.id)
+            if estimate_cost(recipe, ingredients).is_expensive:
+                return True
+    return False
+
+
 def _build_ctxs(
     recipes: list[Recipe], request: MenuRequest, meal: Meal,
     ingredients: dict[int, Ingredient] | None = None,
@@ -242,6 +295,7 @@ def _build_ctxs(
         if liked_by_slot else set(request.liked_recipe_ids)
     )
     targets = [request.slot_kcal_target(member, meal) for member in request.members]
+    restrictions_active = bool(request.allergen_exclusions) or parse_diet(request.diet).active
     ctxs: list[_RecipeCtx] = []
     for recipe in recipes:
         per_portion = recipe.nutrition.per_portion
@@ -251,6 +305,17 @@ def _build_ctxs(
         combos = _combos(recipe, request, meal)
         if not combos:
             continue
+        score = _static_score(
+            recipe, dislikes, desired, liked, request.budget_mode, ingredients,
+            max_total_min=request.max_total_min, difficulty=request.difficulty,
+            cook_servings=request.cook_servings,
+            exclude_spicy=request.exclude_spicy,
+            prefer_light=request.prefer_light,
+        )
+        # Fallback-рецепты с непроверенным составом не должны вытеснять
+        # проверенные: при прочих равных поиск предпочитает безопасные.
+        if restrictions_active and _recipe_has_unreviewed_composition(recipe, ingredients):
+            score = max(0.0, score - 0.75)
         ctxs.append(
             _RecipeCtx(
                 recipe=recipe,
@@ -265,13 +330,7 @@ def _build_ctxs(
                     for index, member in enumerate(request.members)
                 },
                 dislike_hit=any(ri.ingredient_id in dislikes for ri in recipe.ingredients),
-                static_score=_static_score(
-                    recipe, dislikes, desired, liked, request.budget_mode, ingredients,
-                    max_total_min=request.max_total_min, difficulty=request.difficulty,
-                    cook_servings=request.cook_servings,
-                    exclude_spicy=request.exclude_spicy,
-                    prefer_light=request.prefer_light,
-                ),
+                static_score=score,
                 meal_deviation=min(
                     sum(
                         (abs(servings * kcal_pp - target) / target
@@ -357,8 +416,11 @@ def _prefer_candidates(
     preferred = [ctx for ctx in ctxs if _matches_preferences(ctx.recipe, request)]
     selected = _select_candidates(preferred, request, limit)
     chosen_ids = {ctx.recipe.id for ctx in selected}
-    relaxed = len(selected) < limit
-    if relaxed:
+    # Ослабление — только если подходящих рецептов было больше, чем попало
+    # в лимит (или их не хватило до лимита): если предпочтению соответствуют
+    # все доступные блюда, ослаблять нечего.
+    relaxed = len(selected) < min(limit, len(preferred))
+    if len(selected) < limit:
         rest = _select_candidates(
             [ctx for ctx in ctxs if ctx.recipe.id not in chosen_ids], request, limit - len(selected),
         )
@@ -842,6 +904,8 @@ def generate(
     beam_width: int | None = None,
     max_candidates_per_meal: int | None = None,
     tools: dict[str, Tool] | None = None,
+    *,
+    relax_economy: bool = False,
 ) -> PlanResult:
     """Подбор 21/93 приёмов с порциями и проверками. Детерминирован при
     фиксированных входах и seed; deadline ограничивает общее время.
@@ -880,7 +944,9 @@ def generate(
     if request.snacks_per_day > 0 and not any(SNACK_MEAL in recipe.meals for recipe in recipes):
         # Нет явных snack-рецептов: те же блюда готовим меньшими порциями.
         recipes = [_snack_fallback_recipe(recipe) for recipe in recipes]
-    candidates = filter_recipes(recipes, request, ingredients=ingredients)
+    candidates = filter_recipes(
+        recipes, request, ingredients=ingredients, relax_economy=relax_economy,
+    )
     diagnostics: dict[str, str] = {
         "candidates_total": str(candidates.total()),
     }
@@ -889,6 +955,31 @@ def generate(
         diagnostics[f"excluded_{reason}"] = str(count)
     for key, value in _soft_preference_diagnostics(request, candidates, ingredients).items():
         diagnostics[key] = value
+
+    warnings: list[str] = []
+    restrictions_active = bool(request.allergen_exclusions) or parse_diet(request.diet).active
+    composition_fallback = restrictions_active and _has_unreviewed_candidates(candidates, ingredients)
+    if composition_fallback:
+        diagnostics["composition_fallback"] = "1"
+        diagnostics["composition_unknown_warning"] = COMPOSITION_WARNING
+        warnings.append(COMPOSITION_WARNING)
+        log.info("подбор меню: использован fallback по непроверенному составу (%s)", request.week_key)
+    economy_relaxed = (
+        request.budget_mode == "economy"
+        and _has_expensive_candidates(candidates, ingredients)
+    )
+    if economy_relaxed:
+        diagnostics["economy_relaxed"] = "1"
+        diagnostics["economy_warning"] = ECONOMY_WARNING
+        warnings.append(ECONOMY_WARNING)
+        log.info(
+            "подбор меню: режим «эконом» ослаблен из-за нехватки дешёвых рецептов (%s)",
+            request.week_key,
+        )
+    restrictions_excluded = any(
+        exclusion_counts.get(code, 0) > 0
+        for code in ("allergen", "excluded_ingredient", "composition_unknown")
+    )
 
     roles = list(request.slot_roles)
     specs = request.slot_specs()
@@ -901,9 +992,15 @@ def generate(
         if not meal_recipes:
             reasons = [
                 f"Нет подходящих рецептов на {_MEAL_LABELS[meal]}"
-                + _meal_exclusion_suffix(candidates, recipes, meal)
+                + _meal_exclusion_suffix(candidates, recipes, meal),
+                *warnings,
             ]
-            return PlanResult(status="no_solution_found", reasons=reasons, diagnostics=diagnostics)
+            if restrictions_excluded or composition_fallback:
+                reasons.append(RESTRICTIONS_HINT)
+            return PlanResult(
+                status="no_solution_found", reasons=list(dict.fromkeys(reasons)),
+                diagnostics=diagnostics,
+            )
         contexts = _build_ctxs(meal_recipes, request, meal, ingredients)
         all_recipes_by_meal[meal] = [ctx.recipe for ctx in contexts]
         required_ids = {
@@ -931,6 +1028,10 @@ def generate(
         tool_reason = _missing_tools_reason(candidates, recipes, request, tools)
         if tool_reason is not None:
             capacity_reasons.append(tool_reason)
+        capacity_reasons.extend(warnings)
+        if restrictions_excluded or composition_fallback:
+            capacity_reasons.append(RESTRICTIONS_HINT)
+        capacity_reasons = list(dict.fromkeys(capacity_reasons))
         draft = _partial_draft(
             _State(), request, prices, {recipe.id: recipe for recipe in recipes},
             ingredients, tools, start, diagnostics, history,
@@ -1392,6 +1493,35 @@ def generate(
             )
             diagnostics["reserve_reason"] = reserve_reason
 
+    if (
+        solution is None
+        and request.budget_mode == "economy"
+        and not relax_economy
+        and not economy_relaxed
+        and not timed_out
+        and time.monotonic() < deadline
+    ):
+        # Строгий «эконом» не смог заполнить меню (например, дешёвых рецептов
+        # хватило по количеству, но не по калорийности/порциям) — ослабляем
+        # фильтр и пробуем ещё раз с полным пулом в оставшееся время.
+        retry = generate(
+            request=request, recipes=recipes, ingredients=ingredients, prices=prices,
+            history_recipe_ids=history, deadline_s=max(0.0, deadline - time.monotonic()),
+            budget_phase_s=budget_phase_s, beam_width=beam_width,
+            max_candidates_per_meal=max_candidates_per_meal, tools=tools,
+            relax_economy=True,
+        )
+        retry.diagnostics.setdefault("economy_relaxed", "1")
+        retry.diagnostics.setdefault("economy_warning", ECONOMY_WARNING)
+        if ECONOMY_WARNING not in retry.reasons and retry.status in {
+            "ready", "needs_data", "needs_home_confirmation",
+        }:
+            retry.reasons.append(ECONOMY_WARNING)
+        retry.diagnostics["deadline_s"] = f"{deadline_s:.3f}"
+        retry.diagnostics["elapsed_s"] = f"{time.monotonic() - start:.3f}"
+        log.info("подбор меню: строгий «эконом» не дал меню, выполнен fallback (%s)", request.week_key)
+        return retry
+
     duration_ms = int((time.monotonic() - start) * 1000)
 
     if solution is None:
@@ -1444,6 +1574,10 @@ def generate(
                 f"Бюджет времени {deadline_s:.1f} с, затрачено {time.monotonic() - start:.1f} с; "
                 "предел времени достигнут."
             )
+        reasons.extend(warnings)
+        if restrictions_excluded or composition_fallback:
+            reasons.append(RESTRICTIONS_HINT)
+        reasons = list(dict.fromkeys(reasons))
         draft.issues = reasons
         return PlanResult(
             status="timed_out" if timed_out else "no_solution_found",
@@ -1512,6 +1646,7 @@ def generate(
                     [unresolved_message(ingredients, solution.shopping_list.unresolved)]
                     if solution.shopping_list.unresolved else []
                 ),
+                *warnings,
             ],
         )
         return PlanResult(
@@ -1532,12 +1667,12 @@ def generate(
             quote=full_quote,
             validation=solution.validation,
             provenance=provenance,
-            issues=["домашние запасы требуют подтверждения объёма"],
+            issues=["домашние запасы требуют подтверждения объёма", *warnings],
         )
         return PlanResult(
             status="needs_home_confirmation",
             draft=draft,
-            reasons=["подтвердите домашние количества"],
+            reasons=["подтвердите домашние количества", *warnings],
             diagnostics=diagnostics,
         )
 
@@ -1563,7 +1698,7 @@ def generate(
         request.week_key, len(plan.entries), full_quote.total_kopecks if full_quote is not None else None,
         duration_ms / 1000,
     )
-    return PlanResult(status="ready", plan=plan, diagnostics=diagnostics)
+    return PlanResult(status="ready", plan=plan, reasons=warnings, diagnostics=diagnostics)
 
 
 def _partial_draft(

@@ -147,34 +147,61 @@ def test_normalized_russian_allergen_matches_english_recipe_code() -> None:
     assert result.excluded[0].reason == "allergen:tree_nuts"
 
 
-def _recipe_with_ingredient(recipe_id: int, ingredient_id: int, *, expensive: bool) -> Recipe:
+def _recipe_with_ingredient(
+    recipe_id: int, ingredient_id: int, *, expensive: bool, all_meals: bool = False,
+) -> Recipe:
     title = "Дорогой суп" if expensive else "Дешёвый суп"
-    return make_recipe(
+    recipe = make_recipe(
         id=recipe_id,
         title=f"{title} {recipe_id}",
         ingredients=[RecipeIngredient(
             ingredient_id=ingredient_id, quantity=Decimal("200"), unit="g",
         )],
     )
+    if all_meals:
+        recipe = recipe.model_copy(update={
+            "metadata": RecipeMetadata(
+                primary_meal="zavtrak", meal_types=list(MEALS), total_min=30, active_min=15,
+            ),
+        })
+    return recipe
 
 
-def test_economy_mode_excludes_expensive_recipes() -> None:
-    """P2-01: при budget_mode="economy" рецепты с дорогими продуктами не проходят."""
+def test_economy_mode_excludes_expensive_recipes_when_cheap_pool_is_enough() -> None:
+    """P2-01: при достаточном недорогом пуле дорогие рецепты не проходят."""
+    expensive_ing = make_ingredient(1, name="Миндаль нарезанный", department="бакалея")
+    cheap_ing = make_ingredient(2, name="Картофель", department="овощи-фрукты")
+    ingredients = {1: expensive_ing, 2: cheap_ing}
+    nuts_recipe = _recipe_with_ingredient(1, 1, expensive=True, all_meals=True)
+    cheap_recipes = [
+        _recipe_with_ingredient(recipe_id, 2, expensive=False, all_meals=True)
+        for recipe_id in range(2, 14)  # 12 разных рецептов на окно повторов 4 дн. × 3 приёма
+    ]
+
+    any_mode = filter_recipes([nuts_recipe, *cheap_recipes], make_request(), ingredients)
+    assert any_mode.total() == 13 * 3
+
+    economy = filter_recipes(
+        [nuts_recipe, *cheap_recipes], make_request(budget_mode="economy"), ingredients,
+    )
+    assert sorted(recipe.id for recipe in economy.by_meal["zavtrak"]) == list(range(2, 14))
+    assert [item.reason for item in economy.excluded] == ["budget_tier"]
+    assert economy.excluded[0].recipe_id == 1
+
+
+def test_economy_mode_is_soft_when_cheap_pool_is_insufficient() -> None:
+    """P2-01: если дешёвых не хватает на все слоты, пул ослабляется, а не пустеет."""
     expensive_ing = make_ingredient(1, name="Миндаль нарезанный", department="бакалея")
     cheap_ing = make_ingredient(2, name="Картофель", department="овощи-фрукты")
     ingredients = {1: expensive_ing, 2: cheap_ing}
     nuts_recipe = _recipe_with_ingredient(1, 1, expensive=True)
     potato_recipe = _recipe_with_ingredient(2, 2, expensive=False)
 
-    any_mode = filter_recipes([nuts_recipe, potato_recipe], make_request(), ingredients)
-    assert any_mode.total() == 2
-
     economy = filter_recipes(
         [nuts_recipe, potato_recipe], make_request(budget_mode="economy"), ingredients,
     )
-    assert [recipe.id for recipe in economy.by_meal["zavtrak"]] == [2]
-    assert [item.reason for item in economy.excluded] == ["budget_tier"]
-    assert economy.excluded[0].recipe_id == 1
+    assert [recipe.id for recipe in economy.by_meal["zavtrak"]] == [1, 2]
+    assert economy.excluded == []
 
 
 def test_affordability_tiers_and_expensive_names() -> None:
@@ -213,7 +240,7 @@ def test_affordability_tiers_and_expensive_names() -> None:
     assert cost_tier(spice, ingredients) == 1
 
 
-def test_economy_mode_keeps_cheap_chicken_and_rejects_beef() -> None:
+def test_economy_mode_keeps_cheap_chicken_and_falls_back_to_beef() -> None:
     chicken = make_ingredient(1, name="Куриное филе", department="мясо-рыба")
     beef = make_ingredient(2, name="Фарш говяжий 15% жира", department="мясо-птица")
     cheese = make_ingredient(3, name="Сыр чеддер тёртый", department="молочные-яйца")
@@ -224,8 +251,14 @@ def test_economy_mode_keeps_cheap_chicken_and_rejects_beef() -> None:
         _recipe_with_ingredient(3, 3, expensive=True),
     ]
     result = filter_recipes(recipes, make_request(budget_mode="economy"), ingredients)
-    assert [recipe.id for recipe in result.by_meal["zavtrak"]] == [1]
-    assert {item.recipe_id for item in result.excluded} == {2, 3}
+    # Дешёвого пула мало на окно повторов — дорогие остаются как fallback.
+    assert [recipe.id for recipe in result.by_meal["zavtrak"]] == [1, 2, 3]
+    assert result.excluded == []
+    # При принудительном ослаблении (retry поиска) фильтр тоже не режет пул.
+    forced = filter_recipes(
+        recipes, make_request(budget_mode="economy"), ingredients, relax_economy=True,
+    )
+    assert [recipe.id for recipe in forced.by_meal["zavtrak"]] == [1, 2, 3]
 
 
 def test_inventory_not_required_in_catalog_service(session: Session) -> None:

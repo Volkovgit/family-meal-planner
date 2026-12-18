@@ -1,0 +1,263 @@
+"""Исправления UI/JS/доступности по отзывам персон 2026-12-19.
+
+Проверяем:
+- `/setup`: при ошибке есть сводка `#form-errors` с `role="alert"` и `tabindex="-1"`
+  (фокус переводит forms.js), на обычном GET сводки нет; форма `novalidate`,
+  радио ограничений на месте;
+- пикер продуктов: поиск и счётчик есть на `/start` и `/setup`, а CSS `[hidden]`
+  реально скрывает строки продуктов (раньше display:flex перекрывал hidden);
+- `forms.js`: защита `assignMemberId` от строк кладовой без полей участника,
+  очистка ограничений при выборе «Едим всё», JS-флаг has-js и скрытие кнопок
+  «Сохранить» в покупках только при работающем JS, увеличенный шрифт кнопки;
+- синтаксис и ключевая логика `forms.js` выполняются в Node, если он доступен.
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any, cast
+from urllib.parse import urlencode
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session, sessionmaker
+
+from app import main
+from app.config import DEFAULTS, Settings
+from app.db.session import session_scope
+from app.services.recipes.service import CatalogService
+from app.web.routes import pages
+from tests.factories import make_ingredient
+
+ROOT = Path(__file__).resolve().parents[1]
+FORMS_JS = ROOT / "app" / "web" / "static" / "forms.js"
+STYLES_CSS = ROOT / "app" / "web" / "static" / "styles.css"
+Fields = dict[str, str | list[str]]
+
+
+@pytest.fixture()
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    values = dict(DEFAULTS)
+    for key in ("db_path", "backup_dir", "log_dir", "out_dir", "raw_dir", "imports_dir", "seed_dir",
+                "source_checks_dir"):
+        values[key] = str(tmp_path / ("web.db" if key == "db_path" else key))
+    settings = Settings(values=values)
+    monkeypatch.setattr(main, "load_settings", lambda: settings)
+    monkeypatch.setattr(pages, "load_settings", lambda: settings)
+    monkeypatch.setattr(main, "setup_native_libs", lambda settings: None)
+    with TestClient(main.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as http:
+        assert http.get("/start").status_code == 200
+        yield http
+
+
+def factory(client: TestClient) -> sessionmaker[Session]:
+    return cast(sessionmaker[Session], cast(FastAPI, client.app).state.session_factory)
+
+
+def post(client: TestClient, path: str, data: Fields) -> Any:
+    values: Fields = {"csrf_token": client.cookies.get("mp_csrf", ""), **data}
+    return client.post(path, content=urlencode(values, doseq=True),
+                       headers={"Content-Type": "application/x-www-form-urlencoded"},
+                       follow_redirects=False)
+
+
+def test_setup_error_has_focusable_alert_summary(client: TestClient) -> None:
+    """Ошибка `/setup` — сводка с id/tabindex, как на `/start`, чтобы фокус ушёл на неё."""
+    response = post(client, "/setup", {
+        "version": "0",
+        "member_id": ["m1"],
+        "member_label": [""],
+        "member_kcal": ["1900"],
+        "restrictions_answer": "none",
+        "tools_answer": "none",
+        "no_repeat_days": "4",
+    })
+    assert response.status_code == 400
+    body = response.text
+    assert (
+        'id="form-errors" tabindex="-1" role="alert" aria-labelledby="form-errors-title"'
+        in body
+    )
+    assert 'id="form-errors-title"' in body
+    assert "Проверьте поля формы: отмечено " in body
+    assert 'id="err-member_label-0"' in body
+
+
+def test_setup_form_has_novalidate_radios_and_no_error_summary_on_get(client: TestClient) -> None:
+    page = client.get("/setup")
+    assert page.status_code == 200
+    body = page.text
+    assert '<form method="post" action="/setup" novalidate>' in body
+    assert 'name="restrictions_answer" value="none"' in body
+    assert 'name="restrictions_answer" value="specified"' in body
+    assert 'id="form-errors"' not in body
+
+
+def test_ingredient_picker_search_markup_present_on_start_and_setup(client: TestClient) -> None:
+    with session_scope(factory(client)) as session:
+        CatalogService(session).add_ingredient(make_ingredient(
+            id=1, name="Молоко 1%", composition_reviewed=True,
+        ))
+    for path in ("/start", "/setup"):
+        body = client.get(path).text
+        assert 'data-ingredient-filter="excluded_ingredient_ids"' in body
+        assert 'data-ingredient-options="excluded_ingredient_ids"' in body
+        assert 'data-ingredient-count="excluded_ingredient_ids" data-total="1"' in body
+        assert '<label data-ingredient-option data-search="молоко 1%">' in body
+        assert "Показано 1 из 1" in body
+
+
+def test_ingredient_filter_css_and_js_contract() -> None:
+    css = STYLES_CSS.read_text(encoding="utf-8")
+    script = FORMS_JS.read_text(encoding="utf-8")
+    # Причина бага: .preference-options label { display: flex } перекрывал hidden;
+    # глобальное правило [hidden] возвращает скрытие отфильтрованных строк.
+    assert "[hidden] { display: none !important; }" in css
+    assert ".preference-options label { display: flex;" in css
+    assert "option.hidden = !match;" in script
+    assert 'input.matches("[data-ingredient-filter]")' in script
+
+
+def test_shopping_save_buttons_hidden_only_with_js_and_font_size_raised() -> None:
+    css = STYLES_CSS.read_text(encoding="utf-8")
+    script = FORMS_JS.read_text(encoding="utf-8")
+    assert 'document.documentElement.classList.add("has-js")' in script
+    assert ".has-js .shopping-check .shopping-save { display: none; }" in css
+    rule = re.search(r"\.shopping-check button \{[^}]*\}", css)
+    assert rule is not None
+    assert "font-size: .9rem;" in rule.group(0)
+
+
+def test_forms_js_has_member_guard_and_restrictions_clearing() -> None:
+    script = FORMS_JS.read_text(encoding="utf-8")
+    assert "if (!id || !label || !kcal) return;" in script
+    assert "function clearRestrictionsForNone" in script
+    assert 'input.name === "restrictions_answer" && input.value === "none"' in script
+    assert "function focusMainAfterNavigation" in script
+    assert '[aria-invalid="true"]' in script
+
+
+def _node() -> str:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js недоступен")
+    return node
+
+
+def test_forms_js_syntax_with_node() -> None:
+    result = subprocess.run(
+        [_node(), "--check", str(FORMS_JS)],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert result.returncode == 0, result.stderr
+
+
+_NODE_HARNESS = r"""
+const fs = require("fs");
+const vm = require("vm");
+const assert = require("assert");
+const source = fs.readFileSync(process.argv[2], "utf8");
+const noop = () => {};
+let queryImpl = () => null;
+const document = {
+  documentElement: { classList: { add: noop } },
+  readyState: "complete",
+  activeElement: null,
+  addEventListener: noop,
+  querySelector: (selector) => queryImpl(selector),
+  querySelectorAll: () => [],
+  getElementById: () => null,
+};
+const window = {
+  addEventListener: noop,
+  matchMedia: () => ({ matches: false, addEventListener: noop }),
+};
+const sessionStorage = {
+  getItem: () => null,
+  setItem: noop,
+  removeItem: noop,
+};
+const context = vm.createContext({
+  document, window, sessionStorage, console,
+  HTMLInputElement: function HTMLInputElement() {},
+});
+vm.runInContext(source, context, { filename: "forms.js" });
+
+// Строка кладовой /shopping (.member-row без member_label/kcal/id) не роняет submit.
+assert.doesNotThrow(() => context.assignMemberId({ querySelector: () => null }));
+
+// Поиск продуктов скрывает несовпавшие строки и обновляет счётчик.
+const options = [
+  { dataset: { search: "молоко 1%" }, textContent: "Молоко 1%", hidden: false },
+  { dataset: { search: "миндаль нарезанный" }, textContent: "Миндаль нарезанный", hidden: false },
+];
+const counter = { dataset: { total: "2" }, textContent: "" };
+const container = {
+  querySelectorAll(selector) {
+    return selector === "[data-ingredient-option]" ? options : [];
+  },
+};
+const pickerForm = {
+  querySelector(selector) {
+    if (selector.includes("data-ingredient-options")) return container;
+    if (selector.includes("data-ingredient-count")) return counter;
+    return null;
+  },
+  querySelectorAll() { return []; },
+};
+const filterInput = {
+  form: pickerForm,
+  dataset: { ingredientFilter: "excluded_ingredient_ids" },
+  value: "молок",
+};
+context.filterIngredients(filterInput);
+assert.strictEqual(options[0].hidden, false);
+assert.strictEqual(options[1].hidden, true);
+assert.strictEqual(counter.textContent, "Показано 1 из 2");
+filterInput.value = "";
+context.filterIngredients(filterInput);
+assert.strictEqual(options[1].hidden, false);
+assert.strictEqual(counter.textContent, "Показано 2 из 2");
+
+// «Едим всё» очищает аллергены, диету и отмеченные продукты.
+const fields = {
+  allergen_exclusions: { value: "молоко" },
+  diet: { value: "вегетарианская" },
+};
+const checks = [{ checked: true }, { checked: true }];
+const restrictionForm = {
+  querySelector(selector) {
+    const match = /^\[name="(.+)"\]$/.exec(selector);
+    return match ? fields[match[1]] || null : null;
+  },
+  querySelectorAll(selector) {
+    return selector.includes("excluded_ingredient_ids") ? checks : [];
+  },
+};
+context.clearRestrictionsForNone(restrictionForm);
+assert.strictEqual(fields.allergen_exclusions.value, "");
+assert.strictEqual(fields.diet.value, "");
+assert.ok(checks.every((input) => !input.checked));
+
+// Фокус на ошибке: #form-errors, иначе первое поле с aria-invalid.
+let focused = null;
+const invalid = { focus(opts) { focused = opts; } };
+queryImpl = (selector) => (selector === '[aria-invalid="true"]' ? invalid : null);
+context.focusErrorTarget();
+assert.strictEqual(focused.preventScroll, false);
+"""
+
+
+def test_forms_js_logic_in_node(tmp_path: Path) -> None:
+    node = _node()
+    script = tmp_path / "check_forms.js"
+    script.write_text(_NODE_HARNESS, encoding="utf-8")
+    result = subprocess.run(
+        [node, str(script), str(FORMS_JS)],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"

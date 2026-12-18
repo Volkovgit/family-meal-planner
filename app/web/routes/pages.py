@@ -58,9 +58,14 @@ from app.services.contracts import (
 )
 from app.services.diets import diet_label, parse_diet
 from app.services.feedback import FeedbackService
+from app.services.planner.affordability import estimate_cost
 from app.services.planner.filtering import filter_recipes
 from app.services.planner.portions import portions_hint
-from app.services.planner.search import _meal_shortages, exclusion_label
+from app.services.planner.search import (
+    ECONOMY_WARNING,
+    _meal_shortages,
+    exclusion_label,
+)
 from app.services.planner.service import PlannerService
 from app.services.prices.lenta_mcp import LentaMcpClient, LentaMcpError, LentaPriceSource
 from app.services.prices.service import PricesService
@@ -1094,6 +1099,30 @@ def _history(
     return records
 
 
+def _plan_warnings(plan: MenuPlan) -> list[str]:
+    """Предупреждения для `/menu` и `/plan`: непроверенный состав и ослабленный «эконом».
+
+    Fallback по составу фиксируется в `validation.issues` (`ingredient_data_missing`
+    с текстом про состав); ослабление «эконома» в снимок плана не пишется, но
+    его видно по использованным дорогим рецептам при `budget_mode == "economy"`.
+    """
+    warnings: list[str] = []
+    for issue in plan.validation.issues:
+        if issue.code == "ingredient_data_missing" and "состав" in issue.message:
+            warnings.append(issue.message)
+    if plan.request_snapshot.budget_mode == "economy":
+        ingredients = _snapshot_ingredients(plan)
+        recipes = {snapshot.recipe.id: snapshot.recipe for snapshot in plan.recipe_snapshots}
+        for entry in plan.entries:
+            if entry.recipe_id is None:
+                continue
+            recipe = recipes.get(entry.recipe_id)
+            if recipe is not None and estimate_cost(recipe, ingredients).is_expensive:
+                warnings.append(ECONOMY_WARNING)
+                break
+    return list(dict.fromkeys(warnings))
+
+
 def _plan_context(
     session: Session, week: str | None, plan_id: int | None, *, read_only: bool = False,
 ) -> dict[str, Any]:
@@ -1134,6 +1163,7 @@ def _plan_context(
         "observations": {
             item.idempotency_key: item for item in document.price_snapshot.observations
         } if document.price_snapshot is not None else {},
+        "plan_warnings": _plan_warnings(document),
     }
     # P1-10: форма замены блюда доступна и на `/menu` (простого потока), а не
     # только на `/plan`: тот же `_replace_context`, что у `plan_view`.

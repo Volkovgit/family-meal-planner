@@ -12,9 +12,14 @@
   <div class="actions"><a class="btn" href="/start">Составить меню →</a></div>
 </div>
 {% endif %}
-{% if field_error %}
-<div class="notice warn" role="alert">
-  <p>Проверьте введённые данные: {{ field_error }}</p>
+{% if field_error or error_fields %}
+{# P1-04: сводка ошибок с id/tabindex, как на /start: forms.js переводит на неё фокус
+   после перерисовки формы (400), чтобы скринридер сразу объявил ошибки. #}
+<div class="notice warn field-errors-summary" id="form-errors" tabindex="-1" role="alert" aria-labelledby="form-errors-title">
+  <p id="form-errors-title">Проверьте введённые данные: {{ field_error or 'исправьте отмеченные поля.' }}</p>
+  {% if error_fields %}
+  <p>Проверьте поля формы: отмечено {{ error_fields | length }} {{ plural_ru(error_fields | length, 'ошибка', 'ошибки', 'ошибок') }} — сообщения под соответствующими полями.</p>
+  {% endif %}
 </div>
 {% endif %}
 <form method="post" action="/setup" novalidate>
