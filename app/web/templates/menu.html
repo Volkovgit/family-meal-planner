@@ -11,6 +11,7 @@
 <div class="notice warn" role="alert">
   <p>Меню пока не готово — это черновик. Соберите его заново или измените условия:</p>
   <ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+  <div class="actions"><a class="btn" href="/start">Изменить условия</a><a class="btn secondary" href="/setup">Настройки семьи</a></div>
 </div>
 {% else %}
 {% set can_replace = replace_editable is defined and replace_editable and replace_options is defined and replace_options %}

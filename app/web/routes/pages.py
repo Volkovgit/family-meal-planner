@@ -1328,7 +1328,8 @@ def replace(request: Request, form: Posted) -> RedirectResponse:
         result = service.replace_entry(
             plan_id, day, meal, recipe_id, servings, frozenset(explicit), slot_index=slot_index,
         )
-        draft_id = _persist_result(service, result, integer(form, "version"))
+        expected_version = int(result.diagnostics.get("request_version", integer(form, "version")))
+        draft_id = _persist_result(service, result, expected_version)
         if draft_id is None:
             reason = "; ".join(result.reasons) or "Не удалось применить замену; выберите другое блюдо."
             raise BadInputError(reason)

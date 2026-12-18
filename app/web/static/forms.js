@@ -138,7 +138,42 @@ function assignMemberId(row) {
   if (hidden && hidden.name !== "member_id") {
     hidden.value = `${id.value}|${label.value}|${kcal.value}`;
   }
+  updateRemoveMemberLabel(row);
   // Строка без скрытого поля (если разметка страницы старая) не должна ломать форму.
+}
+
+function updateRemoveMemberLabel(row) {
+  const button = row.querySelector("[data-remove-member]");
+  if (!button) return;
+  const label = row.querySelector('[name="member_label"]');
+  const name = label ? label.value.trim() : "";
+  button.setAttribute("aria-label", name ? `Удалить участника ${name}` : "Удалить участника");
+}
+
+function reindexMemberRows(rows) {
+  const memberRows = Array.from(rows.querySelectorAll(".member-row"));
+  // Сначала освобождаем имена скрытых member_<n>, чтобы не было временных совпадений.
+  memberRows.forEach((row) => {
+    const hidden = row.querySelector('input[type="hidden"][name^="member_"]:not([name="member_id"])');
+    if (hidden) hidden.name = "member_pending";
+  });
+  memberRows.forEach((row, index) => {
+    const labelInput = row.querySelector('[name="member_label"]');
+    const kcalInput = row.querySelector('[name="member_kcal"]');
+    if (labelInput) {
+      labelInput.id = `member-label-${index}`;
+      const label = labelInput.closest("label");
+      if (label) label.htmlFor = `member-label-${index}`;
+    }
+    if (kcalInput) {
+      kcalInput.id = `member-kcal-${index}`;
+      const label = kcalInput.closest("label");
+      if (label) label.htmlFor = `member-kcal-${index}`;
+    }
+    const hidden = row.querySelector('input[type="hidden"][name="member_pending"]');
+    if (hidden) hidden.name = `member_${index}`;
+    updateRemoveMemberLabel(row);
+  });
 }
 
 document.addEventListener("click", (event) => {
@@ -173,7 +208,9 @@ document.addEventListener("click", (event) => {
   }
   if (button.id === "add-member") {
     const rows = document.getElementById("members-list") || document.getElementById("members");
-    const row = rows.querySelector(".member-row").cloneNode(true);
+    const source = rows.querySelector(".member-row");
+    if (!source) return;
+    const row = source.cloneNode(true);
     row.querySelectorAll("input").forEach((input) => { input.value = ""; });
     // Свежая копия строки не должна тащить aria-invalid/aria-describedby прошлой ошибки.
     row.querySelectorAll("[aria-invalid], [aria-describedby]").forEach((input) => {
@@ -182,15 +219,10 @@ document.addEventListener("click", (event) => {
         input.removeAttribute("aria-describedby");
       }
     });
-    // P0-04: новой строке — своё скрытое поле member_<n> с первым свободным индексом.
-    const used = Array.from(rows.querySelectorAll('input[name^="member_"]')).map((input) => input.name);
-    let index = rows.querySelectorAll(".member-row").length;
-    while (used.includes(`member_${index}`)) index += 1;
-    const hidden = row.querySelector('input[name^="member_"][type="hidden"]:not([name="member_id"])');
-    if (hidden) hidden.name = `member_${index}`;
-    assignMemberId(row);
-    row.querySelector("[data-remove-member]").setAttribute("aria-label", "Удалить участника");
+    row.querySelectorAll(".field-error").forEach((node) => node.remove());
     rows.appendChild(row);
+    reindexMemberRows(rows);
+    assignMemberId(row);
     row.querySelector('[name="member_label"]').focus();
   }
   if (button.hasAttribute("data-add-ingredient")) {
@@ -211,8 +243,11 @@ document.addEventListener("click", (event) => {
   }
   if (button.hasAttribute("data-remove-member")) {
     const row = button.closest(".member-row");
-    if (row.parentElement.children.length > 1) row.remove();
-    else {
+    if (row.parentElement.children.length > 1) {
+      const rows = row.parentElement;
+      row.remove();
+      reindexMemberRows(rows);
+    } else {
       row.querySelectorAll("input").forEach((input) => {
         input.value = "";
         if (input.name !== "member_id") {
@@ -322,6 +357,10 @@ async function submitShoppingCheck(form) {
     const total = counters.length;
     status.textContent = `Куплено ${bought} из ${total}`;
     status.setAttribute("aria-live", "polite");
+    const remaining = document.querySelector("[data-shopping-remaining]");
+    if (remaining) {
+      remaining.textContent = total - bought > 0 ? ` · осталось ${total - bought}` : "";
+    }
   }
   if (typeof window.fetch !== "function") {
     form.submit();
@@ -395,7 +434,9 @@ if (document.readyState === "loading") {
 }
 // P1-04: сервер уже помечает активный раздел `aria-current` (span внутри ссылки);
 // JS дублирует маркер на самой ссылке для CSS `nav a[aria-current="page"]`.
-document.querySelectorAll('nav a:not(.is-empty)').forEach((link) => {
+// Только основная навигация и админ-навигация шапки: иначе маркер получают все
+// ссылки фильтров (`/feedback?meal=…`) и оглавления дней (`#day-…`) с тем же путём.
+document.querySelectorAll('header nav a:not(.is-empty)').forEach((link) => {
   if (link.pathname === location.pathname && !link.querySelector('[aria-current="page"]')) {
     link.setAttribute("aria-current", "page");
   }

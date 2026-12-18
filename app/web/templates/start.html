@@ -68,7 +68,7 @@
 <p class="small" data-preset-hint role="status" aria-live="polite">{% if preset_hint is defined %}{{ preset_hint }}{% else %}Пресет не выбран — действуют значения ниже.{% endif %}</p>
 </section>
 
-<form method="post" action="/start" data-menu-form>
+<form method="post" action="/start" data-menu-form novalidate>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
 
 <fieldset>

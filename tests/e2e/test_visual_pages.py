@@ -27,6 +27,18 @@ def test_start_page_visual(page, steps, e2e_base_url: str) -> None:
     expect(page.locator('select[name="snacks_per_day"] option')).to_have_count(4)
     expect(page.locator('input[name="duration_days"]')).to_have_count(2)
     steps.shot("start")
+    # Новая строка участника получает уникальные id и подпись кнопки удаления.
+    page.locator("#add-member").click()
+    member_rows = page.locator("#members .member-row")
+    expect(member_rows).to_have_count(3)
+    duplicates = member_rows.locator("[id]").evaluate_all(
+        "els => { const ids = els.map(e => e.id); return ids.filter((id, i) => ids.indexOf(id) !== i); }"
+    )
+    assert duplicates == []
+    member_rows.nth(2).locator('input[name="member_label"]').fill("Миша")
+    expect(member_rows.nth(2).locator("[data-remove-member]")).to_have_attribute(
+        "aria-label", "Удалить участника Миша"
+    )
 
 
 def test_setup_page_visual(page, steps, e2e_base_url: str) -> None:
@@ -81,4 +93,5 @@ def test_feedback_any_visual(page, steps, e2e_base_url: str) -> None:
     expect(page.get_by_role("link", name=re.compile("^Все$"))).to_have_attribute(
         "aria-current", "page"
     )
+    expect(page.locator(".slot-switch a[aria-current]")).to_have_count(1)
     steps.shot("feedback-any")

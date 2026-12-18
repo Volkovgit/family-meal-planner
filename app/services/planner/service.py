@@ -507,12 +507,28 @@ class PlannerService:
         draft = _as_draft(original)
         row = self._plan_row(plan_id)
         request_row = self._week_request_row(draft.request_snapshot.week_key)
-        self._check_version(request_row, row.request_version)
-        self._check_request(request_row, draft.request_snapshot)
         active = self._active_row(request_row.id)
-        if row.state not in {"accepted", "draft"} or (
-            row.state == "draft" and active is not None and row.revision <= active.revision
-        ):
+        if row.state == "accepted":
+            if active is None or active.id != row.id:
+                raise ValueError("устаревшая ревизия меню для замены")
+            saved_request = MenuRequest.model_validate_json(request_row.document_json)
+            # Активное меню редактируемо, даже если анкету периода успели изменить
+            # другими расчётами: замена возвращает анкету к снимку этого меню
+            # новой версией, а прежние черновики становятся устаревшими.
+            if request_row.version != row.request_version or (
+                saved_request.model_dump(exclude={"schema_version"})
+                != draft.request_snapshot.model_dump(exclude={"schema_version"})
+            ):
+                ProfileService(self._session).save_week_request(
+                    draft.request_snapshot, expected_version=request_row.version,
+                )
+                request_row = self._week_request_row(draft.request_snapshot.week_key)
+        elif row.state == "draft":
+            self._check_version(request_row, row.request_version)
+            self._check_request(request_row, draft.request_snapshot)
+            if active is not None and row.revision <= active.revision:
+                raise ValueError("устаревшая ревизия меню для замены")
+        else:
             raise ValueError("устаревшая ревизия меню для замены")
         slot = next(
             (

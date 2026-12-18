@@ -17,7 +17,7 @@
   <p>Проверьте введённые данные: {{ field_error }}</p>
 </div>
 {% endif %}
-<form method="post" action="/setup">
+<form method="post" action="/setup" novalidate>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
 <input type="hidden" name="version" value="{{ version }}">
 {% include "profile_fields.html" %}

@@ -2190,3 +2190,44 @@ def test_successful_replacement_offers_accept_and_stale_draft_plaque(client: Tes
         active = session.scalar(select(PlanRow).where(PlanRow.is_active == 1))
         assert active is not None and active.id == accepted_id
         assert PlannerService(session).get_metadata(newer)["state"] == "draft"
+
+
+def test_replace_active_plan_after_week_request_version_advanced(client: TestClient) -> None:
+    """Замена в принятом меню работает, даже если анкету периода меняли после принятия."""
+    week, _ = seed_synthetic(client)
+    draft_id = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    accepted_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={draft_id}", "/accept"),
+    ))
+    with session_scope(factory(client)) as session:
+        profiles = ProfileService(session)
+        request, version = profiles.get_week_request(week)
+        original_window = request.no_repeat_days
+        changed_window = 2 if original_window != 2 else 3
+        profiles.save_week_request(
+            request.model_copy(update={"no_repeat_days": changed_window}), expected_version=version,
+        )
+        planner = PlannerService(session)
+        original = planner.get_document(accepted_id)
+        slot = next(e for e in original.entries if e.day == 0 and e.meal == "zavtrak")
+        sample = next(s.recipe for s in original.recipe_snapshots if s.recipe.id == slot.recipe_id)
+        catalog = CatalogService(session)
+        replacement = catalog.add_recipe(sample.model_copy(deep=True, update={
+            "id": 0, "title_ru": "Замена после смены анкеты",
+            "source": SourceRef(name="manual", source_id="replacement-after-version"),
+        }))
+        replacement_id = catalog.approve_recipe(replacement.id).id
+        portions = {portion.member_id: portion.servings for portion in slot.portions or []}
+    data = fields(client, f"/plan?id={accepted_id}", "/replace")
+    data.update({
+        "day": "0", "meal": "zavtrak", "recipe_id": str(replacement_id),
+        **{f"servings_{member_id}": str(servings) for member_id, servings in portions.items()},
+    })
+    response = post(client, "/replace", data)
+    assert response.status_code == 303, response.text
+    preview = client.get(f"/preview?id={preview_id(response)}")
+    assert preview.status_code == 200
+    assert "Замена после смены анкеты" in preview.text
+    with session_scope(factory(client)) as session:
+        restored, restored_version = ProfileService(session).get_week_request(week)
+        assert restored.no_repeat_days == original_window and restored_version > 2

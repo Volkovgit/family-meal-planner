@@ -25,7 +25,7 @@
 {% set done_count = checked_count | default(0) %}
 {% if all_items %}
 <div class="shopping-summary" id="shopping-summary">
-<p class="shopping-progress"><strong role="status" aria-live="polite" data-shopping-status>Куплено {{ done_count }} из {{ total_count }}</strong> · {{ products_word(total_count) }}{% if total_count > done_count %} · осталось {{ total_count - done_count }}{% endif %}</p>
+<p class="shopping-progress"><strong role="status" aria-live="polite" data-shopping-status>Куплено {{ done_count }} из {{ total_count }}</strong> · {{ products_word(total_count) }}<span data-shopping-remaining>{% if total_count > done_count %} · осталось {{ total_count - done_count }}{% endif %}</span></p>
 <form class="shopping-bulk" method="post" action="/shopping/check" data-shopping-bulk>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
 <input type="hidden" name="plan_id" value="{{ plan_id }}">
