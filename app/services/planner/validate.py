@@ -7,6 +7,7 @@ from itertools import pairwise
 
 from app.log import get_logger
 from app.services.contracts import (
+    Ingredient,
     Meal,
     MenuDraft,
     MenuEntry,
@@ -63,31 +64,49 @@ def _scaled_entry(entry: MenuEntry, days: Decimal) -> MenuEntry:
     return entry.model_copy(update=updates)
 
 
+def unresolved_message(ingredients: dict[int, Ingredient], unresolved: list[int]) -> str:
+    """Названия и требуемые единицы вместо сырых id; речь о коэффициентах пересчёта."""
+    known = [
+        (ingredients[item].name, ingredients[item].unit)
+        for item in unresolved if item in ingredients
+    ]
+    if not known:
+        return (
+            "у нескольких продуктов не хватает коэффициентов пересчёта единиц — "
+            "проверьте плотность и граммы на штуку в справочнике ингредиентов"
+        )
+    shown = known[:3]
+    suffix = f" и ещё {len(known) - len(shown)}" if len(known) > len(shown) else ""
+    products = ", ".join(f"{name} ({unit})" for name, unit in shown)
+    return (
+        f"не хватает коэффициентов пересчёта единиц для продуктов: {products}{suffix} — "
+        "проверьте плотность и граммы на штуку в справочнике ингредиентов"
+    )
+
+
 def _unresolved_message(menu: MenuDraft | MenuPlan, unresolved: list[int]) -> str:
-    """Названия продуктов и причина вместо сырых id (E2E-25, 08 §2)."""
-    names = {
-        ingredient_id: ingredient.name
+    """Названия, единицы и причина вместо сырых id (E2E-25, 08 §2)."""
+    ingredients = {
+        ingredient_id: ingredient
         for snapshot in menu.recipe_snapshots
         for ingredient_id, ingredient in snapshot.ingredients.items()
     }
+    base = unresolved_message(ingredients, unresolved)
     reasons = menu_unresolved_reasons(menu)
-    known: list[str] = []
+    details: list[str] = []
     for item in unresolved:
-        name = names.get(item)
+        name = ingredients[item].name if item in ingredients else None
         reason = reasons.get(item)
-        if name and reason:
-            known.append(f"{name} — {reason}")
-        elif name:
-            known.append(name)
-    if not known:
-        return "не удалось перевести количества продуктов — проверьте состав рецептов"
-    shown = known[:3]
-    suffix = f" и ещё {len(known) - len(shown)}" if len(known) > len(shown) else ""
-    return (
-        "не удалось перевести количество продуктов: "
-        + "; ".join(shown) + suffix
-        + ". Проверьте единицы и коэффициенты продуктов в рецептах."
-    )
+        if not name or not reason:
+            continue
+        # Общий fallback без конкретных единиц дублирует base и содержит слово
+        # «количество»; показываем только предметные причины (единицы/плотность).
+        if reason.startswith("не удалось перевести количество в единицы продукта"):
+            continue
+        details.append(f"{name} — {reason}")
+    if not details:
+        return base
+    return base + " Подробности: " + "; ".join(details[:3]) + "."
 
 
 def menu_entries(
@@ -193,7 +212,7 @@ def validate_menu(
         range(request.duration_days)
     )
     for day in range(request.duration_days):
-        for meal, slot_index in request.slot_specs():
+        for meal, slot_index in request.slot_specs:
             slot_entry = by_slot.get((day, meal, slot_index))
             if slot_entry is None or slot_entry.recipe_id is None or not slot_entry.portions:
                 if request.cook_two_days and day not in required_days:
@@ -202,7 +221,8 @@ def validate_menu(
                     ValidationIssue(
                         code="empty_slot",
                         message=(
-                            f"слот день {day} {request.slot_label(meal, slot_index)} не заполнен"
+                            f"слот день {day} {request.slot_label(meal, slot_index)} "
+                            f"({meal}) не заполнен"
                         ),
                         day=day,
                         meal=meal,

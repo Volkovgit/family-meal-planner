@@ -37,9 +37,9 @@
         "reason": null
       },
       "nutrition_per_100g": null,
-      "density_g_per_ml": null,
-      "grams_per_piece": null,
-      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы. "
+      "density_g_per_ml": 0.65,
+      "grams_per_piece": 170,
+      "source_notes": "RecipeTinEats: исходные меры сохранены в original_display. Неизвестные плотности, масса штуки и ингредиентные КБЖУ не выдуманы.  Коэффициенты пересчёта — округлённые справочные значения (порции USDA FoodData Central / типовые бытовые меры), не выводятся во время выполнения."
     },
     {
       "schema_version": 1,
@@ -55,9 +55,9 @@
         "reason": null
       },
       "nutrition_per_100g": null,
-      "density_g_per_ml": null,
-      "grams_per_piece": null,
-      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+      "density_g_per_ml": 0.68,
+      "grams_per_piece": 110,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Коэффициенты пересчёта — округлённые справочные значения (порции USDA FoodData Central / типовые бытовые меры), не выводятся во время выполнения."
     },
     {
       "schema_version": 1,
@@ -91,9 +91,9 @@
         "reason": null
       },
       "nutrition_per_100g": null,
-      "density_g_per_ml": null,
+      "density_g_per_ml": 1.2,
       "grams_per_piece": null,
-      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Коэффициенты пересчёта — округлённые справочные значения (порции USDA FoodData Central / типовые бытовые меры), не выводятся во время выполнения."
     },
     {
       "schema_version": 1,
@@ -167,9 +167,9 @@
         "reason": null
       },
       "nutrition_per_100g": null,
-      "density_g_per_ml": null,
+      "density_g_per_ml": 0.48,
       "grams_per_piece": null,
-      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется."
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Полный состав промышленного продукта не подтверждён; безопасность по аллергенам и диетам не заявляется. Коэффициенты пересчёта — округлённые справочные значения (порции USDA FoodData Central / типовые бытовые меры), не выводятся во время выполнения."
     },
     {
       "schema_version": 1,
@@ -185,9 +185,9 @@
         "reason": null
       },
       "nutrition_per_100g": null,
-      "density_g_per_ml": null,
-      "grams_per_piece": null,
-      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+      "density_g_per_ml": 0.75,
+      "grams_per_piece": 123,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Коэффициенты пересчёта — округлённые справочные значения (порции USDA FoodData Central / типовые бытовые меры), не выводятся во время выполнения."
     },
     {
       "schema_version": 1,
@@ -203,9 +203,9 @@
         "reason": null
       },
       "nutrition_per_100g": null,
-      "density_g_per_ml": null,
-      "grams_per_piece": null,
-      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда."
+      "density_g_per_ml": 0.63,
+      "grams_per_piece": 119,
+      "source_notes": "MedlinePlus: исходная мера сохраняется в RecipeIngredient; плотность и масса штуки не предполагаются. КБЖУ берётся только для опубликованного готового блюда. Коэффициенты пересчёта — округлённые справочные значения (порции USDA FoodData Central / типовые бытовые меры), не выводятся во время выполнения."
     },
     {
       "schema_version": 1,

@@ -15,8 +15,10 @@ from app.services.contracts import (
     MenuRequest,
     Recipe,
     RecipeIngredient,
+    RecipeMetadata,
 )
 from app.services.planner.filtering import filter_recipes
+from app.services.planner.search import generate
 from app.services.recipes.seed_tools import SEED_TOOL_PRESETS, seed
 from app.services.recipes.service import CatalogService
 from app.services.recipes.tool_kinds import INVENTORY_TOOL_IDS
@@ -415,3 +417,91 @@ def test_soft_preferences_do_not_exclude_recipes() -> None:
     request = make_request(max_total_min=30, difficulty="easy", prefer_light=True)
     result = filter_recipes([slow], request, {1: make_ingredient(1, composition_reviewed=True)})
     assert [recipe.id for recipe in result.by_meal["zavtrak"]] == [1]
+
+
+def test_recipe_with_unconvertible_unit_is_excluded() -> None:
+    """ml рецепта при справочнике g без плотности — не выбирается. (synthetic)"""
+    recipe = make_recipe(ingredients=[
+        RecipeIngredient(ingredient_id=1, quantity=Decimal("100"), unit="ml"),
+    ])
+    result = filter_recipes([recipe], make_request(), {1: make_ingredient(1, unit="g")})
+    assert result.total() == 0
+    assert result.excluded[0].reason == "unit_missing:1"
+
+
+def test_filter_without_catalog_skips_unit_guard() -> None:
+    """Без справочника фильтр не падает и не выдумывает причину. (synthetic)"""
+    recipe = make_recipe(ingredients=[
+        RecipeIngredient(ingredient_id=1, quantity=Decimal("100"), unit="ml"),
+    ])
+    result = filter_recipes([recipe], make_request())
+    assert result.total() > 0
+    assert result.excluded == []
+
+
+def _two_meal_recipe(recipe_id: int = 1) -> Recipe:
+    return make_recipe(
+        id=recipe_id,
+        meal="zavtrak",
+        metadata=RecipeMetadata(
+            primary_meal="zavtrak", meal_types=["zavtrak", "obed"],
+            total_min=30, active_min=15,
+        ),
+    )
+
+
+def test_scoped_dislike_excludes_recipe_only_from_its_meal() -> None:
+    recipe = _two_meal_recipe()
+    request = make_request(disliked_recipe_ids_by_slot={"zavtrak": [recipe.id]})
+
+    result = filter_recipes([recipe], request, {1: make_ingredient()})
+
+    assert "zavtrak" not in result.by_meal
+    assert [item.id for item in result.by_meal["obed"]] == [recipe.id]
+    assert result.excluded == []
+
+
+def test_scoped_dislike_in_every_own_meal_excludes_recipe() -> None:
+    recipe = _two_meal_recipe()
+    request = make_request(
+        disliked_recipe_ids_by_slot={"zavtrak": [recipe.id], "obed": [recipe.id]},
+    )
+
+    result = filter_recipes([recipe], request, {1: make_ingredient()})
+
+    assert result.total() == 0
+    assert [reason.reason for reason in result.excluded] == ["disliked"]
+
+
+def test_scoped_dislike_for_snacks_does_not_block_main_meals() -> None:
+    recipe = make_recipe(id=1, tools=None)
+    request = make_request(disliked_recipe_ids_by_slot={"perekus": [recipe.id]})
+
+    result = filter_recipes([recipe], request, {1: make_ingredient()})
+
+    assert [item.id for item in result.by_meal["zavtrak"]] == [recipe.id]
+    assert result.excluded == []
+
+
+def test_legacy_dislike_still_excludes_globally_without_scopes() -> None:
+    recipe = make_recipe(id=1, tools=None)
+    request = make_request(disliked_recipe_ids=[recipe.id])
+
+    result = filter_recipes([recipe], request, {1: make_ingredient()})
+
+    assert result.total() == 0
+    assert [reason.reason for reason in result.excluded] == ["disliked"]
+
+
+def test_unconvertible_unit_recipe_never_reaches_generation() -> None:
+    """Регресс: ml против g без плотности отсекается до поиска меню. (synthetic)"""
+    recipe = make_recipe(ingredients=[
+        RecipeIngredient(ingredient_id=1, quantity=Decimal("100"), unit="ml"),
+    ])
+    result = generate(
+        request=make_request(), recipes=[recipe],
+        ingredients={1: make_ingredient(1, unit="g")}, deadline_s=5,
+    )
+    assert result.status == "no_solution_found"
+    assert result.draft is None
+    assert result.diagnostics["excluded_unit_missing"] == "1"

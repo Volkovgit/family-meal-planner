@@ -31,6 +31,7 @@ from app.services.shopping.requirements import menu_unresolved_reasons, shopping
 
 log = get_logger(__name__)
 
+MEAL_RU = {"zavtrak": "Завтрак", "obed": "Обед", "uzhin": "Ужин", "perekus": "Перекус"}
 DEPARTMENT_ORDER = [
     "хлеб-выпечка", "овощи-фрукты", "мясо-рыба", "молочка", "бакалея",
     "заморозка", "прочее",
@@ -70,6 +71,7 @@ class Report:
     summary: list[tuple[str, str]]
     grid: list[list[tuple[str, list[str]]]]
     days: list[str]
+    slots: list[str]
     daily: Table
     cards: list[RecipeCard]
     shopping: list[Table]
@@ -227,6 +229,12 @@ def _price_details(observation: PriceObservation | None) -> str:
         f"цена: {_fmt_rub(observation.price_kopecks)}; карта: {card}; "
         f"действует до: {valid}; условия: {observation.conditions or 'не указаны'}"
     )
+
+
+def _slot_label(meal: str, meal_index: int) -> str:
+    if meal == "perekus":
+        return f"Перекус {meal_index + 1}"
+    return MEAL_RU[meal]
 
 
 def _report(menu: MenuDraft | MenuPlan) -> Report:
@@ -504,6 +512,7 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
         f"{request.start_date} — {request.end_date}",
         not is_plan, summary, grid,
         [request.day_label(day) for day in range(request.duration_days)],
+        [request.slot_label(meal, slot_index) for meal, slot_index in request.slot_specs],
         daily, cards, shopping, notices,
     )
 

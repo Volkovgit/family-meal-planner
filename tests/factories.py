@@ -74,8 +74,9 @@ def make_recipe(id: int = 1, title: str = "Каша овсяная", meal: str =
     return Recipe(**defaults)
 
 
-def make_request(**kw) -> MenuRequest:
+def make_request(snacks_per_day: int = 0, **kw) -> MenuRequest:
     defaults = dict(
+        snacks_per_day=snacks_per_day,
         week_key="2026-W50",
         shopping_date=date(2026, 12, 6),
         members=[
@@ -132,28 +133,40 @@ def make_snapshot(observations=None, mappings=None, store_id: int = 1,
     return PriceSnapshot(**defaults)
 
 
-def make_plan(request: MenuRequest | None = None, n_entries: int = 21) -> MenuPlan:
-    """Полный synthetic-план 21 приём для тестов отчёта/хранения."""
+def make_entry(
+    day: int = 0, meal: str = "zavtrak", meal_index: int = 0,
+    recipe_id: int = 1, kcal: str = "600", **kw,
+) -> MenuEntry:
+    """Synthetic-приём с порциями на двух участников фабрики."""
+    portions = [
+        Portion(member_id=member_id, servings=Decimal("1.5"),
+                weight_g=Decimal("450"), nutrients=nutrients(kcal))
+        for member_id in ("m1", "m2")
+    ]
+    defaults = dict(
+        day=day, meal=meal, meal_index=meal_index, recipe_id=recipe_id, recipe_revision=1,
+        recipe_scale=Decimal("0.75"), cooked_servings=Decimal("3"),
+        unused_servings=Decimal("0"),
+        portions=portions,
+        ingredients=[MenuEntryIngredient(ingredient_id=1, quantity=Decimal("150"), unit="g")],
+        total_min=30, active_min=15,
+    )
+    defaults.update(kw)
+    return MenuEntry(**defaults)
+
+
+def make_plan(request: MenuRequest | None = None, n_entries: int | None = None) -> MenuPlan:
+    """Полный synthetic-план по слотам запроса (включая перекусы)."""
     request = request or make_request()
     recipe = make_recipe()
-    entry_kcal = Decimal("600")
     entries = []
-    for day in range(7):
-        for meal in ("zavtrak", "obed", "uzhin"):
-            portions = [
-                Portion(member_id=m.id, servings=Decimal("1.5"),
-                        weight_g=Decimal("450"),
-                        nutrients=nutrients(str(entry_kcal)))
-                for m in request.members
-            ]
-            entries.append(MenuEntry(
-                day=day, meal=meal, recipe_id=recipe.id, recipe_revision=1,
-                recipe_scale=Decimal("0.75"), cooked_servings=Decimal("3"),
-                unused_servings=Decimal("0"),
-                portions=portions,
-                ingredients=[MenuEntryIngredient(ingredient_id=1,
-                                                 quantity=Decimal("150"), unit="g")],
-                total_min=30, active_min=15,
+    for day in range(request.duration_days):
+        for meal, meal_index in request.slot_specs:
+            entries.append(make_entry(
+                day=day, meal=meal, meal_index=meal_index, recipe_id=recipe.id,
+                ingredients=[
+                    MenuEntryIngredient(ingredient_id=1, quantity=Decimal("150"), unit="g")
+                ],
             ))
     quote = BasketQuote(
         items=[QuoteItem(

@@ -109,6 +109,7 @@ def build_entry(
         for ri in recipe.ingredients
     ]
     return MenuEntry(
+        meal_index=slot_index,
         day=day,
         meal=meal,
         slot_index=slot_index,

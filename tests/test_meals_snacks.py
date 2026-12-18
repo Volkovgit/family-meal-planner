@@ -85,7 +85,6 @@ def test_request_slots_and_snack_targets() -> None:
 
 
 @pytest.mark.parametrize("overrides", [
-    {"snacks_per_day": 1},
     {"snacks_per_day": 1, "snack_max_kcal": Decimal("1800")},
     {"meals_per_day": 2},
     {"meals_per_day": 7},
@@ -94,6 +93,14 @@ def test_request_slots_and_snack_targets() -> None:
 def test_request_rejects_bad_meal_and_snack_settings(overrides: dict) -> None:
     with pytest.raises(ValidationError):
         make_request(**overrides)
+
+
+def test_request_allows_snacks_without_explicit_kcal_limit() -> None:
+    """Совместимость с простой анкетой: без лимита перекус получает 10% цели."""
+    request = make_request(snacks_per_day=1)
+    assert request.snack_max_kcal is None
+    member = request.members[0]
+    assert request.slot_kcal_target(member, "perekus") == member.kcal_target * Decimal("0.1")
 
 
 def test_legacy_request_without_meal_settings_reads_as_three_meals() -> None:

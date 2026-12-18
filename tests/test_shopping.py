@@ -4,6 +4,8 @@ from __future__ import annotations
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
+import pytest
+
 from app.services.contracts import (
     Coordinates,
     Ingredient,
@@ -22,6 +24,7 @@ from app.services.shopping import quote
 from app.services.shopping.requirements import (
     build_shopping_list,
     describe_quantity_problem,
+    units_convertible,
     unresolved_reasons,
 )
 from tests.factories import make_plan, make_request
@@ -500,6 +503,38 @@ def test_pcs_to_g_via_grams_per_piece() -> None:
     (item,) = q.items
     assert item.purchase_qty == D("600")  # 4*150=600 г
     assert item.cost_kopecks == 4800
+
+
+@pytest.mark.parametrize(
+    ("catalog_unit", "density", "grams_per_piece", "unit", "expected"),
+    [
+        ("g", None, None, "g", True),
+        ("g", None, None, "ml", False),
+        ("g", D("0.9"), None, "ml", True),
+        ("g", None, D("100"), "pcs", True),
+        ("g", D("0.9"), None, "pcs", False),
+        ("ml", D("0.9"), None, "g", True),
+        ("ml", None, None, "g", False),
+        ("ml", None, D("100"), "pcs", False),
+        ("ml", D("0.9"), D("100"), "pcs", True),
+        ("pcs", None, D("100"), "g", True),
+        ("pcs", D("0.9"), None, "ml", False),
+        ("pcs", D("0.9"), D("100"), "ml", True),
+        ("g", D("0.9"), D("100"), "kg", False),
+    ],
+)
+def test_units_convertible_truth_table(
+    catalog_unit: str,
+    density: Decimal | None,
+    grams_per_piece: Decimal | None,
+    unit: str,
+    expected: bool,
+) -> None:
+    """Единица рецепта переводима только при нужных коэффициентах. (synthetic)"""
+    ingredient = make_ingredient(
+        1, unit=catalog_unit, density=density, grams_per_piece=grams_per_piece,
+    )
+    assert units_convertible(ingredient, unit) is expected
 
 
 def test_missing_conversion_coefficient_is_missing() -> None:

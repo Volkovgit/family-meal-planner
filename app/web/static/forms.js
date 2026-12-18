@@ -264,6 +264,13 @@ function applyMealFilter(form) {
   const recipeSelect = form.querySelector("[data-recipe-select]");
   if (!mealSelect || !recipeSelect) return;
   const meal = mealSelect.value.split(":")[0];
+  const indexField = form.querySelector("[data-meal-index-field]");
+  const indexSelect = form.querySelector("[data-meal-index]");
+  if (indexField && indexSelect) {
+    const snack = meal === "perekus" && !mealSelect.value.includes(":");
+    indexField.hidden = !snack;
+    indexSelect.disabled = !snack;
+  }
   let firstEnabled = null;
   Array.from(recipeSelect.options).forEach((option) => {
     const meals = (option.dataset.meals || "").split(",").map((value) => value.trim());
@@ -388,8 +395,15 @@ if (document.readyState === "loading") {
 }
 // P1-04: сервер уже помечает активный раздел `aria-current` (span внутри ссылки);
 // JS дублирует маркер на самой ссылке для CSS `nav a[aria-current="page"]`.
-document.querySelectorAll("nav a").forEach((link) => {
+document.querySelectorAll('nav a:not(.is-empty)').forEach((link) => {
   if (link.pathname === location.pathname && !link.querySelector('[aria-current="page"]')) {
     link.setAttribute("aria-current", "page");
   }
 });
+const adminNav = document.querySelector("details.admin-nav");
+if (adminNav) {
+  const adminNavQuery = window.matchMedia("(max-width: 600px)");
+  const syncAdminNav = () => { adminNav.open = !adminNavQuery.matches; };
+  syncAdminNav();
+  adminNavQuery.addEventListener("change", syncAdminNav);
+}

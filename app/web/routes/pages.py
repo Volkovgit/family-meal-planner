@@ -31,6 +31,8 @@ from app.errors import BadInputError, FieldError
 from app.log import get_logger
 from app.services.allergens import label as allergen_label
 from app.services.contracts import (
+    ALL_MEALS,
+    SNACK_MEAL,
     CandidateSet,
     FamilyProfile,
     Ingredient,
@@ -986,9 +988,11 @@ def preview(request: Request, id: int) -> Response:
             fresh_draft_id is not None and fresh_draft_id != id
             and _is_replacement(service.get_document(fresh_draft_id))
         )
+        recipes = CatalogService(session).list_recipes(status="approved")
     return templates.TemplateResponse(request, "generate_result.html", {
         "week": week, "result": result, "document": document,
-        "plan_id": id, "version": metadata["request_version"],
+        "plan_id": id, "version": metadata["request_version"], "recipes": recipes,
+        "snack_fallback": not any(SNACK_MEAL in recipe.meals for recipe in recipes),
         "ingredient_names": _snapshot_ingredient_names(document), "current_version": current_version,
         "archive": archive, "active_plan_id": active_plan_id, "is_replacement": replacement,
         "stale_draft_id": fresh_draft_id, "stale_is_replacement": fresh_is_replacement,
@@ -1256,6 +1260,9 @@ def plan_view(request: Request, week: str | None = None, id: int | None = None) 
         context["pending_replacement_id"] = _pending_replacement_id(
             session, PlannerService(session), context["week"],
         )
+        recipes = CatalogService(session).list_recipes(status="approved")
+        context["recipes"] = recipes
+        context["snack_fallback"] = not any(SNACK_MEAL in recipe.meals for recipe in recipes)
     return templates.TemplateResponse(request, "plan.html", context)
 
 
@@ -1272,10 +1279,19 @@ def replace(request: Request, form: Posted) -> RedirectResponse:
             slot_index = int(index_text) if separator else 0
         except ValueError:
             raise BadInputError("Неизвестный приём пищи") from None
-        specs = document.request_snapshot.slot_specs()
+        if meal_name not in ALL_MEALS:
+            raise BadInputError("Неизвестный приём пищи")
+        if not separator and meal_name == SNACK_MEAL:
+            raw_index = text(form, "meal_index")
+            if raw_index:
+                try:
+                    slot_index = int(raw_index)
+                except ValueError:
+                    raise BadInputError("Неизвестный перекус") from None
+        specs = document.request_snapshot.slot_specs
         if (meal_name, slot_index) not in specs:
             raise BadInputError("Неизвестный приём пищи")
-        meal = cast(Meal, meal_name)
+        meal = meal_name
         recipe_id = integer(form, "recipe_id")
         original = next(
             (

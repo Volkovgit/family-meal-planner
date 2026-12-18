@@ -28,6 +28,7 @@ from sqlalchemy.orm import Session
 from app.db.models import IngredientRow, RecipeRow
 from app.log import get_logger
 from app.services.contracts import (
+    ALL_MEALS,
     MEAL_LABELS,
     Ingredient,
     IngredientRaw,
@@ -615,7 +616,10 @@ _MEAL_BY_HINT: dict[str, Meal] = {
 def _map_metadata(raw: RawRecipe, issues: list[str]) -> RecipeMetadata:
     meal_types: list[Meal] = []
     for hint in raw.metadata_raw.meal_hints:
-        meal = _MEAL_BY_HINT.get(hint.strip().casefold())
+        if hint in ALL_MEALS:
+            meal: Meal | None = hint
+        else:
+            meal = _MEAL_BY_HINT.get(hint.strip().casefold())
         if meal is None:
             issues.append(f"не распознан приём пищи: {hint}")
         elif meal not in meal_types:

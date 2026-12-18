@@ -157,8 +157,18 @@ def _validation_issue_error(exc: ValidationIssue) -> FieldError:
 
 
 def meal_settings_from_form(form: FormData, current: MenuRequest | None = None) -> dict[str, Any]:
-    """Разобрать число основных приёмов и перекусы; без новых полей — 3 и 0."""
+    """Разобрать число основных приёмов и перекусы; без новых полей — 3 и 0.
+
+    Поддерживаются оба формата: расширенная анкета (`meals_per_day`,
+    чекбокс `add_snacks` + `snack_max_kcal`) и прежний простой выбор
+    `snacks_per_day` 0–3 без явного лимита калорий.
+    """
     raw_meals = text(form, "meals_per_day")
+    simple_legacy = (
+        "add_snacks" not in form
+        and "meals_per_day" not in form
+        and "snack_max_kcal" not in form
+    )
     if raw_meals:
         try:
             meals_per_day = int(raw_meals)
@@ -168,6 +178,25 @@ def meal_settings_from_form(form: FormData, current: MenuRequest | None = None) 
             _form_error(MEALS_PER_DAY_MESSAGE, "meals_per_day", "meal-settings")
     else:
         meals_per_day = current.meals_per_day if current is not None else 3
+    if simple_legacy:
+        raw = text(form, "snacks_per_day") or "0"
+        try:
+            snacks = int(raw)
+        except ValueError:
+            raise FieldError(
+                "Перекусов в день: выберите от 0 до 3",
+                field="snacks_per_day", anchor="meal-settings",
+            ) from None
+        if snacks < 0 or snacks > 3:
+            raise FieldError(
+                "Перекусов в день: выберите от 0 до 3",
+                field="snacks_per_day", anchor="meal-settings",
+            )
+        return {
+            "meals_per_day": meals_per_day,
+            "snacks_per_day": snacks,
+            "snack_max_kcal": None,
+        }
     if "add_snacks" not in form:
         return {
             "meals_per_day": meals_per_day,

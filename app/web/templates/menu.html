@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% set page_title = 'Меню на ' ~ (period.duration_days | days_word) %}
+
 {% block content %}
 <div id="top"></div>
 <p class="eyebrow">Готовое меню · {{ period.duration_days | days_word }}</p>
@@ -50,13 +51,13 @@ document.querySelectorAll("[data-pdf-download]").forEach(function (link) {
 </nav>
 {% endif %}
 
-<div class="week-grid">
+<div class="week-grid" data-slot-count="{{ period.slot_count }}">
 {% for day in range(days_count) %}
 <section class="day-card" aria-labelledby="day-{{ day }}">
 <h2 id="day-{{ day }}">{{ period.day_label(day) }}</h2>
 {% for meal, slot_index in period.slot_specs() %}
 {% set entry = slots.get((day, meal, slot_index)) %}
-<article class="meal-slot {{ 'missing-slot' if not entry or not entry.recipe_id else '' }}" data-day="{{ day }}" data-meal="{{ meal }}" data-slot="{{ slot_index }}">
+<article class="meal-slot {{ 'missing-slot' if not entry or not entry.recipe_id else '' }}" data-day="{{ day }}" data-meal="{{ meal }}" data-meal-index="{{ slot_index }}" data-slot="{{ slot_index }}">
 <h3 class="meal-label">{{ period.slot_label(meal, slot_index) }}</h3>
 {% if entry and entry.recipe_id %}
 <div class="meal-title"><a href="/recipes/{{ entry.recipe_id }}">{{ snapshots[entry.recipe_id].title_ru if entry.recipe_id in snapshots else 'Блюдо' }}</a></div>

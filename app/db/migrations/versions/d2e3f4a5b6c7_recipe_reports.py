@@ -1,7 +1,7 @@
 """Жалобы на состав рецептов: сообщения с карточек для администратора (P2-12).
 
 Revision ID: d2e3f4a5b6c7
-Revises: c1a2b3d4e5f6
+Revises: b7e4c9d1a2f3
 """
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "d2e3f4a5b6c7"
-down_revision: str | None = "c1a2b3d4e5f6"
+down_revision: str | None = "b7e4c9d1a2f3"
 branch_labels: str | None = None
 depends_on: str | None = None
 

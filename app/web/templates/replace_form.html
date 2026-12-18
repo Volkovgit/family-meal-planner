@@ -7,6 +7,7 @@
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="version" value="{{ version }}">
 <label>День <select name="day">{% for day in range(period.duration_days) %}<option value="{{ day }}">{{ period.day_label(day) }}</option>{% endfor %}</select></label>
 <label>Приём <select name="meal" data-meal-select>{% for meal, slot_index in period.slot_specs() %}<option value="{{ meal if slot_index == 0 else meal ~ ':' ~ slot_index }}">{{ period.slot_label(meal, slot_index) }}</option>{% endfor %}</select></label>
+<label data-meal-index-field hidden>Номер перекуса <select name="meal_index" data-meal-index>{% for meal, slot_index in period.slot_specs() if meal == 'perekus' %}<option value="{{ slot_index }}">{{ period.slot_label(meal, slot_index) }}</option>{% endfor %}</select></label>
 {% if options %}
 <label>Выберите блюдо на замену <select name="recipe_id" required data-recipe-select>{% for option in options %}{% set recipe = option.recipe %}<option value="{{ recipe.id }}" data-meals="{{ option.meals | join(',') }}" title="{{ option.hint }}">{{ recipe.title_ru }} — {% for m in option.meals %}{{ period.slot_label(m, 0) }}{% if not loop.last %}, {% endif %}{% endfor %}</option>{% endfor %}</select></label>
 <p class="small" data-meal-hint hidden>Для выбранного приёма подходящих блюд нет — смените приём пищи.</p>

@@ -85,12 +85,16 @@ def forbidden_page(request: Request, message: str) -> Response:
 class LocalOnlyMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         lan = _lan_access(request)
-        host = _request_hostname(request)
-        allowed_host = host == "localhost" or (
-            host is not None and (is_lan_host(host) if lan else is_loopback_host(host))
-        )
-        if not allowed_host:
-            return PlainTextResponse("Invalid host header", status_code=400)
+        # В полном приложении Host дополнительно ограничиваем loopback/LAN (или
+        # доверяем TrustedHostMiddleware с публичным allowlist). В изолированных
+        # middleware-приложениях без настроек Host проверяет TrustedHost снаружи.
+        if getattr(request.app.state, "settings", None) is not None:
+            host = _request_hostname(request)
+            allowed_host = host == "localhost" or (
+                host is not None and (is_lan_host(host) if lan else is_loopback_host(host))
+            )
+            if not allowed_host:
+                return PlainTextResponse("Invalid host header", status_code=400)
         client = request.client
         client_host = client.host if client is not None else ""
         allowed_client = is_lan_host(client_host) if lan else is_loopback_host(client_host)

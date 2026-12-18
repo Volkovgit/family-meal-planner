@@ -126,13 +126,13 @@
 {% if error_fields.get('meals_per_day') %}<p class="field-error" id="err-meals_per_day" role="alert">{{ error_fields.get('meals_per_day') }}</p>{% endif %}
 <label><input type="checkbox" name="add_snacks" value="1" data-snack-toggle{% if add_snacks %} checked{% endif %}> Добавить перекусы</label>
 <div class="form-grid" data-snack-settings{% if not add_snacks %} hidden{% endif %}>
-<label>Перекусов в день <select name="snacks_per_day"{% if error_fields.get('snacks_per_day') %} aria-invalid="true" aria-describedby="err-snacks_per_day"{% endif %}>{% for count in [1, 2, 3] %}<option value="{{ count }}"{% if count == snacks_per_day %} selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
+<label>Перекусов в день <select name="snacks_per_day"{% if error_fields.get('snacks_per_day') %} aria-invalid="true" aria-describedby="err-snacks_per_day"{% endif %}><option value="0"{% if not add_snacks and snacks_per_day == 1 %} selected{% endif %}>0 — без перекусов</option>{% for count in [1, 2, 3] %}<option value="{{ count }}"{% if count == snacks_per_day %} selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
 {% if error_fields.get('snacks_per_day') %}<p class="field-error" id="err-snacks_per_day" role="alert">{{ error_fields.get('snacks_per_day') }}</p>{% endif %}
 <label>Не более ккал в одном перекусе (на человека) <input name="snack_max_kcal" type="number" min="1" max="20000" step="any" value="{{ snack_max_kcal }}" aria-describedby="snack-hint{% if error_fields.get('snack_max_kcal') %} err-snack_max_kcal{% endif %}"{% if error_fields.get('snack_max_kcal') %} aria-invalid="true"{% endif %}></label>
 {% if error_fields.get('snack_max_kcal') %}<p class="field-error" id="err-snack_max_kcal" role="alert">{{ error_fields.get('snack_max_kcal') }}</p>{% endif %}
 </div>
 {# P1-06: поясняем лимит перекуса рядом с полем; значение 150 — пример по умолчанию, а не норма. #}
-<p class="small" id="snack-hint">Перекусы: лимит калорий на один перекус на человека — блюдо для перекуса не должно превышать это число. Например, 150 ккал — лёгкий перекус (фрукт, йогурт). Перекусы добавляются к основным приёмам пищи.</p>
+<p class="small" id="snack-hint">Перекусы: лимит калорий на один перекус на человека — блюдо для перекуса не должно превышать это число. Например, 150 ккал — лёгкий перекус (фрукт, йогурт). Перекусы добавляются к основным приёмам пищи. Каждый перекус получает 10% дневной калорийности, основные приёмы делят остаток.</p>
 </fieldset>
 
 <fieldset id="budget">

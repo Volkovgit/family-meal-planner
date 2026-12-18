@@ -139,6 +139,15 @@ def unresolved_reasons(
     return reasons
 
 
+def units_convertible(ingredient: Ingredient, unit: str) -> bool:
+    """Можно ли перевести единицу рецепта в единицу справочника без догадок."""
+    try:
+        convert_quantity(Decimal(1), unit, ingredient.unit, ingredient)
+    except QuantityError:
+        return False
+    return True
+
+
 def ingredient_needs(entries: list[MenuEntry]) -> list[IngredientNeed]:
     """Сложить фактические количества всех приготовлений, сохраняя единицы."""
     totals: dict[tuple[int, Unit], Decimal] = {}

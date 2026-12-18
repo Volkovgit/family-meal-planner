@@ -90,6 +90,35 @@ def test_quick_menu_uses_feedback(session: Session) -> None:
     assert generation.result.plan.request_snapshot.disliked_recipe_ids == [3]
 
 
+def test_quick_menu_keeps_scoped_feedback_in_request(session: Session) -> None:
+    _seed_catalog(session)
+    from app.services.feedback import FeedbackService
+
+    feedback = FeedbackService(session)
+    feedback.set_verdict("s1", 2, "like", meal_slot="zavtrak")
+    feedback.set_verdict("s1", 3, "dislike", meal_slot="obed")
+
+    generation = generate_quick_menu(
+        session, members=MEMBERS, excluded_ingredient_ids=[],
+        duration_days=7, start_date=START, session_id="s1",
+    )
+
+    assert generation.result.status == "ready", generation.result.reasons
+    assert generation.result.plan is not None
+    snapshot = generation.result.plan.request_snapshot
+    assert snapshot.liked_recipe_ids_by_slot["zavtrak"] == [2]
+    assert snapshot.liked_recipe_ids_by_slot["obed"] == []
+    assert snapshot.disliked_recipe_ids_by_slot["obed"] == [3]
+    assert snapshot.disliked_recipe_ids_by_slot["zavtrak"] == []
+    assert snapshot.liked_recipe_ids == []
+    assert snapshot.disliked_recipe_ids == []
+    used_by_obed = {
+        entry.recipe_id for entry in generation.result.plan.entries if entry.meal == "obed"
+    }
+    assert 3 not in used_by_obed
+
+
+
 def test_quick_menu_handles_2600_kcal(session: Session) -> None:
     _seed_catalog(session)
 

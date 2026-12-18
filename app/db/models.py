@@ -181,11 +181,15 @@ class RecipeFeedbackRow(Base):
     recipe_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("recipes.id"), primary_key=True
     )
+    meal_slot: Mapped[str] = mapped_column(
+        Text, primary_key=True, default="any", server_default="any",
+    )
     verdict: Mapped[str] = mapped_column(Text, nullable=False)
     updated_at: Mapped[str] = mapped_column(Text, nullable=False)
 
     __table_args__ = (
         CheckConstraint("verdict IN ('like','dislike')"),
+        CheckConstraint("meal_slot IN ('any','zavtrak','obed','uzhin','perekus')"),
         Index("idx_feedback_recipe", "recipe_id"),
     )
 

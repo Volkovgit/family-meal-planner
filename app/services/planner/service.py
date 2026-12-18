@@ -20,6 +20,7 @@ from app.errors import BadInputError
 from app.log import get_logger
 from app.services.allergens import label as allergen_label
 from app.services.contracts import (
+    SNACK_MEAL,
     Ingredient,
     Meal,
     MenuDraft,
@@ -42,12 +43,13 @@ from app.services.planner.search import (
     _excluded_ingredients,
     _missing_tools_reason,
     _policy,
+    _snack_fallback_recipe,
     _week_capacity,
     effective_deadline_s,
     generate,
 )
 from app.services.planner.two_days import duplicate_two_days, repeated_day_slots
-from app.services.planner.validate import validate_menu
+from app.services.planner.validate import unresolved_message, validate_menu
 from app.services.prices.service import PricesService
 from app.services.profile.service import ProfileService
 from app.services.recipes.service import CatalogService
@@ -477,8 +479,10 @@ class PlannerService:
     def replace_entry(
         self, plan_id: int, day: int, meal: Meal, recipe_id: int,
         member_servings: dict[str, Decimal], explicit_members: frozenset[str] = frozenset(),
-        slot_index: int = 0,
+        slot_index: int = 0, meal_index: int | None = None,
     ) -> PlanResult:
+        if meal_index is not None:
+            slot_index = meal_index
         """Замена — предварительная ревизия; принятие отдельным save_plan.
 
         Порции нового блюда не берутся у исходного: они притягиваются к
@@ -520,14 +524,20 @@ class PlannerService:
         if slot is None:
             raise ValueError("слот не найден")
         catalog = CatalogService(self._session)
+        snack_fallback = (
+            meal == SNACK_MEAL
+            and not any(SNACK_MEAL in item.meals for item in catalog.list_recipes(status="approved"))
+        )
         replacement_snapshot = next(
             (snap for snap in draft.recipe_snapshots if snap.recipe.id == recipe_id), None,
         )
-        recipe = (
-            replacement_snapshot.recipe if replacement_snapshot is not None
-            else catalog.get_recipe(recipe_id)
-        )
-        recipe = self._replacement_ready(recipe, meal)
+        if replacement_snapshot is None:
+            recipe = catalog.get_recipe(recipe_id)
+        else:
+            recipe = replacement_snapshot.recipe
+        if snack_fallback:
+            recipe = _snack_fallback_recipe(recipe)
+        recipe = self._replacement_ready(recipe, meal, snack_fallback=snack_fallback)
         ingredients: dict[int, Ingredient] = {item.id: item for item in catalog.list_ingredients()}
         recipe = self._replacement_allowed(recipe, draft.request_snapshot, ingredients)
         self._replacement_repeat_check(draft, recipe, day, meal, slot_index)
@@ -591,14 +601,14 @@ class PlannerService:
         return result
 
     @staticmethod
-    def _replacement_ready(recipe: Recipe, meal: Meal) -> Recipe:
+    def _replacement_ready(recipe: Recipe, meal: Meal, *, snack_fallback: bool = False) -> Recipe:
         """Ранняя проверка пригодности рецепта для слота (до построения черновика).
 
         Несовместимый приём и незаполненный рецепт отклоняются понятным
         `BadInputError`, а не поздней ошибкой в предпросмотре. Демо-заглушки и
         прочие проверки совместимости остаются в `validate_menu`.
         """
-        if not recipe.supports_meal(meal):
+        if not recipe.supports_meal(meal) and not (meal == SNACK_MEAL and snack_fallback):
             raise BadInputError(
                 f"Это блюдо не подходит для приёма «{_MEAL_RU[meal]}»; выберите другое."
             )
@@ -626,7 +636,7 @@ class PlannerService:
         Нарушение — `BadInputError` с человеческой причиной; ревизия не создаётся.
         """
         candidates = filter_recipes([recipe], request, ingredients=ingredients)
-        if candidates.total() == 1:
+        if candidates.total() > 0:
             return recipe
         reason = candidates.excluded[0].reason if candidates.excluded else "not_allowed"
         code, _, detail = reason.partition(":")
@@ -952,7 +962,7 @@ class PlannerService:
         if draft.shopping_list.unresolved:
             return PlanResult(
                 status="needs_data", draft=draft,
-                reasons=[f"не уточнены количества ингредиентов {draft.shopping_list.unresolved}"],
+                reasons=[unresolved_message(ingredients, draft.shopping_list.unresolved)],
             )
         if self._pricing_enabled:
             if request.budget_kopecks is None or request.store_id is None:

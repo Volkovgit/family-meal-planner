@@ -1,11 +1,23 @@
 """Отбор рецептов для меню по ограничениям семьи; каталог их не применяет."""
 from __future__ import annotations
 
-from app.services.contracts import CandidateSet, ExclusionReason, Ingredient, Meal, MenuRequest, Recipe
+from typing import cast
+
+from app.services.contracts import (
+    SNACK_MEAL,
+    CandidateSet,
+    ExclusionReason,
+    FeedbackSlot,
+    Ingredient,
+    Meal,
+    MenuRequest,
+    Recipe,
+)
 from app.services.diets import diet_matches, parse_diet
 from app.services.planner.affordability import estimate_cost
 from app.services.planner.preferences import is_oven_recipe, is_spicy
 from app.services.recipes.tool_kinds import EQUIPMENT, INVENTORY_TOOL_IDS, tool_kind
+from app.services.shopping.requirements import units_convertible
 
 
 def filter_recipes(
@@ -34,10 +46,15 @@ def filter_recipes(
     """
     result = CandidateSet()
     requested_meals = set(request.slot_roles)
+    wants_snacks = request.snacks_per_day > 0 or SNACK_MEAL in requested_meals
+    explicit_snacks = any(SNACK_MEAL in recipe.meals for recipe in recipes)
+    if wants_snacks:
+        requested_meals.add(SNACK_MEAL)
     available_tools = set(request.available_tool_ids) | INVENTORY_TOOL_IDS
     excluded_ids = set(request.excluded_ingredient_ids) | set(request.menu_excluded_ingredient_ids)
     allergens = set(request.allergen_exclusions)
-    disliked = set(request.disliked_recipe_ids)
+    disliked_by_slot = request.disliked_recipe_ids_by_slot
+    legacy_disliked = set() if disliked_by_slot else set(request.disliked_recipe_ids)
     economy = request.budget_mode == "economy"
     # P1-05: известная диета или неизвестная строка — активное ограничение;
     # пустая строка и «диета по дням» фильтр молча не применяют.
@@ -46,7 +63,8 @@ def filter_recipes(
     for recipe in recipes:
         reason = _exclusion_reason(
             recipe, requested_meals, available_tools, excluded_ids, allergens,
-            request.diet, disliked,
+            request.diet, legacy_disliked,
+            disliked_by_slot=disliked_by_slot,
             avoid_oven=request.avoid_oven, exclude_spicy=request.exclude_spicy,
             ingredients=ingredients,
         )
@@ -79,8 +97,19 @@ def filter_recipes(
                 result.excluded.append(ExclusionReason(recipe_id=recipe.id, reason=unsafe))
                 continue
         for meal in request.slot_roles:
-            if recipe.supports_meal(meal):
-                result.by_meal.setdefault(meal, []).append(recipe)
+            if meal == SNACK_MEAL:
+                if explicit_snacks:
+                    if SNACK_MEAL not in recipe.meals:
+                        continue
+                elif not recipe.supports_meal(SNACK_MEAL):
+                    continue
+            elif not recipe.supports_meal(meal):
+                continue
+            if disliked_by_slot and recipe.id in (
+                disliked_by_slot.get(cast(FeedbackSlot, meal)) or ()
+            ):
+                continue
+            result.by_meal.setdefault(meal, []).append(recipe)
     return result
 
 
@@ -93,6 +122,7 @@ def _exclusion_reason(
     diet: str | None,
     disliked: set[int],
     *,
+    disliked_by_slot: dict[FeedbackSlot, list[int]] | None = None,
     avoid_oven: bool = False,
     exclude_spicy: bool = False,
     ingredients: dict[int, Ingredient] | None = None,
@@ -103,6 +133,11 @@ def _exclusion_reason(
         return "not_approved"
     if recipe.id in disliked:
         return "disliked"
+    if disliked_by_slot and recipe.meals and all(
+        recipe.id in (disliked_by_slot.get(cast(FeedbackSlot, meal)) or ())
+        for meal in recipe.meals
+    ):
+        return "disliked"
     if not any(recipe.supports_meal(meal) for meal in requested_meals):
         return "meal_mismatch"
     hit = allergens.intersection(recipe.metadata.allergens)
@@ -112,6 +147,11 @@ def _exclusion_reason(
     hit_ids = excluded_ids.intersection(recipe_ing_ids)
     if hit_ids:
         return f"excluded_ingredient:{min(hit_ids)}"
+    if ingredients is not None:
+        for item in sorted(recipe.ingredients, key=lambda item: item.ingredient_id):
+            ingredient = ingredients.get(item.ingredient_id)
+            if ingredient is not None and not units_convertible(ingredient, item.unit):
+                return f"unit_missing:{item.ingredient_id}"
     # P1-05: диета нормализуется (`вегетарианская` → `vegetarian`, веган
     # подходит вегетарианцу). Пустая диета и диета по дням (`parse_diet`
     # честно отказывает в `quick.py` и `/candidates`) каталог не блокируют

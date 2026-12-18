@@ -1,0 +1,173 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: ruff + mypy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: uv run --frozen ruff check app tests scripts
+      - run: uv run --frozen mypy app
+
+  tests:
+    name: pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pango/HarfBuzz для WeasyPrint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fontconfig fonts-dejavu-core \
+            libharfbuzz-subset0 libharfbuzz0b \
+            libpango-1.0-0 libpangoft2-1.0-0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: uv run --frozen pytest -q
+
+  e2e:
+    name: Playwright e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - name: Browsers
+        run: uv run --group e2e playwright install --with-deps chromium
+      - name: E2E
+        run: |
+          set -o pipefail
+          mkdir -p reports/e2e test-results
+          uv run --group e2e pytest -m e2e tests/e2e \
+            --screenshot=only-on-failure \
+            --full-page-screenshot \
+            --tracing=retain-on-failure \
+            --output=test-results \
+            --html=reports/e2e/report.html \
+            2>&1 | tee reports/e2e/pytest.log
+      - name: E2E summary
+        if: always()
+        run: |
+          {
+            echo "## E2E"
+            if [ -f reports/e2e/pytest.log ]; then
+              echo "### Упавшие тесты"
+              echo '```'
+              grep -E '^(FAILED|ERROR)' reports/e2e/pytest.log || echo "строк FAILED/ERROR нет"
+              echo '```'
+              echo "### Хвост лога"
+              echo '```'
+              tail -n 80 reports/e2e/pytest.log
+              echo '```'
+            else
+              echo "Лог не создан: job упал до запуска pytest."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-report
+          path: |
+            reports/e2e/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  docker:
+    name: Docker build + smoke
+    runs-on: ubuntu-latest
+    needs: [quality, tests]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy static assertions
+        run: |
+          ! grep -Fq -- '--no-editable' Dockerfile
+          grep -Fxq 'USER root' Dockerfile
+          grep -Fq 'util-linux' Dockerfile
+          grep -Fq 'setpriv --reuid=10001' deploy/entrypoint.sh
+          grep -Fq 'handle /health' deploy/Caddyfile
+          grep -Fq 'header_up Host 127.0.0.1' deploy/Caddyfile
+          grep -Fq 'header_up Host {hostport}' deploy/Caddyfile
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: mp:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Run and probe through Caddy
+        run: |
+          docker run -d --name mp-ci -p 8080:8080 \
+            -e PORT=8080 -e MP_BOOTSTRAP_SEED=1 mp:ci
+          trap 'docker logs mp-ci || true; docker rm -f mp-ci || true' EXIT
+          for _ in $(seq 1 60); do
+            if [ "$(docker inspect -f '{{.State.Running}}' mp-ci 2>/dev/null || echo false)" != "true" ]; then
+              docker logs mp-ci
+              exit 1
+            fi
+            status=$(docker inspect -f '{{.State.Health.Status}}' mp-ci 2>/dev/null || echo starting)
+            if [ "$status" = healthy ]; then
+              break
+            fi
+            if [ "$status" = unhealthy ]; then
+              docker logs mp-ci
+              exit 1
+            fi
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' mp-ci)" = healthy
+          health=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/health)
+          echo "health: $health"
+          test "$health" = 200
+          start=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/start)
+          echo "start: $start"
+          test "$start" = 200
+          # /health должен проходить даже с внутренним Host (как у Fly).
+          health_host=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H 'Host: internal.fly:8080' http://127.0.0.1:8080/health)
+          echo "health internal host: $health_host"
+          test "$health_host" = 200
+          evil=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H 'Host: evil.example' http://127.0.0.1:8080/start)
+          echo "evil host: $evil"
+          test "$evil" = 400
+          # Caddy должен сохранить порт в Host, иначе same-origin POST даст 403.
+          origin=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H 'Origin: http://127.0.0.1:8080' http://127.0.0.1:8080/start)
+          echo "same-origin: $origin"
+          test "$origin" = 200
+          # После chown entrypoint обязан сбросить root и запустить Caddy от 10001.
+          docker exec mp-ci sh -c '
+            for p in /proc/[0-9]*; do
+              [ "$(cat "$p/comm" 2>/dev/null)" = "caddy" ] || continue
+              grep -Eq "^Uid:[[:space:]]+10001[[:space:]]" "$p/status" && exit 0
+            done
+            exit 1
+          '
+          echo "caddy uid: 10001"
+          bytes=$(docker image inspect mp:ci --format '{{.Size}}')
+          awk -v b="$bytes" 'BEGIN { printf "### Image size: %.1f MB\n", b / 1048576 }' \
+            >> "$GITHUB_STEP_SUMMARY"

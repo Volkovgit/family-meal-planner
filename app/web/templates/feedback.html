@@ -44,6 +44,12 @@
 <h1>Оценки блюд</h1>
 <p class="lead">Нравится — чаще в меню; Не нравится — не попадёт в меню. Оценки хранятся только на этом компьютере.</p>
 
+<nav class="slot-switch" aria-label="Приём пищи">
+{% for value, label in slot_options %}
+<a class="chip" href="/feedback?meal={{ value }}"{% if value == meal_slot %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>
+
 {% if reset_done %}
 <div class="notice" role="status">Все оценки сброшены. Можно начать заново.</div>
 {% endif %}
@@ -67,7 +73,7 @@
     <h2>{{ current.title_ru }}</h2>
     <p>{{ description | truncate(260, True, '…') if description else 'Описание не указано.' }}</p>
     {% if current.metadata.total_min %}<p class="small">Время: {{ current.metadata.total_min }} мин</p>{% endif %}
-    {% if current_verdict %}<p class="small">Ваша оценка: {{ 'нравится' if current_verdict == 'like' else 'не нравится' }}</p>{% endif %}
+    {% if current_verdict %}<p class="small">Ваша оценка{{ ' для этого приёма' if meal_slot != 'any' }}: {{ 'нравится' if current_verdict == 'like' else 'не нравится' }}</p>{% endif %}
     <p class="small"><a href="/recipes/{{ current.id }}">Открыть карточку рецепта</a> · <a href="/recipes/{{ current.id }}#report-composition">Сообщить об ошибке в составе</a></p>
   </div>
 </article>
@@ -75,12 +81,14 @@
   <form method="post" action="/feedback/vote" data-feedback-form="dislike">
     <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
     <input type="hidden" name="recipe_id" value="{{ current.id }}">
+    <input type="hidden" name="meal_slot" value="{{ meal_slot }}">
     <input type="hidden" name="verdict" value="dislike">
     <button class="feedback-dislike" type="submit">👎 Не нравится</button>
   </form>
   <form method="post" action="/feedback/vote" data-feedback-form="like">
     <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
     <input type="hidden" name="recipe_id" value="{{ current.id }}">
+    <input type="hidden" name="meal_slot" value="{{ meal_slot }}">
     <input type="hidden" name="verdict" value="like">
     <button class="feedback-like" type="submit">❤️ Нравится</button>
   </form>

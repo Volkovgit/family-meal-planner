@@ -19,6 +19,9 @@ from sqlalchemy.orm import Session
 from app.log import get_logger
 from app.services.allergens import normalize_allergens, unresolved_allergens
 from app.services.contracts import (
+    FEEDBACK_SLOTS,
+    FeedbackScope,
+    FeedbackSlot,
     Member,
     MenuPeriod,
     MenuRequest,
@@ -28,7 +31,7 @@ from app.services.contracts import (
     ScaleRules,
 )
 from app.services.diets import parse_diet
-from app.services.feedback import FeedbackService
+from app.services.feedback import FeedbackService, Verdict
 from app.services.planner.search import generate
 from app.services.planner.service import PlannerService
 from app.services.profile.service import ProfileService
@@ -43,8 +46,7 @@ QUICK_CANDIDATES_PER_MEAL: int = 8
 _QUICK_DEADLINE_S = 240.0
 _QUICK_MIN_SERVING = Decimal("0.25")
 _QUICK_STEP = Decimal("0.25")
-# Маленькие перекусы: масштаб готовки ниже порции, portion_rules остаются min 0.25 max 3.
-_QUICK_SCALE_MIN = Decimal("0.0625")
+_QUICK_SCALE_MIN = Decimal("0.25")
 _QUICK_SCALE_MAX = Decimal("8")
 _ZERO = Decimal(0)
 
@@ -134,14 +136,25 @@ def generate_quick_menu(
         tool.id for tool in catalog.list_tools() if tool_kind(tool.id) == EQUIPMENT
     )
     profiles = ProfileService(session)
-    feedback = FeedbackService(session).verdicts(session_id) if session_id else {}
-    liked = sorted(recipe_id for recipe_id, verdict in feedback.items() if verdict == "like")
-    disliked = sorted(recipe_id for recipe_id, verdict in feedback.items() if verdict == "dislike")
+    scoped = (
+        FeedbackService(session).scoped_verdicts(session_id) if session_id else {}
+    )
+    liked_by_slot, disliked_by_slot = _effective_feedback(scoped)
+    any_verdicts = {
+        recipe_id: verdict
+        for (recipe_id, scope), verdict in scoped.items() if scope == "any"
+    }
+    liked = sorted(recipe_id for recipe_id, verdict in any_verdicts.items() if verdict == "like")
+    disliked = sorted(
+        recipe_id for recipe_id, verdict in any_verdicts.items() if verdict == "dislike"
+    )
     request = _build_request(
         profiles, week_key=week_key, period=period, members=members,
         excluded_ingredient_ids=excluded_ingredient_ids,
         available_tool_ids=available_tool_ids,
         liked_recipe_ids=liked, disliked_recipe_ids=disliked,
+        liked_recipe_ids_by_slot=liked_by_slot,
+        disliked_recipe_ids_by_slot=disliked_by_slot,
         meals_per_day=meals_per_day, snacks_per_day=snacks_per_day,
         snack_max_kcal=snack_max_kcal,
         allergen_exclusions=allergen_exclusions,
@@ -224,6 +237,31 @@ def generate_quick_menu(
     return QuickGeneration(result=result, plan_id=plan_id)
 
 
+def _effective_feedback(
+    scoped: dict[tuple[int, FeedbackScope], Verdict],
+) -> tuple[dict[FeedbackSlot, list[int]], dict[FeedbackSlot, list[int]]]:
+    """Действующие оценки каждого слота: `any` как база, слот перекрывает."""
+    any_verdicts = {
+        recipe_id: verdict
+        for (recipe_id, scope), verdict in scoped.items() if scope == "any"
+    }
+    liked_by_slot: dict[FeedbackSlot, list[int]] = {}
+    disliked_by_slot: dict[FeedbackSlot, list[int]] = {}
+    for slot in FEEDBACK_SLOTS:
+        effective = dict(any_verdicts)
+        effective.update({
+            recipe_id: verdict
+            for (recipe_id, scope), verdict in scoped.items() if scope == slot
+        })
+        liked_by_slot[slot] = sorted(
+            recipe_id for recipe_id, verdict in effective.items() if verdict == "like"
+        )
+        disliked_by_slot[slot] = sorted(
+            recipe_id for recipe_id, verdict in effective.items() if verdict == "dislike"
+        )
+    return liked_by_slot, disliked_by_slot
+
+
 def _build_request(
     profiles: ProfileService, *,
     week_key: str,
@@ -233,6 +271,8 @@ def _build_request(
     available_tool_ids: list[str],
     liked_recipe_ids: list[int] | None = None,
     disliked_recipe_ids: list[int] | None = None,
+    liked_recipe_ids_by_slot: dict[FeedbackSlot, list[int]] | None = None,
+    disliked_recipe_ids_by_slot: dict[FeedbackSlot, list[int]] | None = None,
     meals_per_day: int = 3,
     snacks_per_day: int = 0,
     snack_max_kcal: Decimal | None = None,
@@ -297,6 +337,12 @@ def _build_request(
         "diet": diet_value,
         "liked_recipe_ids": list(liked_recipe_ids or []),
         "disliked_recipe_ids": list(disliked_recipe_ids or []),
+        "liked_recipe_ids_by_slot": {
+            slot: list(ids) for slot, ids in (liked_recipe_ids_by_slot or {}).items()
+        },
+        "disliked_recipe_ids_by_slot": {
+            slot: list(ids) for slot, ids in (disliked_recipe_ids_by_slot or {}).items()
+        },
         "restrictions_answered": True,
         "tools_answered": True,
         "available_tool_ids": list(available_tool_ids),

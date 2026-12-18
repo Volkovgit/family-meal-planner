@@ -218,6 +218,7 @@ def replace(
     plan_id: int = typer.Option(..., "--plan-id"),
     day: int = typer.Option(..., "--day", min=0, max=30),
     meal: str = typer.Option(..., "--meal"),
+    meal_index: int = typer.Option(0, "--meal-index", min=0, max=3),
     recipe_id: int = typer.Option(..., "--recipe-id"),
     portions: Path = typer.Option(..., "--portions-file", exists=True),
     accept: bool = typer.Option(False, "--accept"),
@@ -227,12 +228,11 @@ def replace(
     import json
     from decimal import Decimal
 
-    from app.services.contracts import MEALS
+    from app.services.contracts import ALL_MEALS
     from app.services.planner.service import PlannerService
 
-    allowed_meals = (*MEALS, "priem", "perekus")
-    if meal not in allowed_meals:
-        raise typer.BadParameter(f"--meal: {', '.join(allowed_meals)}")
+    if meal not in ALL_MEALS:
+        raise typer.BadParameter("--meal: zavtrak, obed, uzhin, priem или perekus")
     member_servings = {
         key: Decimal(str(value))
         for key, value in json.loads(portions.read_text(encoding="utf-8")).items()
@@ -240,7 +240,8 @@ def replace(
     with session_scope(_factory()) as session:
         service = PlannerService(session)
         result = service.replace_entry(
-            plan_id, day, meal, recipe_id, member_servings, slot_index=slot_index,
+            plan_id, day, meal, recipe_id, member_servings,
+            slot_index=slot_index if slot_index else meal_index,
         )
         typer.echo(f"Статус: {result.status}")
         for reason in result.reasons:

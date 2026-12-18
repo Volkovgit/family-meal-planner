@@ -1,0 +1,17 @@
+# Render Free: демонстрационный контейнер без постоянного диска.
+# База и /data эфемерны и теряются при каждом рестарте или деплое;
+# MP_BOOTSTRAP_SEED=1 заново импортирует data/seed/acceptance-bundle.json.
+services:
+  - type: web
+    name: family-meal-planner-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    numInstances: 1
+    autoDeployTrigger: "checksPass"
+    healthCheckPath: /health
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: MP_BOOTSTRAP_SEED
+        value: "1"

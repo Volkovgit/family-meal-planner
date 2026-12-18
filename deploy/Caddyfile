@@ -1,0 +1,30 @@
+{
+	# Публичный порт задаёт хостинг (Render/Fly), локально — 8080.
+	# Uvicorn слушает только loopback и не доступен снаружи напрямую.
+	auto_https off
+	admin off
+}
+
+:{$PORT:8080} {
+	# Healthcheck Fly/Render идёт с внутренним Host. Принудительно
+	# подставляем loopback, иначе TrustedHostMiddleware ответит 400.
+	handle /health {
+		reverse_proxy 127.0.0.1:8000 {
+			header_up Host 127.0.0.1
+			header_up X-Forwarded-For 127.0.0.1
+			header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8000 {
+			# hostport сохраняет порт: иначе Origin http://127.0.0.1:8080
+			# не совпадёт с request.url.netloc и POST получит 403.
+			header_up Host {hostport}
+			header_up X-Forwarded-For 127.0.0.1
+			# Сохраняем схему edge-прокси (https), иначе same-origin POST
+			# будет отвергнут после завершения TLS на Render/Fly.
+			header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
+		}
+	}
+}

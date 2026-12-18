@@ -331,3 +331,58 @@ def test_prices_reprice_cli_persists_preview_accepts_ready_and_refuses_without_p
     session.rollback()
     assert session.scalar(select(PlanRow.id).where(PlanRow.is_active == 1)) == new_active_id
     assert service.get_document(accepted_id).model_dump_json() == old_json
+
+
+def test_cli_replace_snack_by_meal_index(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, session_factory,
+) -> None:
+    from datetime import date
+
+    from app.db.session import session_scope
+    from app.services.contracts import Member, Tool
+    from app.services.planner.quick import generate_quick_menu
+    from app.services.planner.service import PlannerService
+    from app.services.recipes.service import CatalogService
+    from tests.factories import make_ingredient
+    from tests.test_snacks import _catalog
+
+    monkeypatch.setattr("app.commands.plan._factory", lambda: session_factory)
+    with session_scope(session_factory) as session:
+        catalog = CatalogService(session)
+        for tool_id in ("stove", "pot"):
+            catalog.add_tool(Tool(id=tool_id, name=tool_id, kind="appliance"))
+        catalog.add_ingredient(make_ingredient(composition_reviewed=True))
+        stored = [catalog.add_recipe(recipe) for recipe in _catalog(per_meal=4, snacks=5)]
+        generation = generate_quick_menu(
+            session, members=[Member(id="m1", label="Аня", kcal_target=Decimal(1800))],
+            excluded_ingredient_ids=[], duration_days=7, start_date=date(2026, 12, 7),
+            snacks_per_day=1,
+        )
+        assert generation.result.status == "ready", generation.result.reasons
+        plan_id = generation.plan_id
+        assert plan_id is not None
+        plan = PlannerService(session).get_document(plan_id)
+        week_key = plan.request_snapshot.week_key
+        used_near = {entry.recipe_id for entry in plan.entries if entry.day < 4}
+        replacement = next(
+            recipe for recipe in stored
+            if "perekus" in recipe.meals and recipe.id not in used_near
+        )
+    portions = tmp_path / "portions.json"
+    portions.write_text(json.dumps({"m1": "1"}), encoding="utf-8")
+    runner = CliRunner()
+    replaced = runner.invoke(app, [
+        "plan", "replace", "--plan-id", str(plan_id), "--day", "0",
+        "--meal", "perekus", "--meal-index", "0", "--recipe-id", str(replacement.id),
+        "--portions-file", str(portions), "--accept",
+    ])
+    assert replaced.exit_code == 0, replaced.output
+    assert "Принята ревизия" in replaced.output
+    with session_scope(session_factory) as session:
+        active = PlannerService(session).get_active_plan(week_key)
+        assert active is not None
+        snack = next(
+            entry for entry in active.entries
+            if entry.day == 0 and entry.meal == "perekus" and entry.meal_index == 0
+        )
+        assert snack.recipe_id == replacement.id

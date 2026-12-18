@@ -18,10 +18,13 @@ from typing import cast
 from app.config import DEFAULTS, load_settings
 from app.log import get_logger
 from app.services.contracts import (
+    SNACK_KCAL_SHARE_PCT,
+    SNACK_MEAL,
     BasketQuote,
     BudgetSearchOutcome,
     CandidateSet,
     Difficulty,
+    FeedbackSlot,
     Ingredient,
     Meal,
     MenuDraft,
@@ -29,11 +32,13 @@ from app.services.contracts import (
     MenuPlan,
     MenuRequest,
     PlanResult,
+    PortionRules,
     PriceSnapshot,
     Provenance,
     QuotePolicy,
     Recipe,
     RecipeSnapshot,
+    ScaleRules,
     ShoppingList,
     Tool,
     Unit,
@@ -53,7 +58,7 @@ from app.services.planner.preferences import (
 )
 from app.services.planner.repeat_checks import REPEATED_MEALS
 from app.services.planner.two_days import duplicate_two_days, order_entries
-from app.services.planner.validate import validate_menu
+from app.services.planner.validate import unresolved_message, validate_menu
 from app.services.recipes.tool_kinds import INVENTORY_TOOL_IDS
 from app.services.shopping.quote import quote
 from app.services.shopping.requirements import build_shopping_list, ingredient_needs
@@ -97,6 +102,7 @@ _EXCLUSION_LABELS = {
     "oven_required": "нужна духовка (режим «без духовки»)",
     "spicy": "острые блюда (режим «без острого»)",
     "disliked": "нелюбимые блюда",
+    "unit_missing": "не хватает коэффициентов пересчёта единиц",
 }
 
 def exclusion_label(code: str, default: str = "другая причина") -> str:
@@ -191,13 +197,50 @@ def _static_score(
     return max(0.0, score)
 
 
+_SNACK_FALLBACK_MIN = Decimal("0.25")
+_SNACK_FALLBACK_STEP = Decimal("0.25")
+
+
+def _snack_fallback_recipe(recipe: Recipe) -> Recipe:
+    """Уменьшенные порции для перекусов без явной snack-классификации."""
+    portion = recipe.portion_rules
+    portion_max = portion.max if portion is not None else Decimal("3")
+    return recipe.model_copy(update={
+        "portion_rules": PortionRules(
+            min=_SNACK_FALLBACK_MIN,
+            max=max(portion_max, _SNACK_FALLBACK_MIN),
+            step=_SNACK_FALLBACK_STEP,
+        ),
+        "scale_rules": ScaleRules(
+            scalable=True,
+            min=min(recipe.scale_rules.min, _SNACK_FALLBACK_MIN)
+            if recipe.scale_rules is not None else _SNACK_FALLBACK_MIN,
+            max=max(recipe.scale_rules.max, Decimal("3"))
+            if recipe.scale_rules is not None else Decimal("3"),
+        ),
+    })
+
+
+def _meal_share_pct(request: MenuRequest, meal: str) -> Decimal:
+    """Доля суточной цели на слот: перекус — 10%, основные — остаток по split."""
+    if meal == SNACK_MEAL:
+        return Decimal(SNACK_KCAL_SHARE_PCT)
+    main_share = Decimal(100 - SNACK_KCAL_SHARE_PCT * request.snacks_per_day)
+    return Decimal(request.meal_split_pct.get(meal, 0)) * main_share / 100  # type: ignore[call-overload]
+
+
 def _build_ctxs(
     recipes: list[Recipe], request: MenuRequest, meal: Meal,
     ingredients: dict[int, Ingredient] | None = None,
 ) -> list[_RecipeCtx]:
     dislikes = set(request.dislikes)
     desired = set(request.desired_ingredient_ids)
-    liked = set(request.liked_recipe_ids)
+    liked_by_slot = request.liked_recipe_ids_by_slot
+    # Слот учитывается только при наличии scoped-оценок; старые снимки — по списку any.
+    liked = (
+        set(liked_by_slot.get(cast(FeedbackSlot, meal)) or ())
+        if liked_by_slot else set(request.liked_recipe_ids)
+    )
     targets = [request.slot_kcal_target(member, meal) for member in request.members]
     ctxs: list[_RecipeCtx] = []
     for recipe in recipes:
@@ -240,6 +283,14 @@ def _build_ctxs(
             )
         )
     return ctxs
+
+
+def _candidate_cap(request: MenuRequest, meal: Meal, base: int) -> int:
+    """Перекусы требуют пул на весь интервал повторов, иначе beam теряет слоты."""
+    if meal != SNACK_MEAL or request.snacks_per_day <= 0:
+        return base
+    needed = request.snacks_per_day * request.no_repeat_days
+    return max(base, needed + base)
 
 
 def _select_candidates(
@@ -367,8 +418,6 @@ def _combos(
     rules = recipe.scale_rules
     assert per_portion is not None and base is not None
     snack_cap = request.snack_max_kcal if meal == "perekus" else None
-    if meal == "perekus" and snack_cap is None:
-        raise ValueError("для перекуса не задан snack_max_kcal")
     grid = portion_grid(recipe)
     if not grid:
         return []
@@ -592,12 +641,13 @@ def _week_capacity(
 ) -> tuple[list[str], dict[str, str]]:
     """Prove necessary weekly capacity bounds before running the heuristic search."""
     diagnostics: dict[str, str] = {}
-    role_counts = Counter(meal for meal, _ in request.slot_specs())
+    role_counts = Counter(meal for meal, _ in request.slot_specs)
     # P2-03: при «готовить на два дня» подбираются только дни-источники
     # (`planned_days`), дни-повторы получают блюда предыдущего дня — ёмкость
     # окна повторов считается по подбираемым дням, а диаграмма по дням
     # периода остаётся той же.
     planned = request.planned_days()
+    slot_meals = list(dict.fromkeys(meal for meal, _ in request.slot_specs))
     pools: list[dict[Meal, list[Recipe]]] = []
     for day in range(request.duration_days):
         by_meal = {
@@ -608,7 +658,7 @@ def _week_capacity(
                     for offset, ids in history.items()
                 )
             ]
-            for meal in request.slot_roles
+            for meal in slot_meals
         }
         pools.append(by_meal)
         for meal, day_recipes in by_meal.items():
@@ -637,7 +687,7 @@ def _week_capacity(
                     recipe.id: recipe
                     for day in range(start_day, end_day) for recipe in source_pools[day][meal]
                 }
-                for meal in request.slot_roles
+                for meal in slot_meals
             }
             for meal, recipes in unions.items():
                 needed = length * role_counts[meal]
@@ -686,7 +736,9 @@ def _week_capacity(
                     )
     if reasons:
         diagnostics["week_feasibility"] = "impossible"
-        f"Полное меню на {days_word(request.duration_days)} невозможно при текущих ограничениях."
+        reasons.append(
+            f"Полное меню на {days_word(request.duration_days)} невозможно при текущих ограничениях."
+        )
         reasons.append(
             "Добавьте подходящие рецепты или проверьте список действительно имеющейся техники "
             "в анкете и повторите расчёт. Анкета автоматически не изменяется."
@@ -825,6 +877,9 @@ def generate(
         recipe for recipe in recipes
         if not any(item.ingredient_id in excluded_wishes for item in recipe.ingredients)
     ]
+    if request.snacks_per_day > 0 and not any(SNACK_MEAL in recipe.meals for recipe in recipes):
+        # Нет явных snack-рецептов: те же блюда готовим меньшими порциями.
+        recipes = [_snack_fallback_recipe(recipe) for recipe in recipes]
     candidates = filter_recipes(recipes, request, ingredients=ingredients)
     diagnostics: dict[str, str] = {
         "candidates_total": str(candidates.total()),
@@ -855,13 +910,14 @@ def generate(
             wish.recipe_id for wish in request.wishes
             if isinstance(wish, WishMustServe) and wish.meal == meal
         }
-        selected, relaxed = _prefer_candidates(contexts, request, max_candidates_per_meal)
+        candidate_cap = _candidate_cap(request, meal, max_candidates_per_meal)
+        selected, relaxed = _prefer_candidates(contexts, request, candidate_cap)
         if relaxed:
             soft_relaxed_meals.append(meal)
         required = [ctx for ctx in contexts if ctx.recipe.id in required_ids]
         ctxs_by_meal[meal] = required + [
             ctx for ctx in selected if ctx.recipe.id not in required_ids
-        ][:max(0, max_candidates_per_meal - len(required))]
+        ][:max(0, candidate_cap - len(required))]
     if soft_relaxed_meals:
         diagnostics["soft_preferences_relaxed"] = ",".join(soft_relaxed_meals)
         log.info(
@@ -940,6 +996,7 @@ def generate(
         for meal, slot_index in solo_meals:
             slots.append((day, meal, slot_index))
     n_slots = len(slots)
+    slots_per_day = request.slots_per_day
 
     rejected: Counter[str] = Counter()
 
@@ -1452,7 +1509,7 @@ def generate(
                     if full_quote is not None else []
                 ),
                 *(
-                    [f"не уточнены количества ингредиентов: {solution.shopping_list.unresolved}"]
+                    [unresolved_message(ingredients, solution.shopping_list.unresolved)]
                     if solution.shopping_list.unresolved else []
                 ),
             ],
