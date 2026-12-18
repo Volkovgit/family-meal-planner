@@ -56,13 +56,22 @@ class FieldError(Exception):
 
     `field` — имя поля формы (`member_kcal`, `tools`, …) для подсветки;
     `anchor` — id блока, к которому прокручивать (например, `members`).
+    P0-04: `field_errors` — сообщения для нескольких полей сразу (ключи
+    `member_label:0`, `member_kcal:1`, …), `values` — сырые значения формы
+    для перерисовки ввода при ошибке (маршруты `/start` и `/setup` ловят
+    `FieldError` локально и отдают 400 с формой, а не общую страницу ошибок).
     """
 
     status_code = 400
 
     def __init__(self, user_message: str, *, field: str | None = None,
-                 anchor: str | None = None) -> None:
+                 anchor: str | None = None, field_errors: dict[str, str] | None = None,
+                 values: dict[str, object] | None = None) -> None:
         super().__init__(user_message)
         self.user_message = user_message
         self.field = field
         self.anchor = anchor
+        self.field_errors: dict[str, str] = dict(field_errors or (
+            {field: user_message} if field else {}
+        ))
+        self.values: dict[str, object] = dict(values or {})

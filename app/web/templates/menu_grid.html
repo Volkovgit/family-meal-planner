@@ -1,4 +1,4 @@
-{% from "recipe_content.html" import recipe_content %}
+{% from "recipe_content.html" import menu_slot_note, recipe_content %}
 {% set period = plan.request_snapshot %}
 {% set snapshots = {} %}
 {% set slots = {} %}
@@ -25,6 +25,7 @@
 {% if snapshot.recipe.image and snapshot.recipe.image.local_path %}<img class="meal-photo" src="/recipe-image/{{ snapshot.recipe.id }}" alt="{{ snapshot.recipe.image.alt or snapshot.recipe.title_ru }}" loading="lazy" width="320" height="200">{% endif %}
 <div class="meal-title">{{ snapshot.recipe.title_ru }}</div>
 {% if snapshot.recipe.is_demo %}<p class="warn">Демонстрационное блюдо — не использовать для готовки.</p>{% endif %}
+{% if not snapshot.recipe.is_demo %}{{ menu_slot_note(snapshot.recipe, snapshot.ingredients, period) }}{% endif %}
 <details><summary>Ингредиенты и пошаговый рецепт</summary>
 {{ recipe_content(snapshot.recipe, snapshot.ingredients, entry.ingredients) }}
 {% if not snapshot.recipe.is_demo %}

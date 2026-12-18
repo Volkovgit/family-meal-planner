@@ -2,44 +2,95 @@
 {% set page_title = 'Каталог рецептов и продуктов' %}
 {% from "recipe_form.html" import recipe_form %}
 {% block content %}
-<section class="notice user-only"><h1>Настройка каталога</h1><p>Это раздел администратора. Для изменения рецептов и справочников переключите режим в шапке. Обычный путь: семья, анкета периода, меню и покупки.</p><a class="btn secondary" href="/">Вернуться к планированию</a></section>
+{% if not admin_mode %}
+<section class="notice user-only">
+<h1>Настройка каталога</h1>
+<p>Это раздел администратора. Для составления меню он не нужен: откройте рецепты или начните с нового меню.</p>
+<div class="actions"><a class="btn" href="/start">Вернуться к планированию</a><a class="btn secondary" href="/recipes">Рецепты</a></div>
+</section>
+{% else %}
+{% set search_suffix = ('&q=' ~ (query | urlencode)) if query else '' %}
+{% set list_query = 'kind=' ~ kind ~ search_suffix ~ (('&offset=' ~ offset) if offset else '') %}
+{% set prev_query = 'kind=' ~ kind ~ search_suffix ~ (('&offset=' ~ prev_offset) if prev_offset else '') %}
+{% set next_query = 'kind=' ~ kind ~ search_suffix ~ '&offset=' ~ next_offset %}
 <section class="admin-only">
 <p class="eyebrow">Администрирование · Каталог</p>
-<h2>Рецепты и продукты</h2>
+<h1>Каталог рецептов и продуктов</h1>
 <p>Для рецепта достаточно названия, описания, шагов, ингредиентов, числа порций и калорий на порцию. Время необязательно. Неизвестное не заменяется нулём.</p>
 <form method="post" action="/catalog/seed-tools"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><button>Добавить стандартный справочник инструментов</button></form>
-{% for kind, title in [('ingredient', 'Ингредиенты'), ('tool', 'Инструменты'), ('recipe', 'Карточки рецептов')] %}
-<h2>{{ title }}</h2>
-{% if not records[kind] %}
+<nav class="chips" aria-label="Разделы каталога">
+{% for kind_id, kind_title in kind_titles.items() %}<a class="chip" href="/catalog?kind={{ kind_id }}"{% if kind_id == kind %} aria-current="page"{% endif %}>{{ kind_title }}</a>
+{% endfor %}</nav>
+<h2>{{ kind_titles[kind] }}</h2>
+<form method="get" action="/catalog" class="catalog-search" role="search">
+<input type="hidden" name="kind" value="{{ kind }}">
+<label>Поиск по названию <input type="search" name="q" value="{{ query }}" placeholder="Например, овсянка или морковь"></label>
+<button type="submit">Найти</button>
+{% if query %}<a class="btn secondary" href="/catalog?kind={{ kind }}">Сбросить</a>{% endif %}
+</form>
+{% if is_new or editing %}
+<section class="card" id="catalog-editor">
+<h3>{% if is_new %}Добавить: {{ kind_titles[kind] }}{% else %}Запись #{{ editing.id }}{% endif %}</h3>
+{% if kind == 'recipe' %}
+<p class="small">Продукт выбирается из подсказок по названию; остальные сведения карточки сохраняются как прежде.</p>
+<datalist id="ingredient-options">{% for product_name in ingredient_names.values() %}<option value="{{ product_name }}"></option>
+{% endfor %}</datalist>
+{% set record = example_recipe if is_new else editing %}
+{% set expected = '' if is_new else fingerprint(editing.model_dump_json()) %}
+{{ recipe_form(record, ingredient_names, request.state.csrf_token, expected) }}
+<details><summary>Полный JSON и импорт карточки</summary>
+<form method="post" action="/catalog/recipe">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+{% if not is_new %}<input type="hidden" name="expected" value="{{ expected }}">{% endif %}
+<textarea name="document" rows="14" required>{{ record.model_dump_json(indent=2) }}</textarea>
+<button name="action" value="save">{{ 'Добавить' if is_new else 'Сохранить редакцию' }}</button>
+<button name="action" value="approve">Проверить и утвердить</button>
+</form>
+</details>
+{% elif kind == 'ingredient' %}
+{% set record = example if is_new else editing %}
+<form method="post" action="/catalog/ingredient">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+{% if not is_new %}<input type="hidden" name="expected" value="{{ fingerprint(editing.model_dump_json()) }}">{% endif %}
+<label>Документ ингредиента (JSON) <textarea name="document" rows="14" required>{{ record.model_dump_json(indent=2) }}</textarea></label>
+<button name="action" value="save">{{ 'Добавить' if is_new else 'Сохранить редакцию' }}</button>
+</form>
+{% elif is_new %}
+<form method="post" action="/catalog/tool">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<label>Документ инструмента (JSON) <textarea name="document" rows="14" required>{{ example.model_dump_json(indent=2) }}</textarea></label>
+<button name="action" value="save">Добавить</button>
+</form>
+{% else %}
+<pre>{{ editing.model_dump_json(indent=2) }}</pre>
+{% endif %}
+<a class="btn secondary" href="/catalog?{{ list_query }}">← Вернуться к списку</a>
+</section>
+{% else %}
+{% if not items %}
 <section class="card empty-state" role="status" data-empty="{{ kind }}">
-<p>Пока нет ни одной записи: «{{ title }}» пуст, поэтому меню и закупку собрать не из чего.</p>
-<p class="small">Добавьте первую запись в блоке «Добавить: {{ title }}» ниже{% if kind == 'recipe' %} или нажмите «Добавить стандартный справочник инструментов» вверху страницы{% endif %}. Ингредиенты и рецепты подгружаются из JSON-бандла через <code>mp recipes import-bundle</code>.</p>
+{% if query %}
+<p>По запросу «{{ query }}» ничего не найдено.</p>
+<p class="small">Измените запрос или <a href="/catalog?kind={{ kind }}">сбросьте поиск</a>.</p>
+{% else %}
+<p>Пока нет ни одной записи: «{{ kind_titles[kind] }}» пуст, поэтому меню и закупку собрать не из чего.</p>
+<p class="small">Добавьте первую запись кнопкой «Добавить: {{ kind_titles[kind] }}» ниже{% if kind == 'recipe' %} или нажмите «Добавить стандартный справочник инструментов» вверху страницы{% endif %}. Ингредиенты и рецепты подгружаются из JSON-бандла через <code>mp recipes import-bundle</code>.</p>
+{% endif %}
 </section>
 {% endif %}
-{% for item in records[kind] %}
-<details class="card"><summary>#{{ item.id }} {{ item.title_ru if kind == 'recipe' else item.name }}{% if kind == 'recipe' %} — {{ item.status }}, редакция {{ item.revision }}{% endif %}</summary>
-{% if kind == 'recipe' and item.approval_issues() %}<ul class="warn">{% for issue in item.approval_issues() %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}
-{% if kind == 'recipe' %}{{ recipe_form(item, records['ingredient'], request.state.csrf_token, fingerprint(item.model_dump_json())) }}<details><summary>Полный JSON и дополнительные сведения</summary>{% endif %}
-{% if kind != 'tool' %}
-<form method="post" action="/catalog/{{ kind }}">
-<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
-<input type="hidden" name="expected" value="{{ fingerprint(item.model_dump_json()) }}">
-<textarea name="document" rows="24" required>{{ item.model_dump_json(indent=2) }}</textarea>
-<button name="action" value="save">Сохранить редакцию</button>
-{% if kind == 'recipe' %}<button name="action" value="approve">Проверить и утвердить</button>{% endif %}
-</form>
-{% else %}<pre>{{ item.model_dump_json(indent=2) }}</pre>{% endif %}
-{% if kind == 'recipe' %}</details>{% endif %}
+<p class="small" role="status">{% if total %}Показано {{ offset + 1 }}–{{ offset + items | length }} из {{ total }}{% if query %} по запросу «{{ query }}»{% endif %}.{% else %}Записей: 0{% endif %}</p>
+<div class="actions">
+{% if has_prev %}<a class="btn secondary" href="/catalog?{{ prev_query }}">← Назад</a>{% endif %}
+{% if has_next %}<a class="btn secondary" href="/catalog?{{ next_query }}">Вперёд →</a>{% endif %}
+<a class="btn" href="/catalog?kind={{ kind }}&amp;edit={{ kind }}:new{{ ('&q=' ~ (query | urlencode)) if query else '' }}">Добавить: {{ kind_titles[kind] }}</a>
+</div>
+{% for item in items %}
+<details class="card catalog-item"><summary>#{{ item.id }} {{ item.title_ru if kind == 'recipe' else item.name }}{% if kind == 'recipe' %} — {{ item.status }}, редакция {{ item.revision }}{% endif %}</summary>
+{% if kind == 'recipe' %}{% if item.description %}<p>{{ item.description }}</p>{% endif %}<p class="small">{% if item.nutrition.per_portion %}{{ item.nutrition.per_portion.kcal }} ккал на порцию · {% endif %}порций: {{ item.base_servings }}{% if item.metadata.tags %} · теги: {{ item.metadata.tags | join(', ') }}{% endif %}</p>{% if item.approval_issues() %}<ul class="warn">{% for issue in item.approval_issues() %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}{% endif %}
+{% if kind != 'tool' %}<a class="btn secondary" href="/catalog?{{ list_query }}&amp;edit={{ kind }}:{{ item.id }}">Редактировать</a>{% endif %}
 </details>
 {% endfor %}
-<details class="card"><summary>Добавить: {{ title }}</summary>
-{% if kind == 'recipe' %}{{ recipe_form(examples[kind], records['ingredient'], request.state.csrf_token) }}<details><summary>Импорт полной карточки JSON</summary>{% endif %}
-<form method="post" action="/catalog/{{ kind }}">
-<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
-<textarea name="document" rows="20" required>{{ examples[kind].model_dump_json(indent=2) }}</textarea>
-<button name="action" value="save">Добавить</button>
-{% if kind == 'recipe' %}<button name="action" value="approve">Добавить, проверить и утвердить</button>{% endif %}
-</form>{% if kind == 'recipe' %}</details>{% endif %}</details>
-{% endfor %}
+{% endif %}
 </section>
+{% endif %}
 {% endblock %}

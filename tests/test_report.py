@@ -149,8 +149,8 @@ def test_render_plan_pdf(tmp_path: Path) -> None:
     assert "Сумма покупки 499.95 ₽" in text
     assert "3750 г" in text and "4500 г; 5 упак. по 900 г" in text
     assert "750 г" in text
-    assert "Пн 07.12.2026 2000 ккал (+11.1%) 2800 ккал (+16.7%)" in text
-    assert "Вт 08.12.2026 1800 ккал (+0.0%) 2400 ккал (+0.0%)" in text
+    assert "Пн 07.12.2026 2000 ккал (+11,1%) 2800 ккал (+16,7%)" in text
+    assert "Вт 08.12.2026 1800 ккал (+0%) 2400 ккал (+0%)" in text
     assert "Соль 37,5 г подтверждено; подтверждённый объём: 37,5 г" in text
     assert "Вода 7500 мл Водопроводная вода" in text
     assert "Аня: 2 порции, 800 г, 800 ккал" in text
@@ -264,8 +264,8 @@ def test_daily_calories_require_each_members_portion_only_that_day() -> None:
         recipe_snapshots=plan.recipe_snapshots,
     )
     text = render_text(draft)
-    assert "Пн 07.12.2026 | 2000 ккал (+11.1%) | неизвестно" in text
-    assert "Вт 08.12.2026 | 1800 ккал (+0.0%) | 2400 ккал (+0.0%)" in text
+    assert "Пн 07.12.2026 | 2000 ккал (+11,1%) | неизвестно" in text
+    assert "Вт 08.12.2026 | 1800 ккал (+0%) | 2400 ккал (+0%)" in text
 
 
 def test_report_preserves_quote_totals_and_exact_observation_reference() -> None:
@@ -397,3 +397,47 @@ def test_pdf_uses_human_labels_and_singular_days(tmp_path: Path) -> None:
     assert "порц." not in text
     assert "Бакалея" in text or "Мясо и рыба" in text or "Овощи и фрукты" in text
     assert "7 дней" in text
+
+
+def test_pdf_cache_name_tracks_snapshot_revision_and_checks() -> None:
+    """P1-09: имя кэша меняется с ревизией/снимком/отметками, иначе файл переиспользуется."""
+    from app.services.report import (
+        menu_cache_name,
+        shopping_cache_name,
+        shopping_checksum,
+        snapshot_checksum,
+    )
+
+    plan = _make_plan()
+    first = menu_cache_name(plan)
+    assert first.startswith("week-2026-W50-r3-") and first.endswith(".pdf")
+    assert snapshot_checksum(plan) in first
+    assert menu_cache_name(plan) == first  # тот же снимок — тот же файл
+
+    changed = _make_plan()
+    changed.revision = 4
+    assert menu_cache_name(changed).startswith("week-2026-W50-r4-")
+    assert menu_cache_name(changed) != first
+
+    shop = shopping_cache_name(plan, {})
+    assert shop.startswith("week-2026-W50-r3-shopping-") and shop.endswith(".pdf")
+    marked = shopping_cache_name(plan, {1: True})
+    assert marked != shop
+    assert shopping_checksum(plan, {1: True}) == shopping_checksum(plan, {1: True})
+    assert shopping_checksum(plan, {}) != shopping_checksum(plan, {1: True})
+
+
+def test_download_names_are_readable_russian() -> None:
+    """P1-09: читаемые имена файлов для Content-Disposition (с ревизией у архивной)."""
+    from app.services.report import download_name, shopping_download_name
+
+    plan = _make_plan()
+    assert download_name(plan, revision_note=False) == "Меню на неделю 07.12.2026 (ревизия 3).pdf"
+    assert download_name(plan, revision_note=True) == "Меню на неделю 07.12.2026 (ревизия 3).pdf"
+    assert shopping_download_name(plan) == "Список покупок на неделю 07.12.2026 (ревизия 3).pdf"
+    plan.revision = 1
+    assert download_name(plan) == "Меню на неделю 07.12.2026.pdf"
+    assert download_name(plan, revision_note=True) == "Меню на неделю 07.12.2026 (ревизия 1).pdf"
+    request = plan.request_snapshot.model_copy(update={"duration_days": 31})
+    plan.request_snapshot = request
+    assert download_name(plan) == "Меню на 31 день 07.12.2026.pdf"

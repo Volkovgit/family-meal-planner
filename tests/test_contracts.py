@@ -126,6 +126,113 @@ def test_menu_request_defaults_and_split():
     assert req.validate_for_pricing()
 
 
+def test_menu_request_budget_mode_default_and_round_trip():
+    """P2-01: режим «эконом» — необязательное поле с дефолтом "any"."""
+    base = {
+        "week_key": "2026-W50",
+        "shopping_date": date(2026, 12, 6),
+        "members": [{"id": "m1", "label": "Аня", "kcal_target": 2000}],
+    }
+    assert MenuRequest(**base).budget_mode == "any"
+    economy = MenuRequest(**base, budget_mode="economy")
+    assert economy.budget_mode == "economy"
+    assert MenuRequest.model_validate_json(economy.model_dump_json()).budget_mode == "economy"
+    with pytest.raises(ValidationError):
+        MenuRequest(**base, budget_mode="premium")
+
+
+@pytest.mark.parametrize("version", [1, 2, 3])
+def test_menu_request_legacy_without_budget_mode_reads_as_any(version: int):
+    """Старые снимки без budget_mode остаются читаемыми (поле не ломает схему)."""
+    legacy = {
+        "schema_version": version,
+        "week_key": "2026-W50",
+        "shopping_date": "2026-12-06",
+        "members": [{"id": "m1", "label": "Аня", "kcal_target": 2000}],
+    }
+    if version == 3:
+        legacy.update(start_date="2026-12-07", duration_days=7, week_key="2026-W50")
+    restored = MenuRequest.model_validate(legacy)
+    assert restored.budget_mode == "any"
+    assert restored.schema_version == version
+
+
+def test_menu_request_extended_survey_defaults():
+    """P2-02: поля расширенной анкеты необязательны и по умолчанию «как раньше»."""
+    req = MenuRequest(
+        week_key="2026-W50",
+        shopping_date=date(2026, 12, 6),
+        members=[{"id": "m1", "label": "Аня", "kcal_target": 2000}],
+    )
+    assert req.max_total_min is None
+    assert req.difficulty is None
+    assert req.cook_servings is None
+    assert req.exclude_spicy is False
+    assert req.prefer_light is False
+    assert req.avoid_oven is False
+    # Схема не повышена: расширенные поля совместимы с v3.
+    assert req.schema_version == 3
+
+
+def test_menu_request_extended_survey_round_trip():
+    """P2-02: новые поля сохраняются в JSON-снимке без потерь."""
+    req = MenuRequest(
+        week_key="2026-W50",
+        shopping_date=date(2026, 12, 6),
+        members=[{"id": "m1", "label": "Аня", "kcal_target": 2000}],
+        max_total_min=30,
+        difficulty="easy",
+        cook_servings=4,
+        exclude_spicy=True,
+        prefer_light=True,
+        avoid_oven=True,
+    )
+    restored = MenuRequest.model_validate_json(req.model_dump_json())
+    assert restored.max_total_min == 30
+    assert restored.difficulty == "easy"
+    assert restored.cook_servings == 4
+    assert restored.exclude_spicy is True
+    assert restored.prefer_light is True
+    assert restored.avoid_oven is True
+
+
+@pytest.mark.parametrize("version", [1, 2, 3])
+def test_menu_request_legacy_without_extended_survey_reads_as_defaults(version: int):
+    """Старые v1/v2/v3-снимки без полей P2-02 читаются с дефолтами."""
+    legacy = {
+        "schema_version": version,
+        "week_key": "2026-W50",
+        "shopping_date": "2026-12-06",
+        "members": [{"id": "m1", "label": "Аня", "kcal_target": 2000}],
+    }
+    if version == 3:
+        legacy.update(start_date="2026-12-07", duration_days=7)
+    restored = MenuRequest.model_validate(legacy)
+    assert restored.max_total_min is None
+    assert restored.difficulty is None
+    assert restored.cook_servings is None
+    assert restored.exclude_spicy is False
+    assert restored.prefer_light is False
+    assert restored.avoid_oven is False
+
+
+@pytest.mark.parametrize("overrides", [
+    {"max_total_min": 0},
+    {"max_total_min": -5},
+    {"max_total_min": 1441},
+    {"difficulty": "expert"},
+    {"cook_servings": 0},
+    {"cook_servings": 51},
+])
+def test_menu_request_rejects_invalid_extended_survey(overrides):
+    """P2-02: некорректные значения расширенной анкеты отклоняются."""
+    with pytest.raises(ValidationError):
+        MenuRequest(
+            week_key="2026-W50", shopping_date=date(2026, 12, 6), budget_kopecks=100000,
+            members=[Member(id="1", label="Аня", kcal_target=Decimal(2000))], **overrides,
+        )
+
+
 def test_menu_request_split_must_sum_100():
     with pytest.raises(ValidationError):
         MenuRequest(

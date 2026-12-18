@@ -163,14 +163,23 @@ class ProfileService:
 
     # -------------------------------------------------------------- on_hand
 
-    def update_on_hand(self, week_key: str, items: list[OnHandItem]) -> MenuRequest:
-        """Заменить список on_hand недели."""
+    def update_on_hand(
+        self, week_key: str, items: list[OnHandItem], expected_version: int | None = None,
+    ) -> MenuRequest:
+        """Заменить список on_hand недели (P2-04).
+
+        `expected_version` — версия анкеты, с которой работал пользователь;
+        при расхождении `save_week_request` поднимает конфликт версий (409).
+        """
         found = self.get_week_request(week_key)
         if found is None:
             raise ValueError(f"анкета {week_key} не найдена")
         request, version = found
         request = request.model_copy(update={"on_hand": list(items)})
-        self.save_week_request(request, expected_version=version)
+        self.save_week_request(
+            request,
+            expected_version=version if expected_version is None else expected_version,
+        )
         log.info("on_hand недели %s обновлён: %s позиций", week_key, len(items))
         return request
 

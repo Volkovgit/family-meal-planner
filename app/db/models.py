@@ -190,6 +190,60 @@ class RecipeFeedbackRow(Base):
     )
 
 
+class RecipeReportRow(Base):
+    """Сообщение об ошибке в составе рецепта (P2-12).
+
+    Полезный текст хранится в конверте `document_json` (`schema_version=1`);
+    колонки `recipe_id`/`status`/`created_at` нужны для выборок админ-списка.
+    """
+
+    __tablename__ = "recipe_reports"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    recipe_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("recipes.id"), nullable=False
+    )
+    session_id: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="new")
+    created_at: Mapped[str] = mapped_column(Text, nullable=False)
+    document_json: Mapped[str] = mapped_column(Text, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint("status IN ('new','seen','resolved')"),
+        Index("idx_recipe_reports_recipe", "recipe_id", "created_at"),
+    )
+
+
+class CookedMarkRow(Base):
+    """Отметка «приготовлено» для слота меню на странице «Сегодня» (P2-08).
+
+    Полезные данные (момент готовки, рецепт, подпись слота) — в конверте
+    `document_json` (`schema_version=1`); колонки нужны для выборок и
+    идемпотентности: повторная отметка того же слота той же сессией
+    обновляет `cooked_at`, а не создаёт дубль.
+    """
+
+    __tablename__ = "cooked_marks"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    plan_id: Mapped[int] = mapped_column(Integer, ForeignKey("plans.id"), nullable=False)
+    day: Mapped[int] = mapped_column(Integer, nullable=False)
+    meal: Mapped[str] = mapped_column(Text, nullable=False)
+    slot_index: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    session_id: Mapped[str] = mapped_column(Text, nullable=False)
+    cooked_at: Mapped[str] = mapped_column(Text, nullable=False)
+    document_json: Mapped[str] = mapped_column(Text, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint("day >= 0 AND day <= 30"),
+        CheckConstraint("meal IN ('zavtrak','obed','uzhin','priem','perekus')"),
+        CheckConstraint("slot_index >= 0 AND slot_index <= 3"),
+        UniqueConstraint(
+            "plan_id", "day", "meal", "slot_index", "session_id",
+            name="uq_cooked_marks_slot_session",
+        ),
+        Index("idx_cooked_marks_plan_day", "plan_id", "day"),
+    )
+
+
 class JobLogRow(Base):
     __tablename__ = "jobs_log"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

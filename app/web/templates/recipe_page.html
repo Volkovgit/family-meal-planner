@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "recipe_content.html" import allergen_title, composition_block, display_step, friendly_quantity, ingredient_display_name %}
 {% set page_title = recipe.title_ru %}
 {% block content %}
 <p class="eyebrow"><a href="/recipes">Рецепты</a> · карточка рецепта</p>
@@ -7,9 +8,34 @@
 <img class="meal-photo" src="/recipe-image/{{ recipe.id }}" alt="{{ recipe.image.alt or recipe.title_ru }}" loading="lazy" width="320" height="200">
 {% elif recipe.image and recipe.image.source_url %}
 <img class="meal-photo" src="{{ recipe.image.source_url }}" alt="{{ recipe.image.alt or recipe.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="320" height="200">
+{% else %}
+<p class="small">Фото нет.</p>
 {% endif %}
 {% if recipe.description %}<p>{{ recipe.description }}</p>{% endif %}
 {% if recipe.metadata.tags %}<p class="small">Теги: {% for tag in recipe.metadata.tags %}{{ tag_label(tag) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{# Аллергены, диета и статус проверки состава (P0-05). Ингредиенты — если маршрут передал
+   словарь `ingredients`; иначе доступны только метаданные, и состав честно помечается непроверенным. #}
+<div class="card">
+{{ composition_block(recipe, ingredients if ingredients is defined else none, page_heading=true, alert_role='alert') }}
+{# P2-12: сообщить об ошибке в составе — форма рядом с честной оговоркой; текст хранится
+   в отдельной таблице recipe_reports и виден администратору, снимок Recipe не меняется. #}
+<div id="report-composition">
+{% if request.query_params.get('reported') == '1' %}
+<div class="notice ok" role="status">Спасибо! Сообщение об ошибке в составе сохранено — администратор увидит его в разделе «Жалобы на состав».</div>
+{% endif %}
+<details>
+<summary>Сообщить об ошибке в составе</summary>
+<p class="small">Нашли аллерген или ингредиент, которого нет в карточке? Опишите, что не так, — сообщение попадёт администратору.</p>
+<form method="post" action="/recipes/{{ recipe.id }}/report">
+  <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+  <label>Что не так в составе?
+    <textarea name="text" rows="3" required maxlength="2000" placeholder="Например: в составе есть молоко, а в карточке аллергены не указаны"></textarea>
+  </label>
+  <button class="secondary" type="submit">Отправить сообщение</button>
+</form>
+</details>
+</div>
+</div>
 <div class="card">
 <h2>Пищевая ценность</h2>
 <ul>
@@ -20,13 +46,17 @@
 </ul>
 </div>
 <h2>Ингредиенты</h2>
+{% set lookup = namespace(items={}) %}
+{% if ingredients is defined and ingredients is mapping %}{% set _ = lookup.items.update(ingredients) %}
+{% elif ingredients is defined and ingredients is sequence and ingredients is not string %}{% for entry in ingredients %}{% if entry.id is defined %}{% set _ = lookup.items.update({entry.id: entry}) %}{% endif %}{% endfor %}
+{% endif %}
 {% if recipe.ingredients %}
-<ul>{% for item in recipe.ingredients %}<li>{{ ingredient_names.get(item.ingredient_id, 'Продукт') }} — {{ item.quantity | quantity(item.unit) }}</li>{% endfor %}</ul>
+<ul>{% for item in recipe.ingredients %}<li>{{ ingredient_display_name(ingredient_names.get(item.ingredient_id, 'Продукт')) }} — {{ friendly_quantity(item, lookup.items.get(item.ingredient_id)) }}{% set info = lookup.items.get(item.ingredient_id) %}{% if info is not none %}{% if info.allergens %}{% if info.composition_reviewed %}<span class="small"> · аллергены: {% for code in info.allergens %}{{ allergen_title(code) }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% else %}<span class="small warn"> · состав не проверен</span>{% endif %}{% elif not info.composition_reviewed %}<span class="small warn"> · состав не проверен</span>{% endif %}{% endif %}</li>{% endfor %}</ul>
 {% else %}
 <p class="small">Ингредиенты не указаны.</p>
 {% endif %}
 <h2>Пошаговый рецепт</h2>
-<ol>{% for step in recipe.steps %}<li>{{ step }}</li>{% else %}<li>Подробные шаги не указаны.</li>{% endfor %}</ol>
+<ol>{% for step in recipe.steps %}<li>{{ display_step(step) }}</li>{% else %}<li>Подробные шаги не указаны.</li>{% endfor %}</ol>
 {% set source_url = (recipe.source.url or '') | trim %}
 <p class="small">Источник: {{ recipe.source.name }}{% if source_url.lower().startswith('https://') or source_url.lower().startswith('http://') %} · <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">Оригинальный рецепт</a>{% endif %}</p>
 <p><a class="btn secondary" href="/recipes">← Все рецепты</a></p>

@@ -4,16 +4,30 @@
 {% set _fallback = 'Сначала составим меню' if message == 'Нет принятого меню' else 'Не удалось выполнить действие' %}
 {% set page_title = _title or _fallback %}
 {% block content %}
+{# P1-04: текст ошибки — `role="alert"` и получает фокус после перехода (forms.js,
+   `tabindex="-1"`), чтобы скринридер объявил, что пошло не так. #}
 <h1>{{ _title or _fallback }}</h1>
-<div class="notice warn" role="alert">
+<div class="notice warn" id="error-message" role="alert" tabindex="-1" data-error-message>
   <p>{{ message }}</p>
-  {% if validation_issues | default([]) %}<ul>{% for issue in validation_issues %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}
+  {% if validation_issues | default([]) %}
+  <ul>{% for issue in validation_issues %}<li>{{ issue }}</li>{% endfor %}</ul>
+  {% endif %}
 </div>
-{% if message == 'Нет принятого меню' %}<p class="lead">Откройте анкету недели, составьте меню и примите проверенный вариант. После этого появится список покупок.</p>{% endif %}
+{% if message == 'Нет принятого меню' %}<p class="lead">Откройте <a href="/start">«Новое меню»</a>, составьте меню и примите его. После этого появится список покупок.</p>{% endif %}
+{# P1-07: подсказка только для ошибок адреса/параметров (кривой id, «Рецепт не найден»),
+   чтобы не дублировать текст формы (`FieldError`) и не трогать доменные ошибки. #}
+{% set _address_error = (message is string) and (
+  ('адрес страницы' in message) or (message == 'Рецепт не найден')
+  or message.startswith('Меню не выбрано') or message.startswith('Проверьте адрес')) %}
+{% if _address_error %}
+<p class="lead">Проверьте адрес страницы или начните с нового меню — там всё откроется заново.</p>
+{% endif %}
+{# P2-10: одна основная кнопка «На главную», «Рецепты» — вторичная; «Каталог» только админу. #}
 <div class="actions">
-  <a class="btn secondary" href="javascript:history.back()">Назад</a>
-  <a class="btn" href="/#new-calculation">К новому расчёту</a>
+  <a class="btn" href="/start">На главную</a>
+  <a class="btn secondary" href="/recipes">Рецепты</a>
+  <a class="btn secondary" href="/start">К новому расчёту</a>
   <a class="btn secondary" href="/setup">Семья и привычки</a>
-  <a class="btn secondary" href="/catalog">Каталог</a>
+  {% if request.cookies.get('mp_mode') == 'admin' %}<a class="btn secondary" href="/catalog">Каталог</a>{% endif %}
 </div>
 {% endblock %}

@@ -1,9 +1,59 @@
 {% extends "base.html" %}
+{% from "recipe_content.html" import composition_badges %}
 {% set page_title = 'Рецепты' %}
 {% block content %}
 <p class="eyebrow">Каталог · рецепты для меню</p>
 <h1>Рецепты</h1>
-<p class="small">Каждый рецепт — отдельная карточка с фото, описанием, калорийностью, ингредиентами и шагами. Откройте рецепт, чтобы увидеть подробности.</p>
+<p class="small">Каждая карточка показывает описание, калорийность, состав, ограничения и шаги. Фото есть не у всех рецептов. Откройте рецепт, чтобы увидеть подробности.</p>
+{# P2-07: поиск, фильтры и сортировка списка. Форма отправляется GET-запросом,
+   все поля подписаны, доступны с клавиатуры и работают без JS. #}
+<form class="card filters" method="get" action="/recipes" role="search" aria-label="Поиск и фильтры рецептов">
+  <div class="form-grid">
+    <div class="field">
+      <label for="recipes-q">Поиск по названию и описанию</label>
+      <input id="recipes-q" type="search" name="q" value="{{ filters.q }}" placeholder="Например: макароны, овсянка" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="recipes-meal">Приём пищи</label>
+      <select id="recipes-meal" name="meal">
+        <option value="">Любой приём</option>
+        {% for key, label in meal_options %}
+        <option value="{{ key }}"{% if filters.meal == key %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="recipes-max-min">Время приготовления, не более (минут)</label>
+      <input id="recipes-max-min" type="number" name="max_min" min="1" max="1440" step="1" inputmode="numeric" value="{{ filters.max_min if filters.max_min else '' }}" placeholder="Например: 30">
+    </div>
+    <div class="field">
+      <label for="recipes-tag">Тег</label>
+      <input id="recipes-tag" type="text" name="tag" value="{{ filters.tag }}" placeholder="Например: суп, выпечка" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="recipes-diet">Диета</label>
+      <input id="recipes-diet" type="text" name="diet" value="{{ filters.diet }}" placeholder="Например: vegetarian" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="recipes-sort">Сортировка</label>
+      <select id="recipes-sort" name="sort">
+        {% for key, label in sort_options.items() %}
+        <option value="{{ key }}"{% if filters.sort == key %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="field-check">
+    <input id="recipes-liked" type="checkbox" name="liked" value="1"{% if filters.liked %} checked{% endif %}>
+    <label for="recipes-liked">Мне нравится (избранное: {{ liked_count }})</label>
+  </div>
+  <div class="actions">
+    <button type="submit">Показать рецепты</button>
+    {% if filters_active %}<a class="btn secondary" href="/recipes">Сбросить</a>{% endif %}
+  </div>
+</form>
+<p class="small" role="status" data-recipes-counter>{% if filters_active %}Найдено {{ found }} из {{ total }}{% if shown < found %} · показано {{ shown }}{% endif %}{% else %}Всего рецептов: {{ total }}{% if shown < total %} · показано {{ shown }}{% endif %}{% endif %}</p>
+<p class="small">Оценка «Нравится» — блюдо чаще попадает в меню (и остаётся в разделе «Мне нравится»), «Не нравится» — убирает блюдо из меню. Оценки хранятся только на этом компьютере.</p>
 {% if recipes %}
 <div class="grid recipes-grid">
 {% for recipe in recipes %}
@@ -13,35 +63,48 @@
 <img class="meal-photo" src="/recipe-image/{{ recipe.id }}" alt="{{ recipe.image.alt or recipe.title_ru }}" loading="lazy" width="320" height="200">
 {% elif recipe.image and recipe.image.source_url %}
 <img class="meal-photo" src="{{ recipe.image.source_url }}" alt="{{ recipe.image.alt or recipe.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="320" height="200">
+{% else %}
+<p class="small">Фото нет</p>
 {% endif %}
 <h2>{{ recipe.title_ru }}</h2>
 <p class="recipe-description{% if not recipe.description %} recipe-description-empty{% endif %}">{{ recipe.description or 'Описание не указано.' }}</p>
+{{ composition_badges(recipe, ingredients if ingredients is defined else none) }}
 <div class="recipe-meta">
 {% if recipe.nutrition.per_portion %}<p class="small">{{ recipe.nutrition.per_portion.kcal | round(0) | int }} ккал на порцию</p>{% endif %}
+{% if recipe.metadata.total_min %}<p class="small">Время: {{ recipe.metadata.total_min }} мин</p>{% endif %}
 {% if recipe.metadata.tags %}<p class="small recipe-tags">Теги: {% for tag in recipe.metadata.tags %}{{ tag_label(tag) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 </div>
-<div class="recipe-vote" role="group" aria-label="Оценка рецепта">
+<div class="recipe-vote" role="group" aria-label="Оценка рецепта: {{ recipe.title_ru }}">
 <form method="post" action="/feedback/vote" data-recipe-vote>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
 <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
 <input type="hidden" name="verdict" value="like">
 <input type="hidden" name="source" value="recipes">
-<button class="recipe-vote-btn" type="submit" data-verdict="like" aria-pressed="{{ 'true' if verdict == 'like' else 'false' }}" aria-label="Нравится: {{ recipe.title_ru }}">❤️ Лайк</button>
+<button class="recipe-vote-btn" type="submit" data-verdict="like" aria-pressed="{{ 'true' if verdict == 'like' else 'false' }}" aria-label="Нравится: {{ recipe.title_ru }}"><span aria-hidden="true">❤️</span> Нравится</button>
 </form>
 <form method="post" action="/feedback/vote" data-recipe-vote>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
 <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
 <input type="hidden" name="verdict" value="dislike">
 <input type="hidden" name="source" value="recipes">
-<button class="recipe-vote-btn" type="submit" data-verdict="dislike" aria-pressed="{{ 'true' if verdict == 'dislike' else 'false' }}" aria-label="Не нравится: {{ recipe.title_ru }}">👎 Дизлайк</button>
+<button class="recipe-vote-btn" type="submit" data-verdict="dislike" aria-pressed="{{ 'true' if verdict == 'dislike' else 'false' }}" aria-label="Не нравится: {{ recipe.title_ru }}"><span aria-hidden="true">👎</span> Не нравится</button>
 </form>
 </div>
-<p class="recipe-card-action"><a class="btn" href="/recipes/{{ recipe.id }}">Открыть рецепт</a></p>
+{# P1-04: ссылки «Открыть рецепт» должны различаться — доступное имя содержит название блюда. #}
+<p class="recipe-card-action"><a class="btn" href="/recipes/{{ recipe.id }}" aria-label="Открыть рецепт: {{ recipe.title_ru }}">Открыть рецепт<span class="visually-hidden">: {{ recipe.title_ru }}</span></a></p>
 </article>
 {% endfor %}
 </div>
+{% if next_url %}
+<div class="actions">
+  <a class="btn secondary" href="{{ next_url }}" data-recipes-more>Показать ещё</a>
+  <span class="small">Показано {{ shown }} из {{ found }}</span>
+</div>
+{% endif %}
+{% elif filters_active %}
+<p class="status warn" role="status">Пока нет рецептов. <a href="/recipes">Сбросить фильтры</a></p>
 {% else %}
-<p class="status warn">Пока нет утверждённых рецептов. Добавьте их в <a href="/catalog">каталоге</a>.</p>
+<p class="status warn">Пока рецептов нет. Откройте <a href="/start">«Составить меню»</a>, чтобы проверить появление рецептов позже, или добавьте рецепты в <a href="/catalog">каталоге</a> (раздел администратора).</p>
 {% endif %}
 <script src="{{ asset_url('recipes.js') }}" defer></script>
 {% endblock %}

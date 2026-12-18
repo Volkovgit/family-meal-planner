@@ -2,8 +2,8 @@
 {% set page_title = 'Список покупок' %}
 {% block content %}
 <p class="eyebrow">Последний шаг · Покупки</p>
-<h1>🛒 Список покупок на {{ plan.request_snapshot.duration_days | days_word }}: {{ plan.request_snapshot.start_date | russian_date }} — {{ plan.request_snapshot.end_date | russian_date }}</h1>
-<p class="lead">Отмечайте купленное — список сохранится. Покупаем {{ plan.request_snapshot.shopping_date | russian_date }}.</p>
+<h1><span aria-hidden="true">🛒</span> Список покупок на {{ plan.request_snapshot.duration_days | days_word }}: {{ plan.request_snapshot.start_date | russian_date }} — {{ plan.request_snapshot.end_date | russian_date }}</h1>
+<p class="lead">Отмечайте купленное — отметка сохранится сразу. Покупки к меню с {{ plan.request_snapshot.start_date | russian_date }}.</p>
 <nav class="actions page-nav" aria-label="Переходы между меню и покупками">
   <a class="btn secondary" href="{{ back_url }}">← Вернуться к меню</a>
   <a class="btn secondary" href="/shopping/pdf?id={{ plan_id }}">Скачать список PDF</a>
@@ -17,29 +17,60 @@
 <p class="small admin-only">Ревизия {{ plan.revision }};{% if plan.price_snapshot %} канал {{ {'lo': 'локальный', 'offline': 'офлайн', 'delivery': 'доставка'}.get(plan.price_snapshot.store_context.channel, 'не указан') }}. Снимок цен {{ plan.price_snapshot.as_of | moscow_time }}. Карта {{ 'включена' if plan.price_snapshot.loyalty_card_enabled else 'выключена' }}.{% endif %} {{ {'within_budget': 'в пределах бюджета', 'within_allowance': 'использован разрешённый резерв', 'over_limit': 'лимит с резервом превышен', 'unknown': 'стоимость подтверждена не полностью'}.get(quote.budget_status, 'бюджет не подтверждён') }}.</p>
 {% else %}
 <h2>Продукты для меню</h2>
-<p>Количество без подбора товаров и стоимости.</p>
+<p class="small">Количество продуктов рассчитано по меню.</p>
+{% include "quote_note.html" %}
+{% endif %}
+{% set all_items = (quote.items if quote else shopping_list.items) %}
+{% set total_count = all_items | length %}
+{% set done_count = checked_count | default(0) %}
+{% if all_items %}
+<div class="shopping-summary" id="shopping-summary">
+<p class="shopping-progress"><strong role="status" aria-live="polite" data-shopping-status>Куплено {{ done_count }} из {{ total_count }}</strong> · {{ products_word(total_count) }}{% if total_count > done_count %} · осталось {{ total_count - done_count }}{% endif %}</p>
+<form class="shopping-bulk" method="post" action="/shopping/check" data-shopping-bulk>
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<input type="hidden" name="plan_id" value="{{ plan_id }}">
+<input type="hidden" name="ingredient_id" value="all">
+<input type="hidden" name="from" value="{{ back_origin }}">
+<input type="hidden" name="bought" value="on">
+<button class="secondary" type="submit">Отметить всё</button>
+</form>
+<form class="shopping-bulk" method="post" action="/shopping/check" data-shopping-bulk>
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<input type="hidden" name="plan_id" value="{{ plan_id }}">
+<input type="hidden" name="ingredient_id" value="none">
+<input type="hidden" name="from" value="{{ back_origin }}">
+<button class="secondary" type="submit">Сбросить отметки</button>
+</form>
+</div>
 {% endif %}
 </section>
-{% set all_items = (quote.items if quote else shopping_list.items) %}
 {% if all_items %}
 {% for department in department_order %}
 {% set items = all_items | selectattr('department', 'equalto', department) | list %}
-<section aria-labelledby="department-{{ loop.index }}"><h2 id="department-{{ loop.index }}">{{ department }}</h2>
+<section aria-labelledby="department-{{ loop.index }}"><h2 id="department-{{ loop.index }}">{{ department | department_label(shop=True) }}</h2>
 <div class="shopping-grid">
 {% for item in items %}
-<article class="shopping-item{{ ' is-bought' if checks.get(item.ingredient_id, false) else '' }}">
-<form class="shopping-check" method="post" action="/shopping/check">
-<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="ingredient_id" value="{{ item.ingredient_id }}"><input type="hidden" name="previous" value="{{ 1 if checks.get(item.ingredient_id, false) else 0 }}"><input type="hidden" name="from" value="{{ back_origin }}">
-<input type="checkbox" name="bought" aria-label="Куплено {{ item.name }}" {% if checks.get(item.ingredient_id, false) %}checked{% endif %}><button class="secondary">Сохранить</button>
+{% set is_bought = checks.get(item.ingredient_id, false) %}
+{% set checkbox_id = 'bought-' ~ item.ingredient_id %}
+{% set name_id = 'item-name-' ~ item.ingredient_id %}
+{% set ingredient = shopping_ingredients.get(item.ingredient_id) %}
+<article class="shopping-item{{ ' is-bought' if is_bought else '' }}" data-shopping-item="{{ item.ingredient_id }}">
+<form class="shopping-check" method="post" action="/shopping/check" data-shopping-check>
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="ingredient_id" value="{{ item.ingredient_id }}"><input type="hidden" name="previous" value="{{ 1 if is_bought else 0 }}"><input type="hidden" name="from" value="{{ back_origin }}">
+{# P1-02/P1-04: чекбокс связан с видимым `<label for>` («куплено»/«отметить»), доступное
+   имя включает название продукта через `aria-labelledby` (продукт + подпись). #}
+<input type="checkbox" id="{{ checkbox_id }}" name="bought" aria-labelledby="{{ name_id }} {{ checkbox_id }}-toggle" {% if is_bought %}checked{% endif %}>
+<label for="{{ checkbox_id }}" id="{{ checkbox_id }}-toggle" class="shopping-toggle">{{ '✓ куплено' if is_bought else 'Отметить купленным' }}</label>
+<button class="secondary shopping-save" type="submit" aria-label="Сохранить отметку: {{ item.name }}">Сохранить</button>
 </form>
 <div>
-<div class="shopping-name">{{ item.name }}{% if checks.get(item.ingredient_id, false) %} <span class="bought-mark">✅ куплено</span>{% endif %}</div>
+<div class="shopping-name"><span id="{{ name_id }}">{{ item.name }}</span>{% if is_bought %} <span class="bought-mark"><span aria-hidden="true">✅</span> куплено</span>{% endif %}</div>
 {% if quote %}
-<p>{{ quantity(item.purchase_qty, item.unit) }}{% if item.sale_kind == 'pack' %} · {{ item.package_count }} уп.{% else %} · развес{% endif %}</p>
-<details><summary>Количество и остаток</summary><p class="small">Для меню нужно {{ quantity(item.needed_qty, item.unit) }}. Остаток после готовки: {{ quantity(item.leftover_qty, item.unit) }}.</p></details>
+<p>{{ shop_quantity(item.purchase_qty, item.unit, ingredient) }}{% if item.sale_kind == 'pack' %} · {{ item.package_count }} уп.{% else %} · развес{% endif %}</p>
+<details><summary>Количество и остаток</summary><p class="small">Для меню нужно {{ shop_quantity(item.needed_qty, item.unit, ingredient) }}. Остаток после готовки: {{ shop_quantity(item.leftover_qty, item.unit, ingredient) }}.</p></details>
 <details class="admin-only"><summary>Товар и источник цены</summary><p class="small">Артикул {{ item.sku }} · {{ {'loyalty': 'цена по карте', 'regular': 'обычная цена', 'manual': 'ручная цена'}.get(item.price_kind, 'цена без уточнения') }}{% set observation = observations.get(item.observation_id) %}{% if observation %} · {{ {'mcp': 'загружено из магазина', 'manual': 'внесено вручную'}.get(observation.source, observation.source) }} · {{ observation.observed_at | moscow_time }}{% if observation.conditions %}<br>{{ observation.conditions }}{% endif %}{% endif %}</p></details>
 {% else %}
-<p>Купить {{ quantity(item.quantity, item.unit) }}</p>
+<p>Купить {{ shop_quantity(item.quantity, item.unit, ingredient) }}</p>
 {% endif %}
 </div>
 {% if quote %}<span class="shopping-price">{{ item.cost_kopecks | money }} ₽</span>{% endif %}
@@ -51,12 +82,43 @@
 {% else %}
 <section class="card empty-state" id="shopping-empty">
 <h2>Покупать пока нечего</h2>
-<p>В меню нет продуктов, которые нужно купить отдельно: либо всё уже подтверждено как имеющееся дома, либо это меню без закупки.</p>
+<p>Покупать ничего не нужно: всё из меню уже есть дома или этот список составлен без покупок.</p>
 <p class="small">Проверьте разделы «Уже есть дома» и «Не нужно покупать» ниже или вернитесь к меню.</p>
 <div class="actions"><a class="btn" href="{{ back_url }}">← Вернуться к меню</a><a href="/survey?week={{ week }}">Изменить анкету</a></div>
 </section>
 {% endif %}
+{% if on_hand_rows %}
+<section class="card" id="on-hand">
+<h2><span aria-hidden="true">🏡</span> Что уже есть дома</h2>
+<p class="small">Отметьте продукты, которые уже есть дома. Если продуктов достаточно для меню, оставьте количество пустым — подтвердим, что их хватает. Если знаете точное количество, укажите его в единицах продукта.</p>
+<form method="post" action="/shopping/on-hand">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<input type="hidden" name="plan_id" value="{{ plan_id }}">
+<input type="hidden" name="version" value="{{ on_hand_version }}">
+<input type="hidden" name="from" value="{{ back_origin }}">
+{% for row in on_hand_rows %}
+<div class="member-row">
+<label for="on-hand-{{ row.ingredient_id }}"><input type="checkbox" id="on-hand-{{ row.ingredient_id }}" name="on_hand" value="{{ row.ingredient_id }}" {% if row.checked %}checked{% endif %}> {{ row.name }} — есть дома</label>
+<label for="on-hand-qty-{{ row.ingredient_id }}">Количество, {{ row.unit_label }} (необязательно)<input type="text" inputmode="decimal" id="on-hand-qty-{{ row.ingredient_id }}" name="qty_{{ row.ingredient_id }}" value="{{ row.qty_value }}" aria-describedby="on-hand-needed-{{ row.ingredient_id }}"></label>
+<span class="small" id="on-hand-needed-{{ row.ingredient_id }}">Нужно на меню: {{ shop_quantity(row.needed_qty, row.unit, row.ingredient) }}</span>
+</div>
+{% endfor %}
+<div class="actions"><button type="submit">Сохранить, что есть дома</button></div>
+</form>
+</section>
+{% endif %}
 {% set resources = quote if quote else shopping_list %}
-{% if resources.home_items %}<section class="card" id="home-items"><h2>🏡 Уже есть дома</h2><ul role="status" aria-live="polite">{% for item in resources.home_items %}<li>{{ ingredient_names.get(item.ingredient_id, 'Продукт') }} — {{ quantity(item.needed_qty, item.unit) }}<span class="admin-only"> · {{ {'confirmed': 'подтверждено', 'pending': 'ожидает подтверждения', 'outdated': 'устарело, нужно сверить'}.get(item.confirmation_status, 'не подтверждено') }}</span></li>{% endfor %}</ul></section>{% endif %}
-{% if resources.not_purchased %}<details class="card"><summary>Не нужно покупать</summary><ul>{% for item in resources.not_purchased %}<li>{{ ingredient_names.get(item.ingredient_id, 'Продукт') }} — {{ quantity(item.needed_qty, item.unit) }}<span class="admin-only"> · {{ item.reason }}</span></li>{% endfor %}</ul></details>{% endif %}
+{% if resources.home_items %}<section class="card" id="home-items"><h2><span aria-hidden="true">🏡</span> Уже есть дома</h2><ul role="status" aria-live="polite">{% for item in resources.home_items %}<li>{{ ingredient_names.get(item.ingredient_id, 'Продукт') }} — {{ shop_quantity(item.needed_qty, item.unit, shopping_ingredients.get(item.ingredient_id)) }} · {{ {'confirmed': 'подтверждено', 'pending': 'ожидает подтверждения', 'outdated': 'устарело, нужно сверить'}.get(item.confirmation_status, 'не подтверждено') }}</li>{% endfor %}</ul></section>{% endif %}
+{% if resources.not_purchased %}<details class="card" id="not-purchased"><summary>Не нужно покупать</summary><ul>{% for item in resources.not_purchased %}<li>{{ ingredient_names.get(item.ingredient_id, 'Продукт') }} — {{ shop_quantity(item.needed_qty, item.unit, shopping_ingredients.get(item.ingredient_id)) }}{% if item.reason %} · {{ item.reason }}{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+{% if shopping_list.unresolved %}
+<details class="card" id="shopping-unresolved">
+<summary>Нужно уточнить количество</summary>
+<p class="small">Приложение не смогло перевести количество — проверьте единицы продуктов.</p>
+<ul>
+{% for need in shopping_list.needs if need.ingredient_id in shopping_list.unresolved %}
+<li>{{ ingredient_names.get(need.ingredient_id, 'Продукт') }} — {{ quantity(need.quantity, need.unit) }}: не удалось перевести количество, проверьте единицы</li>
+{% endfor %}
+</ul>
+</details>
+{% endif %}
 {% endblock %}

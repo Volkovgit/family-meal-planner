@@ -1,4 +1,7 @@
-{% macro recipe_form(recipe, ingredients, csrf_token, expected='') %}
+{# Макрос простой формы рецепта; `ingredient_names` — словарь id → название продукта.
+   Продукт выбирается через <input list="ingredient-options"> + <datalist> один раз на странице
+   (P1-03): вместо сотен <option> в каждой строке ингредиента. #}
+{% macro recipe_form(recipe, ingredient_names, csrf_token, expected='') %}
 <form method="post" action="/catalog/recipe">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 <input type="hidden" name="editor" value="simple">
@@ -15,7 +18,7 @@
 <div data-recipe-ingredients>
 {% for item in recipe.ingredients or [none] %}
 <div data-recipe-ingredient>
-<label>Продукт <select name="ingredient_id"><option value="">Выберите продукт</option>{% for ingredient in ingredients %}<option value="{{ ingredient.id }}"{% if item and item.ingredient_id == ingredient.id %} selected{% endif %}>{{ ingredient.name }}</option>{% endfor %}</select></label>
+<label>Продукт <input name="ingredient_id" list="ingredient-options" value="{{ ingredient_names.get(item.ingredient_id, '') if item else '' }}" placeholder="Начните вводить название" autocomplete="off"></label>
 <label>Количество <input name="quantity" type="number" min="0" step="any" value="{{ item.quantity if item else '' }}"></label>
 <label>Единица <select name="unit">{% for unit, label in [('g', 'г'), ('ml', 'мл'), ('pcs', 'шт')] %}<option value="{{ unit }}"{% if item and item.unit == unit %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
 <button type="button" class="secondary" data-remove-ingredient>Удалить ингредиент</button>
@@ -23,6 +26,7 @@
 {% endfor %}
 </div>
 <button type="button" class="secondary" data-add-ingredient>Добавить ингредиент</button>
+<p class="small">Продукт берётся из подсказок справочника: начните вводить название и выберите подходящий вариант.</p>
 </fieldset>
 <label>Выход, порций <input name="base_servings" type="number" min="0" step="any" value="{{ recipe.base_servings if recipe.base_servings is not none else '' }}" required></label>
 <label>Калорийность на порцию, ккал <input name="kcal" type="number" min="0" step="any" value="{{ recipe.nutrition.per_portion.kcal if recipe.nutrition.per_portion else '' }}" required></label>

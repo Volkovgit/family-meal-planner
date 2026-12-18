@@ -147,12 +147,16 @@ def _pdf_text_from_bytes(content: bytes, path: Path) -> str:
 
 
 def test_catalog_empty_states(client: TestClient) -> None:
-    response = client.get("/catalog")
-    assert response.status_code == 200
-    assert 'data-empty="ingredient"' in response.text
-    assert 'data-empty="recipe"' in response.text
-    assert 'data-empty="tool"' in response.text
-    assert "Добавить" in response.text
+    # P1-03: админ-каталог открывается в режиме «Админ» и показывает разделы по одному.
+    client.cookies.set("mp_mode", "admin")
+    try:
+        for kind in ("ingredient", "recipe", "tool"):
+            response = client.get(f"/catalog?kind={kind}")
+            assert response.status_code == 200
+            assert f'data-empty="{kind}"' in response.text
+            assert "Добавить" in response.text
+    finally:
+        client.cookies.delete("mp_mode")
 
 
 def test_stores_empty_state(client: TestClient) -> None:
@@ -183,10 +187,11 @@ def test_shopping_empty_state(client: TestClient) -> None:
 def test_shopping_dates_are_russian(client: TestClient) -> None:
     plan_id, _ = _accepted_priced_plan(client)
     response = client.get(f"/shopping?id={plan_id}")
-    assert "Покупаем" in response.text
+    # P1-02: подпись «Покупки к меню с DD.MM.YYYY» (вместо вводившей в заблуждение «Покупаем …»).
+    assert "Покупки к меню с" in response.text
     # ISO-дата больше не печатается в заголовочных строках.
-    assert not re.search(r"Покупаем \d{4}-\d{2}-\d{2}", response.text)
-    assert re.search(r"Покупаем \d{2}\.\d{2}\.\d{4}", response.text)
+    assert not re.search(r"Покупки к меню с \d{4}-\d{2}-\d{2}", response.text)
+    assert re.search(r"Покупки к меню с \d{2}\.\d{2}\.\d{4}", response.text)
 
 
 def test_up_only_for_packed_and_razves_for_weighed(client: TestClient) -> None:

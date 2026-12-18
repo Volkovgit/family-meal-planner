@@ -1,4 +1,8 @@
-"""Оценки «нравится / не нравится» в локальной сессии без авторизации."""
+"""Оценки «нравится / не нравится» в локальной сессии и жалобы на состав (P2-12).
+
+Единая система оценок для `/feedback` и `/recipes` (P2-07): «Нравится» — чаще в меню,
+«Не нравится» — убрать из меню; лайк в `/recipes` — это же «избранное».
+"""
 from __future__ import annotations
 
 from typing import Annotated, cast
@@ -20,6 +24,7 @@ from app.web.security import posted_form
 router = APIRouter()
 Posted = Annotated[FormData, Depends(posted_form)]
 _VISIBLE = {"approved", "needs_review"}
+_REPORT_STATUS_LABELS = {"new": "новая", "seen": "просмотрена", "resolved": "исправлено"}
 
 
 def _factory(request: Request) -> sessionmaker[Session]:
@@ -31,6 +36,11 @@ def _session_id(request: Request) -> str:
     if not isinstance(session_id, str) or not session_id:
         raise BadInputError("Сессия не создана; обновите страницу")
     return session_id
+
+
+def _admin_mode(request: Request) -> bool:
+    """Режим интерфейса: админ-разделы открываются только с cookie `mp_mode=admin`."""
+    return request.cookies.get("mp_mode") == "admin"
 
 
 def _recipes(session: Session) -> list[Recipe]:
@@ -50,7 +60,9 @@ def feedback_page(request: Request, recipe: int | None = None, reset: bool = Fal
     session_id = _session_id(request)
     with session_scope(_factory(request)) as session:
         recipes = _recipes(session)
-        verdicts = FeedbackService(session).verdicts(session_id)
+        service = FeedbackService(session)
+        verdicts = service.verdicts(session_id)
+        reports_total = service.reports_count() if _admin_mode(request) else 0
     by_id = {item.id: item for item in recipes}
     current = by_id.get(recipe) if recipe is not None else None
     if current is None:
@@ -58,6 +70,7 @@ def feedback_page(request: Request, recipe: int | None = None, reset: bool = Fal
     liked = sum(1 for verdict in verdicts.values() if verdict == "like")
     disliked = sum(1 for verdict in verdicts.values() if verdict == "dislike")
     return templates.TemplateResponse(request, "feedback.html", {
+        "confirm_reset": False,
         "current": current,
         "current_verdict": verdicts.get(current.id) if current is not None else None,
         "description": (current.description or "").strip() if current is not None else "",
@@ -66,6 +79,9 @@ def feedback_page(request: Request, recipe: int | None = None, reset: bool = Fal
         "total": len(recipes),
         "rated": len(verdicts),
         "reset_done": reset,
+        "reports_page": False,
+        "admin_mode": _admin_mode(request),
+        "reports_total": reports_total,
     })
 
 
@@ -84,6 +100,29 @@ def feedback_rated_page(
         "disliked": sum(1 for _, verdict in rated if verdict == "dislike"),
         "updated": updated,
         "removed": removed,
+    })
+
+
+@router.get("/feedback/reset-confirm", response_class=HTMLResponse)
+def feedback_reset_confirm_page(request: Request) -> HTMLResponse:
+    """Страница подтверждения сброса всех оценок: POST — только после явного согласия."""
+    session_id = _session_id(request)
+    with session_scope(_factory(request)) as session:
+        verdicts = FeedbackService(session).verdicts(session_id)
+    liked = sum(1 for verdict in verdicts.values() if verdict == "like")
+    disliked = sum(1 for verdict in verdicts.values() if verdict == "dislike")
+    return templates.TemplateResponse(request, "feedback.html", {
+        "confirm_reset": True,
+        "current": None,
+        "description": "",
+        "liked": liked,
+        "disliked": disliked,
+        "total": 0,
+        "rated": len(verdicts),
+        "reset_done": False,
+        "reports_page": False,
+        "admin_mode": _admin_mode(request),
+        "reports_total": 0,
     })
 
 
@@ -122,3 +161,41 @@ def reset(request: Request, form: Posted) -> RedirectResponse:
     with session_scope(_factory(request)) as session:
         FeedbackService(session).reset(session_id)
     return RedirectResponse("/feedback?reset=1", status_code=303)
+
+
+@router.post("/recipes/{recipe_id}/report")
+def report_recipe(request: Request, recipe_id: int, form: Posted) -> RedirectResponse:
+    """Сообщить об ошибке в составе рецепта (P2-12): сохранить текст и вернуться к карточке."""
+    session_id = _session_id(request)
+    raw_text = text(form, "text")
+    with session_scope(_factory(request)) as session:
+        FeedbackService(session).add_report(session_id, recipe_id, raw_text)
+    return RedirectResponse(f"/recipes/{recipe_id}?reported=1#report-composition", status_code=303)
+
+
+@router.get("/feedback/reports", response_class=HTMLResponse)
+def feedback_reports_page(request: Request) -> HTMLResponse:
+    """Жалобы на состав для администратора (видимы только в `mp_mode=admin`)."""
+    admin_mode = _admin_mode(request)
+    if not admin_mode:
+        return templates.TemplateResponse(request, "feedback.html", {
+            "confirm_reset": False,
+            "reports_page": True, "admin_mode": False, "reports": [],
+            "reports_total": 0, "status_labels": _REPORT_STATUS_LABELS,
+            "current": None, "liked": 0, "disliked": 0, "total": 0, "rated": 0,
+            "reset_done": False,
+        })
+    with session_scope(_factory(request)) as session:
+        service = FeedbackService(session)
+        reports = service.list_reports()
+        reports_total = service.reports_count()
+    return templates.TemplateResponse(request, "feedback.html", {
+        "confirm_reset": False,
+        "reports_page": True,
+        "admin_mode": True,
+        "reports": reports,
+        "reports_total": reports_total,
+        "status_labels": _REPORT_STATUS_LABELS,
+        "current": None, "liked": 0, "disliked": 0, "total": 0, "rated": 0,
+        "reset_done": False,
+    })

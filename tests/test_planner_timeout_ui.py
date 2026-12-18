@@ -13,6 +13,7 @@ TEMPLATES = Path(__file__).resolve().parent.parent / "app" / "web" / "templates"
 def _request() -> SimpleNamespace:
     return SimpleNamespace(
         state=SimpleNamespace(csrf_token="token"), cookies=SimpleNamespace(get=lambda key: None),
+        url=SimpleNamespace(path="/"),
     )
 
 

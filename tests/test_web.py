@@ -1059,7 +1059,7 @@ def test_forbidden_middleware_answers_with_html_page(client: TestClient) -> None
     assert response.status_code == 403
     assert response.headers["content-type"].startswith("text/html")
     assert "<h1>Доступ запрещён</h1>" in response.text
-    assert 'href="/#new-calculation"' in response.text and 'href="/setup"' in response.text
+    assert 'href="/start"' in response.text and 'href="/setup"' in response.text
     cross = client.get("/", headers={"Sec-Fetch-Site": "cross-site"})
     assert cross.status_code == 403 and cross.headers["content-type"].startswith("text/html")
 
@@ -1069,7 +1069,7 @@ def test_unknown_browser_pages_keep_html_404_with_recovery(client: TestClient, p
     response = client.get(path, follow_redirects=False)
     assert response.status_code == 404
     assert response.headers["content-type"].startswith("text/html")
-    assert 'href="/#new-calculation"' in response.text and 'href="/setup"' in response.text
+    assert 'href="/start"' in response.text and 'href="/setup"' in response.text
 
 
 def test_stale_browser_form_keeps_html_409_and_saved_answers(client: TestClient) -> None:
@@ -1080,7 +1080,7 @@ def test_stale_browser_form_keeps_html_409_and_saved_answers(client: TestClient)
     response = post(client, f"/survey/{week}", {**data, "menu_excluded_ingredient_ids": []})
     assert response.status_code == 409
     assert response.headers["content-type"].startswith("text/html")
-    assert 'href="/#new-calculation"' in response.text and 'href="/setup"' in response.text
+    assert 'href="/start"' in response.text and 'href="/setup"' in response.text
     with session_scope(factory(client)) as session:
         saved = ProfileService(session).get_week_request(week)
         assert saved is not None and saved[1] == 2
@@ -1088,11 +1088,12 @@ def test_stale_browser_form_keeps_html_409_and_saved_answers(client: TestClient)
 
 
 @pytest.mark.parametrize("value", ["wrong", "<script>alert(1)</script>"])
-def test_invalid_preview_id_keeps_html_422_without_injecting_input(client: TestClient, value: str) -> None:
+def test_invalid_preview_id_keeps_html_400_without_injecting_input(client: TestClient, value: str) -> None:
+    """P1-07: кривой id черновика — понятная 400 «Проверьте адрес страницы» без эха ввода."""
     response = client.get("/preview", params={"id": value}, follow_redirects=False)
-    assert response.status_code == 422
+    assert response.status_code == 400
     assert response.headers["content-type"].startswith("text/html")
-    assert 'href="/#new-calculation"' in response.text and 'href="/setup"' in response.text
+    assert 'href="/start"' in response.text and 'href="/setup"' in response.text
     if "<" in value:
         assert value not in response.text
 
@@ -1105,7 +1106,7 @@ def test_invalid_document_input_is_escaped_in_browser_error(client: TestClient) 
     # Технические подробности разбора не попадают в UI (E2E-05): введённый текст не эхом.
     assert value not in response.text and "&lt;script&gt;" not in response.text
     assert "Не удалось выполнить действие" in response.text
-    assert 'href="/#new-calculation"' in response.text
+    assert 'href="/start"' in response.text
 
 
 def test_asset_update_bypasses_cached_previous_deployment(
@@ -1359,7 +1360,15 @@ def test_unpriced_plan_shopping_and_pdf_without_store(client: TestClient) -> Non
     for path in ("/", "/plan?id=" + plan_id, "/shopping?id=" + plan_id):
         page = client.get(path)
         assert page.status_code == 200
-        assert 'href="/prices"' not in page.text and 'href="/stores"' not in page.text
+        main_nav = page.text.split('aria-label="Основная навигация"', 1)[1].split("</nav>", 1)[0]
+        admin_nav = page.text.split('aria-label="Администрирование"', 1)[1].split("</nav>", 1)[0]
+        assert 'href="/prices"' not in main_nav and 'href="/stores"' not in main_nav
+        assert 'href="/stores"' not in admin_nav
+    # P1-08: пояснение про стоимость есть в /plan и /shopping со ссылкой «Как посчитать стоимость».
+    for path in ("/plan?id=" + plan_id, "/shopping?id=" + plan_id):
+        page = client.get(path)
+        assert "Цены не подключены: показаны только продукты и количества." in page.text
+        assert 'href="/prices' in page.text
 
 
 def test_archived_quote_renders_in_plan_shopping_and_pdf_without_rewriting(
@@ -1781,10 +1790,11 @@ def test_main_navigation_has_no_saved_weeks_duplicate(client: TestClient) -> Non
     assert f'href="/survey?week={week}"' in nav
     # Есть анкета периода — «Меню» ведёт на план этого периода.
     assert f'href="/plan?week={week}"' in nav
-    # Якорь нового расчёта остаётся только у страницы ошибки.
+    # P1-11: у страницы ошибки «К новому расчёту» ведёт на /start, якоря /#new-calculation нет.
     error = client.get("/unknown-route", follow_redirects=False)
     assert error.status_code == 404
-    assert 'href="/#new-calculation"' in error.text
+    assert 'href="/start">К новому расчёту</a>' in error.text
+    assert "/#new-calculation" not in error.text
 
 
 def test_main_navigation_without_week_falls_back_to_home(client: TestClient) -> None:
@@ -1859,12 +1869,22 @@ def test_candidates_failure_screen_offers_survey_and_setup_instead_of_retry(
 
 
 def test_catalog_example_documents_are_non_empty_and_copyable(client: TestClient) -> None:
-    """E2E-07: примеры JSON не содержат пустых имён и копируются как осмысленные."""
-    body = client.get("/catalog").text
-    assert "Морковь" in body
-    assert "Морковь с чесноком" in body
-    assert "Сковорода-гриль" in body
-    assert '"name": ""' not in body and '"title_ru": ""' not in body
+    """E2E-07: примеры JSON не содержат пустых имён и копируются как осмысленные.
+
+    P1-03: тяжёлые формы примеров открываются по одной — только в админ-режиме
+    и по ссылке «Добавить» (`?kind=…&edit=…:new`).
+    """
+    client.cookies.set("mp_mode", "admin")
+    try:
+        recipe_body = client.get("/catalog?kind=recipe&edit=recipe:new").text
+        ingredient_body = client.get("/catalog?kind=ingredient&edit=ingredient:new").text
+        tool_body = client.get("/catalog?kind=tool&edit=tool:new").text
+    finally:
+        client.cookies.delete("mp_mode")
+    assert "Морковь" in recipe_body and "Морковь с чесноком" in recipe_body
+    assert "Морковь" in ingredient_body and "Сковорода-гриль" in tool_body
+    for body in (recipe_body, ingredient_body, tool_body):
+        assert '"name": ""' not in body and '"title_ru": ""' not in body
 
 
 def test_empty_ingredient_through_web_form_returns_400_not_409(client: TestClient) -> None:
@@ -1933,3 +1953,240 @@ def test_conflict_error_page_title_is_conflict(client: TestClient) -> None:
     assert "None" not in response.text
     assert "<h1>Данные изменились</h1>" in response.text
     assert "<title>Данные изменились" in response.text
+
+
+# ------------------------------------------------- P0-02: замена и ограничения
+
+
+def _add_nut_recipe(client: TestClient, ingredient_id: int, title: str) -> int:
+    """Утверждённый рецепт с ореховым ингредиентом (P0-02)."""
+    with session_scope(factory(client)) as session:
+        per_portion = Nutrients(kcal=Decimal("450"), protein_g=Decimal(15), fat_g=Decimal(15),
+                                carbs_g=Decimal(60))
+        recipe = Recipe(
+            id=0, revision=1, status="needs_review", title_ru=title,
+            source=SourceRef(name="test", source_id=f"nut-{title}"),
+            ingredients=[RecipeIngredient(ingredient_id=ingredient_id, quantity=Decimal(50), unit="g")],
+            tool_ids=["stove", "pot"],
+            steps=["Смешайте и подайте к столу."],
+            base_servings=Decimal(4), portion_weight_g=Decimal(300),
+            nutrition=RecipeNutrition(
+                per_portion=per_portion, per_100g=per_portion.scaled(Decimal(1) / 3), precision="manual",
+            ),
+            metadata=RecipeMetadata(
+                primary_meal="zavtrak", meal_types=["zavtrak"],
+                total_min=10, active_min=5, allergens=["tree_nuts"],
+            ),
+            portion_rules=PortionRules(min=Decimal("0.5"), max=Decimal(2), step=Decimal("0.25")),
+            scale_rules=ScaleRules(scalable=True, min=Decimal("0.5"), max=Decimal(3)),
+        )
+        catalog = CatalogService(session)
+        saved = catalog.add_recipe(recipe)
+        return catalog.approve_recipe(saved.id).id
+
+
+def test_replace_form_hides_forbidden_recipes_and_post_rejects_them(client: TestClient) -> None:
+    """P0-02: форма замены не показывает рецепт с аллергеном, POST с ним — 400 без ревизии."""
+    week, _ = seed_synthetic(client)
+    with session_scope(factory(client)) as session:
+        catalog = CatalogService(session)
+        nut = catalog.add_ingredient(Ingredient(
+            id=0, name="Орех", unit="g", department="бакалея",
+            allergens=["tree_nuts"], composition_reviewed=True,
+        ))
+        nut_id = nut.id
+        profiles = ProfileService(session)
+        profile = profiles.get_profile()
+        assert profile is not None
+        profile.allergen_exclusions = ["tree_nuts"]
+        profiles.save_profile(profile)
+        request, version = profiles.get_week_request(week)
+        profiles.save_week_request(
+            request.model_copy(update={"allergen_exclusions": ["tree_nuts"]}),
+            expected_version=version,
+        )
+    forbidden_id = _add_nut_recipe(client, nut_id, "Ореховый завтрак")
+    draft_id = preview_id(post(client, "/draft/new", {"week": week, "version": "2"}))
+    preview = client.get(f"/preview?id={draft_id}")
+    assert preview.status_code == 200
+    assert "Ореховый завтрак" not in preview.text
+    assert "аллергены" in preview.text
+    assert "Synthetic zavtrak 0" in preview.text
+    with session_scope(factory(client)) as session:
+        before = len(session.scalars(select(PlanRow)).all())
+    data = fields(client, f"/preview?id={draft_id}", "/replace")
+    data.update({
+        "plan_id": str(draft_id), "version": "2", "day": "0", "meal": "zavtrak",
+        "recipe_id": str(forbidden_id), "servings_anna": "1.5", "servings_boris": "1.5",
+    })
+    response = post(client, "/replace", data)
+    assert response.status_code == 400, response.text
+    assert "аллерген" in response.text and "орехи" in response.text
+    with session_scope(factory(client)) as session:
+        assert len(session.scalars(select(PlanRow)).all()) == before
+
+
+def test_replace_wrong_portions_explains_allowed_range(client: TestClient) -> None:
+    """P0-02: ручная порция вне правил рецепта — 400 с допустимым диапазоном и шагом."""
+    week, _ = seed_synthetic(client)
+    with session_scope(factory(client)) as session:
+        profiles = ProfileService(session)
+        request, version = profiles.get_week_request(week)
+        profiles.save_week_request(request, expected_version=version)
+    draft_id = preview_id(post(client, "/draft/new", {"week": week, "version": "2"}))
+    data = fields(client, f"/preview?id={draft_id}", "/replace")
+    data.update({
+        "plan_id": str(draft_id), "version": "2", "day": "0", "meal": "zavtrak",
+        "recipe_id": "1", "servings_anna": "1000", "servings_boris": "1000",
+    })
+    response = post(client, "/replace", data)
+    assert response.status_code == 400, response.text
+    assert "порция" in response.text.casefold()
+    assert "шагом 0,25" in response.text
+    assert "portion_rules" not in response.text
+
+
+# ------------------------------------------- P0-03: принятие замены и kcal-допуск
+
+
+def _add_over_kcal_recipe(client: TestClient, ingredient_id: int) -> int:
+    """Утверждённый завтрак 900 ккал/порция: замена выводит день за ±5% (P0-03)."""
+    with session_scope(factory(client)) as session:
+        per_portion = Nutrients(kcal=Decimal("900"), protein_g=Decimal("20"), fat_g=Decimal("20"),
+                                carbs_g=Decimal("60"))
+        recipe = Recipe(
+            id=0, revision=1, status="needs_review", title_ru="Калорийный завтрак",
+            source=SourceRef(name="test", source_id="over-kcal"),
+            ingredients=[RecipeIngredient(ingredient_id=ingredient_id, quantity=Decimal(200), unit="g")],
+            tool_ids=["stove", "pot"],
+            steps=["Смешайте и подайте к столу."],
+            base_servings=Decimal(4), portion_weight_g=Decimal(300),
+            nutrition=RecipeNutrition(
+                per_portion=per_portion, per_100g=per_portion.scaled(Decimal(1) / 3), precision="manual",
+            ),
+            metadata=RecipeMetadata(
+                primary_meal="zavtrak", meal_types=["zavtrak"], total_min=10, active_min=5,
+            ),
+            portion_rules=PortionRules(min=Decimal("0.5"), max=Decimal("2"), step=Decimal("0.25")),
+            scale_rules=ScaleRules(scalable=True, min=Decimal("0.5"), max=Decimal("3")),
+        )
+        catalog = CatalogService(session)
+        saved = catalog.add_recipe(recipe)
+        return catalog.approve_recipe(saved.id).id
+
+
+def test_replacement_over_kcal_shows_changes_and_accepts_only_confirmed(
+    client: TestClient,
+) -> None:
+    """P0-03: замена вне ±5% ккал — блок «Что изменилось», подтверждение и принятие."""
+    week, ingredient_id = seed_synthetic(client)
+    first = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    accepted_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={first}", "/accept"),
+    ))
+    hot_id = _add_over_kcal_recipe(client, ingredient_id)
+    data = fields(client, f"/plan?id={accepted_id}", "/replace")
+    data.update({
+        "day": "0", "meal": "zavtrak", "recipe_id": str(hot_id),
+        "servings_anna": "1.5", "servings_boris": "1.5",
+    })
+    changed_id = preview_id(post(client, "/replace", data))
+    page = client.get(f"/preview?id={changed_id}")
+    assert page.status_code == 200
+    for needle in ("Что изменилось", "было «", "Вернуть как было", "Оставить как есть",
+                   "Выбрать другое блюдо", "Понимаю, что день выходит за ±5% ккал",
+                   "confirm_kcal", "вне допуска ±5%"):
+        assert needle in page.text, needle
+    assert 'action="/accept"' in page.text
+    # Без подтверждения /accept отклоняется, активное меню не меняется.
+    accept_fields = fields(client, f"/preview?id={changed_id}", "/accept")
+    refused = post(client, "/accept", accept_fields)
+    assert refused.status_code == 409, refused.text
+    with session_scope(factory(client)) as session:
+        planner = PlannerService(session)
+        active = session.scalar(select(PlanRow).where(PlanRow.is_active == 1))
+        assert active is not None and active.id == accepted_id
+        assert planner.get_metadata(accepted_id)["state"] == "accepted"
+    # Активное меню показывает плашку «меню не изменилось» и ссылку продолжить замену.
+    plan_page = client.get(f"/plan?id={accepted_id}")
+    assert "Ваше меню не изменилось: замена не принята" in plan_page.text
+    assert f'href="/preview?id={changed_id}"' in plan_page.text
+    assert "Продолжить замену" in plan_page.text
+    # С подтверждением замена принимается; прежняя ревизия — superseded.
+    confirmed = post(client, "/accept", {**accept_fields, "confirm_kcal": "on"})
+    assert confirmed.status_code == 303, confirmed.text
+    new_id = preview_id(confirmed)
+    with session_scope(factory(client)) as session:
+        planner = PlannerService(session)
+        assert planner.get_metadata(accepted_id)["state"] == "superseded"
+        assert planner.get_metadata(new_id)["state"] == "accepted"
+        plan = planner.get_document(new_id)
+        assert plan.provenance.mode == "replacement"
+        assert plan.validation is not None and not plan.validation.ok
+    accepted_page = client.get(f"/plan?id={new_id}")
+    assert "Ваше меню не изменилось" not in accepted_page.text
+
+
+def test_successful_replacement_offers_accept_and_stale_draft_plaque(client: TestClient) -> None:
+    """P0-03: замена в пределах допуска принимается, а устаревший черновик даёт плашку."""
+    week, _ = seed_synthetic(client)
+    first = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    accepted_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={first}", "/accept"),
+    ))
+    survey = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    survey["action"] = "generate"
+    older_draft = preview_id(post(client, f"/survey/{week}", survey))
+    with session_scope(factory(client)) as session:
+        current_version = ProfileService(session).get_week_request(week)[1]
+    # Замена в пределах допуска: копия блюда дня 0 с той же калорийностью и порциями.
+    with session_scope(factory(client)) as session:
+        planner = PlannerService(session)
+        original = planner.get_document(accepted_id)
+        slot = next(e for e in original.entries if e.day == 0 and e.meal == "zavtrak")
+        sample = next(s.recipe for s in original.recipe_snapshots if s.recipe.id == slot.recipe_id)
+        catalog = CatalogService(session)
+        fresh_recipe = catalog.add_recipe(sample.model_copy(deep=True, update={
+            "id": 0, "title_ru": "Замена в допуске",
+            "source": SourceRef(name="manual", source_id="replacement-in-tolerance"),
+        }))
+        fresh_id = catalog.approve_recipe(fresh_recipe.id).id
+        portions = {portion.member_id: portion.servings for portion in slot.portions or []}
+    data = fields(client, f"/preview?id={older_draft}", "/replace")
+    data.update({
+        "day": "0", "meal": "zavtrak", "recipe_id": str(fresh_id),
+        **{f"servings_{member_id}": str(servings) for member_id, servings in portions.items()},
+    })
+    response = post(client, "/replace", data)
+    assert response.status_code == 303, response.text
+    replacement_id = preview_id(response)
+    page = client.get(f"/preview?id={replacement_id}")
+    assert page.status_code == 200
+    assert "Что изменилось" in page.text and "Это изменённое меню" in page.text
+    accept_form = fields(client, f"/preview?id={replacement_id}", "/accept")
+    assert accept_form["plan_id"] == str(replacement_id)
+    # У готовой замены нет кнопки «Повторить расчёт»: она не должна молча
+    # создавать ревизию поверх черновика замены.
+    assert 'action="/generate"' not in page.text
+    # Прямой POST /generate без подтверждения тоже отклоняется, а с подтверждением
+    # создаёт новый черновик (замена становится устаревшей).
+    retry = post(client, "/generate", {"week": week, "version": str(current_version)})
+    assert retry.status_code == 409, retry.text
+    assert "черновик замены" in retry.text
+    # Устаревший черновик-замена показывает плашку «меню не изменилось».
+    newer = preview_id(post(client, "/generate", {
+        "week": week, "version": str(current_version), "confirm_retry": "on",
+    }))
+    stale_page = client.get(f"/preview?id={replacement_id}")
+    assert stale_page.status_code == 200
+    assert "только для чтения" in stale_page.text
+    assert "Ваше меню не изменилось: замена не принята" in stale_page.text
+    assert f'href="/plan?id={accepted_id}"' in stale_page.text
+    assert "Открыть активное меню" in stale_page.text
+    # Свежий черновик (не замена) — ссылка «Открыть свежий черновик», без «Продолжить замену».
+    assert f'href="/preview?id={newer}"' in stale_page.text
+    assert "Продолжить замену" not in stale_page.text
+    with session_scope(factory(client)) as session:
+        active = session.scalar(select(PlanRow).where(PlanRow.is_active == 1))
+        assert active is not None and active.id == accepted_id
+        assert PlannerService(session).get_metadata(newer)["state"] == "draft"

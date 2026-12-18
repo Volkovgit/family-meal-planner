@@ -4,6 +4,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Literal
 
+from app.log import get_logger
 from app.services.contracts import (
     HomeItem,
     Ingredient,
@@ -18,9 +19,57 @@ from app.services.contracts import (
     Unit,
 )
 
+log = get_logger(__name__)
+
+_UNIT_LABELS: dict[str, str] = {"g": "г", "ml": "мл", "pcs": "шт."}
+
+
+def unit_label(unit: str) -> str:
+    """Русская подпись единицы измерения (г/мл/шт.)."""
+    return _UNIT_LABELS.get(unit, unit)
+
 
 class QuantityError(ValueError):
     """Количество нельзя перевести без проверенного коэффициента."""
+
+
+def describe_quantity_problem(
+    ingredient: Ingredient | None, from_unit: str, to_unit: str,
+) -> str:
+    """Понятная причина, почему количество нельзя перевести (08 §2).
+
+    Без технических имён полей: сообщает пару единиц и какого коэффициента не хватает.
+    """
+    if from_unit == to_unit:
+        return "единицы совпадают"
+    pair = f"{unit_label(from_unit)} → {unit_label(to_unit)}"
+    if ingredient is None:
+        return f"продукт отсутствует в справочнике для перевода {pair}"
+    if {from_unit, to_unit} == {"ml", "g"}:
+        if ingredient.density_g_per_ml is None:
+            return f"перевод {pair}: не указана плотность продукта (г/мл)"
+        return f"перевод {pair} невозможен"
+    if {from_unit, to_unit} == {"pcs", "g"}:
+        if ingredient.grams_per_piece is None:
+            return f"перевод {pair}: не указана масса одной штуки (г)"
+        return f"перевод {pair} невозможен"
+    if {from_unit, to_unit} == {"ml", "pcs"}:
+        missing: list[str] = []
+        if ingredient.density_g_per_ml is None:
+            missing.append("плотность продукта (г/мл)")
+        if ingredient.grams_per_piece is None:
+            missing.append("масса одной штуки (г)")
+        if missing:
+            return f"перевод {pair}: не указаны " + " и ".join(missing)
+        return f"перевод {pair} невозможен"
+    return f"неподдерживаемый перевод {pair}"
+
+
+def _conversion_error(
+    ingredient: Ingredient, from_unit: str, to_unit: str,
+) -> QuantityError:
+    problem = describe_quantity_problem(ingredient, from_unit, to_unit)
+    return QuantityError(f"«{ingredient.name}»: {problem}")
 
 
 def convert_quantity(
@@ -30,27 +79,64 @@ def convert_quantity(
     if from_unit == to_unit:
         return qty
     if ingredient is None:
-        raise QuantityError(f"нет справочника ингредиента для конверсии {from_unit}->{to_unit}")
+        raise QuantityError(
+            f"не удалось перевести количество {unit_label(from_unit)} → "
+            f"{unit_label(to_unit)}: продукт отсутствует в справочнике"
+        )
     if from_unit == "ml" and to_unit == "g":
         if ingredient.density_g_per_ml is None:
-            raise QuantityError("нет density_g_per_ml для конверсии ml->g")
+            raise _conversion_error(ingredient, from_unit, to_unit)
         return qty * ingredient.density_g_per_ml
     if from_unit == "g" and to_unit == "ml":
         if ingredient.density_g_per_ml is None:
-            raise QuantityError("нет density_g_per_ml для конверсии g->ml")
+            raise _conversion_error(ingredient, from_unit, to_unit)
         return qty / ingredient.density_g_per_ml
     if from_unit == "pcs" and to_unit == "g":
         if ingredient.grams_per_piece is None:
-            raise QuantityError("нет grams_per_piece для конверсии pcs->g")
+            raise _conversion_error(ingredient, from_unit, to_unit)
         return qty * ingredient.grams_per_piece
     if from_unit == "g" and to_unit == "pcs":
         if ingredient.grams_per_piece is None:
-            raise QuantityError("нет grams_per_piece для конверсии g->pcs")
+            raise _conversion_error(ingredient, from_unit, to_unit)
         return qty / ingredient.grams_per_piece
     if from_unit in ("ml", "pcs") and to_unit in ("ml", "pcs"):
         grams = convert_quantity(qty, from_unit, "g", ingredient)
         return convert_quantity(grams, "g", to_unit, ingredient)
-    raise QuantityError(f"неподдерживаемая конверсия {from_unit}->{to_unit}")
+    raise _conversion_error(ingredient, from_unit, to_unit)
+
+
+def unresolved_reasons(
+    needs: list[IngredientNeed],
+    ingredients: dict[int, Ingredient],
+    unresolved: list[int],
+) -> dict[int, str]:
+    """Причины по каждому unresolved-ингредиенту: какие единицы не переводятся и почему."""
+    units_by_id: dict[int, list[str]] = {}
+    for need in needs:
+        if need.ingredient_id in unresolved:
+            units = units_by_id.setdefault(need.ingredient_id, [])
+            if need.unit not in units:
+                units.append(need.unit)
+    reasons: dict[int, str] = {}
+    for ingredient_id in unresolved:
+        ingredient = ingredients.get(ingredient_id)
+        if ingredient is None:
+            reasons[ingredient_id] = "продукт отсутствует в справочнике"
+            continue
+        problems: list[str] = []
+        for unit in units_by_id.get(ingredient_id, []):
+            if unit == ingredient.unit:
+                continue
+            problem = describe_quantity_problem(ingredient, unit, ingredient.unit)
+            if problem not in problems:
+                problems.append(problem)
+        if not problems:
+            problems.append(
+                f"не удалось перевести количество в единицы продукта "
+                f"({unit_label(ingredient.unit)})"
+            )
+        reasons[ingredient_id] = "; ".join(problems)
+    return reasons
 
 
 def ingredient_needs(entries: list[MenuEntry]) -> list[IngredientNeed]:
@@ -129,3 +215,16 @@ def shopping_list_for(menu: MenuDraft | MenuPlan) -> ShoppingList:
         for snapshot in menu.recipe_snapshots for ingredient_id, ingredient in snapshot.ingredients.items()
     }
     return build_shopping_list(ingredient_needs(menu.entries), ingredients, menu.request_snapshot.on_hand)
+
+
+def menu_unresolved_reasons(menu: MenuDraft | MenuPlan) -> dict[int, str]:
+    """Понятные причины unresolved для снимка меню (без изменения контракта ShoppingList)."""
+    shopping = shopping_list_for(menu)
+    if not shopping.unresolved:
+        return {}
+    ingredients = {
+        ingredient_id: ingredient
+        for snapshot in menu.recipe_snapshots
+        for ingredient_id, ingredient in snapshot.ingredients.items()
+    }
+    return unresolved_reasons(shopping.needs, ingredients, shopping.unresolved)

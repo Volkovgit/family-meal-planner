@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% set page_title = 'Сегодня' %}
+{% block content %}
+<p class="eyebrow">Сегодня · что готовить</p>
+<h1>Что готовить {{ selected_date | russian_date }}</h1>
+{% if today.state == 'no_plan' %}
+<section class="card empty-state" id="today-empty">
+<h2>Принятого меню пока нет</h2>
+<p>Сегодня готовить по меню нечего: меню ещё не составлено или не принято. Начните с анкеты — для семьи и её ограничений.</p>
+<div class="actions"><a class="btn" href="/start">🍽️ Составить меню</a><a class="btn secondary" href="/recipes">📖 Рецепты</a></div>
+</section>
+{% elif today.state == 'before' %}
+<section class="card notice" id="today-before" role="status">
+<h2>Меню начинается {{ today.start_date | russian_date }}</h2>
+<p>Сегодня {{ today.today | russian_date }} — до начала выбранного периода ещё есть время. Меню рассчитано на {{ days_word(plan.request_snapshot.duration_days) }}: с {{ today.start_date | russian_date }} по {{ today.end_date | russian_date }}.</p>
+<div class="actions"><a class="btn" href="/plan?id={{ plan_id }}">Открыть всё меню</a></div>
+</section>
+{% elif today.state == 'after' %}
+<section class="card notice" id="today-after" role="status">
+<h2>Меню закончилось {{ today.end_date | russian_date }}</h2>
+<p>Сегодня {{ today.today | russian_date }} — выбранный период уже позади. Составьте новое меню на следующую неделю или месяц.</p>
+<div class="actions"><a class="btn" href="/start">🍽️ Новое меню</a><a class="btn secondary" href="/plan?id={{ plan_id }}">Открыть прошедшее меню</a></div>
+</section>
+{% else %}
+<p class="lead">{{ day_label }} · приёмов пищи сегодня: {{ today.dishes | length }} · ревизия {{ plan.revision }}.</p>
+<p class="small">Отметьте блюдо, когда оно готово: отметка сохранится и будет видна при следующем открытии страницы.</p>
+<div class="today-list">
+{% for dish in today.dishes %}
+<article class="day-card today-dish" data-day="{{ dish.day }}" data-meal="{{ dish.meal }}" data-slot="{{ dish.slot_index }}">
+<h2 class="meal-label">{{ dish.slot_label }}</h2>
+{% if dish.entry.recipe_id is not none %}
+<p class="meal-title">{{ titles.get(dish.entry.recipe_id, 'Рецепт №' ~ dish.entry.recipe_id) }}</p>
+{% else %}
+<p class="meal-title missing-slot">Блюдо не подобрано</p>
+{% endif %}
+{% if dish.cooked %}
+<p class="ok" role="status">✓ приготовлено{% if dish.cooked_at %} · {{ dish.cooked_at | moscow_time }}{% endif %}</p>
+{% else %}
+<p class="small">Ещё не отмечено как приготовленное.</p>
+{% endif %}
+{% if dish.portions %}
+<p class="small">Порции: {% for portion in dish.portions %}{{ portion.label }} — {{ portions_word(portion.servings) }}{% if portion.weight_g is not none %} · {{ quantity(portion.weight_g, 'g') }}{% endif %}{% if portion.kcal is not none %} · {{ portion.kcal | round(0) | int }} ккал{% endif %}{{ '; ' if not loop.last }}{% endfor %}</p>
+{% else %}
+<p class="small">Порции ещё не рассчитаны.</p>
+{% endif %}
+{% if dish.entry.total_min is not none %}<p class="small">Время готовки: {{ dish.entry.total_min }} мин{% if dish.entry.active_min is not none %} (активно {{ dish.entry.active_min }} мин){% endif %}.</p>{% endif %}
+{% set snapshot = (plan.recipe_snapshots | selectattr('recipe.id', 'equalto', dish.entry.recipe_id) | first) if dish.entry.recipe_id is not none else none %}
+{% if snapshot is not none %}
+{% if snapshot.recipe.is_demo %}
+<p class="warn" role="alert">Демонстрационное блюдо — не использовать для готовки.</p>
+{% else %}
+<details><summary>Ингредиенты и пошаговый рецепт</summary>
+{% from "recipe_content.html" import recipe_content %}
+{{ recipe_content(snapshot.recipe, snapshot.ingredients, dish.entry.ingredients) }}
+</details>
+{% endif %}
+{% endif %}
+<form method="post" action="/today/cooked" class="today-mark-form">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<input type="hidden" name="plan_id" value="{{ plan_id }}">
+<input type="hidden" name="day" value="{{ dish.day }}">
+<input type="hidden" name="meal" value="{{ dish.meal }}">
+<input type="hidden" name="slot_index" value="{{ dish.slot_index }}">
+<input type="hidden" name="cooked" value="{{ '0' if dish.cooked else '1' }}">
+<input type="hidden" name="return" value="{{ return_url }}">
+{% if dish.cooked %}
+<button class="secondary" type="submit">Снять отметку «приготовлено»</button>
+{% else %}
+<button type="submit">✓ Приготовлено</button>
+{% endif %}
+</form>
+</article>
+{% else %}
+<section class="card empty-state"><h2>На сегодня блюд нет</h2><p>В активном меню на этот день нет рассчитанных приёмов пищи.</p></section>
+{% endfor %}
+</div>
+<div class="actions">
+<a class="btn secondary" href="/plan?id={{ plan_id }}">🍲 Всё меню</a>
+<a class="btn secondary" href="/shopping?id={{ plan_id }}&amp;from=plan">🛒 Список покупок</a>
+</div>
+{% endif %}
+{% endblock %}

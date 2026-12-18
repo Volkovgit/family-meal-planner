@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.orm import Session
 
 from app.log import get_logger
+from app.services.allergens import normalize_allergens, unresolved_allergens
 from app.services.contracts import (
     Member,
     MenuPeriod,
@@ -26,6 +27,7 @@ from app.services.contracts import (
     Recipe,
     ScaleRules,
 )
+from app.services.diets import parse_diet
 from app.services.feedback import FeedbackService
 from app.services.planner.search import generate
 from app.services.planner.service import PlannerService
@@ -85,13 +87,44 @@ def generate_quick_menu(
     meals_per_day: int = 3,
     snacks_per_day: int = 0,
     snack_max_kcal: Decimal | None = None,
+    allergen_exclusions: list[str] | None = None,
+    budget_mode: str = "any",
+    max_total_min: int | None = None,
+    difficulty: str | None = None,
+    cook_servings: int | None = None,
+    exclude_spicy: bool = False,
+    prefer_light: bool = False,
+    avoid_oven: bool = False,
+    cook_two_days: bool = False,
 ) -> QuickGeneration:
     """Подобрать и сохранить меню простого потока.
 
     Техника не спрашивается: доступно всё оборудование из справочника.
+    Ограничения профиля семьи (исключённые продукты, аллергены, диета)
+    действуют вместе с выбранными в форме; аллергены нормализуются в коды
+    справочника, диета — к тегу каталога (`diets.parse_diet`: «вегетарианская»
+    → `vegetarian`, веган подходит вегетарианцу). Диета по дням контрактом не
+    поддерживается: каталог она не блокирует, а пользователь получает
+    предупреждение в `diagnostics["diet_warning"]` (P1-05).
+    `budget_mode="economy"` включает эвристический отбор недорогих блюд без
+    расчёта цен (P2-01, см. `affordability`).
+
+    P2-02: расширенная анкета. `max_total_min`, `difficulty` (допустимый
+    максимум сложности) и `cook_servings` — мягкие предпочтения отбора
+    кандидатов (см. `preferences`, `search._prefer_candidates`), они не
+    блокируют генерацию. `exclude_spicy` («Детское»: без острых блюд) и
+    `avoid_oven` («Без духовки») — явные ограничения фильтра; `prefer_light`
+    («ПП») — мягкое предпочтение лёгких блюд.
+
+    P2-03: `cook_two_days=True` — «готовить на два дня»: обед, ужин и
+    дополнительные приёмы/перекусы дня N+1 повторяют день N (завтрак каждый
+    день свой), это намеренный повтор — из окна `repeat_window` исключён и
+    не участвует в проверке повторов; порции и ингредиенты повтора
+    пересчитываются по канону рецепта (`two_days.duplicate_two_days`).
     Анкета недели сохраняется (или перезаписывается) перед расчётом, поэтому
-    `save_plan`/`save_draft` получают актуальную версию. Возвращает результат
-    и id сохранённого плана (или черновика); `invalid_request` даёт `plan_id=None`.
+    `save_plan`/`save_draft` получают актуальную версию.
+    Возвращает результат и id сохранённого плана (или черновика);
+    `invalid_request` даёт `plan_id=None`.
     """
     start = start_date or datetime.now(ZoneInfo("Europe/Moscow")).date()
     period = MenuPeriod(start_date=start, duration_days=duration_days)
@@ -111,7 +144,31 @@ def generate_quick_menu(
         liked_recipe_ids=liked, disliked_recipe_ids=disliked,
         meals_per_day=meals_per_day, snacks_per_day=snacks_per_day,
         snack_max_kcal=snack_max_kcal,
+        allergen_exclusions=allergen_exclusions,
+        budget_mode=budget_mode,
+        max_total_min=max_total_min,
+        difficulty=difficulty,
+        cook_servings=cook_servings,
+        exclude_spicy=exclude_spicy,
+        prefer_light=prefer_light,
+        avoid_oven=avoid_oven,
+        cook_two_days=cook_two_days,
     )
+    unknown_allergens = unresolved_allergens(request.allergen_exclusions)
+    # P1-05: диета из профиля после нормализации (`base.diet` в `_build_request`
+    # сохраняет только тег); диета по дням теряет исходную строку — поэтому
+    # предупреждение берём из профиля, а не из нормализованного снимка.
+    profile_view = profiles.get_profile()
+    raw_diet = (
+        profile_view.diet if profile_view is not None and profile_view.diet
+        else request.diet
+    )
+    diet_spec = parse_diet(raw_diet)
+    if diet_spec.by_day and raw_diet is not None:
+        # В снимок диета по дням не попадает (иначе фильтр заблокировал бы
+        # каталог молча) — честно предупреждаем пользователя.
+        log.info("быстрое меню: диета по дням из профиля %r не применяется", raw_diet)
+    diet_warning = diet_spec.warning()
     stored = profiles.get_week_request(week_key)
     version = profiles.save_week_request(
         request, expected_version=stored[1] if stored is not None else None,
@@ -148,6 +205,17 @@ def generate_quick_menu(
     # истории прошлых меню при сохранении не нужно (иначе принятие падает на
     # «рецепт повторяется раньше 4 дней», хотя поиск шёл без истории).
     result.diagnostics["skip_repeat_check"] = "1"
+    result.diagnostics["budget_mode"] = request.budget_mode
+    if request.cook_two_days:
+        result.diagnostics["cook_two_days"] = "1"
+    if unknown_allergens:
+        result.diagnostics["unresolved_allergens"] = ",".join(unknown_allergens)
+        log.warning("быстрое меню: нераспознанные аллергены %s", unknown_allergens)
+    # P1-05: честный отказ от диеты по дням и подсказка для неизвестной строки:
+    # предупреждение показывается пользователю, а не теряется молча.
+    if diet_warning is not None:
+        result.diagnostics["diet_warning"] = diet_warning
+        log.warning("быстрое меню: диета %r — %s", raw_diet, diet_warning)
     plan_id = _persist(planner, result, version)
     log.info(
         "быстрое меню: неделя %s, статус %s, план %s",
@@ -168,8 +236,32 @@ def _build_request(
     meals_per_day: int = 3,
     snacks_per_day: int = 0,
     snack_max_kcal: Decimal | None = None,
+    allergen_exclusions: list[str] | None = None,
+    budget_mode: str = "any",
+    max_total_min: int | None = None,
+    difficulty: str | None = None,
+    cook_servings: int | None = None,
+    exclude_spicy: bool = False,
+    prefer_light: bool = False,
+    avoid_oven: bool = False,
+    cook_two_days: bool = False,
 ) -> MenuRequest:
-    """Анкета недели поверх профиля или с нуля, если профиля нет."""
+    """Анкета недели поверх профиля или с нуля, если профиля нет.
+
+    Ограничения профиля не теряются: исключённые продукты и аллергены
+    объединяются с выбранными в форме, диета и «не люблю» берутся из
+    профиля. Аллергены нормализуются в коды справочника; нераспознанные
+    значения остаются строками, чтобы фильтр не принял их за «пусто».
+    `budget_mode` ("any"/"economy") сохраняется в снимке запроса: при повторной
+    генерации режим «эконом» учитывается снова.
+
+    P2-02: расширенные необязательные поля анкеты (`max_total_min`,
+    `difficulty`, `cook_servings`, `exclude_spicy`, `prefer_light`,
+    `avoid_oven`) сохраняются в снимке запроса. Пустые/дефолтные значения
+    дают ровно прежнюю анкету (совместимость сохранённых снапшотов).
+    P2-03: `cook_two_days` («готовить на два дня») тоже сохраняется в снимке;
+    без флага анкета и генерация прежние.
+    """
     try:
         base = profiles.new_week_request(week_key=week_key)
     except ValueError:
@@ -181,22 +273,42 @@ def _build_request(
             shopping_date=period.start_date - timedelta(days=1),
             members=members,
         )
+    combined_excluded = sorted(
+        set(base.excluded_ingredient_ids) | set(excluded_ingredient_ids)
+    )
+    combined_allergens = normalize_allergens([
+        *base.allergen_exclusions,
+        *(allergen_exclusions or []),
+    ])
+    # P1-05: диета из профиля нормализуется к тегу каталога («вегетарианская»
+    # → `vegetarian`). Диета по дням не поддерживается контрактом: снимок её
+    # не блокирует (фильтр видит `parse_diet(...).active == False`), а
+    # предупреждение пользователю добавляет `generate_quick_menu`.
+    diet_value = parse_diet(base.diet).value
     updates: dict[str, object] = {
         "members": members,
         "meals_per_day": meals_per_day,
         "snacks_per_day": snacks_per_day,
         "snack_max_kcal": snack_max_kcal,
-        "excluded_ingredient_ids": list(excluded_ingredient_ids),
+        "excluded_ingredient_ids": combined_excluded,
         "menu_excluded_ingredient_ids": [],
         "desired_ingredient_ids": [],
-        "allergen_exclusions": [],
-        "diet": None,
+        "allergen_exclusions": combined_allergens,
+        "diet": diet_value,
         "liked_recipe_ids": list(liked_recipe_ids or []),
         "disliked_recipe_ids": list(disliked_recipe_ids or []),
         "restrictions_answered": True,
         "tools_answered": True,
         "available_tool_ids": list(available_tool_ids),
         "budget_kopecks": None,
+        "budget_mode": budget_mode if budget_mode in {"any", "economy"} else "any",
+        "max_total_min": max_total_min,
+        "difficulty": difficulty if difficulty in {"easy", "medium", "hard"} else None,
+        "cook_servings": cook_servings,
+        "exclude_spicy": exclude_spicy,
+        "prefer_light": prefer_light,
+        "avoid_oven": avoid_oven,
+        "cook_two_days": cook_two_days,
         "store_id": None,
         "on_hand": [],
         "wishes": [],

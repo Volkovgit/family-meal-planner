@@ -389,6 +389,40 @@ def test_archived_replacement_cannot_undo_new_revision(session, planner_case, so
     assert planner.get_metadata(latest_id)["state"] == "accepted"
 
 
+def test_declined_replacement_keeps_active_plan_and_expires_draft(session, planner_case):
+    """P0-03: отказ от замены не меняет активное меню, а черновик остаётся черновиком."""
+    planner, result = planner_case
+    accepted_id = planner.save_plan(result)
+    original = planner.get_document(accepted_id)
+    original_json = session.get(PlanRow, accepted_id).snapshot_json
+    first = result.plan.entries[0]
+    catalog = CatalogService(session)
+    recipe = catalog.add_recipe(make_recipe(
+        id=100, meal=first.meal, kcal_per_portion="450",
+        ingredients=[RecipeIngredient(ingredient_id=1, quantity=Decimal("400"), unit="g")],
+    ))
+    replaced = planner.replace_entry(
+        accepted_id, first.day, first.meal, recipe.id,
+        {portion.member_id: portion.servings for portion in first.portions},
+    )
+    assert replaced.status in {"ready", "needs_confirmation"}, replaced.reasons
+    draft_id = planner.save_draft(replaced)
+    # Отказ: активным остаётся прежний план, список покупок — по нему.
+    active = planner.get_active_plan(result.plan.week_key)
+    assert active is not None and active.revision == original.revision
+    assert planner.get_active_plan(result.plan.week_key).entries == original.entries
+    assert planner.get_metadata(accepted_id)["state"] == "accepted"
+    assert planner.get_metadata(draft_id)["state"] == "draft"
+    assert session.get(PlanRow, accepted_id).snapshot_json == original_json
+    # Принятие новой ревизии делает черновик-замену устаревшей (только чтение).
+    next_result = planner.generate_for_week(result.plan.week_key)
+    next_id = planner.save_plan(next_result)
+    assert planner.get_metadata(next_id)["revision"] > planner.get_metadata(draft_id)["revision"]
+    assert planner.get_metadata(accepted_id)["state"] == "superseded"
+    with pytest.raises(ValueError, match="устаревшая ревизия"):
+        planner.get_result(draft_id)
+
+
 @pytest.mark.parametrize("operation", ["replacement", "reprice"])
 def test_product_composition_exclusion_survives_saved_revision(session, planner_case, operation):
     from app.services.prices.service import PricesService

@@ -1,3 +1,206 @@
+{# Подписи аллергенов и диеты для карточки рецепта (P0-05).
+   Если в окружении Jinja зарегистрирован глобальный `allergen_label` из
+   `app.services.allergens`, используется он; локальный словарь — резерв,
+   пока `pages.py` не зарегистрировал глобал. #}
+{% set allergen_labels = {'milk': 'молоко', 'eggs': 'яйца', 'fish': 'рыба', 'tree_nuts': 'орехи', 'peanut': 'арахис', 'gluten': 'глютен', 'wheat': 'пшеница', 'soy': 'соя', 'sesame': 'кунжут', 'mustard': 'горчица'} %}
+{% set diet_labels = {'vegetarian': 'вегетарианское', 'vegan': 'веганское', 'pescatarian': 'пескетарианское', 'gluten_free': 'без глютена', 'lactose_free': 'без лактозы', 'keto': 'кето', 'halal': 'халяль', 'kosher': 'кошерное'} %}
+{% macro allergen_title(code) %}{% set key = 'eggs' if code == 'egg' else code %}{% if allergen_label is defined %}{{ allergen_label(key) }}{% else %}{{ allergen_labels.get(key, key) }}{% endif %}{% endmacro %}
+{% macro diet_title(tag) %}{% if tag in diet_labels %}{{ diet_labels[tag] }}{% elif diet_label is defined %}{{ diet_label(tag) }}{% else %}{{ tag }}{% endif %}{% endmacro %}
+{# Словарь продуктов: маршрут может передать и dict{id: Ingredient}, и список Ingredient. #}
+{% macro _ingredient_lookup(ingredients, out) %}
+{% if ingredients is mapping %}{% set _ = out.lookup.update(ingredients) %}
+{% elif ingredients is sequence and ingredients is not string %}{% for item in ingredients %}{% if item.id is defined %}{% set _ = out.lookup.update({item.id: item}) %}{% endif %}{% endfor %}{% endif %}
+{% endmacro %}
+{% macro _allergen_codes(recipe, ingredients, codes) %}
+{% for code in recipe.metadata.allergens | default([]) %}{% if code not in codes %}{% set _ = codes.append(code) %}{% endif %}{% endfor %}
+{% set source = namespace(lookup={}) %}{{ _ingredient_lookup(ingredients, source) }}
+{% for item in recipe.ingredients %}
+{% set ingredient = source.lookup.get(item.ingredient_id) %}
+{% if ingredient is not none %}{% for code in ingredient.allergens | default([]) %}{% if code not in codes %}{% set _ = codes.append(code) %}{% endif %}{% endfor %}{% endif %}
+{% endfor %}
+{% endmacro %}
+{# Состояние состава: аллергены (метаданные ∪ ингредиенты), диета, «проверено не полностью».
+   Неизвестные данные об ингредиентах считаются неподтверждённым составом: честнее предупредить. #}
+{% macro _composition_state(recipe, ingredients, out) %}
+{% set codes = namespace(items=[]) %}{{ _allergen_codes(recipe, ingredients, codes.items) }}
+{% for code in codes.items %}{% set title = allergen_title(code) %}{% if title not in out.allergens %}{% set _ = out.allergens.append(title) %}{% endif %}{% endfor %}
+{% for tag in recipe.metadata.diet_tags | default([]) %}{% set title = diet_title(tag) %}{% if title not in out.diets %}{% set _ = out.diets.append(title) %}{% endif %}{% endfor %}
+{% set source = namespace(lookup={}) %}{{ _ingredient_lookup(ingredients, source) }}
+{% if not recipe.ingredients %}
+{% set out.unconfirmed = true %}
+{% else %}
+{% for item in recipe.ingredients %}
+{% set ingredient = source.lookup.get(item.ingredient_id) %}
+{% if ingredient is none or not ingredient.composition_reviewed %}{% set out.unconfirmed = true %}{% endif %}
+{% endfor %}
+{% endif %}
+{% endmacro %}
+{% macro composition_block(recipe, ingredients=none, page_heading=false, alert_role='status') %}
+{% set state = namespace(allergens=[], diets=[], unconfirmed=false) %}
+{{ _composition_state(recipe, ingredients, state) }}
+<div class="recipe-composition">
+{% if page_heading %}<h2>Состав и ограничения</h2>{% else %}<h3>Состав и ограничения</h3>{% endif %}
+{% if state.allergens %}<p><strong>Аллергены:</strong> {{ state.allergens | join(', ') }}.</p>{% else %}<p class="small">Аллергены в карточке не указаны — это не гарантирует их отсутствия.</p>{% endif %}
+{% if state.diets %}<p><strong>Диета:</strong> {{ state.diets | join(', ') }}.</p>{% endif %}
+{% if not state.unconfirmed %}<p class="small ok">Состав ингредиентов проверен.</p>{% else %}<p class="warn" role="{{ alert_role }}"><strong>Состав проверен не полностью:</strong> данные об аллергенах и диете могут быть неполными. Проверяйте упаковку.</p>{% endif %}
+</div>
+{% endmacro %}
+{% macro composition_badges(recipe, ingredients=none) %}
+{% set state = namespace(allergens=[], diets=[], unconfirmed=false) %}
+{{ _composition_state(recipe, ingredients, state) }}
+{% if state.allergens or state.diets or state.unconfirmed %}<p class="small recipe-restrictions">{% if state.allergens %}<span class="status">Аллергены: {{ state.allergens | join(', ') }}</span> {% endif %}{% if state.diets %}<span class="status">Диета: {{ state.diets | join(', ') }}</span> {% endif %}{% if state.unconfirmed %}<span class="status warn">Состав не подтверждён</span>{% endif %}</p>{% endif %}
+{% endmacro %}
+{# Пометка в слоте меню при ограничениях семьи: аллерген вне ограничений или непроверенный состав. #}
+{% macro menu_slot_note(recipe, ingredients, request) %}
+{% if not recipe.is_demo and (request.allergen_exclusions or request.diet) %}
+{% set codes = namespace(items=[]) %}{{ _allergen_codes(recipe, ingredients, codes.items) }}
+{% set allowed = request.allergen_exclusions | default([]) %}
+{% set labels = namespace(items=[]) %}
+{% for code in codes.items %}{% set title = allergen_title(code) %}{% if code not in allowed and title not in allowed and title not in labels.items %}{% set _ = labels.items.append(title) %}{% endif %}{% endfor %}
+{% set source = namespace(lookup={}) %}{{ _ingredient_lookup(ingredients, source) }}
+{% set ingredient_missing = namespace(flag=false) %}
+{% if not recipe.ingredients %}{% set ingredient_missing.flag = true %}
+{% else %}
+{% for item in recipe.ingredients %}{% set ingredient = source.lookup.get(item.ingredient_id) %}{% if ingredient is none or not ingredient.composition_reviewed %}{% set ingredient_missing.flag = true %}{% endif %}{% endfor %}
+{% endif %}
+{% if ingredient_missing.flag %}<p class="small warn">Состав проверен не полностью — проверяйте упаковку.</p>{% endif %}
+{% if labels.items %}<p class="small">Содержит аллергены вне ваших ограничений: {{ labels.items | join(', ') }}.</p>{% endif %}
+{% endif %}
+{% endmacro %}
+{% macro friendly_quantity(item, info=none) -%}
+{# Понятная мера (P2-11): если продукт в мл, но в справочнике он в граммах и есть
+   проверенная (не синтетическая) плотность — показываем «г (≈ … мл)». #}
+{%- set notes = ((info.source_notes or '') if info is not none else '') | lower -%}
+{%- if item.unit == 'ml' and info is not none and info.density_g_per_ml and info.unit == 'g' and 'synthetic' not in notes and 'синтетическ' not in notes -%}
+{{ (item.quantity * info.density_g_per_ml) | quantity('g') }} (≈ {{ item.quantity | quantity('ml') }})
+{%- else -%}
+{{ item.quantity | quantity(item.unit) }}
+{%- endif -%}
+{% endmacro %}
+{% macro _ru_num(value) -%}
+{%- set text = ('%.2f' | format(value)) -%}
+{%- if text.endswith('0') -%}{%- set text = text[:-1] -%}{%- endif -%}
+{%- if text.endswith('0') -%}{%- set text = text[:-1] -%}{%- endif -%}
+{%- if text.endswith('.') -%}{%- set text = text[:-1] -%}{%- endif -%}
+{{- text | replace('.', ',') -}}
+{%- endmacro %}
+{% macro _last_number(chunk, out) -%}
+{#- Последнее число в чанке: out.num (строка) и out.found. -#}
+{%- set out.num = '' -%}
+{%- set out.found = false -%}
+{%- set st = namespace(phase=0) -%}
+{%- for k in range(1, chunk | length + 1) -%}
+{%- set ch = chunk[chunk | length - k] -%}
+{%- if st.phase == 0 and ch in '0123456789' -%}
+{%- set out.num = ch -%}{%- set out.found = true -%}{%- set st.phase = 1 -%}
+{%- elif st.phase == 1 -%}
+{%- if ch in '0123456789.,' -%}{%- set out.num = ch ~ out.num -%}{%- else -%}{%- set st.phase = 2 -%}{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- endmacro %}
+{% macro _celsius_hint(text) -%}
+{#- Старые снимки: «375 °F» → «375 °F (≈ 191 °C)»; если °C уже рядом — не дублируем. -#}
+{%- if '°F' not in text -%}{{ text }}
+{%- else -%}
+{%- set chunks = text.split('°F') -%}
+{%- set out = namespace(parts=[]) -%}
+{%- for chunk in chunks -%}
+{%- if loop.last -%}{%- set _ = out.parts.append(chunk) -%}
+{%- else -%}
+{%- set after = chunks[loop.index0 + 1] | trim -%}
+{%- set scan = namespace(num='', found=false) %}{{ _last_number(chunk, scan) }}
+{%- if scan.found and '°C' not in chunk and not after.startswith('(около') and not after.startswith('(≈') and not after.startswith('(°C') -%}
+{%- set celsius = ((scan.num | replace(',', '.') | float(0)) - 32) * 5 / 9 -%}
+{%- set _ = out.parts.append(chunk ~ '°F (≈ ' ~ (celsius | round(0, 'common') | int) ~ ' °C)') -%}
+{%- else -%}
+{%- set _ = out.parts.append(chunk ~ '°F') -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{{- out.parts | join('') -}}
+{%- endif -%}
+{%- endmacro %}
+{% macro _quart_suffix(next_chunk) -%}
+{#- Окончание слова «кварт…» (ы/а/…): переносим к предыдущему чанку. -#}
+{%- set out = namespace(acc='', stop=false) -%}
+{%- for c in next_chunk -%}
+{%- if not out.stop and c.isalpha() -%}{%- set out.acc = out.acc ~ c -%}{%- else -%}{%- set out.stop = true -%}{%- endif -%}
+{%- endfor -%}
+{{- out.acc -}}
+{%- endmacro %}
+{% macro _litres_hint(text) -%}
+{#- Старые снимки: «2 американские кварты» → «2 американские кварты (≈ 1,9 л)». -#}
+{%- if 'кварт' not in text -%}{{ text }}
+{%- else -%}
+{%- set chunks = text.split('кварт') -%}
+{%- set out = namespace(parts=[], cut=0) -%}
+{%- for chunk in chunks -%}
+{%- set piece = chunk[out.cut:] -%}
+{%- if loop.last -%}
+{%- set _ = out.parts.append(piece) -%}
+{%- else -%}
+{%- set suffix = _quart_suffix(chunks[loop.index0 + 1]) -%}
+{%- set scan = namespace(num='', found=false) %}{{ _last_number(piece, scan) }}
+{%- if scan.found -%}
+{%- set litres = (scan.num | replace(',', '.') | float(0)) * 0.946352946 -%}
+{%- set _ = out.parts.append(piece ~ 'кварт' ~ suffix ~ ' (≈ ' ~ _ru_num(litres) ~ ' л)') -%}
+{%- else -%}
+{%- set _ = out.parts.append(piece ~ 'кварт' ~ suffix) -%}
+{%- endif -%}
+{%- set out.cut = suffix | length -%}
+{%- endif -%}
+{%- endfor -%}
+{{- out.parts | join('') -}}
+{%- endif -%}
+{%- endmacro %}
+{% macro ounces_hint(text) -%}
+{#- Старые снимки: «банка 15 oz» → «банка 15 oz ≈ 425 г». -#}
+{%- if 'oz' not in text or '≈' in text -%}{{ text }}
+{%- else -%}
+{%- set chunks = text.split('oz') -%}
+{%- set out = namespace(parts=[]) -%}
+{%- for chunk in chunks -%}
+{%- if loop.last -%}{%- set _ = out.parts.append(chunk) -%}
+{%- else -%}
+{%- set scan = namespace(num='', found=false) %}{{ _last_number(chunk, scan) }}
+{%- if scan.found -%}
+{%- set grams = (scan.num | replace(',', '.') | float(0)) * 28.349523125 -%}
+{%- set _ = out.parts.append(chunk ~ 'oz ≈ ' ~ (grams | round(0, 'common') | int) ~ ' г') -%}
+{%- else -%}
+{%- set _ = out.parts.append(chunk ~ 'oz') -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{{- out.parts | join('') -}}
+{%- endif -%}
+{%- endmacro %}
+{% macro ingredient_display_name(name) -%}
+{#- «банка 15 oz» → «банка 15 oz ≈ 425 г» (без вложенных скобок). -#}
+{{- ounces_hint(name) -}}
+{%- endmacro %}
+{% macro _editorial_sentence(sentence, out) -%}
+{# Скрыть редакторские ремарки в старых снимках: «…редакторски исключена»,
+   «Ориентир … электрической сковороды — …». Инструкции в предложении сохраняются. #}
+{%- set parts = namespace(kept=[]) -%}
+{%- for clause in sentence.split('; ') -%}
+{%- set low = clause | lower -%}
+{%- set bad = namespace(v=false) -%}
+{%- if 'редакторски' in low -%}{%- set bad.v = true -%}{%- endif -%}
+{%- if 'электрическ' in low and 'сковород' in low and ('ориентир' in low or 'источник' in low or 'указано' in low) -%}{%- set bad.v = true -%}{%- endif -%}
+{%- if ('исключ' in low or 'не включ' in low) and ('ненормирован' in low or 'необязательн' in low or 'неуточн' in low or 'редакторск' in low or 'фиксированн' in low or 'карточк' in low or 'исходник' in low) -%}{%- set bad.v = true -%}{%- endif -%}
+{%- if not bad.v and clause.strip() -%}{%- set _ = parts.kept.append(clause.strip()) -%}{%- endif -%}
+{%- endfor -%}
+{%- if parts.kept -%}{%- set _ = out.sentences.append(parts.kept | join('; ')) -%}{%- else -%}{%- set out.dropped = true -%}{%- endif -%}
+{%- endmacro %}
+{% macro display_step(step) -%}
+{#- Показ шага из снимка/каталога: скрыть редакторские ремарки и дать русскую меру
+    рядом с °F/«кварт…» (P2-11). Новые данные уже переведены импортером. -#}
+{%- set out = namespace(sentences=[], dropped=false) -%}
+{%- for raw in step.split('. ') -%}{{ _editorial_sentence(raw, out) }}{%- endfor -%}
+{%- set text = out.sentences | join('. ') -%}
+{%- if out.dropped and text and text[-1:] not in ['.', '!', '?'] -%}{%- set text = text ~ '.' -%}{%- endif -%}
+{{- _litres_hint(_celsius_hint(text)) -}}
+{%- endmacro %}
 {% macro recipe_content(recipe, ingredients, quantities=none) %}
 {% if recipe.is_demo %}
 <p class="warn" role="alert">Это демонстрационное блюдо, не рецепт для готовки. Инструкции, порции и КБЖУ в старом снимке синтетические. Составьте новое меню из реальных рецептов через анкету.</p>
@@ -5,11 +208,13 @@
 <p class="small">Источник: {{ recipe.source.name }}{% set source_url = (recipe.source.url or '') | trim %}{% if source_url.lower().startswith('https://') or source_url.lower().startswith('http://') %} · <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">Оригинальный рецепт</a>{% endif %}</p>
 {% if recipe.description %}<p>{{ recipe.description }}</p>{% endif %}
 {% if recipe.image and recipe.image.local_path %}<img class="meal-photo" src="/recipe-image/{{ recipe.id }}" alt="{{ recipe.image.alt or recipe.title_ru }}" loading="lazy" width="320" height="200">{% endif %}
+{{ composition_block(recipe, ingredients) }}
 <h3>Ингредиенты</h3>
 {% if quantities is none %}<p class="small">Базовый рецепт: {{ portions_word(recipe.base_servings) }}.</p>{% endif %}
 {% set items = recipe.ingredients if quantities is none else quantities %}
-<ul>{% for ingredient in items %}<li>{{ ingredients[ingredient.ingredient_id].name if ingredient.ingredient_id in ingredients else 'Продукт' }} — {{ ingredient.quantity | quantity(ingredient.unit) }}</li>{% endfor %}</ul>
+{% set source = namespace(lookup={}) %}{{ _ingredient_lookup(ingredients, source) }}
+<ul>{% for ingredient in items %}<li>{{ ingredient_display_name(ingredient.name if ingredient.name is defined else source.lookup[ingredient.ingredient_id].name if ingredient.ingredient_id in source.lookup else 'Продукт') }} — {{ friendly_quantity(ingredient, source.lookup.get(ingredient.ingredient_id)) }}{% set info = source.lookup.get(ingredient.ingredient_id) %}{% if quantities is none and info is not none %}{% if info.allergens %}{% if info.composition_reviewed %}<span class="small"> · аллергены: {% for code in info.allergens %}{{ allergen_title(code) }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% else %}<span class="small warn"> · состав не проверен</span>{% endif %}{% elif not info.composition_reviewed %}<span class="small warn"> · состав не проверен</span>{% endif %}{% endif %}</li>{% endfor %}</ul>
 <h3>Пошаговый рецепт</h3>
-<ol>{% for step in recipe.steps %}<li>{{ step }}</li>{% else %}<li>Подробные шаги в сохранённой карточке не указаны.</li>{% endfor %}</ol>
+<ol>{% for step in recipe.steps %}<li>{{ display_step(step) }}</li>{% else %}<li>Подробные шаги в сохранённой карточке не указаны.</li>{% endfor %}</ol>
 {% endif %}
 {% endmacro %}

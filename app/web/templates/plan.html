@@ -4,12 +4,19 @@
 {% block content %}
 {% set demo_recipes = plan.recipe_snapshots | selectattr('recipe.is_demo') | list %}
 <p class="eyebrow">Результат · Меню на {{ plan.request_snapshot.duration_days | days_word }}</p>
+{% if pending_replacement_id is defined and pending_replacement_id and not archive_note %}
+<section class="notice" id="pending-replacement" role="status">
+<h2>Ваше меню не изменилось: замена не принята</h2>
+<p>Есть сохранённый черновик замены. Активное меню и список покупок действуют, пока замена не принята.</p>
+<div class="actions"><a class="btn secondary" href="/plan?id={{ plan_id }}">Открыть активное меню</a><a class="btn" href="/preview?id={{ pending_replacement_id }}">Продолжить замену</a></div>
+</section>
+{% endif %}
 <h1>Меню {{ plan.request_snapshot.start_date }} — {{ plan.request_snapshot.end_date }}</h1>
 {% if archive_note %}<p class="status warn" role="status">🗂️ {{ archive_note }}. Меню доступно только для чтения.</p>{% endif %}
 {% if demo_recipes %}<p class="status warn" role="alert">Это старое меню с демонстрационными блюдами, не для готовки. Откройте анкету и составьте новое меню из реальных рецептов. Старый снимок сохранится в истории.</p>{% else %}{% if archive_note %}<p class="status ok">Ревизия {{ plan.revision }} сохранена в истории</p>{% else %}<p class="status ok">Меню принято · все {{ plan.request_snapshot.duration_days | days_word }}</p>{% endif %}{% endif %}
 <p><a href="/candidates?week={{ week }}#available-recipes">Посмотреть доступные рецепты</a></p>
 <p class="small admin-only">Ревизия {{ plan.revision }}</p>
-{% if not archive_note %}<p class="small">Хотите изменить продукты или период? Начните новый расчёт. Это меню останется принятым, пока вы не примете новый вариант.</p>
+{% if not archive_note %}<p class="small">Хотите изменить продукты или период? Начните новый расчёт: это меню останется принятым, пока вы не примете новый вариант. Заменить одно блюдо можно в разделе «Заменить блюдо» ниже.</p>
 <div class="actions"><a class="btn secondary" href="/start">Новый расчёт</a></div>{% endif %}
 {% include "menu_grid.html" %}
 <div class="card">
@@ -20,9 +27,21 @@
 {% include "budget_trace.html" %}
 <p class="admin-only small">Статус бюджета: {{ quote.budget_status }}; предел {{ quote.limit_kopecks | money }} ₽.</p>
 {% else %}
-<p>Количество продуктов рассчитано по меню, без подбора товаров и стоимости.</p>
+<p class="small">Количество продуктов рассчитано по меню.</p>
+{% include "quote_note.html" %}
 {% endif %}
-<div class="actions"><a class="btn" href="/shopping?id={{ plan_id }}&amp;from=plan">🛒 Список покупок →</a><a class="btn secondary" href="/pdf?id={{ plan_id }}">{{ 'PDF архивной ревизии' if archive_note else 'Скачать PDF' }}</a></div>
+<div class="actions"><a class="btn" href="/shopping?id={{ plan_id }}&amp;from=plan">🛒 Список покупок →</a><a class="btn secondary" href="/pdf?id={{ plan_id }}" data-pdf-download data-pdf-long="{{ '1' if plan.request_snapshot.duration_days > 7 else '0' }}" aria-describedby="pdf-hint">{{ 'PDF архивной ревизии' if archive_note else 'Скачать PDF' }}</a></div>
+<p class="small" id="pdf-hint">{% if plan.request_snapshot.duration_days > 7 %}PDF на {{ plan.request_snapshot.duration_days | days_word }} готовится дольше — примерно 10 секунд. Подождите после нажатия.{% else %}PDF готовится несколько секунд; кнопка покажет «Готовим PDF…».{% endif %}</p>
+<script>
+document.querySelectorAll("[data-pdf-download]").forEach(function (link) {
+  link.addEventListener("click", function () {
+    var label = link.textContent;
+    link.setAttribute("aria-busy", "true");
+    link.textContent = "Готовим PDF…";
+    setTimeout(function () { link.removeAttribute("aria-busy"); link.textContent = label; }, 60000);
+  }, { once: true });
+});
+</script>
 </div>
 {% if not archive_note %}{% include "replace_form.html" %}{% endif %}
 <details class="card admin-only"><summary>История снимков</summary>

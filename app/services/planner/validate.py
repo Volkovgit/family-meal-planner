@@ -18,32 +18,125 @@ from app.services.contracts import (
     WishIngredientMin,
     WishMustServe,
 )
+from app.services.diets import diet_matches
 from app.services.planner.portions import build_entry, scale_allowed
+from app.services.planner.repeat_checks import (
+    entries_with_repeats,
+    portion_days,
+    repeat_mismatch_reasons,
+    repeat_source_day,
+    repeated_day_slots,
+)
 from app.services.recipes.tool_kinds import INVENTORY_TOOL_IDS
-from app.services.shopping.requirements import shopping_list_for
+from app.services.shopping.requirements import menu_unresolved_reasons, shopping_list_for
 
 log = get_logger(__name__)
 
 _ZERO = Decimal(0)
+_ONE = Decimal(1)
+
+
+def _scaled_entry(entry: MenuEntry, days: Decimal) -> MenuEntry:
+    """Запись-источник «готовить на два дня»: порции/масштаб/ингредиенты × days.
+
+    Каноническая запись построена по порции одного дня; суммарная запись
+    источника несёт `days` порций участников и `days` ингредиентов (КБЖУ
+    порций умножаются на `days`). Так `build_entry`-канон остаётся санитаром
+    правил порций, а суммарные порции проверяются сравнением с ним.
+    """
+    updates = {name: getattr(entry, name) for name in MenuEntry.model_fields}
+    for field in ("recipe_scale", "cooked_servings", "unused_servings"):
+        value = getattr(entry, field)
+        updates[field] = value * days if value is not None else None
+    updates["portions"] = [
+        portion.model_copy(update={
+            "servings": portion.servings * days,
+            "weight_g": portion.weight_g * days if portion.weight_g is not None else None,
+            "nutrients": portion.nutrients.scaled(days),
+        })
+        for portion in entry.portions or []
+    ]
+    updates["ingredients"] = [
+        item.model_copy(update={"quantity": item.quantity * days})
+        for item in entry.ingredients
+    ]
+    return entry.model_copy(update=updates)
 
 
 def _unresolved_message(menu: MenuDraft | MenuPlan, unresolved: list[int]) -> str:
-    """Названия продуктов вместо сырых id в причине (E2E-25)."""
+    """Названия продуктов и причина вместо сырых id (E2E-25, 08 §2)."""
     names = {
         ingredient_id: ingredient.name
         for snapshot in menu.recipe_snapshots
         for ingredient_id, ingredient in snapshot.ingredients.items()
     }
-    known = [names[item] for item in unresolved if names.get(item)]
+    reasons = menu_unresolved_reasons(menu)
+    known: list[str] = []
+    for item in unresolved:
+        name = names.get(item)
+        reason = reasons.get(item)
+        if name and reason:
+            known.append(f"{name} — {reason}")
+        elif name:
+            known.append(name)
     if not known:
-        return "у нескольких продуктов не указаны количества — проверьте состав рецептов"
+        return "не удалось перевести количества продуктов — проверьте состав рецептов"
     shown = known[:3]
     suffix = f" и ещё {len(known) - len(shown)}" if len(known) > len(shown) else ""
     return (
-        "не указаны количества продуктов: "
-        + ", ".join(shown) + suffix
-        + " — проверьте состав рецептов"
+        "не удалось перевести количество продуктов: "
+        + "; ".join(shown) + suffix
+        + ". Проверьте единицы и коэффициенты продуктов в рецептах."
     )
+
+
+def menu_entries(
+    menu: MenuDraft | MenuPlan, request: MenuRequest,
+) -> list[MenuEntry]:
+    """Записи меню с учётом «готовить на два дня» (P2-03).
+
+    При `cook_two_days` слоты обедов/ужинов/доп. приёмов/перекусов дня N+1
+    обязаны повторять день N (`two_days.REPEATED_MEALS`). Поиск подбирает
+    только дни-источники (`request.planned_days()`), поэтому для проверки
+    недостающие слоты дней-повторов достраиваются копиями источника, а уже
+    записанные — проверяются на совпадение с ним (`repeat_mismatch`).
+    Без флага возвращаются исходные записи без изменений.
+    """
+    source = list(menu.entries)
+    if not request.cook_two_days:
+        return source
+    return entries_with_repeats(source, request)
+
+
+def _check_two_days(
+    menu: MenuDraft | MenuPlan, request: MenuRequest, issues: list[ValidationIssue],
+) -> None:
+    """Слоты дней-повторов совпадают с днём-источником (P2-03).
+
+    Обязательно: тот же рецепт, масштаб, состав порций и КБЖУ. Суммарные
+    порции (ингредиенты/масштаб) могут быть «готовим на два дня» — они
+    проверяются обычными правилами масштаба/порций.
+    """
+    if not request.cook_two_days:
+        return
+    by_slot = {(entry.day, entry.meal, entry.slot_index): entry for entry in menu.entries}
+    for day, meal, slot_index in sorted(repeated_day_slots(request)):
+        repeated = by_slot.get((day, meal, slot_index))
+        source = by_slot.get((day - 1, meal, slot_index))
+        if repeated is None or source is None or repeated.recipe_id is None:
+            continue
+        reasons = repeat_mismatch_reasons(source, repeated, request)
+        if reasons:
+            issues.append(ValidationIssue(
+                code="repeat_mismatch",
+                message=(
+                    f"день {day}: {request.slot_label(meal, slot_index).lower()} "
+                    f"должен повторять день {day - 1} (режим «готовить на два дня»): "
+                    + "; ".join(reasons)
+                ),
+                day=day,
+                meal=meal,
+            ))
 
 
 def validate_menu(
@@ -52,7 +145,12 @@ def validate_menu(
     history_recipe_ids: dict[int, list[str]] | None = None,
 ) -> ValidationResult:
     """Все проверки 07 §4. history_recipe_ids: смещение принятой даты от
-    даты начала запроса; прошлые и будущие даты проверяются одинаково."""
+    даты начала запроса; прошлые и будущие даты проверяются одинаково.
+
+    P2-03: при `cook_two_days` слоты дней-повторов (обед/ужин/доп. приёмы/
+    перекусы дня N+1) обязаны повторять день N — это намеренный повтор и
+    исключается из `repeat_window`.
+    """
     issues: list[ValidationIssue] = []
     history = history_recipe_ids or {}
     recipes = {snap.recipe.id: snap.recipe for snap in menu.recipe_snapshots}
@@ -60,7 +158,9 @@ def validate_menu(
     allergens = set(request.allergen_exclusions)
     excluded = set(request.excluded_ingredient_ids) | set(request.menu_excluded_ingredient_ids)
     is_plan = isinstance(menu, MenuPlan)
-    entries = list(menu.entries)
+    entries = menu_entries(menu, request)
+    _check_two_days(menu, request, issues)
+    repeated_slots = repeated_day_slots(request)
 
     if request.validate_for_generation():
         issues.append(ValidationIssue(code="invalid_request", message="анкета не готова к расчёту"))
@@ -83,10 +183,21 @@ def validate_menu(
     if any(entry.day >= request.duration_days for entry in entries):
         issues.append(ValidationIssue(code="invalid_day", message="номер дня вне периода меню"))
 
+    # P2-03: «готовить на два дня» — обед/ужин/доп. приёмы/перекусы дней
+    # N+1 достраиваются из дня N (`menu_entries`), поэтому обязательны
+    # только слоты подбираемых дней (`planned_days`); завтрак каждого дня
+    # подбирается отдельно и проверяется как обычно. Для дней-повторов,
+    # обед/ужин которых не пришёл из источника (поиск не успел подобрать
+    # день-источник), это честный `empty_slot`.
+    required_days = set(request.planned_days()) if request.cook_two_days else set(
+        range(request.duration_days)
+    )
     for day in range(request.duration_days):
         for meal, slot_index in request.slot_specs():
             slot_entry = by_slot.get((day, meal, slot_index))
             if slot_entry is None or slot_entry.recipe_id is None or not slot_entry.portions:
+                if request.cook_two_days and day not in required_days:
+                    continue
                 issues.append(
                     ValidationIssue(
                         code="empty_slot",
@@ -103,7 +214,10 @@ def validate_menu(
     for entry in entries:
         if entry.recipe_id is None:
             continue
-        occurrences.append((entry.recipe_id, entry.day, entry.meal))
+        # Дни-повторы «готовить на два дня» — намеренный повтор, не
+        # участвуют в проверке окна повторов (repeat_window).
+        if (entry.day, entry.meal, entry.slot_index) not in repeated_slots:
+            occurrences.append((entry.recipe_id, entry.day, entry.meal))
         recipe = recipes.get(entry.recipe_id)
         if recipe is None:
             issues.append(
@@ -139,10 +253,21 @@ def validate_menu(
                 code="member_mismatch", message="состав участников приёма не совпадает с анкетой",
                 day=entry.day, meal=entry.meal,
             ))
+        # P2-03: порции дня-источника и дня-повтора — норма одного дня
+        # (`portion_days` = 1), поэтому канон строится по порциям как есть.
+        days = (
+            portion_days(request)
+            if request.cook_two_days
+            and repeat_source_day(entry.day, request) is None
+            else _ONE
+        )
         try:
             canonical = build_entry(
                 recipe, entry.day, entry.meal,
-                {portion.member_id: portion.servings for portion in entry.portions or []},
+                {
+                    portion.member_id: portion.servings / days
+                    for portion in entry.portions or []
+                },
                 slot_index=entry.slot_index,
             )
         except ValueError as exc:
@@ -150,8 +275,9 @@ def validate_menu(
                 code="portion_out_of_rules", message=str(exc), day=entry.day, meal=entry.meal,
             ))
         else:
+            expected = canonical if days == _ONE else _scaled_entry(canonical, days)
             if any(
-                getattr(canonical, name) != getattr(entry, name)
+                getattr(expected, name) != getattr(entry, name)
                 for name in MenuEntry.model_fields
                 if name not in {"total_min", "active_min"}
             ):
@@ -162,11 +288,11 @@ def validate_menu(
                 ))
         if entry.meal == "perekus" and request.snack_max_kcal is not None:
             for portion in entry.portions or []:
-                if portion.nutrients.kcal > request.snack_max_kcal:
+                if portion.nutrients.kcal / days > request.snack_max_kcal:
                     issues.append(ValidationIssue(
                         code="snack_kcal_exceeded",
                         message=(
-                            f"порция перекуса {portion.nutrients.kcal:f} ккал превышает "
+                            f"порция перекуса {portion.nutrients.kcal / days:f} ккал превышает "
                             f"лимит {request.snack_max_kcal:f} ккал"
                         ),
                         day=entry.day,
@@ -220,7 +346,10 @@ def validate_menu(
                         meal=entry.meal,
                     )
                 )
-        if request.diet is not None and request.diet not in recipe.metadata.diet_tags:
+        # P1-05: русская строка диеты («вегетарианская») нормализуется к тегу
+        # (`vegetarian`) через `diets.diet_matches`, иначе ручной поток получал
+        # ложный `diet_violation`.
+        if request.diet is not None and not diet_matches(recipe.metadata.diet_tags, request.diet):
             issues.append(
                 ValidationIssue(
                     code="diet_violation",
@@ -245,9 +374,9 @@ def validate_menu(
                         meal=meal,
                     )
                 )
-    for recipe_id, days in seen_by_recipe.items():
-        days.sort()
-        for prev, cur in pairwise(days):
+    for recipe_id, used_days in seen_by_recipe.items():
+        used_days.sort()
+        for prev, cur in pairwise(used_days):
             if cur - prev < window:
                 issues.append(
                     ValidationIssue(
@@ -299,20 +428,10 @@ def validate_menu(
         recipe = recipes.get(entry.recipe_id)
         if recipe is None:
             continue
+        # Согласие порций с `cooked_servings` и допустимость масштаба
+        # (`scale_allowed`) — в том числе для дней-повторов «готовить на два дня».
         if entry.portions:
             s_total = sum((p.servings for p in entry.portions), _ZERO)
-            for portion in entry.portions:
-                rules = recipe.portion_rules
-                if rules is not None and not (rules.min <= portion.servings <= rules.max):
-                    issues.append(
-                        ValidationIssue(
-                            code="portion_out_of_rules",
-                            message=f"порция {portion.servings} вне portion_rules",
-                            day=entry.day,
-                            meal=entry.meal,
-                            member_id=portion.member_id,
-                        )
-                    )
             if entry.cooked_servings is not None and s_total > entry.cooked_servings:
                 issues.append(
                     ValidationIssue(
@@ -323,14 +442,21 @@ def validate_menu(
                     )
                 )
         if entry.recipe_scale is not None and not scale_allowed(recipe, entry.recipe_scale):
-            issues.append(
-                ValidationIssue(
-                    code="scale_out_of_rules",
-                    message=f"масштаб {entry.recipe_scale} недопустим",
-                    day=entry.day,
-                    meal=entry.meal,
-                )
+            scale_days = (
+                portion_days(request)
+                if request.cook_two_days
+                and repeat_source_day(entry.day, request) is None
+                else _ONE
             )
+            if not (scale_days > _ONE and scale_allowed(recipe, entry.recipe_scale / scale_days)):
+                issues.append(
+                    ValidationIssue(
+                        code="scale_out_of_rules",
+                        message=f"масштаб {entry.recipe_scale} недопустим",
+                        day=entry.day,
+                        meal=entry.meal,
+                    )
+                )
 
     # ------------------------------------------------------------- пожелания
     for wish in request.wishes:

@@ -1,22 +1,41 @@
-"""Локальные оценки «нравится / не нравится» без авторизации.
+"""Локальные оценки «нравится / не нравится» и жалобы на состав (P2-12).
 
-Сессия — случайный cookie-id; оценки лежат в SQLite на этой машине.
+Сессия — случайный cookie-id; оценки и жалобы лежат в SQLite на этой машине.
 Дизлайк исключает рецепт из подбора, лайк повышает его приоритет.
+Жалоба на состав — текст в конверте `recipe_reports.document_json`, видна
+администратору в админ-режиме; снимки `Recipe` она не меняет.
 """
 from __future__ import annotations
 
+import json
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Literal, cast
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import RecipeFeedbackRow, RecipeRow
+from app.db.models import RecipeFeedbackRow, RecipeReportRow, RecipeRow
+from app.errors import BadInputError
 from app.log import get_logger
 
 log = get_logger(__name__)
 
 Verdict = Literal["like", "dislike"]
+REPORT_TEXT_MAX = 2000
+REPORT_SCHEMA_VERSION = 1
+
+
+@dataclass(frozen=True)
+class RecipeReport:
+    """Жалоба на состав рецепта для админ-списка."""
+
+    id: int
+    recipe_id: int
+    recipe_title: str
+    text: str
+    status: str
+    created_at: datetime
 
 
 class FeedbackService:
@@ -67,3 +86,93 @@ class FeedbackService:
         self._session.flush()
         log.info("feedback: сессия %s, рецепт %s — оценка убрана", session_id[:8], recipe_id)
         return True
+
+    # ------------------------------------------------------- жалобы на состав
+
+    def add_report(self, session_id: str, recipe_id: int, raw_text: str) -> RecipeReport:
+        """Сохранить сообщение об ошибке в составе рецепта (P2-12)."""
+        text = (raw_text or "").strip()
+        if not text:
+            raise BadInputError("Опишите, что не так в составе рецепта")
+        if len(text) > REPORT_TEXT_MAX:
+            raise BadInputError(
+                f"Сообщение слишком длинное — сократите до {REPORT_TEXT_MAX} знаков"
+            )
+        recipe_row = self._session.get(RecipeRow, recipe_id)
+        if recipe_row is None or recipe_row.status == "hidden":
+            raise LookupError(f"рецепт #{recipe_id} не найден")
+        title = _recipe_title(recipe_row)
+        now = datetime.now(UTC).isoformat()
+        document = {
+            "schema_version": REPORT_SCHEMA_VERSION,
+            "text": text,
+            "recipe_title": title,
+            "recipe_revision": recipe_row.revision,
+            "session_id": session_id,
+        }
+        row = RecipeReportRow(
+            recipe_id=recipe_id, session_id=session_id, status="new",
+            created_at=now, document_json=json.dumps(document, ensure_ascii=False),
+        )
+        self._session.add(row)
+        self._session.flush()
+        log.info("feedback: сессия %s, жалоба #%s на рецепт %s", session_id[:8], row.id, recipe_id)
+        return RecipeReport(
+            id=row.id, recipe_id=recipe_id, recipe_title=title, text=text,
+            status="new", created_at=datetime.now(UTC),
+        )
+
+    def list_reports(self, limit: int | None = None) -> list[RecipeReport]:
+        """Жалобы на состав: новые сверху; заголовок — из актуального рецепта."""
+        stmt = select(RecipeReportRow).order_by(
+            RecipeReportRow.created_at.desc(), RecipeReportRow.id.desc(),
+        )
+        if limit is not None:
+            stmt = stmt.limit(limit)
+        rows = self._session.scalars(stmt).all()
+        titles: dict[int, str] = {}
+        reports: list[RecipeReport] = []
+        for row in rows:
+            try:
+                document = json.loads(row.document_json)
+            except (ValueError, TypeError):
+                document = {}
+            text = str(document.get("text", "")) if isinstance(document, dict) else ""
+            stored_title = str(document.get("recipe_title", "")) if isinstance(document, dict) else ""
+            if row.recipe_id not in titles:
+                recipe_row = self._session.get(RecipeRow, row.recipe_id)
+                titles[row.recipe_id] = (
+                    _recipe_title(recipe_row) if recipe_row is not None else stored_title
+                ) or f"Рецепт #{row.recipe_id}"
+            reports.append(RecipeReport(
+                id=row.id,
+                recipe_id=row.recipe_id,
+                recipe_title=titles[row.recipe_id],
+                text=text,
+                status=row.status,
+                created_at=_parse_moment(row.created_at),
+            ))
+        return reports
+
+    def reports_count(self) -> int:
+        """Всего жалоб на состав (для пометки в админ-разделе)."""
+        return int(self._session.scalar(
+            select(func.count()).select_from(RecipeReportRow)
+        ) or 0)
+
+
+def _recipe_title(row: RecipeRow) -> str:
+    try:
+        document = json.loads(row.document_json)
+    except (ValueError, TypeError):
+        return f"Рецепт #{row.id}"
+    title = document.get("title_ru") if isinstance(document, dict) else None
+    return str(title) if title else f"Рецепт #{row.id}"
+
+
+def _parse_moment(value: str) -> datetime:
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError:
+        return datetime.now(UTC)
+    return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)

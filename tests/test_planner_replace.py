@@ -184,6 +184,7 @@ def test_explicit_portion_outside_rules_is_bad_input(session: Session) -> None:
         )
     assert "порция" in exc.value.user_message.casefold()
     assert "portion_rules" not in exc.value.user_message
+    assert "шагом 0,25" in exc.value.user_message
 
 
 @pytest.mark.parametrize("rules", [
@@ -213,6 +214,116 @@ def test_choose_portions_returns_none_when_scale_impossible(session) -> None:
     )
     # Порций максимум 1.0 при базе 4 → масштаб 0.25, целочисленный масштаб 1 вне [2, 2].
     assert choose_portions(recipe, {"m1": Decimal("0.5"), "m2": Decimal("0.5")}) is None
+
+
+def _week_with(session: Session, **updates) -> int:
+    """Анкета с ограничениями семьи и черновик с пустыми слотами (версия 1)."""
+    profiles = ProfileService(session)
+    request = profiles.new_week_request("2026-W50").model_copy(update=updates)
+    profiles.save_week_request(request)
+    entries = [
+        MenuEntry(day=day, meal=meal)
+        for day in range(request.duration_days) for meal in MEALS
+    ]
+    return PlannerService(session).save_draft(MenuDraft(request_snapshot=request, entries=entries))
+
+
+def test_replace_rejects_excluded_ingredient_and_creates_no_revision(session: Session) -> None:
+    """P0-02: исключённый продукт — `BadInputError`, ревизия не создаётся."""
+    _seed_family(session, [("m1", "Аня", "1800"), ("m2", "Борис", "1800")])
+    catalog = _seed_catalog(session)
+    ingredient = catalog.list_ingredients()[0].model_copy(update={"name": "Молоко"})
+    catalog.update_ingredient(ingredient)
+    draft_id = _week_with(session, excluded_ingredient_ids=[ingredient.id])
+    replacement = _add_recipe(session, id=81, meal="zavtrak", kcal_per_portion="450")
+    planner = PlannerService(session)
+    before = _plan_count(session)
+    with pytest.raises(BadInputError) as exc:
+        planner.replace_entry(draft_id, 0, "zavtrak", replacement.id, {
+            "m1": Decimal("1.5"), "m2": Decimal("1.5"),
+        })
+    assert "исключённый продукт" in exc.value.user_message
+    assert "Молоко" in exc.value.user_message
+    assert _plan_count(session) == before
+
+
+def test_replace_rejects_allergen_and_diet_violations(session: Session) -> None:
+    """P0-02: аллерген и неподходящая диета отклоняются до ревизии."""
+    _seed_family(session, [("m1", "Аня", "1800"), ("m2", "Борис", "1800")])
+    catalog = _seed_catalog(session)
+    ingredient = catalog.list_ingredients()[0].model_copy(update={
+        "name": "Молоко", "allergens": ["milk"], "composition_reviewed": True,
+    })
+    catalog.update_ingredient(ingredient)
+    replacement = _add_recipe(session, id=82, meal="zavtrak", kcal_per_portion="450")
+    planner = PlannerService(session)
+    allergen_draft = _week_with(session, allergen_exclusions=["milk"])
+    with pytest.raises(BadInputError) as exc:
+        planner.replace_entry(allergen_draft, 0, "zavtrak", replacement.id, {
+            "m1": Decimal("1.5"), "m2": Decimal("1.5"),
+        })
+    assert "аллерген" in exc.value.user_message and "молоко" in exc.value.user_message
+    diet_draft = _week_with(session, diet="vegan")
+    with pytest.raises(BadInputError) as diet_exc:
+        planner.replace_entry(diet_draft, 0, "zavtrak", replacement.id, {
+            "m1": Decimal("1.5"), "m2": Decimal("1.5"),
+        })
+    assert "диет" in diet_exc.value.user_message
+
+
+def test_replace_rejects_recipe_already_in_repeat_window(session: Session) -> None:
+    """P0-02: блюдо из окна повторов не ставится повторно без объяснения."""
+    _seed_family(session, [("m1", "Аня", "1800"), ("m2", "Борис", "1800")])
+    draft_id = _week_with(session)
+    _seed_catalog(session)
+    recipe = _add_recipe(session, id=83, meal="zavtrak", kcal_per_portion="450")
+    planner = PlannerService(session)
+    first = planner.replace_entry(draft_id, 0, "zavtrak", recipe.id, {
+        "m1": Decimal("1.5"), "m2": Decimal("1.5"),
+    })
+    draft_id = planner.save_draft(first, expected_request_version=1)
+    before = _plan_count(session)
+    with pytest.raises(BadInputError) as exc:
+        planner.replace_entry(draft_id, 1, "zavtrak", recipe.id, {
+            "m1": Decimal("1.5"), "m2": Decimal("1.5"),
+        })
+    assert "повтор" in exc.value.user_message.casefold()
+    assert _plan_count(session) == before
+
+
+def test_replace_impossible_scale_explains_allowed_portions(session: Session) -> None:
+    """P0-02: несовместимый масштаб — понятный текст с допустимыми порциями/шагом."""
+    _seed_family(session, [
+        ("m1", "Аня", "1800"), ("m2", "Борис", "1800"), ("m3", "Вера", "1800"),
+    ])
+    draft_id = _week_with(session)
+    _seed_catalog(session)
+    recipe = _add_recipe(
+        session, id=84, meal="zavtrak", kcal_per_portion="450",
+        base_servings=Decimal("2"),
+        portion_rules=PortionRules(min=Decimal("1"), max=Decimal("2"), step=Decimal("0.5")),
+        scale_rules=ScaleRules(scalable=False, min=Decimal("1"), max=Decimal("1")),
+    )
+    planner = PlannerService(session)
+    result = planner.replace_entry(draft_id, 0, "zavtrak", recipe.id, {
+        "m1": Decimal("1"), "m2": Decimal("1"), "m3": Decimal("1"),
+    })
+    assert result.status == "needs_data"
+    reason = " ".join(result.reasons)
+    assert "порции 1–2" in reason and "с шагом 0,5" in reason and "масштаб 1" in reason
+    assert "portion_rules" not in reason
+    assert result.diagnostics["portions_hint"].startswith("допустимо: порции 1–2")
+
+
+def test_choose_portions_falls_back_to_valid_grid_combination(session) -> None:
+    """P0-02: даже если снап к сетке нарушает масштаб, годное сочетание находится."""
+    recipe = make_recipe(
+        base_servings=Decimal("2"),
+        portion_rules=PortionRules(min=Decimal("1"), max=Decimal("2"), step=Decimal("0.5")),
+        scale_rules=ScaleRules(scalable=False, min=Decimal("1"), max=Decimal("1")),
+    )
+    chosen = choose_portions(recipe, {"m1": Decimal("1.5"), "m2": Decimal("1.5")})
+    assert chosen == {"m1": Decimal("1"), "m2": Decimal("1")}
 
 
 def test_replace_uses_new_recipe_scale(session: Session) -> None:
@@ -247,6 +358,96 @@ def test_replace_ingredient_list_matches_recipe(session: Session) -> None:
     assert result.draft is not None, result.reasons
     entry = next(e for e in result.draft.entries if e.day == 0 and e.meal == "zavtrak")
     assert entry.ingredients[0].quantity == Decimal("400") * entry.recipe_scale
+
+
+# ---------------------------------------------- P0-03: kcal-допуск и подтверждение
+
+
+def _full_fixed_menu(session: Session) -> tuple[PlannerService, int]:
+    """Полное меню на 7 дней: день = 1.25×(450+600+450) = 1875 ккал при цели 1800 ±5%."""
+    _seed_family(session, [("m1", "Аня", "1800"), ("m2", "Борис", "1800")])
+    draft_id = _week_with(session)
+    _seed_catalog(session)
+    planner = PlannerService(session)
+    recipes: dict[tuple[str, int], Recipe] = {}
+    kcal_by_meal = {"zavtrak": "450", "obed": "600", "uzhin": "450"}
+    for offset, meal in enumerate(MEALS):
+        for index in range(3):
+            recipes[(meal, index)] = _add_recipe(
+                session, id=100 + offset * 3 + index + 1, meal=meal,
+                kcal_per_portion=kcal_by_meal[meal],
+                portion_rules=PortionRules(
+                    min=Decimal("1.25"), max=Decimal("1.25"), step=Decimal("0.25"),
+                ),
+            )
+    for day in range(7):
+        for meal in MEALS:
+            recipe = recipes[(meal, day % 3)]
+            result = planner.replace_entry(
+                draft_id, day, meal, recipe.id, {"m1": Decimal("1.25"), "m2": Decimal("1.25")},
+            )
+            draft_id = planner.save_draft(result, expected_request_version=1)
+    final = planner.get_result(draft_id)
+    assert final.status == "ready", final.reasons
+    return planner, draft_id
+
+
+def test_replace_over_kcal_needs_confirmation_and_explicit_accept(session: Session) -> None:
+    """P0-03: замена вне ±5% ккал — подтверждение, отказ не меняет активное меню."""
+    planner, draft_id = _full_fixed_menu(session)
+    accepted_id = planner.save_plan(planner.get_result(draft_id), expected_request_version=1)
+    week = planner.get_metadata(accepted_id)
+    assert week["state"] == "accepted"
+    # Новый завтрак 550 ккал: день 0 = 1.25×(550+600+450) = 2000 ккал > 1890.
+    breakfast = _add_recipe(session, id=200, meal="zavtrak", kcal_per_portion="550")
+    changed = planner.replace_entry(
+        accepted_id, 0, "zavtrak", breakfast.id, {"m1": Decimal("1.25"), "m2": Decimal("1.25")},
+    )
+    assert changed.status == "needs_confirmation", changed.reasons
+    assert changed.plan is not None
+    assert changed.diagnostics["confirmation"] == "kcal"
+    assert changed.plan.validation is not None and not changed.plan.validation.ok
+    assert [i.code for i in changed.plan.validation.issues] == [
+        "kcal_out_of_range", "kcal_out_of_range",
+    ]
+    assert any("2000 ккал при цели 1800" in reason for reason in changed.reasons)
+    replacement_draft = planner.save_draft(changed, expected_request_version=1)
+    # Отказ: активное меню прежнее, ревизия не создана.
+    with pytest.raises(ValueError, match="подтвержд"):
+        planner.save_plan(planner.get_result(replacement_draft))
+    active = session.scalar(select(PlanRow).where(PlanRow.is_active == 1))
+    assert active is not None and active.id == accepted_id
+    assert planner.get_metadata(accepted_id)["state"] == "accepted"
+    # Осознанное подтверждение принимает меню с validation.ok=False.
+    accepted_replacement = planner.save_plan(
+        planner.get_result(replacement_draft), expected_request_version=1, confirm_kcal=True,
+    )
+    new_plan = planner.get_document(accepted_replacement)
+    assert new_plan.provenance.mode == "replacement"
+    assert new_plan.validation is not None and not new_plan.validation.ok
+    assert planner.get_metadata(accepted_id)["state"] == "superseded"
+    assert planner.get_metadata(accepted_replacement)["state"] == "accepted"
+
+
+def test_generation_still_rejects_kcal_out_of_range(session: Session) -> None:
+    """P0-03: обычная генерация (не замена) по-прежнему не принимает kcal_out_of_range."""
+    from app.services.planner.service import _as_draft
+
+    planner, draft_id = _full_fixed_menu(session)
+    accepted_id = planner.save_plan(planner.get_result(draft_id), expected_request_version=1)
+    breakfast = _add_recipe(session, id=201, meal="zavtrak", kcal_per_portion="550")
+    changed = planner.replace_entry(
+        accepted_id, 0, "zavtrak", breakfast.id, {"m1": Decimal("1.25"), "m2": Decimal("1.25")},
+    )
+    assert changed.status == "needs_confirmation" and changed.plan is not None
+    draft = _as_draft(changed.plan)
+    draft.provenance = draft.provenance.model_copy(update={"mode": "search"})
+    checked = planner._evaluate(draft)
+    assert checked.status == "no_solution_found"
+    assert checked.plan is None
+    assert any("kcal" in reason or "ккал" in reason for reason in checked.reasons)
+    with pytest.raises(ValueError, match="ready"):
+        planner.save_plan(checked)
 
 
 # ---------------------------------------------------------------- маршрут /replace

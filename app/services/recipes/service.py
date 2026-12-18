@@ -7,6 +7,9 @@
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import Literal
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -26,6 +29,75 @@ log = get_logger(__name__)
 
 QUOTA_PER_MEAL = 20
 DEFAULT_DEPARTMENT = "прочее"
+
+# Порядок выдачи списка `/recipes` (P2-07): по умолчанию — как в каталоге (по id).
+RECIPE_SORTS: tuple[str, ...] = ("id", "kcal", "time", "title")
+RECIPE_SORT_LABELS: dict[str, str] = {
+    "id": "По порядку каталога",
+    "kcal": "Сначала менее калорийные",
+    "time": "Сначала быстрые",
+    "title": "По названию (А–Я)",
+}
+RecipeSort = Literal["id", "kcal", "time", "title"]
+
+
+@dataclass(frozen=True)
+class RecipeFilter:
+    """Параметры поиска и фильтрации списка рецептов (P2-07).
+
+    Пустые значения не сужают выдачу; `None` в `max_min` — без ограничения по времени.
+    Неизвестные имена приёма/сортировки нормализуются вызывающим кодом.
+    """
+
+    q: str = ""
+    meal: Meal | None = None
+    max_min: int | None = None
+    tag: str = ""
+    diet: str = ""
+    sort: RecipeSort = "id"
+    liked_ids: frozenset[int] = frozenset()
+
+
+def _key(value: str) -> str:
+    """Нормализованный ключ для сравнения тегов: регистр, пробелы и «ё» → «е»."""
+    return " ".join(value.strip().casefold().replace("ё", "е").split())
+
+
+def _matches(recipe: Recipe, criteria: RecipeFilter) -> bool:
+    """Рецепт подходит под текстовый запрос, приём, время, тег и диету."""
+    query = _key(criteria.q)
+    if query and query not in _key(recipe.title_ru) and query not in _key(recipe.description):
+        return False
+    if criteria.meal is not None and not recipe.supports_meal(criteria.meal):
+        return False
+    if criteria.max_min is not None:
+        total_min = recipe.metadata.total_min
+        # Время не указано — рецепт не гарантированно укладывается в лимит.
+        if total_min is None or total_min > criteria.max_min:
+            return False
+    if criteria.tag:
+        wanted = _key(criteria.tag)
+        if not any(_key(tag) == wanted for tag in recipe.metadata.tags):
+            return False
+    if criteria.diet:
+        wanted = _key(criteria.diet)
+        if not any(_key(tag) == wanted for tag in recipe.metadata.diet_tags):
+            return False
+    return not (criteria.liked_ids and recipe.id not in criteria.liked_ids)
+
+
+def _sort_key(recipe: Recipe, sort: RecipeSort) -> tuple[object, ...]:
+    """Ключ сортировки; рецепты без значения (ккал/время) идут в конце, стабильно по id."""
+    if sort == "kcal":
+        portion = recipe.nutrition.per_portion
+        kcal = float(portion.kcal) if portion is not None else None
+        return (kcal is None, kcal or 0.0, recipe.id)
+    if sort == "time":
+        total_min = recipe.metadata.total_min
+        return (total_min is None, total_min or 0, recipe.id)
+    if sort == "title":
+        return (recipe.title_ru.casefold(), recipe.id)
+    return (recipe.id,)
 
 
 def _require_text(value: str, message: str) -> str:
@@ -237,14 +309,22 @@ class CatalogService:
         return Recipe.model_validate_json(row.document_json)
 
     def list_recipes(
-        self, status: str | None = None, primary_meal: Meal | None = None
+        self,
+        status: str | None = None,
+        primary_meal: Meal | None = None,
+        criteria: RecipeFilter | None = None,
     ) -> list[Recipe]:
+        """Карточки каталога; `criteria` — поиск/фильтр/сортировка для `/recipes` (P2-07)."""
         stmt = select(RecipeRow).order_by(RecipeRow.id)
         if status is not None:
             stmt = stmt.where(RecipeRow.status == status)
         recipes = [Recipe.model_validate_json(r.document_json) for r in self._s.scalars(stmt)]
         if primary_meal is not None:
             recipes = [r for r in recipes if r.metadata.primary_meal == primary_meal]
+        if criteria is not None:
+            recipes = [r for r in recipes if _matches(r, criteria)]
+            if criteria.sort != "id":
+                recipes.sort(key=lambda recipe: _sort_key(recipe, criteria.sort))
         return recipes
 
     def needs_review_queue(self) -> list[Recipe]:

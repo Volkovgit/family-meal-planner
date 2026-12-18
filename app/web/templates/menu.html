@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set page_title = 'Меню на ' ~ (period.duration_days | days_word) %}
 {% block content %}
+<div id="top"></div>
 <p class="eyebrow">Готовое меню · {{ period.duration_days | days_word }}</p>
 <h1>Меню на {{ period.duration_days | days_word }}</h1>
 <p class="lead">{{ period.start_date | russian_date }} — {{ period.end_date | russian_date }}. Калории показаны на каждого человека.</p>
@@ -11,18 +12,46 @@
   <ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
 </div>
 {% else %}
+{% set can_replace = replace_editable is defined and replace_editable and replace_options is defined and replace_options %}
+<p class="status ok" role="status">✅ Меню сохранено. Этот вариант уже принят — его можно скачать в PDF или заменить отдельное блюдо.</p>
 <div class="actions">
-  <a class="btn" href="/pdf?id={{ plan_id }}">Скачать меню</a>
+  <a class="btn" href="/pdf?id={{ plan_id }}" data-pdf-download data-pdf-long="{{ '1' if period.duration_days > 7 else '0' }}" aria-describedby="pdf-hint">Скачать меню</a>
   <a class="btn secondary" href="/shopping?id={{ plan_id }}&amp;from=menu">Список покупок</a>
+  {% if can_replace %}<a class="btn secondary" href="#replace">✏️ Изменить блюдо</a>{% endif %}
 </div>
+<p class="small" id="pdf-hint">{% if period.duration_days > 7 %}PDF на {{ period.duration_days | days_word }} готовится дольше — примерно 10 секунд. Подождите после нажатия.{% else %}PDF готовится несколько секунд; кнопка покажет «Готовим PDF…».{% endif %} Для печати подойдёт и кнопка «Печать» в браузере (Ctrl+P).</p>
+<script>
+document.querySelectorAll("[data-pdf-download]").forEach(function (link) {
+  link.addEventListener("click", function () {
+    var label = link.textContent;
+    link.setAttribute("aria-busy", "true");
+    link.textContent = "Готовим PDF…";
+    setTimeout(function () { link.removeAttribute("aria-busy"); link.textContent = label; }, 60000);
+  }, { once: true });
+});
+</script>
 
 {% set snapshots = {} %}
 {% for snapshot in plan.recipe_snapshots %}{% set _ = snapshots.update({snapshot.recipe.id: snapshot.recipe}) %}{% endfor %}
 {% set slots = {} %}
 {% for entry in plan.entries %}{% set _ = slots.update({(entry.day, entry.meal, entry.slot_index): entry}) %}{% endfor %}
+{% set tolerance = period.kcal_tolerance_pct %}
+{% set days_count = period.duration_days %}
+
+{% if days_count > 7 %}
+<nav class="day-toc card" aria-label="Дни меню">
+  <h2>Дни меню</h2>
+  <ul class="day-toc-list">
+  {% for day in range(days_count) %}
+    <li><a href="#day-{{ day }}">{{ period.day_label(day) }}</a></li>
+  {% endfor %}
+  </ul>
+  <p class="small"><a href="#top">↑ К началу</a></p>
+</nav>
+{% endif %}
 
 <div class="week-grid">
-{% for day in range(period.duration_days) %}
+{% for day in range(days_count) %}
 <section class="day-card" aria-labelledby="day-{{ day }}">
 <h2 id="day-{{ day }}">{{ period.day_label(day) }}</h2>
 {% for meal, slot_index in period.slot_specs() %}
@@ -38,18 +67,48 @@
 {% else %}<li class="warn">Калории не рассчитаны.</li>{% endfor %}
 </ul>
 {% else %}<div class="meal-title">Не подобрано</div><p class="small">Соберите меню заново.</p>{% endif %}
+{% if can_replace %}
+<a class="small meal-replace" href="#replace" data-replace-target data-day="{{ day }}" data-meal="{{ meal if slot_index == 0 else meal ~ ':' ~ slot_index }}" aria-label="Заменить блюдо: {{ period.day_label(day) }}, {{ period.slot_label(meal, slot_index) }}">Заменить</a>
+{% endif %}
 </article>
 {% endfor %}
 <div class="day-total small">
 <strong>Итого за день:</strong>
 {% for member in plan.request_snapshot.members %}
-{% set total = namespace(kcal=0) %}
-{% for entry in plan.entries if entry.day == day %}{% for portion in entry.portions or [] if portion.member_id == member.id %}{% set total.kcal = total.kcal + portion.nutrients.kcal %}{% endfor %}{% endfor %}
-{{ member.label }} — {{ total.kcal | round(0) | int }} ккал (цель {{ member.kcal_target | round(0) | int }}){{ '; ' if not loop.last }}
+{% set total = namespace(kcal=0, count=0) %}
+{% for entry in plan.entries if entry.day == day %}{% for portion in entry.portions or [] if portion.member_id == member.id %}{% set total.kcal = total.kcal + portion.nutrients.kcal %}{% set total.count = total.count + 1 %}{% endfor %}{% endfor %}
+{% set target = member.kcal_target %}
+{% set diff = total.kcal - target %}
+{% set pct = (diff / target * 100) %}
+{% set allowance = target * tolerance / 100 %}
+<span class="day-total-member">{{ member.label }} — {{ total.kcal | round(0) | int }} ккал (цель {{ target | round(0) | int }}){% if total.count == period.slots_per_day %}{% if diff | abs <= allowance %} <span class="status ok">✅ в норме</span>{% elif diff < 0 %} <span class="status warn">⚠️ ниже цели на {{ (-diff) | round(0) | int }} ккал ({{ (-pct) | round(0) | int }}%)</span>{% else %} <span class="status warn">⚠️ выше цели на {{ diff | round(0) | int }} ккал ({{ pct | round(0) | int }}%)</span>{% endif %}{% else %} <span class="status warn">⚠️ день неполный</span>{% endif %}{{ '; ' if not loop.last }}</span>
 {% endfor %}
 </div>
+{% if days_count > 7 %}<p class="small day-top-link"><a href="#top">↑ К началу</a></p>{% endif %}
 </section>
 {% endfor %}
 </div>
+
+{% if can_replace %}
+<div id="replace">
+{% include "replace_form.html" %}
+</div>
+<p class="small">Замена сначала показывает предварительный просмотр: меню и список покупок изменятся только после того, как вы примете новое меню на следующем шаге.</p>
+<script>
+document.querySelectorAll("[data-replace-target]").forEach(function (link) {
+  link.addEventListener("click", function () {
+    var form = document.querySelector("#replace [data-replace-form]");
+    if (!form) return;
+    var day = form.querySelector('select[name="day"]');
+    var meal = form.querySelector('select[name="meal"]');
+    var details = form.closest("details");
+    if (day) day.value = link.dataset.day || day.value;
+    if (meal) meal.value = link.dataset.meal || meal.value;
+    if (details) details.open = true;
+    if (meal) meal.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+});
+</script>
+{% endif %}
 {% endif %}
 {% endblock %}

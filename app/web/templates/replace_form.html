@@ -1,16 +1,26 @@
 <details class="card"><summary>Заменить блюдо</summary>
-<p>Изменения создают отдельный предпросмотр. Принятое меню не меняется до полной проверки и принятия. Увеличение потребности дома требует нового подтверждения.</p>
+<p>Замена сначала покажет предпросмотр: принятое меню не изменится, пока вы не примете новое. Если для нового блюда понадобится больше продуктов дома, приложение попросит подтвердить их наличие.</p>
 {% set period = plan.request_snapshot %}
+{% set options = replace_options if replace_options is defined else [] %}
+{% set legacy = replace_options is not defined and recipes is defined %}
 <form method="post" action="/replace" data-replace-form>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="version" value="{{ version }}">
 <label>День <select name="day">{% for day in range(period.duration_days) %}<option value="{{ day }}">{{ period.day_label(day) }}</option>{% endfor %}</select></label>
 <label>Приём <select name="meal" data-meal-select>{% for meal, slot_index in period.slot_specs() %}<option value="{{ meal if slot_index == 0 else meal ~ ':' ~ slot_index }}">{{ period.slot_label(meal, slot_index) }}</option>{% endfor %}</select></label>
-<label>Проверенная карточка <select name="recipe_id" required data-recipe-select>{% for recipe in recipes %}<option value="{{ recipe.id }}" data-meals="{{ recipe.supported_meals | join(',') }}">{{ recipe.title_ru }} — {% for m in recipe.supported_meals %}{{ period.slot_label(m, 0) }}{% if not loop.last %}, {% endif %}{% endfor %}</option>{% endfor %}</select></label>
+{% if options %}
+<label>Выберите блюдо на замену <select name="recipe_id" required data-recipe-select>{% for option in options %}{% set recipe = option.recipe %}<option value="{{ recipe.id }}" data-meals="{{ option.meals | join(',') }}" title="{{ option.hint }}">{{ recipe.title_ru }} — {% for m in option.meals %}{{ period.slot_label(m, 0) }}{% if not loop.last %}, {% endif %}{% endfor %}</option>{% endfor %}</select></label>
 <p class="small" data-meal-hint hidden>Для выбранного приёма подходящих блюд нет — смените приём пищи.</p>
-<details><summary>Изменить порции — необязательно</summary>
-<p class="small">Если оставить пустыми, возьмём порции этого приёма и приведём их к допустимым порциям выбранного блюда. Введённые вручную порции должны попадать в правила блюда.</p>
+{% if replace_hidden_summary is defined and replace_hidden_summary %}<p class="small">Не показаны рецепты, не подходящие семье: {{ replace_hidden_summary }}.</p>{% endif %}
+{% elif legacy %}
+<label>Выберите блюдо на замену <select name="recipe_id" required data-recipe-select>{% for recipe in recipes %}<option value="{{ recipe.id }}" data-meals="{{ recipe.supported_meals | join(',') }}">{{ recipe.title_ru }} — {% for m in recipe.supported_meals %}{{ period.slot_label(m, 0) }}{% if not loop.last %}, {% endif %}{% endfor %}</option>{% endfor %}</select></label>
+<p class="small" data-meal-hint hidden>Для выбранного приёма подходящих блюд нет — смените приём пищи.</p>
+{% else %}
+<p class="status warn" role="status">Среди проверенных рецептов нет подходящих вашей семье при текущих ограничениях{% if replace_hidden_summary is defined and replace_hidden_summary %} (скрыто: {{ replace_hidden_summary }}){% endif %}. Проверьте ограничения в анкете или добавьте подходящий рецепт в каталог.</p>
+{% endif %}
+<details><summary>Изменить число порций — необязательно</summary>
+<p class="small">Если оставить поля пустыми, возьмём обычные порции для этого приёма и подстроим их под выбранное блюдо. Если указать порции вручную, они должны подходить к этому блюду; при несовместимости замена подскажет допустимый вариант.</p>
 {% for member in plan.request_snapshot.members %}<label>{{ member.label }}: стандартных порций <input type="number" step="any" min="0.01" name="servings_{{ member.id }}"></label>{% endfor %}
 </details>
-<button>Проверить замену в отдельном черновике</button>
+<button>Проверить замену</button>
 </form>
 </details>

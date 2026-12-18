@@ -20,37 +20,53 @@
 {% set menu_url = ('/preview?id=' ~ known_plan_id) if draft_document
   else (('/plan?week=' ~ week) if (active_menu or (has_week and (req | default(none) or week_req | default(none))))
   else '/') %}
+{# P2-10: «Покупки» в шапке — только когда есть открытый план или черновик; иначе пункт не показываем. #}
+{% set shopping_available = draft_document or (active_menu and active_menu.kind == 'plan') %}
+{% set shopping_url = ('/shopping?id=' ~ known_plan_id) if (shopping_available and known_plan_id)
+  else (('/shopping?week=' ~ week) if (shopping_available and active_menu and has_week) else '') %}
 {% set survey_url = ('/survey?week=' ~ week) if has_week else '/' %}
 {% set candidates_url = ('/candidates?week=' ~ week)
   if (has_week and (draft_document or req | default(none) or week_req | default(none))) else '#' %}
+{# P1-04: активный пункт навигации помечается серверным маркером `aria-current="page"`
+   (работает без JS). Маркер — `span.visually-hidden` внутри ссылки: он входит в её
+   доступное имя («… — текущая страница») и не меняет разметку `href="…">текст`. #}
+{% set current_path = request.url.path | default('') %}
+{% macro nav_current(active) %}{% if active %}<span class="visually-hidden" aria-current="page"> — текущая страница</span>{% endif %}{% endmacro %}
 <a class="skip-link" href="#main-content">Перейти к содержимому</a>
 <header>
   <div class="header-top">
-    <a class="brand" href="/">🍞 Семейное меню<small>Меньше забот. Больше вкусных вечеров.</small></a>
+    {# P1-04: доступное имя ссылки-бренда — «Семейное меню»; слоган скрыт от скринридера. #}
+    <a class="brand" href="/"><span aria-hidden="true">🍞</span> Семейное меню<small aria-hidden="true">Меньше забот. Больше вкусных вечеров.</small></a>
     <div class="mode-switch" role="group" aria-label="Режим интерфейса">
       <button type="button" data-mode-choice="user" aria-pressed="{{ 'false' if request.cookies.get('mp_mode') == 'admin' else 'true' }}">Пользователь</button>
       <button type="button" data-mode-choice="admin" aria-pressed="{{ 'true' if request.cookies.get('mp_mode') == 'admin' else 'false' }}">Админ</button>
     </div>
   </div>
+  {# P1-04: `aria-current` ставится сервером для активного раздела (работает без JS). #}
   <nav aria-label="Основная навигация">
-    <a href="/start">🍽️ Новое меню</a>
-    <a href="/recipes">📖 Рецепты</a>
-    <a href="/feedback">❤️ Вкусы</a>
+    <a href="/start">🍽️ Новое меню{{ nav_current(current_path in ('/start', '/')) }}</a>
+    <a href="/recipes">📖 Рецепты{{ nav_current(current_path == '/recipes') }}</a>
+    <a href="/feedback">❤️ Оценки блюд{{ nav_current(current_path == '/feedback') }}</a>
     {% if menu_url != '/' %}
-      <a href="{{ menu_url }}">🍲 Последнее меню</a>
+      <a href="{{ menu_url }}">🍲 Последнее меню{{ nav_current(current_path in ('/menu', '/plan', '/preview')) }}</a>
     {% endif %}
-    <a class="admin-only" href="{{ survey_url }}">📝 Анкета периода</a>
+    {% if shopping_url %}
+      <a href="{{ shopping_url }}">🛒 Покупки{{ nav_current(current_path == '/shopping') }}</a>
+    {% endif %}
+    <a class="admin-only" href="{{ survey_url }}">📝 Анкета периода{{ nav_current(current_path == '/survey') }}</a>
   </nav>
   <nav class="admin-only admin-nav" aria-label="Администрирование">
-    <a href="/setup">👨‍👩‍👧 Семья</a>
-    <a href="/catalog">Каталог</a>
-    {% if candidates_url != '#' %}<a href="{{ candidates_url }}">Кандидаты</a>{% endif %}
-    {% if request.cookies.get('mp_mode') == 'admin' %}<a href="/stores">Магазины</a>
-    <a href="/prices">Цены</a>{% endif %}
+    <a href="/setup">👨‍👩‍👧 Семья{{ nav_current(current_path == '/setup') }}</a>
+    {% if request.cookies.get('mp_mode') == 'admin' %}<a href="/catalog">Каталог{{ nav_current(current_path == '/catalog') }}</a>{% endif %}
+    {% if candidates_url != '#' %}<a href="{{ candidates_url }}">Кандидаты{{ nav_current(current_path == '/candidates') }}</a>{% endif %}
+    {% if request.cookies.get('mp_mode') == 'admin' %}<a href="/stores">Магазины{{ nav_current(current_path == '/stores') }}</a>
+    <a href="/prices">Цены{{ nav_current(current_path == '/prices') }}</a>
+    <a href="/recipes/import">Импорт по ссылке{{ nav_current(current_path == '/recipes/import') }}</a>
+    <a href="/my-recipes">Мои рецепты{{ nav_current(current_path == '/my-recipes') }}</a>{% endif %}
   </nav>
-  <p class="admin-only small">Режим администратора показывает дополнительные настройки. Это переключение интерфейса, не защита доступа.</p>
+  <p class="admin-only small">Режим администратора открывает дополнительные разделы: каталог, магазины, цены, импорт рецептов. Он только меняет вид меню и не ограничивает доступ.</p>
 </header>
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 {% block content %}{% endblock %}
 </main>
 <footer>Семья · Меню на 7 или 31 день · Покупки без лишних забот</footer>

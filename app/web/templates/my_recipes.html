@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% set page_title = 'Мои рецепты' %}
+{% block content %}
+<p class="eyebrow">Каталог · мои рецепты</p>
+<h1>Мои рецепты</h1>
+<p class="small">Карточки каталога без демонстрационных: ваши рецепты, импортированные по ссылке и проверенные. Утверждённые рецепты участвуют в подборе меню.</p>
+{% if recipes %}
+<div class="grid recipes-grid">
+{% for recipe in recipes %}
+<article class="card recipe-card" id="recipe-{{ recipe.id }}">
+<h2>{{ recipe.title_ru }}</h2>
+<p class="small">
+{{ {'approved': 'утверждён', 'needs_review': 'требует проверки', 'raw': 'черновик импорта', 'hidden': 'скрыт'}.get(recipe.status, recipe.status) }}
+{% if recipe.nutrition.per_portion %} · {{ recipe.nutrition.per_portion.kcal | round(0) | int }} ккал на порцию{% endif %}
+{% if recipe.source.name %} · источник: {{ recipe.source.name }}{% endif %}
+</p>
+<p class="recipe-card-action"><a class="btn" href="/recipes/{{ recipe.id }}">Открыть рецепт</a></p>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<p class="status warn">Пока нет ваших рецептов. <a href="/recipes/import">Импортируйте рецепт по ссылке</a> или добавьте карточку в <a href="/catalog?kind=recipe">каталоге</a>.</p>
+{% endif %}
+{% endblock %}

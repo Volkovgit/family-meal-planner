@@ -256,6 +256,85 @@ def test_jsonl_unknown_unit_stays_unmapped_for_review(session, tmp_path, source_
         catalog.approve_recipe(recipe.id)
 
 
+def test_jsonl_does_not_invent_density_or_piece_mass(session, tmp_path):
+    """Импорт без явной граммовки не подставляет density=1/граммы штуки. (synthetic)"""
+    from app.services.recipes.service import CatalogService
+    from tests.factories import make_ingredient
+
+    catalog = CatalogService(session)
+    catalog.add_ingredient(make_ingredient(name="свёкла", unit="g"))
+    raw = make_raw(ingredients_raw=[
+        IngredientRaw(name="свёкла", quantity_text="2", unit_text="шт."),
+    ])
+    path = tmp_path / "no-coeff.jsonl"
+    path.write_text(raw.model_dump_json(), encoding="utf-8")
+    assert import_jsonl(session, path)["imported"] == 1
+    ingredient = catalog.list_ingredients()[0]
+    assert ingredient.density_g_per_ml is None
+    assert ingredient.grams_per_piece is None
+
+
+def test_jsonl_uses_explicit_source_grams_only(session, tmp_path):
+    """Явная граммовка «1 шт. = 210 г» даёт массу штуки, а не догадку. (synthetic)"""
+    from app.services.recipes.service import CatalogService
+    from tests.factories import make_ingredient
+
+    catalog = CatalogService(session)
+    catalog.add_ingredient(make_ingredient(name="баклажан", unit="pcs"))
+    raw = make_raw(ingredients_raw=[
+        IngredientRaw(
+            name="баклажан", quantity_text="1", unit_text="шт.",
+            grams_equivalent_text="210", original_display="Баклажан 1 шт. = 210 г",
+        ),
+    ])
+    path = tmp_path / "explicit.jsonl"
+    path.write_text(raw.model_dump_json(), encoding="utf-8")
+    assert import_jsonl(session, path)["imported"] == 1
+    ingredient = catalog.list_ingredients()[0]
+    assert ingredient.grams_per_piece == Decimal("210")
+    assert ingredient.density_g_per_ml is None
+    assert ingredient.source_notes is not None
+    assert "источника" in ingredient.source_notes
+
+
+def test_jsonl_does_not_override_existing_coefficients(session, tmp_path):
+    """Уже заданные в справочнике коэффициенты импорт не перезаписывает. (synthetic)"""
+    from app.services.recipes.service import CatalogService
+    from tests.factories import make_ingredient
+
+    catalog = CatalogService(session)
+    catalog.add_ingredient(make_ingredient(
+        name="баклажан", unit="pcs", grams_per_piece=Decimal("150"),
+    ))
+    raw = make_raw(ingredients_raw=[
+        IngredientRaw(
+            name="баклажан", quantity_text="1", unit_text="шт.",
+            grams_equivalent_text="210", original_display="1 шт. = 210 г",
+        ),
+    ])
+    path = tmp_path / "keep.jsonl"
+    path.write_text(raw.model_dump_json(), encoding="utf-8")
+    assert import_jsonl(session, path)["imported"] == 1
+    assert catalog.list_ingredients()[0].grams_per_piece == Decimal("150")
+
+
+def test_import_normalizes_steps_units_and_editorial_notes(session: Session) -> None:
+    """°F→°C, кварты→литры и чистка редакторских ремарок при импорте (P2-11). (synthetic)"""
+    raw = make_raw(steps_raw=[
+        "Разогрейте духовку до 375 °F. Ненормированная щепотка корицы редакторски исключена.",
+        "Переложите в форму вместимостью 2 американские кварты.",
+        "Обжарьте фарш; слейте жир. Ориентир источника для электрической сковороды — 350 °F.",
+    ])
+    recipe = import_raw_recipe(session, raw, resolve_ok)
+    assert recipe.steps[0] == "Разогрейте духовку до 191\u00a0°C."
+    assert "примерно 1,9 (литра)" in recipe.steps[1]
+    assert recipe.steps[2] == "Обжарьте фарш; слейте жир."
+    assert all("°F" not in step for step in recipe.steps)
+    assert all("редакторски" not in step for step in recipe.steps)
+    assert not any("абсолютное количество" in issue for issue in recipe.issues)
+    assert recipe.status == "raw"
+
+
 @pytest.mark.parametrize("conflict", ["alias", "name"])
 def test_jsonl_ambiguous_alias_requires_review(session, tmp_path, conflict):
     from app.services.recipes.service import CatalogService

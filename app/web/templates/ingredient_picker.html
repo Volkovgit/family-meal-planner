@@ -1,18 +1,32 @@
-{% macro ingredient_picker(field, title, selected_ids, ingredients, ingredient_groups) %}
-<fieldset>
+{% macro ingredient_picker(field, title, selected_ids, ingredients, ingredient_groups, error_message='', error_id='', search_label='') %}
+{# P1-04: у группы категорий `role="group"` с именем; кнопки-категории подписаны
+   «Выбрать все продукты категории: …» + количество (`plural_ru`), состояние —
+   `aria-pressed`; ошибка группы связана с кнопками через `aria-invalid`/`aria-describedby`,
+   а чекбоксы отдельных продуктов — с текстом ошибки. #}
+{% set _err_id = error_id or ('err-' ~ field) %}
+<fieldset data-ingredient-picker="{{ field }}">
 <legend>{{ title }}</legend>
 <p class="small">Нажмите категорию, чтобы выбрать все продукты; повторное нажатие снимает выбор. Пунктир означает частичный выбор. Отдельные продукты доступны ниже.</p>
 {# E2E-27: счётчики групп меняются через JS — сообщаем об этом экранным читалкам. #}
 <p class="visually-hidden" role="status" aria-live="polite" data-group-status-sink></p>
-<div class="chips" role="group" aria-label="{{ title }}">
+<div class="chips" role="group" aria-label="Категории продуктов: {{ title }}">
 {% for group in ingredient_groups %}
 {% set selected = namespace(count=0) %}{% for ingredient in group.ingredients %}{% if ingredient.id in selected_ids %}{% set selected.count = selected.count + 1 %}{% endif %}{% endfor %}
-<button type="button" class="chip" data-ingredient-group="{{ group.id }}" data-target-name="{{ field }}" data-ingredient-ids="{{ group.ingredients | map(attribute='id') | join(',') }}" aria-pressed="{{ 'true' if selected.count == group.ingredients | length and selected.count else 'mixed' if selected.count else 'false' }}"><span aria-hidden="true">{{ group.emoji }}</span> {{ group.label }} <span class="chip-state" data-group-state>{{ 'Выбрано' if selected.count else 'Не выбрано' }}: {{ selected.count }}/{{ group.ingredients | length }}</span></button>
+{% set total = group.ingredients | length %}
+{% set chosen = 'Выбрано' if selected.count else 'Не выбрано' %}
+<button type="button" class="chip" data-ingredient-group="{{ group.id }}" data-target-name="{{ field }}" data-ingredient-ids="{{ group.ingredients | map(attribute='id') | join(',') }}" aria-pressed="{{ 'true' if selected.count == total and selected.count else 'mixed' if selected.count else 'false' }}" aria-label="Выбрать все продукты категории: {{ group.label }} — {{ chosen }} {{ selected.count }} из {{ total }} {{ plural_ru(total, 'продукт', 'продукта', 'продуктов') }}" data-group-label="{{ group.label }}" data-group-count="{{ selected.count }}"{% if error_message %} aria-invalid="true" aria-describedby="{{ _err_id }}"{% endif %}><span aria-hidden="true">{{ group.emoji }}</span> {{ group.label }} <span class="chip-state" data-group-state>{{ chosen }}: {{ selected.count }}/{{ total }}</span></button>
 {% endfor %}
 </div>
-<details><summary>Выбрать отдельные продукты: {{ title }}</summary>
-<div class="preference-options">
-{% for ingredient in ingredients %}<label><input type="checkbox" name="{{ field }}" value="{{ ingredient.id }}" {% if ingredient.id in selected_ids %}checked{% endif %}> {{ ingredient.name }}</label>{% else %}<p class="muted">В каталоге пока нет продуктов.</p>{% endfor %}
+{% if error_message %}<p class="field-error" id="{{ _err_id }}" role="alert">{{ error_message }}</p>{% endif %}
+{# P1-06: поиск по продукту. Без JS поле остаётся обычным поиском по странице браузера,
+   а списки продуктов раскрываются нативным <details>; с JS forms.js фильтрует чекбоксы. #}
+<details class="ingredient-options">
+<summary>Выбрать отдельные продукты: {{ title }}</summary>
+<p class="small">Отметьте продукты, которые нельзя есть (аллергии, нелюбимые). Начните вводить название в поиске, чтобы не листать весь список.</p>
+<label class="ingredient-search">Поиск продукта <input type="search" data-ingredient-filter="{{ field }}" aria-controls="ingredient-options-{{ field }}" placeholder="Например, молоко" autocomplete="off"{% if search_label %} aria-label="{{ search_label }}"{% endif %}></label>
+<p class="small" role="status" aria-live="polite" data-ingredient-count="{{ field }}" data-total="{{ ingredients | length }}">Показано {{ ingredients | length }} из {{ ingredients | length }}</p>
+<div class="preference-options" id="ingredient-options-{{ field }}" data-ingredient-options="{{ field }}"{% if error_message %} aria-describedby="{{ _err_id }}"{% endif %}>
+{% for ingredient in ingredients %}<label data-ingredient-option data-search="{{ ingredient.name | lower }}"><input type="checkbox" name="{{ field }}" value="{{ ingredient.id }}" {% if ingredient.id in selected_ids %}checked{% endif %}{% if error_message %} aria-invalid="true" aria-describedby="{{ _err_id }}"{% endif %}> {{ ingredient.name }}</label>{% else %}<p class="muted">В каталоге пока нет продуктов.</p>{% endfor %}
 </div>
 </details>
 </fieldset>

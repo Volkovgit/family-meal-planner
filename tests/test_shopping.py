@@ -17,7 +17,14 @@ from app.services.contracts import (
     StoreContext,
     StoreProduct,
 )
+from app.services.planner.validate import validate_menu
 from app.services.shopping import quote
+from app.services.shopping.requirements import (
+    build_shopping_list,
+    describe_quantity_problem,
+    unresolved_reasons,
+)
+from tests.factories import make_plan, make_request
 
 D = Decimal
 SHOPPING_DATE = date(2026, 12, 5)
@@ -690,6 +697,87 @@ def test_latest_unavailable_sku_does_not_reuse_older_in_stock_price() -> None:
     )
     assert result.items == []
     assert result.total_kopecks is None
+
+
+def test_water_not_purchased_goes_to_resources_not_shopping_items() -> None:
+    """Вода из крана — not_purchased с причиной, а не позиция «Купить». (synthetic)"""
+    water = make_ingredient(
+        1, "Вода водопроводная", unit="ml", department="прочее",
+        not_purchased_reason="вода из крана",
+    )
+    shopping = build_shopping_list([need(1, "1055.25", "ml")], {1: water}, [])
+    assert shopping.items == []
+    assert shopping.unresolved == []
+    (not_purchased,) = shopping.not_purchased
+    assert not_purchased.reason == "вода из крана"
+    assert not_purchased.unit == "ml"
+    assert not_purchased.needed_qty == D("1055.25")
+
+
+def test_missing_density_reason_names_product_and_units() -> None:
+    """Без плотности объясняем, какой продукт и какой перевод не удался. (synthetic)"""
+    salt = make_ingredient(9, "Соль", unit="g", density=None)
+    shopping = build_shopping_list([need(9, "1.25", "ml")], {9: salt}, [])
+    assert shopping.unresolved == [9]
+    assert shopping.items == []
+    reasons = unresolved_reasons(shopping.needs, {9: salt}, shopping.unresolved)
+    assert 9 in reasons
+    assert "Соль" not in reasons[9]  # имя продукта добавляет вызывающий текст
+    assert "мл → г" in reasons[9]
+    assert "плотность" in reasons[9]
+
+
+def test_missing_grams_per_piece_reason_mentions_piece_mass() -> None:
+    """pcs→g без массы штуки — причина про массу одной штуки. (synthetic)"""
+    onion = make_ingredient(2, "Лук репчатый", unit="pcs")
+    problem = describe_quantity_problem(onion, "ml", "pcs")
+    assert "мл → шт." in problem
+    assert "масса одной штуки" in problem
+
+
+def test_validate_menu_reports_product_and_reason_for_unresolved() -> None:
+    """В validate_menu пользователь видит продукт и причину, а не id. (synthetic)"""
+    plan = make_plan()
+    entry = plan.entries[0]
+    entry.ingredients[0].unit = "ml"  # ингредиент 1 хранится в g, density=None
+    validation = validate_menu(plan, make_request())
+    issues = [i for i in validation.issues if i.code == "ingredient_data_missing"]
+    assert len(issues) == 1
+    message = issues[0].message
+    assert "Овсянка" in message
+    assert "плотность" in message
+    assert "мл → г" in message
+    assert "[1]" not in message
+    assert "не указаны количества" not in message
+
+
+def test_report_shows_unresolved_reason_instead_of_raw_id() -> None:
+    """В отчёте unresolved описан словами «проверьте единицы» и причиной. (synthetic)"""
+    from app.services.report import render_text
+
+    plan = make_plan()
+    plan.entries[0].ingredients[0].unit = "ml"
+    text = render_text(plan)
+    assert "не удалось перевести количество, проверьте единицы" in text
+    assert "мл → г" in text
+    assert "плотность" in text
+    assert "[1]" not in text
+
+
+def test_water_not_purchased_is_not_a_purchase_item_and_shop_quantity_rounds() -> None:
+    """P1-02: вода не в покупках; штуки/граммы в витрине округлены вверх. (synthetic)"""
+    from app.text import shop_quantity
+
+    water = make_ingredient(
+        1, "Вода водопроводная", unit="ml", department="прочее",
+        not_purchased_reason="вода из крана",
+    )
+    shopping = build_shopping_list([need(1, "1055.25", "ml")], {1: water}, [])
+    assert shopping.items == []
+    assert [item.reason for item in shopping.not_purchased] == ["вода из крана"]
+    # Витрина не показывает «1055,25 мл» и «0,66 шт.».
+    assert shop_quantity(Decimal("1055.25"), "ml") == "1\u00a0060\u00a0мл"
+    assert shop_quantity(Decimal("0.66"), "pcs") == "1\u00a0шт."
 
 
 def test_missing_exclusion_names_cannot_approve_product_composition() -> None:

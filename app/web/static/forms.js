@@ -12,14 +12,31 @@ function groupInputs(button) {
     .filter((input) => ids.has(input.value));
 }
 
+function pluralRu(value, one, few, many) {
+  const mod100 = Math.abs(value) % 100;
+  const mod10 = Math.abs(value) % 10;
+  if (mod100 >= 11 && mod100 <= 14) return many;
+  if (mod10 === 1) return one;
+  if (mod10 >= 2 && mod10 <= 4) return few;
+  return many;
+}
+
 function updateGroups(form) {
   const announcements = [];
   form.querySelectorAll("[data-ingredient-group]").forEach((button) => {
     const inputs = groupInputs(button);
     const count = inputs.filter((input) => input.checked).length;
+    const state = `${count ? "Выбрано" : "Не выбрано"}: ${count}/${inputs.length}`;
     button.setAttribute("aria-pressed", count === 0 ? "false" : count === inputs.length ? "true" : "mixed");
-    button.querySelector("[data-group-state]").textContent = `${count ? "Выбрано" : "Не выбрано"}: ${count}/${inputs.length}`;
-    if (count) announcements.push(`${button.textContent.replace(/:.*$/, "").trim()}: ${count}/${inputs.length}`);
+    button.querySelector("[data-group-state]").textContent = state;
+    // P1-04: доступное имя кнопки-категории сохраняет количество продуктов
+    // («Выбрать все продукты категории: … — Выбрано 2 из 6 продуктов»).
+    const label = button.dataset.groupLabel;
+    if (label) {
+      const word = pluralRu(inputs.length, "продукт", "продукта", "продуктов");
+      button.setAttribute("aria-label", `Выбрать все продукты категории: ${label} — ${state.split(":")[0]} ${count} из ${inputs.length} ${word}`);
+    }
+    if (count) announcements.push(`${label || button.textContent.replace(/:.*$/, "").trim()}: ${count}/${inputs.length}`);
   });
   const sink = form.querySelector("[data-group-status-sink]");
   if (sink) sink.textContent = announcements.length ? `Выбрано — ${announcements.join("; ")}` : "Ничего не выбрано";
@@ -49,6 +66,58 @@ function syncSnackSettings(form) {
   });
 }
 
+// Пресеты меню (P2-02): клик по чипу подставляет значения в поля формы /start
+// без перезагрузки. Без JS кнопка работает как submit GET-формы `/start?preset=…`.
+function applyMenuPreset(button) {
+  const form = document.querySelector("[data-menu-form]");
+  const values = JSON.parse(button.dataset.presetValues || "{}");
+  if (form) {
+    Object.entries(values).forEach(([name, value]) => {
+      const fields = Array.from(form.querySelectorAll(`[name="${name}"]`));
+      if (!fields.length) return;
+      const first = fields[0];
+      if (first.type === "radio") {
+        fields.forEach((radio) => { radio.checked = radio.value === String(value); });
+        return;
+      }
+      if (first.type === "checkbox") {
+        first.checked = Boolean(value) && value !== "0";
+        return;
+      }
+      first.value = value == null ? "" : String(value);
+    });
+  }
+  document.querySelectorAll("[data-menu-preset]").forEach((chip) => {
+    chip.setAttribute("aria-pressed", String(chip.dataset.menuPreset === button.dataset.menuPreset));
+  });
+  const hint = document.querySelector("[data-preset-hint]");
+  if (hint) hint.textContent = button.title || "Поля формы заполнены пресетом.";
+}
+
+// P1-06: поиск по продукту в пикере. Фильтрует чекбоксы по названию и обновляет
+// счётчик «Показано N из M». Без JS поле остаётся поиском браузера по странице.
+function filterIngredients(input) {
+  const form = input.form;
+  if (!form) return;
+  const field = input.dataset.ingredientFilter;
+  const container = form.querySelector(`[data-ingredient-options="${field}"]`);
+  if (!container) return;
+  const needle = input.value.trim().toLowerCase().replace(/ё/g, "е");
+  const options = Array.from(container.querySelectorAll("[data-ingredient-option]"));
+  let shown = 0;
+  options.forEach((option) => {
+    const name = (option.dataset.search || option.textContent || "").toLowerCase().replace(/ё/g, "е");
+    const match = !needle || name.includes(needle);
+    option.hidden = !match;
+    if (match) shown += 1;
+  });
+  const counter = form.querySelector(`[data-ingredient-count="${field}"]`);
+  if (counter) {
+    const total = Number(counter.dataset.total || options.length);
+    counter.textContent = `Показано ${shown} из ${total}`;
+  }
+}
+
 function assignMemberId(row) {
   const id = row.querySelector('[name="member_id"]');
   const label = row.querySelector('[name="member_label"]');
@@ -63,6 +132,13 @@ function assignMemberId(row) {
   // для добавленных строк, не расходясь с серверной проверкой.
   label.required = started;
   kcal.required = started;
+  // P0-04: скрытое поле member_<n> = "id|label|kcal" сохраняет ввод строки
+  // при ошибке на /start (member_id может быть пустым у нескольких участников).
+  const hidden = row.querySelector('input[name^="member_"][type="hidden"]:not([name="member_id"])');
+  if (hidden && hidden.name !== "member_id") {
+    hidden.value = `${id.value}|${label.value}|${kcal.value}`;
+  }
+  // Строка без скрытого поля (если разметка страницы старая) не должна ломать форму.
 }
 
 document.addEventListener("click", (event) => {
@@ -72,6 +148,11 @@ document.addEventListener("click", (event) => {
     const mode = button.dataset.modeChoice;
     document.cookie = `mp_mode=${mode}; Path=/; Max-Age=31536000; SameSite=Lax`;
     updateMode(mode);
+  }
+  if (button.dataset.menuPreset) {
+    // С JS пресет применяется на месте; без JS кнопка отправит GET /start?preset=…
+    event.preventDefault();
+    applyMenuPreset(button);
   }
   if (button.hasAttribute("data-ingredient-group")) {
     const inputs = groupInputs(button);
@@ -91,9 +172,22 @@ document.addEventListener("click", (event) => {
     updateGroups(button.form);
   }
   if (button.id === "add-member") {
-    const rows = document.getElementById("members");
+    const rows = document.getElementById("members-list") || document.getElementById("members");
     const row = rows.querySelector(".member-row").cloneNode(true);
     row.querySelectorAll("input").forEach((input) => { input.value = ""; });
+    // Свежая копия строки не должна тащить aria-invalid/aria-describedby прошлой ошибки.
+    row.querySelectorAll("[aria-invalid], [aria-describedby]").forEach((input) => {
+      if (input.name !== "member_id") {
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+      }
+    });
+    // P0-04: новой строке — своё скрытое поле member_<n> с первым свободным индексом.
+    const used = Array.from(rows.querySelectorAll('input[name^="member_"]')).map((input) => input.name);
+    let index = rows.querySelectorAll(".member-row").length;
+    while (used.includes(`member_${index}`)) index += 1;
+    const hidden = row.querySelector('input[name^="member_"][type="hidden"]:not([name="member_id"])');
+    if (hidden) hidden.name = `member_${index}`;
     assignMemberId(row);
     row.querySelector("[data-remove-member]").setAttribute("aria-label", "Удалить участника");
     rows.appendChild(row);
@@ -119,7 +213,13 @@ document.addEventListener("click", (event) => {
     const row = button.closest(".member-row");
     if (row.parentElement.children.length > 1) row.remove();
     else {
-      row.querySelectorAll("input").forEach((input) => { input.value = ""; });
+      row.querySelectorAll("input").forEach((input) => {
+        input.value = "";
+        if (input.name !== "member_id") {
+          input.removeAttribute("aria-invalid");
+          input.removeAttribute("aria-describedby");
+        }
+      });
       assignMemberId(row);
     }
   }
@@ -127,6 +227,7 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("input", (event) => {
   const input = event.target;
+  if (input.matches && input.matches("[data-ingredient-filter]")) filterIngredients(input);
   const row = input.closest(".member-row");
   if (row) assignMemberId(row);
   if (input.form && ["allergen_exclusions", "diet"].includes(input.name)) markRestrictions(input.form);
@@ -177,6 +278,78 @@ function applyMealFilter(form) {
   if (hint) hint.hidden = Boolean(firstEnabled);
 }
 
+// P1-02: список покупок — отметка «куплено» отправляется сразу по change
+// без кнопки «Сохранить» на каждой строке; без JS кнопка остаётся рабочей.
+async function submitShoppingCheck(form) {
+  const item = form.closest("[data-shopping-item]");
+  const checkbox = form.querySelector('input[name="bought"]');
+  if (!item || !checkbox) return;
+  // Скрытое поле previous хранит состояние до переключения: после change чекбокс
+  // уже новый, поэтому previous — это инверсия нового значения.
+  const previous = form.querySelector('input[name="previous"]');
+  if (previous) previous.value = checkbox.checked ? "0" : "1";
+  const status = document.querySelector("[data-shopping-status]");
+  item.classList.toggle("is-bought", checkbox.checked);
+  const mark = item.querySelector(".bought-mark");
+  if (checkbox.checked && !mark) {
+    const name = item.querySelector(".shopping-name");
+    if (name) {
+      name.append(" ");
+      // P1-04: эмодзи в отметке скрыт от скринридера, как и в серверной разметке.
+      const span = document.createElement("span");
+      span.className = "bought-mark";
+      const icon = document.createElement("span");
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "✅";
+      span.append(icon, " куплено");
+      name.append(span);
+    }
+  } else if (!checkbox.checked && mark) {
+    mark.remove();
+  }
+  const toggle = form.querySelector(".shopping-toggle");
+  if (toggle) toggle.textContent = checkbox.checked ? "✓ куплено" : "Отметить купленным";
+  const counters = document.querySelectorAll("[data-shopping-item]");
+  const bought = Array.from(counters).filter((node) => node.classList.contains("is-bought")).length;
+  if (status) {
+    const total = counters.length;
+    status.textContent = `Куплено ${bought} из ${total}`;
+    status.setAttribute("aria-live", "polite");
+  }
+  if (typeof window.fetch !== "function") {
+    form.submit();
+    return;
+  }
+  try {
+    const response = await fetch(form.action, {
+      method: "POST",
+      body: new URLSearchParams(new FormData(form)),
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "X-Requested-With": "fetch",
+      },
+      credentials: "same-origin",
+      redirect: "follow",
+    });
+    if (!response.ok) throw new Error(`shopping check failed: ${response.status}`);
+  } catch (error) {
+    // Сеть/сервер недоступны — обычная отправка формы (303 → /shopping).
+    form.submit();
+    return;
+  }
+  if (status) status.setAttribute("data-shopping-saved", "1");
+}
+
+document.addEventListener("change", (event) => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  if (input.name !== "bought" || !input.closest("[data-shopping-check]")) return;
+  const form = input.form;
+  if (!form) return;
+  // Автосохранение по change; кнопка «Сохранить» остаётся для браузеров без JS.
+  submitShoppingCheck(form);
+});
+
 document.addEventListener("invalid", (event) => {
   const input = event.target;
   let details = input.closest("details");
@@ -189,13 +362,34 @@ document.addEventListener("invalid", (event) => {
   }
 }, true);
 
+// P1-04: после ответа сервера фокус переносится на сообщение об ошибке
+// (сводка `#form-errors` или блок ошибки `[data-error-message]`), чтобы скринридер
+// объявил, что пошло не так. Работает без JS: сообщения уже `role="alert"`.
+function focusErrorTarget() {
+  const target = document.querySelector("#form-errors, [data-error-message]");
+  if (!target || typeof target.focus !== "function") return;
+  target.focus({ preventScroll: false });
+}
+
 window.addEventListener("pageshow", () => {
   document.querySelectorAll("form").forEach((form) => {
     updateGroups(form);
     syncSnackSettings(form);
   });
   document.querySelectorAll("[data-replace-form]").forEach(applyMealFilter);
+  focusErrorTarget();
 });
+// P1-04: если после перезагрузки по ошибке фокус остался на BODY,
+// переносим его на сообщение об ошибке (`#form-errors`/заголовок error.html).
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", focusErrorTarget);
+} else {
+  focusErrorTarget();
+}
+// P1-04: сервер уже помечает активный раздел `aria-current` (span внутри ссылки);
+// JS дублирует маркер на самой ссылке для CSS `nav a[aria-current="page"]`.
 document.querySelectorAll("nav a").forEach((link) => {
-  if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
+  if (link.pathname === location.pathname && !link.querySelector('[aria-current="page"]')) {
+    link.setAttribute("aria-current", "page");
+  }
 });

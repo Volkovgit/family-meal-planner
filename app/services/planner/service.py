@@ -18,7 +18,9 @@ from app.config import DEFAULTS
 from app.db.models import PlanRow, ShoppingCheckRow, WeekRequestRow
 from app.errors import BadInputError
 from app.log import get_logger
+from app.services.allergens import label as allergen_label
 from app.services.contracts import (
+    Ingredient,
     Meal,
     MenuDraft,
     MenuEntry,
@@ -31,9 +33,10 @@ from app.services.contracts import (
     Recipe,
     RecipeSnapshot,
     ShoppingItem,
+    ValidationIssue,
 )
 from app.services.planner.filtering import filter_recipes
-from app.services.planner.portions import build_entry, choose_portions, portion_bounds
+from app.services.planner.portions import build_entry, choose_portions, portions_hint
 from app.services.planner.search import (
     TIMEOUT_REASON,
     _excluded_ingredients,
@@ -43,6 +46,7 @@ from app.services.planner.search import (
     effective_deadline_s,
     generate,
 )
+from app.services.planner.two_days import duplicate_two_days, repeated_day_slots
 from app.services.planner.validate import validate_menu
 from app.services.prices.service import PricesService
 from app.services.profile.service import ProfileService
@@ -65,6 +69,49 @@ _ZERO = Decimal(0)
 
 def _now_iso() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def _day_kcal_totals(draft: MenuDraft) -> dict[tuple[int, str], Decimal]:
+    """Сумма ккал по (день, участник) для блока «Что изменилось» (P0-03)."""
+    totals: dict[tuple[int, str], Decimal] = {}
+    for entry in draft.entries:
+        for portion in entry.portions or []:
+            key = (entry.day, portion.member_id)
+            totals[key] = totals.get(key, _ZERO) + portion.nutrients.kcal
+    return totals
+
+
+def _kcal_warnings(
+    draft: MenuDraft, request: MenuRequest, issues: list[ValidationIssue],
+) -> list[str]:
+    """Человеческие предупреждения о выходе за ±5% ккал для замены (P0-03).
+
+    Возвращает по строке на каждую пару (день, участник) из `kcal_out_of_range`:
+    было/стало по ккал и отклонение от цели простыми словами.
+    """
+    totals = _day_kcal_totals(draft)
+    warnings: list[str] = []
+    for issue in issues:
+        if issue.code != "kcal_out_of_range" or issue.day is None:
+            continue
+        member = next((m for m in request.members if m.id == issue.member_id), None)
+        if member is None:
+            continue
+        kcal = totals.get((issue.day, member.id), _ZERO)
+        diff = kcal - member.kcal_target
+        percent = (diff / member.kcal_target * 100) if member.kcal_target else _ZERO
+        warnings.append(
+            f"{request.day_label(issue.day)}, {member.label}: {kcal:.0f} ккал при цели "
+            f"{member.kcal_target:.0f} (±{request.kcal_tolerance_pct}%), отклонение "
+            f"{_signed(diff)} ккал ({_signed(percent, digits=1)}%)"
+        )
+    return warnings
+
+
+def _signed(value: Decimal, *, digits: int = 0) -> str:
+    """Число со знаком и запятой: +120, −45,2."""
+    text = f"{value:+.{digits}f}" if digits else f"{value:+.0f}"
+    return text.replace(".", ",")
 
 
 def _as_draft(document: MenuPlan | MenuDraft) -> MenuDraft:
@@ -184,11 +231,25 @@ class PlannerService:
 
     # -------------------------------------------------------------- хранение
 
-    def save_plan(self, result: PlanResult, expected_request_version: int | None = None) -> int:
+    def save_plan(
+        self, result: PlanResult, expected_request_version: int | None = None, *,
+        confirm_kcal: bool = False,
+    ) -> int:
         """Принять ready-план: state='accepted', is_active=1; прежний активный
-        -> superseded. Всё в одной транзакции. Возвращает id строки плана."""
-        if result.status != "ready" or result.plan is None:
-            raise ValueError("принять можно только PlanResult со status='ready'")
+        -> superseded. Всё в одной транзакции. Возвращает id строки плана.
+
+        P0-03: замена блюда, выводящая день за ±5% ккал, приходит со статусом
+        `needs_confirmation`; принять её можно только с явным `confirm_kcal=True`
+        (осознанное подтверждение). Обычная генерация `kcal_out_of_range`
+        по-прежнему не принимает: её `_evaluate` возвращает `no_solution_found`.
+        """
+        confirmed = confirm_kcal or result.diagnostics.get("confirmed_over_kcal") == "1"
+        if result.status == "needs_confirmation" and not confirmed:
+            raise ValueError(
+                "принять меню с выходом за ±5% ккал можно только после явного подтверждения"
+            )
+        if result.status not in {"ready", "needs_confirmation"} or result.plan is None:
+            raise ValueError("принять можно только готовый PlanResult (status='ready')")
         if not self._pricing_enabled and (
             result.plan.price_snapshot is not None or result.plan.basket_quote is not None
         ):
@@ -222,6 +283,10 @@ class PlannerService:
                     # проверено validate_menu при генерации. Принятие не должно
                     # отклонять его из-за повторов с уже сохранёнными периодами.
                     checked = PlanResult(status="ready", plan=result.plan)
+                elif confirmed and checked.status == "needs_confirmation" and checked.plan is not None:
+                    # P0-03: замена с выходом за ±5% ккал принята осознанно;
+                    # validation остаётся ok=False с issue kcal_out_of_range.
+                    checked = PlanResult(status="ready", plan=checked.plan)
                 else:
                     raise ValueError("план не прошёл полную проверку: " + "; ".join(checked.reasons))
             if checked.plan is None:
@@ -458,21 +523,24 @@ class PlannerService:
         replacement_snapshot = next(
             (snap for snap in draft.recipe_snapshots if snap.recipe.id == recipe_id), None,
         )
-        if replacement_snapshot is None:
-            recipe = catalog.get_recipe(recipe_id)
-        else:
-            recipe = replacement_snapshot.recipe
+        recipe = (
+            replacement_snapshot.recipe if replacement_snapshot is not None
+            else catalog.get_recipe(recipe_id)
+        )
         recipe = self._replacement_ready(recipe, meal)
+        ingredients: dict[int, Ingredient] = {item.id: item for item in catalog.list_ingredients()}
+        recipe = self._replacement_allowed(recipe, draft.request_snapshot, ingredients)
+        self._replacement_repeat_check(draft, recipe, day, meal, slot_index)
         targets = self._replacement_targets(slot, member_servings)
         portions = choose_portions(recipe, targets, explicit_members)
         if portions is None:
+            hint = portions_hint(recipe)
             if explicit_members:
-                low, high, step = portion_bounds(recipe)
                 raise BadInputError(
-                    f"Порция для блюда «{recipe.title_ru}» должна быть от {low} до {high} "
-                    f"с шагом {step}. Укажите порцию в этих пределах или оставьте поле пустым."
+                    f"Порция для блюда «{recipe.title_ru}» не подходит под правила рецепта "
+                    f"({hint}). Укажите порцию в этих пределах или оставьте поле пустым."
                 )
-            return self._replacement_needs_data(recipe, targets, meal, request_row)
+            return self._replacement_needs_data(recipe, targets, meal, request_row, hint)
         replacement = build_entry(recipe, day, meal, portions, slot_index=slot_index)
         draft.entries = [
             replacement if (
@@ -482,7 +550,6 @@ class PlannerService:
         ]
         used_ids = {entry.recipe_id for entry in draft.entries}
         if replacement_snapshot is None:
-            ingredients = {item.id: item for item in catalog.list_ingredients()}
             tools = {item.id: item for item in catalog.list_tools()}
             replacement_snapshot = RecipeSnapshot(
                 recipe=recipe,
@@ -497,11 +564,25 @@ class PlannerService:
             if snap.recipe.id in used_ids and snap.recipe.id != recipe_id
         ]
         draft.recipe_snapshots.append(replacement_snapshot)
-        if draft.provenance is not None:
-            draft.provenance = draft.provenance.model_copy(update={
-                "mode": "replacement", "budget_search_attempted": False,
-                "budget_search_outcome": "not_attempted", "reserve_reason": None,
-            })
+        if draft.request_snapshot.cook_two_days:
+            # P2-03: в режиме «готовить на два дня» замена слота-источника
+            # должна отразиться на его дне-повторе (N+1), иначе меню не
+            # пройдёт проверку `repeat_mismatch`. Пересобираем раскладку
+            # повторов; новая запись замены получает суммарные порции
+            # «готовить на два дня» (при `cook_servings`), как и источники.
+            recipes_by_id = {snap.recipe.id: snap.recipe for snap in draft.recipe_snapshots}
+            draft.entries = duplicate_two_days(
+                draft.entries, draft.request_snapshot, recipes_by_id, final=True,
+            ).entries
+        provenance = draft.provenance or Provenance(
+            algorithm_version=str(DEFAULTS["algorithm_version"]),
+            seed=draft.request_snapshot.seed,
+            input_hash=hashlib.sha256(draft.model_dump_json().encode()).hexdigest(),
+        )
+        draft.provenance = provenance.model_copy(update={
+            "mode": "replacement", "budget_search_attempted": False,
+            "budget_search_outcome": "not_attempted", "reserve_reason": None,
+        })
         result = self._evaluate(draft)
         active = self._active_row(request_row.id)
         result.diagnostics.update(
@@ -534,6 +615,102 @@ class PlannerService:
         return recipe
 
     @staticmethod
+    def _replacement_allowed(
+        recipe: Recipe, request: MenuRequest, ingredients: dict[int, Ingredient],
+    ) -> Recipe:
+        """Проверка ограничений семьи до создания ревизии (P0-02).
+
+        Использует тот же `filter_recipes`, что и подбор меню: исключённые
+        продукты (профиль и меню), аллергены с проверенным составом, диета,
+        «не люблю», демо/статус/неполнота, инструменты и режим «эконом».
+        Нарушение — `BadInputError` с человеческой причиной; ревизия не создаётся.
+        """
+        candidates = filter_recipes([recipe], request, ingredients=ingredients)
+        if candidates.total() == 1:
+            return recipe
+        reason = candidates.excluded[0].reason if candidates.excluded else "not_allowed"
+        code, _, detail = reason.partition(":")
+        if code == "demo_recipe":
+            # Демо-заглушка остаётся в черновике и отклоняется `validate_menu`
+            # (контракт E2E: status no_solution_found, issue demo_recipe).
+            return recipe
+        if code == "excluded_ingredient":
+            ingredient_id = int(detail) if detail.isdigit() else 0
+            ingredient = ingredients.get(ingredient_id)
+            name = ingredient.name if ingredient is not None else f"№{detail}"
+            raise BadInputError(
+                f"В блюде есть исключённый продукт: {name}. Выберите другое блюдо."
+            )
+        if code == "allergen":
+            raise BadInputError(
+                f"В блюде есть аллерген: {allergen_label(detail)}. Выберите другое блюдо."
+            )
+        if code == "diet":
+            raise BadInputError(
+                f"Блюдо не подходит под диету «{request.diet}». Выберите другое блюдо."
+            )
+        if code == "disliked":
+            raise BadInputError("Это блюдо отмечено как нелюбимое. Выберите другое блюдо.")
+        if code == "not_approved":
+            raise BadInputError(
+                "Карточка блюда не утверждена. Выберите другое проверенное блюдо."
+            )
+        if code == "incomplete":
+            raise BadInputError(
+                "У выбранного блюда неполные данные рецепта. Выберите другое блюдо."
+            )
+        if code == "tool_missing":
+            raise BadInputError(
+                f"Для блюда нужна кухонная техника, которой нет в анкете ({detail}). "
+                "Выберите другое блюдо или отметьте технику в настройках."
+            )
+        if code == "composition_unknown":
+            raise BadInputError(
+                "Состав продуктов в блюде не проверен, а у семьи есть ограничения по аллергенам "
+                "или диете. Выберите другое блюдо."
+            )
+        if code == "budget_tier":
+            raise BadInputError(
+                "Блюдо не подходит под режим «эконом». Выберите другое блюдо."
+            )
+        raise BadInputError("Выбранное блюдо не подходит семье. Выберите другое блюдо.")
+
+    def _replacement_repeat_check(
+        self, draft: MenuDraft, recipe: Recipe, day: int, meal: Meal, slot_index: int,
+    ) -> None:
+        """Запрет повторов в окне `no_repeat_days` при ручной замене (P0-02).
+
+        Рецепт в том же окне, что уже стоит в другом слоте или в истории
+        принятых планов, отклоняется понятной ошибкой до создания ревизии.
+        Заменяемый слот не считается повтором самого себя.
+        """
+        request = draft.request_snapshot
+        window = request.no_repeat_days
+        for entry in draft.entries:
+            if (entry.day, entry.meal, entry.slot_index) in repeated_day_slots(request):
+                # День-повтор (режим «готовить на два дня») копирует слот
+                # источника при раскладке; его блюдо — не самостоятельный
+                # выбор и в ручном запрете повторов не участвует.
+                continue
+            if (
+                entry.recipe_id == recipe.id
+                and (entry.day, entry.meal, entry.slot_index) != (day, meal, slot_index)
+                and abs(entry.day - day) < window
+            ):
+                raise BadInputError(
+                    f"Блюдо «{recipe.title_ru}» уже есть в меню рядом с выбранным днём "
+                    f"(повтор допустим через {window} дн.). Выберите другое блюдо."
+                )
+        for offset, ids in self._history_recipe_ids(request).items():
+            # offset — смещение дня прошлого/будущего плана относительно старта периода;
+            # день слота в тех же координатах (entry.day уже от старта периода).
+            if str(recipe.id) in ids and abs(day - offset) < window:
+                raise BadInputError(
+                    f"Блюдо «{recipe.title_ru}» уже было в меню недавно "
+                    f"(повтор допустим через {window} дн.). Выберите другое блюдо."
+                )
+
+    @staticmethod
     def _replacement_targets(
         slot: MenuEntry, member_servings: dict[str, Decimal],
     ) -> dict[str, Decimal]:
@@ -556,17 +733,20 @@ class PlannerService:
 
     def _replacement_needs_data(
         self, recipe: Recipe, targets: dict[str, Decimal], meal: Meal, request_row: WeekRequestRow,
+        hint: str,
     ) -> PlanResult:
         """Честный отказ: для нового блюда нет допустимых порций.
 
-        Никакой ревизии не создаётся; пользователь видит причину по-русски.
+        Никакой ревизии не создаётся; пользователь видит причину по-русски и
+        допустимые порции/масштаб, а не техническую ошибку (P0-02).
         """
         active = self._active_row(request_row.id)
         return PlanResult(
             status="needs_data",
             reasons=[
                 f"Для блюда «{recipe.title_ru}» не удаётся подобрать порции для приёма "
-                f"«{_MEAL_RU[meal]}» при текущем составе семьи. Выберите другое блюдо."
+                f"«{_MEAL_RU[meal]}» при текущем составе семьи ({hint}). "
+                "Укажите порции вручную в этих пределах или выберите другое блюдо."
             ],
             diagnostics={
                 "request_version": str(request_row.version),
@@ -574,6 +754,7 @@ class PlannerService:
                 "replacement_targets": ",".join(
                     f"{member_id}={value}" for member_id, value in sorted(targets.items())
                 ),
+                "portions_hint": hint,
             },
         )
 
@@ -594,6 +775,34 @@ class PlannerService:
                 self._session.add(row)
             else:
                 row.bought = int(bought)
+            self._session.flush()
+
+    def set_shopping_checks(self, plan_id: int, bought: bool) -> None:
+        """«Отметить всё» / «Сбросить отметки»: одна отметка на каждую покупную позицию (P1-02)."""
+        document = self.get_document(plan_id)
+        if not isinstance(document, MenuPlan):
+            raise ValueError("отмечать можно только принятое меню")
+        items = (
+            document.basket_quote.items if document.basket_quote is not None
+            else shopping_list_for(document).items
+        )
+        existing = {
+            row.ingredient_id: row
+            for row in self._session.scalars(
+                select(ShoppingCheckRow).where(ShoppingCheckRow.plan_id == plan_id)
+            )
+        }
+        with self._session.begin_nested():
+            for item in items:
+                row = existing.get(item.ingredient_id)
+                if row is None:
+                    if not bought:
+                        continue  # сбрасывать нечего — не плодим строки с bought=0
+                    self._session.add(ShoppingCheckRow(
+                        plan_id=plan_id, ingredient_id=item.ingredient_id, bought=1,
+                    ))
+                else:
+                    row.bought = int(bought)
             self._session.flush()
 
     def shopping_checks(self, plan_id: int) -> dict[int, bool]:
@@ -655,7 +864,23 @@ class PlannerService:
                 "price_missing", "price_stale", "home_unconfirmed", "ingredient_data_missing",
             }
         ]
-        if blocking:
+        # P0-03: замена одного слота — намеренное изменение меню. Если
+        # единственное препятствие — выход дня за ±5% ккал, это не тупик
+        # «Расчёт меню не завершён», а осознанное подтверждение пользователя.
+        mode = draft.provenance.mode if draft.provenance is not None else "manual"
+        kcal_issues = [issue for issue in blocking if issue.code == "kcal_out_of_range"]
+        needs_kcal_confirmation = (
+            bool(kcal_issues) and mode == "replacement" and len(kcal_issues) == len(blocking)
+        )
+        kcal_warnings: list[str] = []
+        if needs_kcal_confirmation:
+            kcal_warnings = _kcal_warnings(draft, request, kcal_issues)
+            draft.issues = [
+                *kcal_warnings,
+                "Замена вывела калорийность дня за допустимые ±5%. Проверьте, что меню "
+                "устраивает семью, и подтвердите его принятие или выберите другое блюдо.",
+            ]
+        elif blocking:
             if any(issue.code == "empty_slot" for issue in blocking):
                 filled = len({
                     (entry.day, entry.meal, entry.slot_index) for entry in draft.entries
@@ -796,6 +1021,11 @@ class PlannerService:
             entries=draft.entries, basket_quote=draft.quote, validation=draft.validation,
             provenance=provenance, created_at=datetime.now(UTC),
         )
+        if needs_kcal_confirmation:
+            return PlanResult(
+                status="needs_confirmation", plan=plan, reasons=kcal_warnings,
+                diagnostics={"confirmation": "kcal", "stop_reason": "needs_confirmation"},
+            )
         return PlanResult(status="ready", plan=plan)
 
     def _plan_row(self, plan_id: int) -> PlanRow:

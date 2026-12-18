@@ -7,7 +7,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 syst
 body > header, main, body > footer { width: min(1180px, 100%); margin: auto; padding: 24px; }
 body > header { padding-bottom: 12px; }
 main { padding-top: 12px; min-height: 65vh; }
-body > footer { color: var(--muted); font-size: .85rem; }
+body > footer { color: var(--muted); font-size: .9rem; }
 a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { color: var(--accent-dark); }
 h1, h2, h3, p { margin-top: 0; }
@@ -15,10 +15,10 @@ h1 { font-size: clamp(1.7rem, 3.8vw, 2.6rem); line-height: 1.2; letter-spacing: 
 h2 { font-size: 1.3rem; line-height: 1.35; }
 h3 { font-size: 1.05rem; }
 .brand { color: var(--text); font-weight: 800; font-size: 1.25rem; text-decoration: none; }
-.brand small { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); }
+.brand small { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); }
 .header-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
 .mode-switch { display: flex; padding: 4px; background: var(--cream); border-radius: 99px; gap: 4px; }
-.mode-switch button { background: transparent; color: var(--muted); padding: 7px 14px; min-height: 36px; font-size: .85rem; }
+.mode-switch button { background: transparent; color: var(--muted); padding: 7px 14px; min-height: 36px; font-size: .9rem; }
 .mode-switch button[aria-pressed="true"] { background: var(--surface); color: var(--accent-dark); box-shadow: 0 2px 6px #61402715; }
 nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 nav a { padding: 9px 16px; border-radius: 12px; text-decoration: none; font-weight: 600; }
@@ -30,7 +30,7 @@ nav a.is-empty { color: var(--muted); font-weight: 500; }
 :focus-visible { outline: 3px solid #a16a38; outline-offset: 4px; }
 .card, fieldset, .day-card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 18px 0; box-shadow: 0 5px 20px #61402705; }
 .hero { background: linear-gradient(120deg, #efe0cc, #faf3e9); padding: 32px; }
-.eyebrow { color: var(--accent); text-transform: uppercase; font-weight: 750; font-size: .75rem; letter-spacing: .12em; margin-bottom: 10px; }
+.eyebrow { color: var(--accent-dark); text-transform: uppercase; font-weight: 750; font-size: .8rem; letter-spacing: .1em; margin-bottom: 10px; }
 .lead { color: var(--muted); max-width: 66ch; font-size: 1.05rem; }
 .grid, .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; }
 .grid > .card { margin: 0; }
@@ -53,14 +53,22 @@ fieldset > :last-child { margin-bottom: 0; }
 button.chip:hover { background: var(--cream); color: var(--text); }
 .chip[aria-pressed="true"], .chip:has(input:checked) { background: #ead9c2; border-color: var(--accent); color: var(--accent-dark); }
 .chip[aria-pressed="mixed"] { background: #f8eddb; border: 2px dashed var(--accent); }
-.chip-state { font-size: .75rem; color: var(--muted); }
+.chip-state { font-size: .85rem; color: var(--muted); }
 .preference-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 4px 18px; max-height: 360px; overflow-y: auto; padding: 6px; }
 .preference-options label { margin: 6px 0; }
 details { margin: 16px 0; }
 summary { cursor: pointer; font-weight: 650; color: var(--accent-dark); padding: 8px 0; }
 details[open] > summary { margin-bottom: 12px; }
-.small, .muted { color: var(--muted); font-size: .85rem; }
+/* P2-09: пояснения и `.small`/`.muted` читаемы на ключевых страницах (≥ 0.9rem; контраст --muted на #fffdf9 ≈ 5.6:1, AA). */
+.small, .muted { color: var(--muted); font-size: .9rem; }
 .warn { color: var(--warning); }
+/* P1-04: текст ошибки у поля — контраст var(--warning) #8d461e на #fffdf9 ≈ 6.5:1 (AA). */
+.field-error { color: var(--warning); font-size: .9rem; margin: 4px 0 10px; font-weight: 600; grid-column: 1 / -1; }
+.field-error[hidden] { display: none; }
+.member-row input[aria-invalid="true"], input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--warning); border-width: 2px; }
+.member-row input[aria-invalid="true"] { padding-left: 10px; }
+.chip[aria-invalid="true"] { border-color: var(--warning); border-width: 2px; }
+main:focus, h1[tabindex="-1"]:focus, .field-errors-summary:focus { outline: none; }
 .ok { color: var(--success); }
 .notice { padding: 16px 20px; border-radius: 14px; background: #f7e9d8; border: 1px solid #dcbf99; margin: 18px 0; }
 .notice.ok { background: #edf2e8; border-color: #b7c9ae; }
@@ -74,7 +82,8 @@ progress::-webkit-progress-value { background: var(--accent); }
 .day-card h2 { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
 .meal-slot { padding: 14px 0; border-bottom: 1px solid var(--cream); }
 .meal-slot:last-child { border-bottom: 0; padding-bottom: 0; }
-.meal-label { color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 6px; }
+/* P2-09: подписи «ЗАВТРАК / ОБЕД / УЖИН» крупнее и контрастнее (--text #34291f на #fffdf9 ≈ 13.9:1, AA). */
+.meal-label { color: var(--text); font-size: .95rem; font-weight: 750; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 6px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .meal-title { font-weight: 700; line-height: 1.4; }
 .meal-slot details { font-size: .9rem; margin-bottom: 0; }
@@ -97,6 +106,10 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 .history-list { list-style: none; padding: 0; }
 .history-list li { padding: 12px 0; border-bottom: 1px solid var(--border); }
 .step-list { display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; padding: 0; color: var(--muted); font-size: .9rem; }
+/* P2-13: блок «что это за приложение» на /start — шаги и заголовок. */
+.steps-list { display: flex; flex-wrap: wrap; gap: 10px 28px; padding-left: 22px; margin: 8px 0 0; }
+.steps-list li { font-weight: 600; }
+.small-heading { font-size: 1.05rem; color: var(--accent-dark); margin: 0 0 6px; }
 .step-list li[aria-current="step"] { color: var(--accent); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 @media (max-width: 900px) { .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { body > header, main, body > footer { padding: 16px; } .header-top { align-items: flex-start; flex-direction: column; gap: 14px; } nav { gap: 3px; } nav a { padding: 9px 10px; font-size: .9rem; } .card, fieldset { padding: 18px; } .hero { padding: 24px; } .week-grid { grid-template-columns: minmax(0, 1fr); } .member-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } .member-row button { grid-column: 1 / -1; justify-self: start; margin-bottom: 0; min-height: 36px; } .shopping-item { grid-template-columns: auto minmax(0, 1fr); gap: 12px; } .shopping-price { grid-column: 2; } .actions > .btn, .actions > button { flex: 1 1 auto; } }
@@ -167,9 +180,15 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 
 .recipe-vote { display: flex; gap: 6px; margin-top: auto; }
 .recipe-vote form { flex: 1 1 0; min-width: 0; margin: 0; }
-.recipe-vote-btn { width: 100%; min-height: 34px; padding: 5px 6px; border-radius: 10px; background: var(--surface); color: var(--text); border: 1px solid var(--border); font-size: .75rem; white-space: nowrap; }
+.recipe-vote-btn { width: 100%; min-height: 34px; padding: 5px 6px; border-radius: 10px; background: var(--surface); color: var(--text); border: 1px solid var(--border); font-size: .85rem; white-space: nowrap; }
 .recipe-vote-btn:hover { background: var(--cream); color: var(--text); }
 .recipe-vote-btn[aria-pressed="true"][data-verdict="like"] { background: var(--success); color: #fffdf9; border-color: var(--success); }
 .recipe-vote-btn[aria-pressed="true"][data-verdict="dislike"] { background: var(--warning); color: #fffdf9; border-color: var(--warning); }
 .recipe-vote-btn:disabled { opacity: .6; cursor: wait; }
 .recipe-card-action { margin: 8px 0 0; padding-top: 0; }
+
+a.chip { text-decoration: none; }
+a.chip[aria-current="page"] { background: #ead9c2; border-color: var(--accent); color: var(--accent-dark); }
+.catalog-search { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 12px 0 18px; }
+.catalog-search label { flex: 1 1 260px; margin: 0; }
+.catalog-item summary { overflow-wrap: anywhere; }

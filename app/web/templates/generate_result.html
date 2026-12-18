@@ -12,10 +12,37 @@
 {% set timed_out = result.status == 'timed_out' %}
 <p class="eyebrow">Результат · Расчёт меню</p>
 {% if archive and archive.note %}<p class="status warn" role="status">🗂️ {{ archive.note }}</p>{% endif %}
+{% if is_replacement and result.status == 'invalid_request' %}
+<section class="notice" id="stale-replacement" role="status">
+<h2>Ваше меню не изменилось: замена не принята</h2>
+<p>Этот черновик замены устарел и доступен только для чтения. Активное меню и список покупок остались прежними.</p>
+<div class="actions">{% if active_plan_id %}<a class="btn" href="/plan?id={{ active_plan_id }}">Открыть активное меню</a>{% endif %}{% if stale_draft_id and stale_draft_id != plan_id %}<a class="btn secondary" href="/preview?id={{ stale_draft_id }}">{{ 'Продолжить замену' if stale_is_replacement is defined and stale_is_replacement else 'Открыть свежий черновик' }}</a>{% endif %}</div>
+</section>
+{% endif %}
 <h1>{% if complete_week %}Меню на {{ period.duration_days | days_word }}{% elif timed_out %}Расчёт меню на {{ period.duration_days | days_word }} прерван по времени{% else %}Не удалось составить меню на {{ period.duration_days | days_word }}{% endif %}</h1>
 <p>{{ period.start_date | russian_date }} — {{ period.end_date | russian_date }}</p>
-{% set status_labels = {'ready': 'Меню проверено — можно принять', 'needs_home_confirmation': 'Подтвердите продукты дома', 'needs_data': 'Не хватает данных для готового меню', 'no_solution_found': 'Расчёт меню не завершён', 'timed_out': 'Время расчёта закончилось', 'invalid_request': 'Нужно уточнить анкету'} %}
+{% set status_labels = {'ready': 'Меню проверено — можно принять', 'needs_confirmation': 'Замена меняет калорийность дня — нужно ваше подтверждение', 'needs_home_confirmation': 'Подтвердите продукты дома', 'needs_data': 'Не хватает данных для готового меню', 'no_solution_found': 'Расчёт меню не завершён', 'timed_out': 'Время расчёта закончилось', 'invalid_request': 'Нужно уточнить анкету'} %}
 <p class="status {{ 'ok' if result.status == 'ready' else 'warn' }}">{{ status_labels.get(result.status, 'Черновик меню') }}</p>
+{% if is_replacement and not (archive and archive.note) %}
+<section class="card" id="replacement-changes">
+<h2>Что изменилось</h2>
+{% if changes_slots %}<ul>{% for slot in changes_slots %}<li>{{ slot.slot }}: было «{{ slot.before }}» → стало «{{ slot.after }}»</li>{% endfor %}</ul>{% endif %}
+{% if changes_rows %}
+<div class="table-scroll"><table><thead><tr><th>День</th><th>Участник</th><th>Было, ккал</th><th>Стало, ккал</th><th>Цель, ккал</th><th>Отклонение</th></tr></thead><tbody>
+{% for row in changes_rows %}<tr class="{{ 'warn' if row.out_of_range else '' }}"><td>{{ row.day_label }}</td><td>{{ row.member_label }}</td><td>{{ row.before if row.before is not none else '—' }}</td><td>{{ row.after }}</td><td>{{ row.target }} (±{{ row.tolerance_pct }}%)</td><td>{{ row.deviation }} ккал ({{ row.deviation_pct }}%){% if row.out_of_range %} — вне допуска ±{{ row.tolerance_pct }}%{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="small">Калорийность дней не изменилась.</p>{% endif %}
+{% if result.status == 'needs_confirmation' %}
+<p class="status warn" role="alert">Замена вывела калорийность дня за допустимые ±5%. Активное меню и список покупок не изменятся, пока вы не подтвердите принятие. Можно вернуть как было или выбрать другое блюдо.</p>
+{% elif result.status == 'ready' %}
+<p class="small">Это изменённое меню — оно станет активным только после принятия.</p>
+{% endif %}
+<div class="actions">
+{% if active_plan_id %}<a class="btn secondary" href="/plan?id={{ active_plan_id }}">↩️ Вернуть как было</a>{% endif %}
+<a class="btn secondary" href="#choose-another">Выбрать другое блюдо</a>
+</div>
+</section>
+{% endif %}
 {% if timed_out %}
 <section class="notice" role="alert">
 <h2>Расчёт прерван по времени: собрано {{ filled_slots | length }} из {{ period.slot_count }} {{ plural_ru(period.slot_count, 'приёма', 'приёмов', 'приёмов') }}</h2>
@@ -31,8 +58,8 @@
 <p>Проверьте причины ниже. Повторы и пищевые ограничения не изменяются автоматически.</p>
 </section>
 {% endif %}
-{% if result.reasons %}<section class="card"><h2>{{ 'Что нужно для следующего шага' if complete_week else ('Почему расчёт остановился' if timed_out else 'Почему меню не составилось') }}</h2><ul>{% for reason in result.reasons %}<li class="warn">{{ reason }}</li>{% endfor %}</ul></section>{% endif %}
-<div class="actions"><a class="btn {{ 'secondary' if complete_week else '' }}" href="{{ '/start' if complete_week else '/survey?week=' ~ week }}">{{ 'Новый расчёт' if complete_week else 'Исправить параметры периода' }}</a>{% if not complete_week and not timed_out %}<a href="/setup#repeat-preferences">Повторы блюд</a><a href="/setup#kitchen-tools">Проверить инструменты</a><a href="/candidates?week={{ week }}#recipe-exclusions">Проверить рецепты и состав</a>{% endif %}</div>
+{% if result.reasons %}<section class="card"><h2>{% if result.status == 'needs_confirmation' %}На что обратить внимание{% elif complete_week %}Что нужно для следующего шага{% elif timed_out %}Почему расчёт остановился{% else %}Почему меню не составилось{% endif %}</h2><ul>{% for reason in result.reasons %}<li class="warn">{{ reason }}</li>{% endfor %}</ul></section>{% endif %}
+<div class="actions"><a class="btn {{ 'secondary' if complete_week else '' }}" href="{{ '/start' if complete_week else '/survey?week=' ~ week }}">{{ 'Новый расчёт' if complete_week else 'Исправить параметры периода' }}</a>{% if active_plan_id and not complete_week %}<a class="btn secondary" href="/plan?id={{ active_plan_id }}">Открыть активное меню</a>{% endif %}{% if not complete_week and not timed_out %}<a href="/setup#repeat-preferences">Повторы блюд</a><a href="/setup#kitchen-tools">Проверить инструменты</a><a href="/candidates?week={{ week }}#recipe-exclusions">Проверить рецепты и состав</a>{% endif %}</div>
 <p class="small">Принятое меню останется прежним до принятия нового варианта.</p>
 {% if complete_week %}
 {% include "menu_grid.html" %}
@@ -74,19 +101,33 @@
 </form>
 {% endif %}
 {% if result.status == 'ready' %}
+{% if is_replacement %}
+<p class="small">Это изменённое меню: принятие заменит активное меню и пересчитает список покупок.</p>{% endif %}
 <form method="post" action="/accept">
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="version" value="{{ version }}">
 <button>✅ Принять меню на {{ period.duration_days | days_word }}</button>
 </form>
+{% elif result.status == 'needs_confirmation' %}
+<section class="card" id="confirm-kcal">
+<h2>Оставить как есть</h2>
+<p>Если такое меню устраивает семью, подтвердите принятие: оно станет активным, а список покупок пересчитается. Если нет — вернитесь к активному меню или выберите другое блюдо.</p>
+<form method="post" action="/accept">
+<input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="plan_id" value="{{ plan_id }}"><input type="hidden" name="version" value="{{ version }}">
+<label><input type="checkbox" name="confirm_kcal" value="on" required> Понимаю, что день выходит за ±5% ккал</label>
+<button>✅ Оставить как есть и принять меню на {{ period.duration_days | days_word }}</button>
+</form>
+</section>
 {% endif %}
-{% if result.status != 'invalid_request' %}{% include "replace_form.html" %}{% endif %}
+{% if result.status != 'invalid_request' %}<span id="choose-another"></span>{% include "replace_form.html" %}{% endif %}
 {% endif %}
-{% if result.status != 'ready' and version is defined and not (archive and archive.note) %}
+{% if result.status not in ['ready', 'needs_confirmation'] and version is defined and not (archive and archive.note) %}
 <section class="card {{ 'admin-only' if not complete_week and result.status != 'timed_out' else '' }}">
 <h2>Повторить без изменения анкеты</h2>
 <p class="small">Повторный расчёт создаст отдельный черновик. Если не хватает продуктов или рецептов, сначала уточните данные — повторение само их не добавит.</p>
+{% if is_replacement %}<p class="warn" role="note">Повторный расчёт заменит текущий черновик замены: он станет устаревшим и будет доступен только для чтения. Если вы хотели поправить только одно блюдо — выберите «Заменить блюдо» ниже.</p>{% endif %}
 <form method="post" action="/generate">
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}"><input type="hidden" name="version" value="{{ current_version | default(version) }}">
+{% if is_replacement %}<label><input type="checkbox" name="confirm_retry" value="on" required> Понимаю, что текущий черновик замены станет устаревшим</label>{% endif %}
 <button>🔄 Повторить расчёт</button>
 </form>
 </section>

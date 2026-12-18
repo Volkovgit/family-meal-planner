@@ -2,7 +2,7 @@
 {% set page_title = 'Кандидаты для меню' %}
 {% from "recipe_content.html" import recipe_content %}
 {% block content %}
-{% set reason_labels = {
+{% set default_reason_labels = {
   'not_approved': 'Рецепт не одобрен для меню',
   'meal_mismatch': 'Не подходит по приёму пищи',
   'composition_unknown': 'Состав ингредиентов не подтверждён',
@@ -12,7 +12,13 @@
   'excluded_ingredient': 'В составе есть исключённый продукт',
   'diet': 'Не подходит под диету',
   'incomplete': 'В рецепте не хватает данных',
+  'disliked': 'Нелюбимое блюдо',
+  'budget_tier': 'Не подходит под режим «эконом»',
+  'oven_required': 'Нужна духовка (режим «без духовки»)',
+  'spicy': 'Острое блюдо (режим «без острого»)',
 } %}
+{% set labels = default_reason_labels %}
+{% if reason_labels is defined and reason_labels %}{% for code, text in reason_labels.items() %}{% if code not in labels %}{% set _ = labels.update({code: text}) %}{% endif %}{% endfor %}{% endif %}
 {% set counts = namespace(total=0, empty=0) %}
 {% for meal in req.slot_roles %}{% set n = (cs.by_meal.get(meal, []) | length) %}{% set counts.total = counts.total + n %}{% if n == 0 %}{% set counts.empty = counts.empty + 1 %}{% endif %}{% endfor %}
 {# Меню не собрать, если анкета неполная или для какого-то приёма пищи нет ни одного кандидата. #}
@@ -25,6 +31,13 @@
 <p class="lead user-only">Кандидаты подобраны для {{ req.duration_days | days_word }}. Их можно проверить перед составлением меню.</p>
 {% endif %}
 <h2 class="admin-only">Кандидаты периода {{ req.start_date }} — {{ req.end_date }}</h2>
+{% if diet_notice is defined and diet_notice %}
+<section class="card warn" id="diet-notice" role="alert">
+<h2>Диета</h2>
+<p>{{ diet_notice }}</p>
+<p class="small">Изменить диету можно в <a href="/setup">настройках семьи</a> или в <a href="/survey?week={{ week }}&amp;step=1">анкете периода</a>.</p>
+</section>
+{% endif %}
 {% if problems %}
 <div class="card warn">
   <p>Анкета неполная, поэтому расчёт невозможен:</p>
@@ -35,9 +48,31 @@
 <section class="card warn" id="exclusion-reasons">
 <h2>Почему рецепты не подошли</h2>
 {% if reasons %}
-<ul>{% for code, n in reasons.items() %}<li>{{ reason_labels.get(code, 'Другая причина, не связанная с продуктами') }} — {{ n }} {{ n | plural_ru('рецепт', 'рецепта', 'рецептов') }}</li>{% endfor %}</ul>
+<ul>{% for code, n in reasons.items() %}<li>{{ labels.get(code, 'Другая причина, не связанная с продуктами') }} — {{ n }} {{ n | plural_ru('рецепт', 'рецепта', 'рецептов') }}</li>{% endfor %}</ul>
 {% else %}
 <p>В каталоге нет рецептов, подходящих под выбранные приёмы пищи и ограничения.</p>
+{% endif %}
+</section>
+{% endif %}
+{% if shortages is defined and shortages %}
+<section class="card warn" id="capacity-shortage">
+<h2>Не хватает разных рецептов</h2>
+<p class="small">Блюдо не должно повторяться раньше чем через {{ req.no_repeat_days }} дн., поэтому за это окно на каждый приём нужно несколько разных рецептов. Сколько рецептов есть и сколько нужно:</p>
+<ul>
+{% for item in shortages %}
+<li><strong>{{ item.label }}</strong>: доступно {{ item.available }} {{ item.available | plural_ru('рецепт', 'рецепта', 'рецептов') }}, нужно {{ item.needed }} на {{ req.no_repeat_days | days_word }} при {{ item.slots_per_day }} {{ item.slots_per_day | plural_ru('приёме', 'приёмах', 'приёмах') }} в день{% if item.days_covered > 0 %} (текущего набора хватит примерно на {{ item.days_covered | days_word }}){% else %} (ни на один полный день не хватает){% endif %}.</li>
+{% endfor %}
+</ul>
+{% if shortage_hints %}
+<h3>Что можно сделать</h3>
+<ul>
+{% for hint in shortage_hints %}
+<li>{{ hint.text }} → <a href="{{ hint.href }}">{{ hint.label }}</a></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% if can_reduce_window %}
+<p class="small">Уменьшить окно повторов до 2 дн. можно на странице <a href="/setup#repeat-preferences">«Повторы блюд»</a>.</p>
 {% endif %}
 </section>
 {% endif %}
@@ -59,7 +94,7 @@
 <div class="card admin-only">
   <p>Кандидатов: {% for meal in req.slot_roles %}{{ req.slot_label(meal, 0) | lower }} {{ cs.by_meal.get(meal, []) | length }}{{ ', ' if not loop.last }}{{ '.' if loop.last }}{% endfor %}</p>
   {% if reasons %}
-    <p class="small">Другие причины исключения: {% for code, n in reasons.items() if code != 'composition_unknown' %}{{ reason_labels.get(code, 'Другая причина') }} — {{ n }}{{ ", " if not loop.last }}{% else %}нет{% endfor %}</p>
+    <p class="small">Другие причины исключения: {% for code, n in reasons.items() if code != 'composition_unknown' %}{{ labels.get(code, 'Другая причина') }} — {{ n }}{{ ", " if not loop.last }}{% else %}нет{% endfor %}</p>
   {% endif %}
 </div>
 

@@ -21,6 +21,7 @@ from app.services.contracts import (
     BasketQuote,
     BudgetSearchOutcome,
     CandidateSet,
+    Difficulty,
     Ingredient,
     Meal,
     MenuDraft,
@@ -41,8 +42,17 @@ from app.services.contracts import (
     WishIngredientMin,
     WishMustServe,
 )
+from app.services.planner.affordability import cost_tier
 from app.services.planner.filtering import filter_recipes
 from app.services.planner.portions import build_entry, portion_grid, scale_allowed
+from app.services.planner.preferences import (
+    DIFFICULTY_ORDER,
+    is_light,
+    is_spicy,
+    recipe_difficulty,
+)
+from app.services.planner.repeat_checks import REPEATED_MEALS
+from app.services.planner.two_days import duplicate_two_days, order_entries
 from app.services.planner.validate import validate_menu
 from app.services.recipes.tool_kinds import INVENTORY_TOOL_IDS
 from app.services.shopping.quote import quote
@@ -83,7 +93,20 @@ _EXCLUSION_LABELS = {
     "tool_missing": "нет нужной кухонной техники",
     "incomplete": "неполные данные рецептов",
     "composition_unknown": "не подтверждён состав ингредиентов",
+    "budget_tier": "не подходят под режим «эконом»",
+    "oven_required": "нужна духовка (режим «без духовки»)",
+    "spicy": "острые блюда (режим «без острого»)",
+    "disliked": "нелюбимые блюда",
 }
+
+def exclusion_label(code: str, default: str = "другая причина") -> str:
+    """Русская подпись кода причины исключения для интерфейса (P1-05)."""
+    return _EXCLUSION_LABELS.get(code, default)
+
+
+def meal_role_label(meal: Meal) -> str:
+    """Русская подпись роли приёма для сообщений и рекомендаций (P1-05)."""
+    return _MEAL_LABELS.get(meal, meal)
 
 
 @dataclass(frozen=True)
@@ -118,7 +141,23 @@ class _Solution:
 
 def _static_score(
     recipe: Recipe, dislikes: set[int], desired: set[int], liked: set[int],
+    budget_mode: str = "any", ingredients: dict[int, Ingredient] | None = None,
+    *, max_total_min: int | None = None, difficulty: Difficulty | None = None,
+    cook_servings: int | None = None, exclude_spicy: bool = False,
+    prefer_light: bool = False,
 ) -> float:
+    """Базовый вес рецепта: лайки/пожелания/«не люблю» и режим «эконом».
+
+    В режиме `budget_mode == "economy"` блюда уровня «эконом» получают бонус,
+    а средние — небольшой минус; дорогие обычно уже отсечены фильтром.
+    Без режима «эконом» оценка прежняя.
+
+    Мягкие предпочтения расширенной анкеты (P2-02) — `max_total_min`,
+    `difficulty` (допустимый максимум сложности), `cook_servings`,
+    `exclude_spicy`, `prefer_light` — меняют только вес: подходящие блюда
+    поднимаются в отборе кандидатов, неподходящие не исключаются из каталога,
+    поэтому генерация не блокируется (спека 06: время готовки — не жёсткий фильтр).
+    """
     score = 1.0
     if any(ri.ingredient_id in dislikes for ri in recipe.ingredients):
         score -= 0.25
@@ -128,11 +167,33 @@ def _static_score(
         # Лайк — предпочтение, а не жёсткое ограничение: вес заметный,
         # но блюдо всё равно проходит проверки калорий и порций.
         score += 1.0
+    if budget_mode == "economy":
+        tier = cost_tier(recipe, ingredients)
+        score += 0.5 if tier == 0 else -0.25 if tier == 1 else -1.0
+    if max_total_min is not None:
+        total = recipe.metadata.total_min
+        if total is None:
+            score -= 0.15
+        elif total <= max_total_min:
+            score += 0.6
+        else:
+            score -= 0.6
+    if difficulty is not None:
+        limit = DIFFICULTY_ORDER[difficulty]
+        score += 0.4 if DIFFICULTY_ORDER[recipe_difficulty(recipe)] <= limit else -0.6
+    if cook_servings is not None and recipe.base_servings is not None:
+        ratio = Decimal(cook_servings) / recipe.base_servings
+        score += 0.2 if Decimal("0.5") <= ratio <= Decimal("2") else -0.2
+    if exclude_spicy:
+        score += -0.8 if is_spicy(recipe, ingredients) else 0.3
+    if prefer_light:
+        score += 0.4 if is_light(recipe, ingredients) else -0.4
     return max(0.0, score)
 
 
 def _build_ctxs(
-    recipes: list[Recipe], request: MenuRequest, meal: Meal
+    recipes: list[Recipe], request: MenuRequest, meal: Meal,
+    ingredients: dict[int, Ingredient] | None = None,
 ) -> list[_RecipeCtx]:
     dislikes = set(request.dislikes)
     desired = set(request.desired_ingredient_ids)
@@ -161,7 +222,13 @@ def _build_ctxs(
                     for index, member in enumerate(request.members)
                 },
                 dislike_hit=any(ri.ingredient_id in dislikes for ri in recipe.ingredients),
-                static_score=_static_score(recipe, dislikes, desired, liked),
+                static_score=_static_score(
+                    recipe, dislikes, desired, liked, request.budget_mode, ingredients,
+                    max_total_min=request.max_total_min, difficulty=request.difficulty,
+                    cook_servings=request.cook_servings,
+                    exclude_spicy=request.exclude_spicy,
+                    prefer_light=request.prefer_light,
+                ),
                 meal_deviation=min(
                     sum(
                         (abs(servings * kcal_pp - target) / target
@@ -187,6 +254,108 @@ def _select_candidates(
     rng.shuffle(ordered)
     ordered.sort(key=lambda c: (-c.static_score, c.meal_deviation))
     return ordered[:limit]
+
+
+def _soft_preference_diagnostics(
+    request: MenuRequest, candidates: CandidateSet, ingredients: dict[int, Ingredient],
+) -> dict[str, str]:
+    """Отчёт по мягким предпочтениям (P2-02): сколько рецептов им соответствует.
+
+    Мягкие предпочтения не исключают блюда, поэтому диагностика честно
+    показывает, если каталог не смог их выполнить: «меню собрано, но
+    предпочтение не учтено».
+    """
+    diagnostics: dict[str, str] = {}
+    pool = {recipe.id: recipe for recipes in candidates.by_meal.values() for recipe in recipes}
+    if request.max_total_min is not None:
+        fitting = sum(
+            1 for recipe in pool.values()
+            if recipe.metadata.total_min is not None
+            and recipe.metadata.total_min <= request.max_total_min
+        )
+        diagnostics["soft_time_fitting"] = str(fitting)
+    if request.difficulty is not None:
+        limit = DIFFICULTY_ORDER[request.difficulty]
+        fitting = sum(
+            1 for recipe in pool.values() if DIFFICULTY_ORDER[recipe_difficulty(recipe)] <= limit
+        )
+        diagnostics["soft_difficulty_fitting"] = str(fitting)
+    if request.exclude_spicy:
+        fitting = sum(1 for recipe in pool.values() if not is_spicy(recipe, ingredients))
+        diagnostics["soft_not_spicy_fitting"] = str(fitting)
+    if request.prefer_light:
+        fitting = sum(1 for recipe in pool.values() if is_light(recipe, ingredients))
+        diagnostics["soft_light_fitting"] = str(fitting)
+    return diagnostics
+
+
+def _prefer_candidates(
+    ctxs: list[_RecipeCtx], request: MenuRequest, limit: int,
+) -> tuple[list[_RecipeCtx], bool]:
+    """Выбрать кандидатов с учётом мягких предпочтений и ослабить их при нехватке.
+
+    Сначала отбираются кандидаты, реально соответствующие предпочтению
+    (время и/или сложность). Если их меньше `limit`, пул дополняется
+    остальными по весу, а флаг `relaxed` говорит, что предпочтение пришлось
+    ослабить: меню всё равно собирается (спека 06 — время готовки не жёсткий
+    фильтр). Жёсткие ограничения (аллергены, диета, инструменты) уже применены
+    фильтром.
+    """
+    if request.max_total_min is None and request.difficulty is None:
+        return _select_candidates(ctxs, request, limit), False
+    preferred = [ctx for ctx in ctxs if _matches_preferences(ctx.recipe, request)]
+    selected = _select_candidates(preferred, request, limit)
+    chosen_ids = {ctx.recipe.id for ctx in selected}
+    relaxed = len(selected) < limit
+    if relaxed:
+        rest = _select_candidates(
+            [ctx for ctx in ctxs if ctx.recipe.id not in chosen_ids], request, limit - len(selected),
+        )
+        selected = [*selected, *rest]
+    return selected, relaxed
+
+
+def _matches_preferences(recipe: Recipe, request: MenuRequest) -> bool:
+    """Рецепт в пределах мягких предпочтений времени и сложности."""
+    if request.max_total_min is not None:
+        total = recipe.metadata.total_min
+        if total is None or total > request.max_total_min:
+            return False
+    if request.difficulty is None:
+        return True
+    return DIFFICULTY_ORDER[recipe_difficulty(recipe)] <= DIFFICULTY_ORDER[request.difficulty]
+
+
+def _soft_preferences_violated(
+    request: MenuRequest, entries: list[MenuEntry], recipes_by_id: dict[int, Recipe],
+    ingredients: dict[int, Ingredient],
+) -> bool:
+    """True, если итоговое меню не выполнило хотя бы одно мягкое предпочтение.
+
+    Проверяются только явно заданные предпочтения: пустая анкета (все
+    дефолты) всегда даёт False, поэтому прежняя генерация не меняется.
+    """
+    has_soft = (
+        request.max_total_min is not None
+        or request.difficulty is not None
+        or request.exclude_spicy
+        or request.prefer_light
+    )
+    if not has_soft:
+        return False
+    for entry in entries:
+        if entry.recipe_id is None:
+            continue
+        recipe = recipes_by_id.get(entry.recipe_id)
+        if recipe is None:
+            continue
+        if not _matches_preferences(recipe, request):
+            return True
+        if request.exclude_spicy and is_spicy(recipe, ingredients):
+            return True
+        if request.prefer_light and not is_light(recipe, ingredients):
+            return True
+    return False
 
 
 def _combos(
@@ -373,6 +542,49 @@ def _missing_tools_reason(
     )
 
 
+def _shortage_recommendation(
+    request: MenuRequest, meal: Meal, available: int, needed: int, length: int,
+) -> str:
+    """Конкретная подсказка, когда на приём не хватает разных рецептов (P1-05).
+
+    Показываем, сколько рецептов нужно и сколько есть, предлагаем уменьшить
+    окно повторов до 2 (если оно больше 2), добавить технику или снять
+    отдельные исключения. Текст человеческий, ссылки добавляет веб-страница
+    `/candidates` (здесь — только причина и направление действия).
+    """
+    role_counts = Counter(meal for meal, _ in request.slot_specs())
+    per_day = role_counts[meal]
+    shortfall = needed - available
+    last_two = shortfall % 100
+    last_one = shortfall % 10
+    if 11 <= last_two <= 14:
+        shortfall_word = "рецептов"
+    elif last_one == 1:
+        shortfall_word = "рецепт"
+    elif 2 <= last_one <= 4:
+        shortfall_word = "рецепта"
+    else:
+        shortfall_word = "рецептов"
+    parts = [
+        f"Не хватает {shortfall} {shortfall_word} на {_MEAL_LABELS[meal]} "
+        f"для {length} дн. с окном повторов {request.no_repeat_days} дн.",
+    ]
+    # Сколько дней можно закрыть текущим набором (целыми днями).
+    if per_day > 0 and available > 0:
+        cover_days = available // per_day
+        if cover_days > 0:
+            parts.append(
+                f"Текущего набора хватит не более чем на {cover_days} дн. без повторов."
+            )
+    suggestions: list[str] = []
+    if request.no_repeat_days > 2:
+        suggestions.append("уменьшите окно повторов до 2 дн. («Повторы блюд»)")
+    suggestions.append("добавьте подходящие рецепты в каталог или отметьте недостающую технику")
+    suggestions.append("снимите отдельные исключения продуктов в настройках семьи или анкете")
+    parts.append("Что сделать: " + "; ".join(suggestions) + ".")
+    return " ".join(parts)
+
+
 def _week_capacity(
     request: MenuRequest,
     recipes_by_meal: dict[Meal, list[Recipe]],
@@ -381,6 +593,11 @@ def _week_capacity(
     """Prove necessary weekly capacity bounds before running the heuristic search."""
     diagnostics: dict[str, str] = {}
     role_counts = Counter(meal for meal, _ in request.slot_specs())
+    # P2-03: при «готовить на два дня» подбираются только дни-источники
+    # (`planned_days`), дни-повторы получают блюда предыдущего дня — ёмкость
+    # окна повторов считается по подбираемым дням, а диаграмма по дням
+    # периода остаётся той же.
+    planned = request.planned_days()
     pools: list[dict[Meal, list[Recipe]]] = []
     for day in range(request.duration_days):
         by_meal = {
@@ -399,6 +616,11 @@ def _week_capacity(
             diagnostics[f"day_{day + 1}_{meal}_recipe_ids"] = ",".join(
                 str(recipe.id) for recipe in day_recipes
             )
+    # Дни-источники идут через один (чётные дни); при «готовить на два дня»
+    # окно повторов проверяется по ним, а не по всем дням периода.
+    source_pools = [pools[day] for day in planned] if request.cook_two_days else pools
+    source_days = planned if request.cook_two_days else list(range(request.duration_days))
+    window_limit = min(request.no_repeat_days, len(source_days))
 
     reasons: list[str] = []
     reported: set[str] = set()
@@ -407,13 +629,13 @@ def _week_capacity(
         for recipes in recipes_by_meal.values() for recipe in recipes
         if recipe.nutrition.per_portion is not None
     }
-    for length in range(min(request.no_repeat_days, request.duration_days), 0, -1):
-        for start_day in range(request.duration_days + 1 - length):
+    for length in range(window_limit, 0, -1):
+        for start_day in range(len(source_pools) + 1 - length):
             end_day = start_day + length
             unions = {
                 meal: {
                     recipe.id: recipe
-                    for day in range(start_day, end_day) for recipe in pools[day][meal]
+                    for day in range(start_day, end_day) for recipe in source_pools[day][meal]
                 }
                 for meal in request.slot_roles
             }
@@ -425,7 +647,8 @@ def _week_capacity(
                 reason = (
                     f"{_MEAL_LABELS[meal].capitalize()}, дни {start_day + 1}–{end_day}: "
                     f"разных рецептов доступно {len(recipes)}, нужно {needed} "
-                    f"при интервале повторов {request.no_repeat_days} дн."
+                    f"при интервале повторов {request.no_repeat_days} дн. "
+                    f"{_shortage_recommendation(request, meal, len(recipes), needed, length)}"
                 )
                 reasons.append(reason)
             if any(
@@ -469,6 +692,48 @@ def _week_capacity(
             "в анкете и повторите расчёт. Анкета автоматически не изменяется."
         )
     return reasons, diagnostics
+
+
+@dataclass(frozen=True)
+class MealShortage:
+    """Нехватка рецептов на роль приёма с окном повторов (P1-05, `/candidates`)."""
+
+    meal: Meal
+    label: str
+    available: int
+    needed: int
+    slots_per_day: int
+    days_covered: int
+
+
+def _meal_shortages(
+    request: MenuRequest, candidates: CandidateSet,
+) -> list[MealShortage]:
+    """По каким ролям приёмов не хватает рецептов при окне `no_repeat_days`.
+
+    Считается та же необходимая оценка, что в `_week_capacity`: за окно длиной
+    `no_repeat_days` нужно `окно × слотов_в_день` разных рецептов. Возвращает
+    строки для всех ролей, где рецептов меньше; пустой список — хватает.
+    """
+    role_counts = Counter(meal for meal, _ in request.slot_specs())
+    window = min(request.no_repeat_days, request.duration_days)
+    shortages: list[MealShortage] = []
+    for meal in request.slot_roles:
+        available = len(candidates.by_meal.get(meal, []))
+        per_day = role_counts[meal]
+        needed = window * per_day
+        if available >= needed:
+            continue
+        days_covered = available // per_day if per_day > 0 else 0
+        shortages.append(MealShortage(
+            meal=meal,
+            label=meal_role_label(meal),
+            available=available,
+            needed=needed,
+            slots_per_day=per_day,
+            days_covered=days_covered,
+        ))
+    return shortages
 
 
 def _settings_value(key: str) -> float:
@@ -567,12 +832,15 @@ def generate(
     exclusion_counts = Counter(e.reason.split(":")[0] for e in candidates.excluded)
     for reason, count in sorted(exclusion_counts.items()):
         diagnostics[f"excluded_{reason}"] = str(count)
+    for key, value in _soft_preference_diagnostics(request, candidates, ingredients).items():
+        diagnostics[key] = value
 
     roles = list(request.slot_roles)
     specs = request.slot_specs()
     slots_per_day = len(specs)
     ctxs_by_meal: dict[Meal, list[_RecipeCtx]] = {}
     all_recipes_by_meal: dict[Meal, list[Recipe]] = {}
+    soft_relaxed_meals: list[str] = []
     for meal in roles:
         meal_recipes = candidates.by_meal.get(meal, [])
         if not meal_recipes:
@@ -581,17 +849,25 @@ def generate(
                 + _meal_exclusion_suffix(candidates, recipes, meal)
             ]
             return PlanResult(status="no_solution_found", reasons=reasons, diagnostics=diagnostics)
-        contexts = _build_ctxs(meal_recipes, request, meal)
+        contexts = _build_ctxs(meal_recipes, request, meal, ingredients)
         all_recipes_by_meal[meal] = [ctx.recipe for ctx in contexts]
         required_ids = {
             wish.recipe_id for wish in request.wishes
             if isinstance(wish, WishMustServe) and wish.meal == meal
         }
-        selected = _select_candidates(contexts, request, max_candidates_per_meal)
+        selected, relaxed = _prefer_candidates(contexts, request, max_candidates_per_meal)
+        if relaxed:
+            soft_relaxed_meals.append(meal)
         required = [ctx for ctx in contexts if ctx.recipe.id in required_ids]
         ctxs_by_meal[meal] = required + [
             ctx for ctx in selected if ctx.recipe.id not in required_ids
         ][:max(0, max_candidates_per_meal - len(required))]
+    if soft_relaxed_meals:
+        diagnostics["soft_preferences_relaxed"] = ",".join(soft_relaxed_meals)
+        log.info(
+            "мягкие предпочтения ослаблены для приёмов: %s",
+            ", ".join(soft_relaxed_meals),
+        )
 
     capacity_reasons, capacity_diagnostics = _week_capacity(request, all_recipes_by_meal, history)
     diagnostics.update(capacity_diagnostics)
@@ -644,11 +920,25 @@ def generate(
     targets = {m.id: m.kcal_target for m in request.members}
     tol = request.kcal_tolerance_pct
     window = request.no_repeat_days
+    # P2-03: при «готовить на два дня» подбираются только дни-источники
+    # (`planned_days`); обед/ужин/доп. приёмы/перекусы дня N+1 потом
+    # дублируются с источника (`duplicate_two_days`). Последний день
+    # нечётного периода — одиночный (день без пары): обед/ужин/доп. приёмы/
+    # перекусы берутся с предыдущего дня (как повтор), свой подбирается
+    # только завтрак.
+    source_days = request.planned_days() if request.cook_two_days else list(
+        range(request.duration_days)
+    )
+    solo_days = set(range(request.duration_days)) - set(source_days)
+    solo_meals = [spec for spec in specs if spec[0] not in REPEATED_MEALS]
     slots = [
         (day, meal, slot_index)
-        for day in range(request.duration_days)
+        for day in source_days
         for meal, slot_index in specs
     ]
+    for day in sorted(solo_days):
+        for meal, slot_index in solo_meals:
+            slots.append((day, meal, slot_index))
     n_slots = len(slots)
 
     rejected: Counter[str] = Counter()
@@ -700,10 +990,20 @@ def generate(
         key = (day, chosen_id, recent)
         if key in _future_cache:
             return _future_cache[key]
-        for future_day in range(day + 1, min(request.duration_days, day + window)):
+        source_days = request.planned_days() if request.cook_two_days else list(
+            range(request.duration_days)
+        )
+        # Дни-источники при «готовить на два дня» идут через один: разрыв в
+        # `window` дней-источников — это `2 × window` по номеру дня.
+        limit_gap = window * 2 if request.cook_two_days else window
+        for future_day in source_days:
+            if not day < future_day < day + limit_gap:
+                continue
             maximum = {mid: _ZERO for mid in member_ids}
             minimum = {mid: _ZERO for mid in member_ids}
             for future_meal, future_slot in specs:
+                if future_day in solo_days and future_meal in REPEATED_MEALS:
+                    continue
                 contexts = [
                     ctx for ctx in ctxs_by_meal[future_meal]
                     if not (ctx.recipe.id == chosen_id and future_day - day < window)
@@ -769,7 +1069,11 @@ def generate(
 
     def expand(state: _State, slot_idx: int, phase_deadline: float) -> list[_State]:
         day, meal, slot_index = slots[slot_idx]
-        slot_pos = slot_idx - day * slots_per_day
+        # Позиция слота в дневной последовательности `specs`: у одиночного
+        # дня (нечётный хвост «готовить на два дня») обязателен только
+        # завтрак, его позиция — первая; остальные слоты дня закрыты
+        # дублированием предыдущего дня.
+        spec_pos = 0 if day in solo_days else specs.index((meal, slot_index))
         targets_meal = {m.id: request.slot_kcal_target(m, meal) for m in request.members}
         out: list[_State] = []
         recent = tuple(sorted(
@@ -786,8 +1090,9 @@ def generate(
                 rejected["future"] += 1
                 continue
             used = state.used_days.get(recipe.id, [])
-            bounds = remaining_bounds(state, day, slot_pos + 1, recipe.id)
+            bounds = remaining_bounds(state, day, spec_pos + 1, recipe.id)
             if bounds is None:
+                rejected["future"] += 1
                 continue
             rem_min, rem_max = bounds
             matching_wishes = wish_matches[(meal, recipe.id)]
@@ -889,18 +1194,27 @@ def generate(
 
     def evaluate(state: _State, limit_kopecks: int | None) -> _Solution | None:
         """Потребность, необязательный quote и финальная валидация."""
-        full = quote_for(state.entries) if prices is not None else None
+        if request.cook_two_days:
+            # P2-03: на днях-источниках раскладываем повторы на дни N+1.
+            final_entries = duplicate_two_days(
+                state.entries, request, recipes_by_id, final=True,
+            ).entries
+        else:
+            final_entries = order_entries(state.entries, request)
+        full = quote_for(final_entries) if prices is not None else None
         if (
             full is not None and full.total_kopecks is not None
             and limit_kopecks is not None and full.total_kopecks > limit_kopecks
         ):
             rejected["budget"] += 1
             return None
-        shopping_list = build_shopping_list(ingredient_needs(state.entries), ingredients, request.on_hand)
-        snaps = _recipe_snapshots(state.entries, recipes_by_id, ingredients, tools)
+        shopping_list = build_shopping_list(
+            ingredient_needs(final_entries), ingredients, request.on_hand,
+        )
+        snaps = _recipe_snapshots(final_entries, recipes_by_id, ingredients, tools)
         draft = MenuDraft(
             request_snapshot=request,
-            entries=state.entries,
+            entries=final_entries,
             recipe_snapshots=snaps,
             excluded_ingredients=_excluded_ingredients(request, ingredients),
             shopping_list=shopping_list,
@@ -912,6 +1226,16 @@ def generate(
         if blocking:
             return None
         return _Solution(state=state, menu_quote=full, shopping_list=shopping_list, validation=validation)
+
+    def final_entries_of(state: _State) -> list[MenuEntry]:
+        """Записи меню для итогового документа: повторы «готовить на два дня»
+        и порядок «день → роли дня». `state.entries` остаётся днями-источниками
+        в порядке подбора (он нужен поиску и `evaluate`)."""
+        if request.cook_two_days:
+            return duplicate_two_days(
+                state.entries, request, recipes_by_id, final=True,
+            ).entries
+        return order_entries(state.entries, request)
 
     def diverse_states(states: list[_State], day: int, limit: int) -> list[_State]:
         """Разные порции одного repeat-state не должны занимать весь beam."""
@@ -1075,7 +1399,26 @@ def generate(
         for entry in solution.state.entries for ingredient in entry.ingredients
     ):
         diagnostics["dislikes_relaxed"] = "меню содержит продукты из списка нежелательных"
-    snaps = _recipe_snapshots(solution.state.entries, recipes_by_id, ingredients, tools)
+    # P2-03: итоговые записи — повторы дней-повторов (если флаг) и порядок
+    # «день → роли дня»; `state.entries` хранит только дни-источники.
+    layout = (
+        duplicate_two_days(solution.state.entries, request, recipes_by_id, final=True)
+        if request.cook_two_days else None
+    )
+    final_entries = layout.entries if layout is not None else order_entries(
+        solution.state.entries, request,
+    )
+    if layout is not None:
+        diagnostics["cook_two_days"] = "1"
+        diagnostics["cook_two_days_duplicated"] = str(layout.duplicated)
+        if layout.skipped:
+            diagnostics["cook_two_days_skipped"] = ",".join(layout.skipped)
+    # Честная пометка, если мягкие предпочтения (время/сложность/острота/ПП)
+    # каталог выполнить не смог: меню собрано, но предпочтение учтено не везде.
+    if _soft_preferences_violated(request, final_entries, recipes_by_id, ingredients):
+        diagnostics["soft_preferences_relaxed"] = "меню содержит блюда вне мягких предпочтений"
+        log.info("мягкие предпочтения учтены не во всех слотах меню %s", request.week_key)
+    snaps = _recipe_snapshots(final_entries, recipes_by_id, ingredients, tools)
     excluded_ingredients = _excluded_ingredients(request, ingredients)
     provenance = Provenance(
         algorithm_version=str(DEFAULTS["algorithm_version"]),
@@ -1095,7 +1438,7 @@ def generate(
     ):
         draft = MenuDraft(
             request_snapshot=request,
-            entries=solution.state.entries,
+            entries=final_entries,
             recipe_snapshots=snaps,
             excluded_ingredients=excluded_ingredients,
             shopping_list=solution.shopping_list,
@@ -1124,7 +1467,7 @@ def generate(
     if solution.shopping_list.home_confirmation_pending:
         draft = MenuDraft(
             request_snapshot=request,
-            entries=solution.state.entries,
+            entries=final_entries,
             recipe_snapshots=snaps,
             excluded_ingredients=excluded_ingredients,
             shopping_list=solution.shopping_list,
@@ -1152,7 +1495,7 @@ def generate(
         history_snapshot=[
             f"{offset}:{recipe_id}" for offset, ids in sorted(history.items()) for recipe_id in ids
         ],
-        entries=solution.state.entries,
+        entries=final_entries,
         basket_quote=full_quote,
         validation=solution.validation,
         provenance=provenance,
@@ -1181,6 +1524,11 @@ def _partial_draft(
     deadline_s: float | None = None,
 ) -> MenuDraft:
     entries = list(state.entries)
+    if request.cook_two_days and entries:
+        # P2-03: черновик показывает и повторы дней-источников на N+1.
+        entries = duplicate_two_days(entries, request, recipes_by_id, final=True).entries
+    else:
+        entries = order_entries(entries, request) if entries else entries
     partial_quote = (
         quote(ingredient_needs(entries), prices, _policy(request), ingredients)
         if entries and prices is not None else None

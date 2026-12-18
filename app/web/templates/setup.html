@@ -4,10 +4,23 @@
 <p class="eyebrow">Настройки · Семья и привычки</p>
 <h1>Настройки семьи</h1>
 <p class="lead">Состав семьи, дневные калории каждого и ограничения сохраняются здесь. Каждый новый расчёт использует актуальные настройки, даже для существующей анкеты. Принятые меню не изменятся.</p>
+<p class="small">Настройки семьи применяются к каждому новому расчёту. На шаге <a href="/start">«Составить меню»</a> можно дополнительно исключить продукты на один период.</p>
+{% if saved %}
+{# P1-11/P1-06: подтверждение сохранения приходит строкой запроса `/setup?saved=1`, без сессии. #}
+<div class="notice" id="setup-saved" role="status" aria-live="polite">
+  <p><strong>Семья сохранена.</strong> Новые расчёты будут использовать эти настройки.</p>
+  <div class="actions"><a class="btn" href="/start">Составить меню →</a></div>
+</div>
+{% endif %}
+{% if field_error %}
+<div class="notice warn" role="alert">
+  <p>Проверьте введённые данные: {{ field_error }}</p>
+</div>
+{% endif %}
 <form method="post" action="/setup">
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
 <input type="hidden" name="version" value="{{ version }}">
 {% include "profile_fields.html" %}
-<div class="actions"><button>💾 Сохранить семью</button><a href="/">К планированию</a></div>
+<div class="actions"><button>💾 Сохранить семью</button><a href="/start">К планированию</a></div>
 </form>
 {% endblock %}

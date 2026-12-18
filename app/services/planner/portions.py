@@ -173,6 +173,48 @@ def choose_portions(
         if best is None or key < best:
             best = key
     if best is None:
+        # Ближайший допустимый вариант из всей сетки (P0-02): снап к ближайшему
+        # значению может не попасть в scale_rules, хотя другая комбинация годна.
+        fallback = _fallback_choice(recipe, targets, explicit, grid)
+        if fallback is None:
+            return None
+        return fallback
+    return dict(zip(members, best[1], strict=True))
+
+
+def _fallback_choice(
+    recipe: Recipe, targets: Mapping[str, Decimal], explicit: frozenset[str], grid: list[Decimal],
+) -> dict[str, Decimal] | None:
+    """Детерминированный перебор сетки с ограничением числа сочетаний."""
+    members = list(targets)
+    fixed: dict[str, Decimal] = {}
+    free: list[str] = []
+    for member_id, target in targets.items():
+        if member_id in explicit:
+            if _nearest(grid, target) != target:
+                return None
+            fixed[member_id] = target
+        else:
+            free.append(member_id)
+    limit = len(grid)
+    while limit > 1 and limit ** len(free) > _MAX_COMBINATIONS:
+        limit -= 1
+    options = {
+        member_id: _nearest_values(grid, targets[member_id], limit)
+        for member_id in free
+    }
+    if any(not values for values in options.values()):
+        return None
+    best: tuple[Decimal, tuple[Decimal, ...]] | None = None
+    for combo in product(*(options[member_id] for member_id in free)):
+        chosen = {**fixed, **dict(zip(free, combo, strict=True))}
+        if not _fits_rules(recipe, chosen):
+            continue
+        deviation = sum((abs(chosen[m] - targets[m]) for m in members), _ZERO)
+        key = (deviation, tuple(chosen[m] for m in members))
+        if best is None or key < best:
+            best = key
+    if best is None:
         return None
     return dict(zip(members, best[1], strict=True))
 
@@ -187,10 +229,40 @@ def portion_bounds(recipe: Recipe) -> tuple[Decimal, Decimal, Decimal]:
     return grid[0], grid[-1], step
 
 
+def portions_hint(recipe: Recipe) -> str:
+    """Подсказка о допустимых порциях и масштабе для формы и ошибок замены (P0-02)."""
+    low, high, step = portion_bounds(recipe)
+    span = (
+        _decimal_text(low)
+        if low == high
+        else f"{_decimal_text(low)}–{_decimal_text(high)}"
+    )
+    hint = f"допустимо: порции {span} с шагом {_decimal_text(step)}"
+    rules = recipe.scale_rules
+    if rules is not None:
+        if rules.min == rules.max:
+            hint += f", масштаб {_decimal_text(rules.min)}"
+        else:
+            hint += f", масштаб от {_decimal_text(rules.min)} до {_decimal_text(rules.max)}"
+        if not rules.scalable and rules.min != rules.max:
+            hint += " (только целый)"
+    return hint
+
+
+def _decimal_text(value: Decimal) -> str:
+    """Десятичное с запятой и без хвостовых нулей: 0.50 -> «0,5»."""
+    return f"{value.normalize():f}".replace(".", ",")
+
 
 def _nearest(grid: list[Decimal], target: Decimal) -> Decimal:
     """Ближайший к цели элемент сетки; при равенстве — меньший (детерминизм)."""
     return min(grid, key=lambda value: (abs(value - target), value))
+
+
+def _nearest_values(grid: list[Decimal], target: Decimal, limit: int) -> list[Decimal]:
+    """Ближайшие к цели значения сетки в детерминированном порядке."""
+    ordered = sorted(grid, key=lambda value: (abs(value - target), value))
+    return ordered[:limit]
 
 
 def _fits_rules(recipe: Recipe, member_servings: Mapping[str, Decimal]) -> bool:

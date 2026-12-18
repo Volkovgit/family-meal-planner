@@ -1,9 +1,48 @@
 {% extends "base.html" %}
-{% set page_title = 'Вкусы' %}
+{% set page_title = 'Жалобы на состав' if reports_page else ('Подтверждение сброса' if confirm_reset else 'Оценки блюд') %}
 {% block content %}
+{% if reports_page %}
+<p class="eyebrow">Администрирование · Обратная связь</p>
+<h1>Жалобы на состав рецептов</h1>
+{% if not admin_mode %}
+<div class="notice warn" role="status">Раздел доступен только в режиме администратора. Переключите режим в шапке страницы.</div>
+{% elif reports %}
+<p class="small" role="status">Всего сообщений: {{ reports_total }}.</p>
+<div class="feedback-list">
+{% for report in reports %}
+<article class="feedback-row" id="report-{{ report.id }}">
+  <div class="feedback-row-info">
+    <h2><a href="/recipes/{{ report.recipe_id }}">{{ report.recipe_title }}</a></h2>
+    <p>{{ report.text }}</p>
+    <p class="small">{{ report.created_at | moscow_time }} · статус: {{ status_labels.get(report.status, report.status) }}</p>
+  </div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <h2>Жалоб пока нет</h2>
+  <p>Сообщения об ошибках в составе рецептов появятся здесь.</p>
+</div>
+{% endif %}
+<div class="actions">
+  <a class="btn secondary" href="/feedback">← К оценкам рецептов</a>
+</div>
+{% elif confirm_reset %}
 <p class="eyebrow">Подбор под вашу семью</p>
-<h1>Что вам нравится?</h1>
-<p class="lead">Лайк поднимает блюдо в приоритете, дизлайк полностью убирает его из меню. Оценки хранятся только на этом компьютере.</p>
+<h1>Сбросить все оценки?</h1>
+<p class="lead">Будут удалены все ваши оценки рецептов на этом компьютере: ❤️ {{ liked }} и 👎 {{ disliked }} (всего {{ rated }}). Отменить это действие нельзя.</p>
+<form method="post" action="/feedback/reset" class="card">
+  <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+  <div class="actions">
+    <button class="secondary" type="submit">Да, сбросить все оценки</button>
+    <a class="btn secondary" href="/feedback">Отмена</a>
+  </div>
+</form>
+{% else %}
+<p class="eyebrow">Подбор под вашу семью</p>
+<h1>Оценки блюд</h1>
+<p class="lead">Нравится — чаще в меню; Не нравится — не попадёт в меню. Оценки хранятся только на этом компьютере.</p>
 
 {% if reset_done %}
 <div class="notice" role="status">Все оценки сброшены. Можно начать заново.</div>
@@ -29,6 +68,7 @@
     <p>{{ description | truncate(260, True, '…') if description else 'Описание не указано.' }}</p>
     {% if current.metadata.total_min %}<p class="small">Время: {{ current.metadata.total_min }} мин</p>{% endif %}
     {% if current_verdict %}<p class="small">Ваша оценка: {{ 'нравится' if current_verdict == 'like' else 'не нравится' }}</p>{% endif %}
+    <p class="small"><a href="/recipes/{{ current.id }}">Открыть карточку рецепта</a> · <a href="/recipes/{{ current.id }}#report-composition">Сообщить об ошибке в составе</a></p>
   </div>
 </article>
 <div class="feedback-actions">
@@ -56,11 +96,10 @@
 
 <div class="actions">
   <a class="btn secondary" href="/feedback/rated">📋 Мои оценки ({{ rated }})</a>
-  <form method="post" action="/feedback/reset">
-    <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
-    <button class="secondary">Сбросить все оценки</button>
-  </form>
+  <a class="btn secondary" href="/feedback/reset-confirm">Сбросить все оценки</a>
   <a class="btn secondary" href="/start">🍽️ Составить меню</a>
+  {% if admin_mode %}<a class="btn secondary admin-only" href="/feedback/reports">Жалобы на состав{% if reports_total %} ({{ reports_total }}){% endif %}</a>{% endif %}
 </div>
 <script src="{{ asset_url('feedback.js') }}" defer></script>
+{% endif %}
 {% endblock %}

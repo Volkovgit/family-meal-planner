@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -17,16 +19,19 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
-from starlette.datastructures import FormData
+from starlette.datastructures import FormData, UploadFile
 
 from app.config import load_settings
 from app.db.models import PlanRow, PriceObservationRow, StoreRow, WeekRequestRow
 from app.db.session import session_scope
-from app.errors import BadInputError
+from app.errors import BadInputError, FieldError
 from app.log import get_logger
+from app.services.allergens import label as allergen_label
 from app.services.contracts import (
+    CandidateSet,
     FamilyProfile,
     Ingredient,
     LocationQuery,
@@ -37,28 +42,52 @@ from app.services.contracts import (
     MenuPlan,
     MenuRequest,
     Nutrients,
+    OnHandItem,
     PlanResult,
     PriceObservation,
     Recipe,
     RecipeNutrition,
+    ShoppingList,
     SourceRef,
     StoreContext,
     StoreProduct,
     Tool,
+    Unit,
 )
+from app.services.diets import diet_label, parse_diet
 from app.services.feedback import FeedbackService
 from app.services.planner.filtering import filter_recipes
+from app.services.planner.portions import portions_hint
+from app.services.planner.search import _meal_shortages, exclusion_label
 from app.services.planner.service import PlannerService
 from app.services.prices.lenta_mcp import LentaMcpClient, LentaMcpError, LentaPriceSource
 from app.services.prices.service import PricesService
 from app.services.profile.service import ProfileService
 from app.services.recipes.seed_tools import SEED_TOOL_PRESETS, seed
-from app.services.recipes.service import CatalogService
+from app.services.recipes.service import (
+    RECIPE_SORT_LABELS,
+    RECIPE_SORTS,
+    CatalogService,
+    RecipeFilter,
+    RecipeSort,
+)
 from app.services.recipes.tags import tag_label
-from app.services.shopping.requirements import shopping_list_for
-from app.text import quantity
+from app.services.shopping.requirements import (
+    build_shopping_list,
+    ingredient_needs,
+    shopping_list_for,
+    unit_label,
+)
+from app.text import (
+    department_label,
+    department_rank,
+    products_word,
+    quantity,
+    shop_quantity,
+)
 from app.web.forms import (
     integer,
+    member_label_errors,
     profile_from_form,
     recipe_from_form,
     text,
@@ -145,18 +174,25 @@ def _asset_urls(static_dir: Path) -> dict[str, str]:
 templates.env.filters["money"] = money
 templates.env.filters["moscow_time"] = moscow_time
 templates.env.filters["quantity"] = quantity
+templates.env.filters["shop_quantity"] = shop_quantity
+templates.env.filters["department_label"] = department_label
 templates.env.filters["plural_ru"] = plural_ru
 templates.env.filters["days_word"] = days_word
 templates.env.filters["portions_word"] = portions_word
 templates.env.filters["russian_date"] = russian_date
 # Те же форматтеры доступны как функции: часть шаблонов вызывает их напрямую.
 templates.env.globals.update(
-    quantity=quantity, plural_ru=plural_ru, days_word=days_word, portions_word=portions_word,
+    quantity=quantity, shop_quantity=shop_quantity, department_label=department_label,
+    plural_ru=plural_ru, days_word=days_word, portions_word=portions_word,
+    products_word=products_word,
 )
 templates.env.globals["fingerprint"] = fingerprint
 templates.env.globals["asset_url"] = _asset_urls(Path(__file__).parent.parent / "static").__getitem__
 templates.env.globals["menu_period"] = MenuPeriod.from_key
 templates.env.globals["tag_label"] = tag_label
+# Подписи аллергенов и диеты для карточек рецептов (P0-05/P1-05).
+templates.env.globals["allergen_label"] = allergen_label
+templates.env.globals["diet_label"] = diet_label
 
 
 def _factory(request: Request) -> sessionmaker[Session]:
@@ -311,24 +347,163 @@ def index(request: Request, week: str | None = None, period_unknown: bool = Fals
 
 
 @router.get("/setup", response_class=HTMLResponse)
-def setup(request: Request) -> HTMLResponse:
+def setup(request: Request, saved: str | None = None) -> HTMLResponse:
+    """Настройки семьи; `?saved=1` — плашка «Семья сохранена» после редиректа (P1-11).
+
+    Подтверждение передаётся только строкой запроса, без сессии и cookie.
+    """
     with session_scope(_factory(request)) as session:
         service = ProfileService(session)
         context = _form_context(session)
         context.update(profile=service.get_profile() or FamilyProfile(),
                        version=service.get_profile_version() or 0)
+    context.update(error_fields={}, field_error="", saved=saved == "1")
     return templates.TemplateResponse(request, "setup.html", context)
 
 
+def _empty_setup_values() -> dict[str, Any]:
+    """Пустая форма `/setup`, если `FieldError` пришёл без сохранённых значений."""
+    return {
+        "members": [{"id": "", "label": "", "kcal": ""}],
+        "restrictions_answer": "",
+        "tools_answer": "",
+        "available_tool_ids": [],
+        "excluded_ingredient_ids": [],
+        "dislikes": [],
+        "allergen_exclusions": "",
+        "diet": "",
+        "no_repeat_days": "",
+        "address": "",
+        "latitude": "",
+        "longitude": "",
+    }
+
+
+def _setup_form_values(form: FormData) -> dict[str, Any]:
+    """Сырые значения `/setup` для перерисовки формы при ошибке (P0-04).
+
+    Сохраняются все поля, в т.ч. отмеченные продукты и инструменты: пользователь
+    не заполняет заново 200+ чекбоксов.
+    """
+    def int_list(name: str) -> list[int]:
+        result: list[int] = []
+        for value in form.getlist(name):
+            try:
+                result.append(int(str(value)))
+            except (TypeError, ValueError):
+                continue
+        return result
+
+    members: list[dict[str, str]] = []
+    ids = [str(value).strip() for value in form.getlist("member_id")]
+    labels = [str(value).strip() for value in form.getlist("member_label")]
+    kcals = [str(value).strip() for value in form.getlist("member_kcal")]
+    for index in range(max(len(ids), len(labels), len(kcals))):
+        members.append({
+            "id": ids[index] if index < len(ids) else "",
+            "label": labels[index] if index < len(labels) else "",
+            "kcal": kcals[index] if index < len(kcals) else "",
+        })
+    if not members:
+        members = [{"id": "", "label": "", "kcal": ""}]
+    return {
+        "members": members,
+        "restrictions_answer": text(form, "restrictions_answer"),
+        "tools_answer": text(form, "tools_answer"),
+        "available_tool_ids": [str(value) for value in form.getlist("available_tool_ids")],
+        "excluded_ingredient_ids": int_list("excluded_ingredient_ids"),
+        "dislikes": int_list("dislikes"),
+        "allergen_exclusions": text(form, "allergen_exclusions"),
+        "diet": text(form, "diet"),
+        "no_repeat_days": text(form, "no_repeat_days"),
+        "address": text(form, "address"),
+        "latitude": text(form, "latitude"),
+        "longitude": text(form, "longitude"),
+    }
+
+
+def _entered_profile(values: dict[str, Any], version: int, member_errors: list[str | None]) -> dict[str, Any]:
+    """Представление введённого для `profile_fields.html` (те же имена, что у `profile`)."""
+    members = values.get("members") or [{"id": "", "label": "", "kcal": ""}]
+    return {
+        "members": [
+            {
+                "id": member.get("id", ""),
+                "label": member.get("label", ""),
+                "kcal_target": member.get("kcal", ""),
+                "error": member_errors[index] if index < len(member_errors) else None,
+            }
+            for index, member in enumerate(members)
+        ],
+        "restrictions_answer": values.get("restrictions_answer", ""),
+        "tools_answer": values.get("tools_answer", ""),
+        "available_tool_ids": values.get("available_tool_ids", []),
+        "excluded_ingredient_ids": values.get("excluded_ingredient_ids", []),
+        "dislikes": values.get("dislikes", []),
+        "allergen_exclusions": values.get("allergen_exclusions", ""),
+        "diet": values.get("diet", ""),
+        "has_restrictions": bool(
+            values.get("allergen_exclusions")
+            or values.get("excluded_ingredient_ids")
+            or values.get("dislikes")
+            or values.get("diet")
+        ),
+        "no_repeat_days": values.get("no_repeat_days", ""),
+        "address": values.get("address", ""),
+        "latitude": values.get("latitude", ""),
+        "longitude": values.get("longitude", ""),
+        "version": version,
+    }
+
+
+def _render_setup_error(
+    request: Request, form: FormData, error: FieldError, version: int,
+    values: dict[str, Any] | None = None,
+) -> HTMLResponse:
+    """Перерисовать `/setup` с введёнными значениями и ошибкой у поля (HTTP 400)."""
+    entered = dict(values) if values is not None else _setup_form_values(form)
+    if not entered.get("members"):
+        entered = {**_empty_setup_values(), **entered}
+    with session_scope(_factory(request)) as session:
+        context = _form_context(session)
+    error_fields = dict(error.field_errors or ({error.field: error.user_message} if error.field else {}))
+    member_errors = member_label_errors(form)
+    context.update(
+        profile=_entered_profile(entered, version, member_errors or []),
+        version=version,
+        error_fields=error_fields,
+        field_error=error.user_message,
+        saved=False,
+    )
+    log.info("web setup: ошибка формы %s — %s", error.field, error.user_message)
+    return templates.TemplateResponse(request, "setup.html", context, status_code=400)
+
+
 @router.post("/setup")
-def save_setup(request: Request, form: Posted) -> RedirectResponse:
+def save_setup(request: Request, form: Posted) -> Response:
+    """Сохранить настройки семьи; при ошибке — перерисовать форму с введённым (P0-04)."""
     with session_scope(_factory(request)) as session:
         service = ProfileService(session)
-        version = integer(form, "version")
+        try:
+            version = integer(form, "version")
+        except ValueError as exc:
+            raise HTTPException(400, "Не удалось определить версию настроек. Обновите страницу.") from exc
         _version(service.get_profile_version(), version)
-        profile = profile_from_form(form, service.get_profile() or FamilyProfile(), CatalogService(session))
+        try:
+            profile = profile_from_form(
+                form, service.get_profile() or FamilyProfile(), CatalogService(session),
+            )
+        except FieldError as exc:
+            saved = exc.values if exc.values else None
+            return _render_setup_error(request, form, exc, version, saved)
+        except ValidationError as exc:
+            field = str(exc.errors()[0].get("loc", ["members"])[0]) if exc.errors() else "members"
+            error = FieldError("Проверьте введённые данные", field=field, anchor=field)
+            return _render_setup_error(request, form, error, version)
         service.save_profile(profile, expected_version=version)
-    return _redirect("/")
+    # P1-11: остаёмся в настройках с подтверждением «Семья сохранена»; отсюда
+    # явная кнопка «Составить меню» ведёт на /start (анкета предзаполняется из профиля).
+    return _redirect("/setup?saved=1")
 
 
 @router.post("/week")
@@ -402,6 +577,83 @@ def save_survey(request: Request, week: str, form: Posted) -> Response:
     return _redirect(f"/survey?{urlencode({'week': week, 'step': next_step})}")
 
 
+def _candidates_recommendations(
+    document: MenuRequest, candidates: CandidateSet, reasons: dict[str, int],
+) -> dict[str, Any]:
+    """Конкретные рекомендации для `/candidates`, когда меню не собрать (P1-05).
+
+    Показывает:
+    - `shortages`: по каким ролям приёмов не хватает рецептов при окне
+      повторов (`доступно`/`нужно`, сколько дней закрывает текущий набор);
+    - `hints`: человеческие действия со ссылками (уменьшить окно повторов до 2,
+      добавить технику, снять отдельные исключения, изменить анкету);
+    - `can_reduce_window`: можно ли предложить уменьшение окна (оно больше 2).
+    """
+    shortages = _meal_shortages(document, candidates)
+    hints: list[dict[str, str]] = []
+    if shortages:
+        current_window = document.no_repeat_days
+        if current_window > 2:
+            hints.append({
+                "text": (
+                    f"Уменьшить окно повторов с {current_window} до 2 дн. — тогда за 2 дня "
+                    f"понадобится в два раза меньше разных блюд на приём."
+                ),
+                "href": "/setup#repeat-preferences",
+                "label": "Повторы блюд",
+            })
+        hints.append({
+            "text": "Добавить подходящие рецепты или проверить, какая техника отмечена в анкете.",
+            "href": "/setup#kitchen-tools",
+            "label": "Настроить технику/продукты",
+        })
+        hints.append({
+            "text": "Снять отдельные исключения продуктов в настройках семьи или анкете периода.",
+            "href": f"/survey?week={document.week_key}&amp;step=1",
+            "label": "Изменить анкету",
+        })
+    elif reasons.get("tool_missing"):
+        hints.append({
+            "text": "Отметить недостающую кухонную технику в настройках семьи.",
+            "href": "/setup#kitchen-tools",
+            "label": "Настроить технику/продукты",
+        })
+    if reasons.get("diet"):
+        hints.append({
+            "text": (
+                "Проверить диету: фильтр понимает «вегетарианская», «веганская», "
+                "«без глютена», «без молочного». Диета по дням не поддерживается — "
+                "выберите общую диету или исключите продукты."
+            ),
+            "href": "/setup#restrictions",
+            "label": "Ограничения и диета",
+        })
+    if reasons.get("excluded_ingredient") or reasons.get("allergen") or reasons.get("composition_unknown"):
+        hints.append({
+            "text": (
+                "Проверить исключённые продукты и аллергены: возможно, продукт исключён "
+                "шире, чем нужно, или у ингредиента не подтверждён состав."
+            ),
+            "href": "/setup#restrictions",
+            "label": "Ограничения и диета",
+        })
+    return {
+        "shortages": [
+            {
+                "meal": item.meal,
+                "label": item.label,
+                "available": item.available,
+                "needed": item.needed,
+                "slots_per_day": item.slots_per_day,
+                "days_covered": item.days_covered,
+            }
+            for item in shortages
+        ],
+        "shortage_hints": hints,
+        "can_reduce_window": bool(shortages) and document.no_repeat_days > 2,
+    }
+
+
 @router.get("/candidates", response_class=HTMLResponse)
 def candidates(request: Request, week: str | None = None) -> Response:
     if week:
@@ -433,17 +685,211 @@ def candidates(request: Request, week: str | None = None) -> Response:
                 "ingredient": ingredient.name if ingredient is not None
                 else f"Ингредиент #{ingredient_id} отсутствует в справочнике",
             })
+    # P1-05: диета — честное предупреждение (по дням не поддерживается, неизвестная
+    # строка не распознана), плюс рекомендации по нехватке рецептов.
+    diet_notice = parse_diet(document.diet).warning()
+    recommendations = _candidates_recommendations(document, candidates, reasons)
     return templates.TemplateResponse(request, "candidates.html", {
         "week": week, "req": document, "version": version, "cs": candidates, "reasons": reasons,
         "problems": document.validate_for_generation(),
         "composition_blockers": composition_blockers, "ingredients": ingredients,
+        "diet_notice": diet_notice,
+        "reason_labels": {code: exclusion_label(code) for code in reasons},
+        **recommendations,
     })
+
+
+_REPLACE_EXCLUSION_LABELS: dict[str, str] = {
+    "allergen": "аллергены",
+    "excluded_ingredient": "исключённые продукты",
+    "diet": "диета",
+    "disliked": "нелюбимые блюда",
+    "tool_missing": "нет техники",
+    "composition_unknown": "непроверенный состав",
+    "incomplete": "неполные карточки",
+    "budget_tier": "режим «эконом»",
+    "meal_mismatch": "другой приём",
+    "not_approved": "не утверждены",
+    "demo_recipe": "демо-карточки",
+}
+
+
+def _replace_context(session: Session, document: MenuPlan | MenuDraft) -> dict[str, Any]:
+    """Рецепты для формы замены только из разрешённых семье (P0-02).
+
+    Тот же фильтр, что у подбора меню: аллергены, исключённые продукты,
+    диета, «не люблю», техника, статус. Запрещённые блюда в список не
+    попадают; в форме остаётся сводка причин без названий.
+    """
+    request = document.request_snapshot
+    catalog = CatalogService(session)
+    approved = catalog.list_recipes(status="approved")
+    ingredients = {item.id: item for item in catalog.list_ingredients()}
+    candidates = filter_recipes(approved, request, ingredients=ingredients)
+    allowed_meals: dict[int, list[Meal]] = {}
+    for meal, recipes in candidates.by_meal.items():
+        for recipe in recipes:
+            allowed_meals.setdefault(recipe.id, []).append(meal)
+    slot_roles = list(request.slot_roles)
+    options: list[dict[str, Any]] = []
+    for recipe in approved:
+        meals = [meal for meal in slot_roles if meal in allowed_meals.get(recipe.id, [])]
+        if not meals:
+            continue
+        options.append({
+            "recipe": recipe, "meals": meals, "hint": portions_hint(recipe),
+        })
+    counts: dict[str, int] = {}
+    for excluded in candidates.excluded:
+        code = excluded.reason.split(":", 1)[0]
+        counts[code] = counts.get(code, 0) + 1
+    hidden = ", ".join(
+        f"{_REPLACE_EXCLUSION_LABELS.get(code, 'ограничения')} — {count}"
+        for code, count in sorted(counts.items())
+    )
+    return {
+        "replace_options": options,
+        "replace_hidden_summary": hidden,
+        "replace_hidden_count": len(candidates.excluded),
+    }
 
 
 def _persist_result(service: PlannerService, result: PlanResult, version: int) -> int | None:
     if result.plan is None and result.draft is None:
         return None
     return service.save_draft(result, expected_request_version=version)
+
+
+def _is_replacement(document: MenuPlan | MenuDraft | None) -> bool:
+    """Документ получен заменой блюда (P0-03), а не полной генерацией."""
+    return document is not None and document.provenance is not None and (
+        document.provenance.mode == "replacement"
+    )
+
+
+def _active_plan_id(session: Session, week: str) -> int | None:
+    row = session.scalar(select(PlanRow).join(WeekRequestRow).where(
+        WeekRequestRow.week_key == week, PlanRow.is_active == 1,
+    ))
+    return row.id if row is not None else None
+
+
+def _previous_revision(
+    session: Session, service: PlannerService, metadata: dict[str, int | str], week: str,
+) -> tuple[int, MenuPlan | MenuDraft] | None:
+    """Предыдущая ревизия периода — база «было» для блока «Что изменилось» (P0-03)."""
+    row = session.scalar(
+        select(PlanRow).join(WeekRequestRow).where(
+            WeekRequestRow.week_key == week,
+            PlanRow.revision < int(metadata["revision"]),
+        ).order_by(PlanRow.revision.desc()).limit(1),
+    )
+    return (row.id, service.get_document(row.id)) if row is not None else None
+
+
+def _newest_draft_id(session: Session, week: str) -> int | None:
+    """Самый свежий черновик периода."""
+    return session.scalar(
+        select(PlanRow.id).join(WeekRequestRow).where(
+            WeekRequestRow.week_key == week, PlanRow.state == "draft",
+        ).order_by(PlanRow.revision.desc()).limit(1),
+    )
+
+
+def _newest_replacement_draft_id(session: Session, service: PlannerService, week: str) -> int | None:
+    """Свежий черновик-замена периода (для ссылки «Продолжить замену»)."""
+    newest = _newest_draft_id(session, week)
+    if newest is None:
+        return None
+    return newest if _is_replacement(service.get_document(newest)) else None
+
+
+def _pending_replacement_id(session: Session, service: PlannerService, week: str) -> int | None:
+    """Свежий непринятый черновик-замена поверх активного меню (P0-03)."""
+    active = session.scalar(select(PlanRow).join(WeekRequestRow).where(
+        WeekRequestRow.week_key == week, PlanRow.is_active == 1,
+    ))
+    if active is None:
+        return None
+    row = session.scalar(
+        select(PlanRow).join(WeekRequestRow).where(
+            WeekRequestRow.week_key == week, PlanRow.state == "draft",
+            PlanRow.revision > active.revision,
+        ).order_by(PlanRow.revision.desc()).limit(1),
+    )
+    if row is None:
+        return None
+    return row.id if _is_replacement(service.get_document(row.id)) else None
+
+
+def _day_kcal(document: MenuPlan | MenuDraft) -> dict[tuple[int, str], Decimal]:
+    """Сумма ккал по (день, участник) для сравнения ревизий."""
+    totals: dict[tuple[int, str], Decimal] = {}
+    for entry in document.entries:
+        for portion in entry.portions or []:
+            key = (entry.day, portion.member_id)
+            totals[key] = totals.get(key, Decimal(0)) + portion.nutrients.kcal
+    return totals
+
+
+def _signed_number(value: Decimal, digits: int = 0) -> str:
+    text = f"{value:+.{digits}f}" if digits else f"{value:+.0f}"
+    return text.replace(".", ",")
+
+
+def _replacement_changes(
+    document: MenuPlan | MenuDraft, base: MenuPlan | MenuDraft | None,
+) -> dict[str, Any]:
+    """Блок «Что изменилось»: блюда и ккал по дням было/стало (P0-03)."""
+    request = document.request_snapshot
+    after_kcal = _day_kcal(document)
+    before_kcal = _day_kcal(base) if base is not None else {}
+    tolerance_pct = Decimal(request.kcal_tolerance_pct)
+    rows: list[dict[str, Any]] = []
+    for day in range(request.duration_days):
+        for member in request.members:
+            key = (day, member.id)
+            if key not in after_kcal:
+                continue
+            after = after_kcal[key]
+            before = before_kcal.get(key)
+            target = member.kcal_target
+            tolerance = target * tolerance_pct / 100
+            out_of_range = abs(after - target) > tolerance
+            if before is not None and before == after and not out_of_range:
+                continue
+            if before is None and not out_of_range:
+                continue
+            diff = after - target
+            percent = (diff / target * 100) if target else Decimal(0)
+            rows.append({
+                "day_label": request.day_label(day),
+                "member_label": member.label,
+                "before": f"{before:.0f}" if before is not None else None,
+                "after": f"{after:.0f}",
+                "target": f"{target:.0f}",
+                "deviation": _signed_number(diff),
+                "deviation_pct": _signed_number(percent, digits=1),
+                "out_of_range": out_of_range,
+                "tolerance_pct": request.kcal_tolerance_pct,
+            })
+    slots: list[dict[str, str]] = []
+    if base is not None:
+        after_titles = {snap.recipe.id: snap.recipe.title_ru for snap in document.recipe_snapshots}
+        before_titles = {snap.recipe.id: snap.recipe.title_ru for snap in base.recipe_snapshots}
+        before_entries = {(e.day, e.meal, e.slot_index): e for e in base.entries}
+        for entry in document.entries:
+            old = before_entries.get((entry.day, entry.meal, entry.slot_index))
+            if old is None or old.recipe_id == entry.recipe_id:
+                continue
+            label = request.day_label(entry.day)
+            slot_label = request.slot_label(entry.meal, entry.slot_index)
+            slots.append({
+                "slot": f"{label} · {slot_label}",
+                "before": before_titles.get(old.recipe_id, "—") if old.recipe_id else "—",
+                "after": after_titles.get(entry.recipe_id, "—") if entry.recipe_id else "—",
+            })
+    return {"changes_rows": rows, "changes_slots": slots}
 
 
 def _generate_week(request: Request, week: str, expected_version: int) -> Response:
@@ -464,7 +910,19 @@ def _generate_week(request: Request, week: str, expected_version: int) -> Respon
 
 @router.post("/generate", response_class=HTMLResponse)
 def generate(request: Request, form: Posted) -> Response:
-    return _generate_week(request, text(form, "week"), integer(form, "version"))
+    week = text(form, "week")
+    if text(form, "confirm_retry") != "on":
+        with session_scope(_factory(request)) as session:
+            pending_replacement = _newest_replacement_draft_id(
+                session, PlannerService(session), week,
+            )
+        if pending_replacement is not None:
+            raise HTTPException(
+                409,
+                "Повторный расчёт сделает черновик замены устаревшим и доступным только для чтения. "
+                "Подтвердите повторный расчёт или выберите другое блюдо в форме замены.",
+            )
+    return _generate_week(request, week, integer(form, "version"))
 
 
 @router.post("/draft/new")
@@ -496,6 +954,7 @@ def preview(request: Request, id: int) -> Response:
         if metadata["state"] != "draft":
             return _redirect(f"/plan?id={id}")
         _guard_priced_document(document)
+        week = document.request_snapshot.week_key
         # Черновик, который уже не последний, открывается только для чтения:
         # его ревизия пересчитывалась бы по устаревшей анкете (E2E-06).
         archive = _draft_archive(session, metadata, document)
@@ -507,7 +966,7 @@ def preview(request: Request, id: int) -> Response:
             )
             current_version = archive["request_version"]
         else:
-            _, current_version = _request(ProfileService(session), document.request_snapshot.week_key)
+            _, current_version = _request(ProfileService(session), week)
             if current_version != metadata["request_version"]:
                 result = PlanResult(
                     status="invalid_request", draft=document if isinstance(document, MenuDraft) else None,
@@ -515,12 +974,25 @@ def preview(request: Request, id: int) -> Response:
                 )
             else:
                 result = service.get_result(id)
-        recipes = CatalogService(session).list_recipes(status="approved")
+        replace_context = _replace_context(session, document)
+        active_plan_id = _active_plan_id(session, week)
+        replacement = _is_replacement(document)
+        changes: dict[str, Any] = {"changes_rows": [], "changes_slots": []}
+        if replacement:
+            previous = _previous_revision(session, service, metadata, week)
+            changes = _replacement_changes(document, previous[1] if previous is not None else None)
+        fresh_draft_id = _newest_draft_id(session, week)
+        fresh_is_replacement = (
+            fresh_draft_id is not None and fresh_draft_id != id
+            and _is_replacement(service.get_document(fresh_draft_id))
+        )
     return templates.TemplateResponse(request, "generate_result.html", {
-        "week": document.request_snapshot.week_key, "result": result, "document": document,
-        "plan_id": id, "version": metadata["request_version"], "recipes": recipes,
+        "week": week, "result": result, "document": document,
+        "plan_id": id, "version": metadata["request_version"],
         "ingredient_names": _snapshot_ingredient_names(document), "current_version": current_version,
-        "archive": archive,
+        "archive": archive, "active_plan_id": active_plan_id, "is_replacement": replacement,
+        "stale_draft_id": fresh_draft_id, "stale_is_replacement": fresh_is_replacement,
+        **changes, **replace_context,
     })
 
 
@@ -547,17 +1019,35 @@ def accept(request: Request, form: Posted) -> RedirectResponse:
         _draft_version(service, plan_id, version)
         _guard_priced_document(service.get_document(plan_id))
         result = service.get_result(plan_id)
-        if result.status != "ready":
+        confirm_kcal = text(form, "confirm_kcal") == "on"
+        if result.status == "needs_confirmation":
+            if not confirm_kcal:
+                raise HTTPException(
+                    409,
+                    "Замена вывела калорийность дня за ±5%. Отметьте «Понимаю, что день выходит "
+                    "за ±5% ккал», чтобы принять меню, или выберите другое блюдо.",
+                )
+        elif result.status != "ready":
             raise HTTPException(
                 409, "Принять можно только готовое проверенное меню: " + "; ".join(result.reasons),
             )
-        accepted_id = service.save_plan(result, expected_request_version=version)
+        accepted_id = service.save_plan(
+            result, expected_request_version=version, confirm_kcal=confirm_kcal,
+        )
     return _redirect(f"/plan?id={accepted_id}")
 
 
 def _snapshot_ingredient_names(document: MenuPlan | MenuDraft) -> dict[int, str]:
     return {
         ingredient.id: ingredient.name
+        for snapshot in document.recipe_snapshots for ingredient in snapshot.ingredients.values()
+    }
+
+
+def _snapshot_ingredients(document: MenuPlan | MenuDraft) -> dict[int, Ingredient]:
+    """Продукты из снимка меню: только чтение, без каталога и цен (P1-02)."""
+    return {
+        ingredient.id: ingredient
         for snapshot in document.recipe_snapshots for ingredient in snapshot.ingredients.values()
     }
 
@@ -621,22 +1111,52 @@ def _plan_context(
     history = _history(session, week, active_id=active.id if active is not None else None,
                        newest_id=plan_id)
     shopping_list = shopping_list_for(document)
-    return {
+    purchase_items = (
+        document.basket_quote.items if document.basket_quote is not None else shopping_list.items
+    )
+    context: dict[str, Any] = {
         "plan": document, "quote": document.basket_quote, "week": week, "plan_id": plan_id,
         "version": service.get_metadata(plan_id)["request_version"], "history": history,
         "read_only": read_only,
         "checks": service.shopping_checks(plan_id),
         "ingredient_names": _snapshot_ingredient_names(document),
         "shopping_list": shopping_list,
-        "department_order": list(dict.fromkeys(
-            item.department for item in (
-                document.basket_quote.items if document.basket_quote is not None else shopping_list.items
-            )
-        )),
+        # P1-02: единый порядок отделов и число позиций — для итоговой строки списка покупок.
+        "department_order": sorted(
+            dict.fromkeys(item.department for item in purchase_items),
+            key=department_rank,
+        ),
+        "purchase_total": len(purchase_items),
         "observations": {
             item.idempotency_key: item for item in document.price_snapshot.observations
         } if document.price_snapshot is not None else {},
     }
+    # P1-10: форма замены блюда доступна и на `/menu` (простого потока), а не
+    # только на `/plan`: тот же `_replace_context`, что у `plan_view`.
+    return _with_replace_context(session, context)
+
+
+def _with_replace_context(session: Session, context: dict[str, Any]) -> dict[str, Any]:
+    """Добавить в контекст плана форму замены блюда для `/menu` (P1-10).
+
+    `/plan` добавляет `_replace_context` сам (`plan_view`); `/menu` из
+    простого потока (`/start` → `/menu`) получает тот же контекст через
+    `_plan_context`. Принятое (активное) меню редактируемо; архивная ревизия
+    — только для чтения (форма не показывается, как на `/plan`).
+    """
+    active = session.scalar(select(PlanRow).join(WeekRequestRow).where(
+        WeekRequestRow.week_key == context["week"], PlanRow.is_active == 1,
+    ))
+    editable = active is None or active.id == context["plan_id"]
+    if editable and not context.get("read_only"):
+        context.update(_replace_context(session, context["plan"]))
+    else:
+        context.update({
+            "replace_options": [], "replace_hidden_summary": "",
+            "replace_hidden_count": 0, "read_only": True,
+        })
+    context["replace_editable"] = editable and not context.get("read_only", False)
+    return context
 
 
 def _archive_note(replaced: PlanRow, active: PlanRow | None, when: datetime | None) -> str:
@@ -731,7 +1251,11 @@ def plan_view(request: Request, week: str | None = None, id: int | None = None) 
         context = _plan_page_context(session, week, id)
         if isinstance(context, RedirectResponse):
             return context
-        context["recipes"] = CatalogService(session).list_recipes(status="approved")
+        context.update(_replace_context(session, context["plan"]))
+        # P0-03: непринятая замена поверх активного меню — плашка «меню не изменилось».
+        context["pending_replacement_id"] = _pending_replacement_id(
+            session, PlannerService(session), context["week"],
+        )
     return templates.TemplateResponse(request, "plan.html", context)
 
 
@@ -795,6 +1319,73 @@ def replace(request: Request, form: Posted) -> RedirectResponse:
     return _redirect(f"/preview?id={draft_id}")
 
 
+def _decimal_input(value: Decimal | None) -> str:
+    """Число для поля ввода без экспоненты и хвостовых нулей."""
+    if value is None:
+        return ""
+    return f"{Decimal(value).normalize():f}"
+
+
+def _on_hand_rows(
+    shopping_list: ShoppingList,
+    ingredients: dict[int, Ingredient],
+    on_hand: list[OnHandItem],
+) -> list[dict[str, Any]]:
+    """Строки формы «Что уже есть дома»: продукты меню и текущие отметки (P2-04)."""
+    checked_by_id = {item.ingredient_id: item for item in on_hand if item.enough}
+    rows: list[dict[str, Any]] = []
+    for item in shopping_list.items:
+        entry = checked_by_id.get(item.ingredient_id)
+        rows.append({
+            "ingredient_id": item.ingredient_id,
+            "name": item.name,
+            "department": item.department,
+            "needed_qty": item.quantity,
+            "unit": item.unit,
+            "unit_label": unit_label(item.unit),
+            "ingredient": ingredients.get(item.ingredient_id),
+            "checked": entry is not None,
+            "qty_value": _decimal_input(entry.confirmed_for_qty) if entry is not None else "",
+        })
+    for home in shopping_list.home_items:
+        ingredient = ingredients.get(home.ingredient_id)
+        entry = checked_by_id.get(home.ingredient_id)
+        rows.append({
+            "ingredient_id": home.ingredient_id,
+            "name": ingredient.name if ingredient is not None else f"Продукт #{home.ingredient_id}",
+            "department": ingredient.department if ingredient is not None else "прочее",
+            "needed_qty": home.needed_qty,
+            "unit": home.unit,
+            "unit_label": unit_label(home.unit),
+            "ingredient": ingredient,
+            "checked": True,
+            "qty_value": _decimal_input(entry.confirmed_for_qty) if entry is not None else "",
+        })
+    rows.sort(key=lambda row: (
+        department_rank(str(row["department"])), str(row["name"]), int(row["ingredient_id"]),
+    ))
+    return rows
+
+
+def _plan_with_on_hand(session: Session, plan: MenuPlan) -> MenuPlan:
+    """Копия плана с актуальным списком покупок по кладовой анкеты (P2-04).
+
+    Сохранённый снимок в БД не меняется: кладовая живёт в `MenuRequest.on_hand`
+    недели, поэтому список пересобирается при чтении.
+    """
+    if _has_price_data(plan):
+        return plan
+    found = ProfileService(session).get_week_request(plan.week_key)
+    if found is None:
+        return plan
+    request, _ = found
+    ingredients = _snapshot_ingredients(plan)
+    effective = build_shopping_list(ingredient_needs(plan.entries), ingredients, request.on_hand)
+    if effective == plan.shopping_list:
+        return plan
+    return plan.model_copy(update={"shopping_list": effective})
+
+
 @router.get("/shopping", response_class=HTMLResponse)
 def shopping(request: Request, week: str | None = None, id: int | None = None) -> Response:
     week, redirect = _week_or_home(week)
@@ -804,6 +1395,41 @@ def shopping(request: Request, week: str | None = None, id: int | None = None) -
         context = _plan_page_context(session, week, id)
         if isinstance(context, RedirectResponse):
             return context
+        document = context["plan"]
+        if not isinstance(document, MenuPlan):
+            raise HTTPException(409, "Это черновик; список покупок доступен только для принятого меню")
+        plan = document
+        profiles = ProfileService(session)
+        found_request = profiles.get_week_request(plan.week_key)
+        on_hand = (
+            found_request[0].on_hand if found_request is not None else plan.request_snapshot.on_hand
+        )
+        on_hand_version = (
+            found_request[1] if found_request is not None else int(context["version"])
+        )
+        ingredients = _snapshot_ingredients(plan)
+        priced = _has_price_data(plan)
+        if not priced:
+            # P2-04: кладовая хранится в анкете недели и применяется к принятому
+            # снимку при чтении, не переписывая историю ревизий.
+            context["shopping_list"] = build_shopping_list(
+                ingredient_needs(plan.entries), ingredients, on_hand,
+            )
+        shopping_list = cast(ShoppingList, context["shopping_list"])
+        quote = context["quote"]
+        purchase_items = quote.items if quote is not None else shopping_list.items
+        context["department_order"] = sorted(
+            dict.fromkeys(item.department for item in purchase_items), key=department_rank,
+        )
+        context["purchase_total"] = len(purchase_items)
+        context["checked_count"] = sum(
+            1 for item in purchase_items if context["checks"].get(item.ingredient_id, False)
+        )
+        context["shopping_ingredients"] = ingredients
+        context["on_hand_version"] = on_hand_version
+        context["on_hand_rows"] = (
+            _on_hand_rows(shopping_list, ingredients, on_hand) if not priced else []
+        )
     origin = request.query_params.get("from", "")
     if origin not in {"menu", "plan"}:
         origin = ""
@@ -816,34 +1442,142 @@ def shopping(request: Request, week: str | None = None, id: int | None = None) -
 @router.post("/shopping/check")
 def shopping_check(request: Request, form: Posted) -> RedirectResponse:
     plan_id = integer(form, "plan_id")
+    raw_ingredient = text(form, "ingredient_id")
+    bulk = raw_ingredient in {"all", "none"}
     with session_scope(_factory(request)) as session:
         service = PlannerService(session)
-        ingredient_id = integer(form, "ingredient_id")
-        checks = service.shopping_checks(plan_id)
-        if checks.get(ingredient_id, False) != (text(form, "previous") == "1"):
-            raise HTTPException(409, "Галочка уже изменена; обновите список")
-        service.set_shopping_check(plan_id, ingredient_id, text(form, "bought") == "on")
+        if bulk:
+            # P1-02: «Отметить всё» / «Сбросить отметки» одним POST.
+            service.set_shopping_checks(plan_id, text(form, "bought") == "on")
+        else:
+            ingredient_id = integer(form, "ingredient_id")
+            checks = service.shopping_checks(plan_id)
+            if checks.get(ingredient_id, False) != (text(form, "previous") == "1"):
+                raise HTTPException(409, "Галочка уже изменена; обновите список")
+            service.set_shopping_check(plan_id, ingredient_id, text(form, "bought") == "on")
     origin = text(form, "from", "")
     suffix = f"&from={origin}" if origin in {"menu", "plan"} else ""
     return _redirect(f"/shopping?id={plan_id}{suffix}")
 
 
+@router.post("/shopping/on-hand")
+def shopping_on_hand(request: Request, form: Posted) -> RedirectResponse:
+    """Сохранить кладовую («что уже есть дома») для принятого меню (P2-04)."""
+    plan_id = integer(form, "plan_id")
+    with session_scope(_factory(request)) as session:
+        document = PlannerService(session).get_document(plan_id)
+        if not isinstance(document, MenuPlan):
+            raise HTTPException(
+                409, "Это черновик; отметить продукты дома можно только для принятого меню",
+            )
+        if _has_price_data(document):
+            raise BadInputError(
+                "Меню рассчитано с ценами; кладовая доступна в обычном меню без цен.",
+            )
+        profiles = ProfileService(session)
+        found = profiles.get_week_request(document.week_key)
+        if found is None:
+            raise HTTPException(404, "Анкета периода не найдена")
+        stored_request, version = found
+        _version(version, integer(form, "version"))
+        ingredients = _snapshot_ingredients(document)
+        requirements = build_shopping_list(
+            ingredient_needs(document.entries), ingredients, stored_request.on_hand,
+        )
+        needed: dict[int, tuple[str, str, Decimal, Unit]] = {}
+        for item in requirements.items:
+            needed[item.ingredient_id] = (item.name, item.department, item.quantity, item.unit)
+        for home in requirements.home_items:
+            ingredient = ingredients.get(home.ingredient_id)
+            if ingredient is None:
+                continue
+            needed[home.ingredient_id] = (
+                ingredient.name, ingredient.department, home.needed_qty, home.unit,
+            )
+        selected: list[int] = []
+        for raw in form.getlist("on_hand"):
+            cleaned = str(raw).strip()
+            if not cleaned:
+                continue
+            try:
+                ingredient_id = int(cleaned)
+            except ValueError as exc:
+                raise BadInputError("Неизвестный продукт в форме «Что уже есть дома».") from exc
+            if ingredient_id in selected:
+                continue
+            if ingredient_id not in needed:
+                raise BadInputError("Продукт не входит в список покупок этого меню.")
+            selected.append(ingredient_id)
+        items: list[OnHandItem] = []
+        for ingredient_id in sorted(selected):
+            name, _department, needed_qty, unit = needed[ingredient_id]
+            raw_qty = text(form, f"qty_{ingredient_id}")
+            raw_qty = raw_qty.replace("\u00a0", "").replace(" ", "").replace(",", ".")
+            confirmed = needed_qty
+            if raw_qty:
+                try:
+                    parsed = Decimal(raw_qty)
+                except (ArithmeticError, ValueError) as exc:
+                    raise BadInputError(
+                        f"Количество для «{name}» указано не числом; введите число.",
+                    ) from exc
+                if not parsed.is_finite() or parsed <= 0:
+                    raise BadInputError(f"Количество для «{name}» должно быть больше нуля.")
+                confirmed = parsed
+            items.append(OnHandItem(
+                ingredient_id=ingredient_id, enough=True, confirmed_for_qty=confirmed, unit=unit,
+            ))
+        profiles.update_on_hand(document.week_key, items, expected_version=version)
+    origin = text(form, "from", "")
+    suffix = f"&from={origin}" if origin in {"menu", "plan"} else ""
+    return _redirect(f"/shopping?id={plan_id}{suffix}")
+
+
+# ---------------------------------------------------------- PDF (P1-09)
+#
+# Кэш PDF лежит в `out_dir` под внутренним латинским именем с хэшем снимка
+# (`week-<week>-r<N>-<hash>.pdf`, у списка покупок ещё и хэш отметок «куплено»).
+# Сменилась ревизия/снимок/отметки — сменилось имя файла, значит старый кэш
+# не отдаётся. В `Content-Disposition` уходит читаемое русское имя (RFC 5987
+# `filename*` Starlette добавляет сам для не-ASCII имени).
+
+
+def _cached_pdf(target: Path, render: Callable[[Path], Path]) -> Path:
+    """Отдать готовый PDF из кэша или сгенерировать его (повторный GET без рендера)."""
+    if target.is_file() and target.stat().st_size > 0:
+        log.info("web pdf: из кэша %s", target.name)
+        return target
+    return render(target)
+
+
 @router.get("/pdf")
 def pdf(request: Request, week: str | None = None, id: int | None = None) -> FileResponse:
-    from app.services.report import render_pdf
+    from app.services.report import download_name, menu_cache_name, render_pdf
 
+    week, redirect = _week_or_home(week)
+    if redirect is not None:
+        return redirect  # type: ignore[return-value]
     with session_scope(_factory(request)) as session:
-        context = _plan_context(session, week, id)
-    plan = context["plan"]
-    target = load_settings().path("out_dir") / f"week-{plan.week_key}-r{plan.revision}.pdf"
-    render_pdf(plan, target)
-    return FileResponse(target, media_type="application/pdf", filename=target.name)
+        context = _plan_page_context(session, week, id)
+        if isinstance(context, RedirectResponse):
+            return context  # type: ignore[return-value]
+        plan = context["plan"]
+        archive = bool(context.get("archive_note"))
+        target = load_settings().path("out_dir") / menu_cache_name(plan)
+        _cached_pdf(target, lambda path: render_pdf(plan, path))
+    return FileResponse(
+        target, media_type="application/pdf", filename=download_name(plan, revision_note=archive),
+    )
 
 
 @router.get("/shopping/pdf")
 def shopping_pdf(request: Request, week: str | None = None, id: int | None = None) -> FileResponse:
     """PDF списка покупок (E2E-12): отдельный файл, не меню."""
-    from app.services.report import render_shopping_pdf
+    from app.services.report import (
+        render_shopping_pdf,
+        shopping_cache_name,
+        shopping_download_name,
+    )
 
     week, redirect = _week_or_home(week)
     if redirect is not None:
@@ -855,22 +1589,83 @@ def shopping_pdf(request: Request, week: str | None = None, id: int | None = Non
         plan = context["plan"]
         if not isinstance(plan, MenuPlan):
             raise HTTPException(409, "Это черновик; скачать список покупок можно только для принятого меню")
+        plan = _plan_with_on_hand(session, plan)
         checks = context["checks"]
-        target = load_settings().path("out_dir") / f"week-{plan.week_key}-r{plan.revision}-shopping.pdf"
-        render_shopping_pdf(plan, target, checks)
-    return FileResponse(target, media_type="application/pdf", filename=target.name)
+        target = load_settings().path("out_dir") / shopping_cache_name(plan, checks)
+        _cached_pdf(target, lambda path: render_shopping_pdf(plan, path, checks))
+    return FileResponse(target, media_type="application/pdf", filename=shopping_download_name(plan))
 
+
+_CATALOG_KINDS: tuple[str, ...] = ("recipe", "ingredient", "tool")
+_CATALOG_PAGE_SIZE = 20
+CatalogItem = Ingredient | Recipe | Tool
+
+
+def _admin_mode(request: Request) -> bool:
+    """Режим интерфейса: админ-разделы открываются только с cookie `mp_mode=admin`."""
+    return request.cookies.get("mp_mode") == "admin"
+
+
+def _catalog_items(service: CatalogService, kind: str) -> list[CatalogItem]:
+    items: list[CatalogItem] = []
+    if kind == "ingredient":
+        items.extend(service.list_ingredients())
+    elif kind == "recipe":
+        items.extend(service.list_recipes())
+    else:
+        items.extend(service.list_tools())
+    return items
+
+
+def _catalog_title(item: CatalogItem) -> str:
+    """Название записи для поиска и списка: у рецепта — title_ru, у остальных — name."""
+    return item.title_ru if isinstance(item, Recipe) else item.name
 
 
 @router.get("/catalog", response_class=HTMLResponse)
-def catalog(request: Request) -> HTMLResponse:
+def catalog(
+    request: Request,
+    kind: str | None = None,
+    q: str | None = None,
+    offset: int = 0,
+    edit: str | None = None,
+) -> HTMLResponse:
+    """Админ-каталог: постранично, с поиском; форма — только у выбранной записи (P1-03).
+
+    Обычному пользователю отдаётся лёгкая заглушка без выборки каталога. В админ-режиме
+    показывается порция записей выбранного вида (по умолчанию рецепты), а форма и полный
+    JSON рендерятся лишь для записи из `?edit=kind:id` (или `?edit=kind:new`).
+    """
+    if not _admin_mode(request):
+        return templates.TemplateResponse(request, "catalog.html", {
+            "admin_mode": False, "kind": "recipe",
+        })
+    active_kind = kind if kind in _CATALOG_KINDS else "recipe"
+    query = (q or "").strip()
+    edit_kind, _, raw_id = (edit or "").partition(":")
+    edit_target = raw_id.strip() if edit_kind == active_kind else ""
+    is_new = edit_target == "new"
     with session_scope(_factory(request)) as session:
         service = CatalogService(session)
-        records = {
-            "ingredient": service.list_ingredients(), "recipe": service.list_recipes(),
-            "tool": service.list_tools(),
-        }
-    examples = {
+        all_items = _catalog_items(service, active_kind)
+        if query:
+            needle = query.casefold()
+            all_items = [item for item in all_items if needle in _catalog_title(item).casefold()]
+        total = len(all_items)
+        start = max(0, min(offset, total))
+        page = all_items[start:start + _CATALOG_PAGE_SIZE]
+        editing: CatalogItem | None = None
+        if edit_target and not is_new:
+            editing = next(
+                (item for item in all_items if str(item.id) == edit_target), None,
+            )
+        show_recipe_form = active_kind == "recipe" and (is_new or editing is not None)
+        ingredient_names: dict[int, str] = {}
+        if show_recipe_form:
+            ingredient_names = {
+                item.id: item.name for item in service.list_ingredients()
+            }
+    examples: dict[str, CatalogItem] = {
         "ingredient": Ingredient(id=0, name="Морковь", unit="g", department="овощи-фрукты"),
         "recipe": Recipe(id=0, revision=1, status="needs_review", title_ru="Морковь с чесноком",
                          source=SourceRef(name="manual", source_id="manual-example-1"),
@@ -880,7 +1675,28 @@ def catalog(request: Request) -> HTMLResponse:
                          )),
         "tool": Tool(id="grill_pan", name="Сковорода-гриль", kind="utensil"),
     }
-    return templates.TemplateResponse(request, "catalog.html", {"records": records, "examples": examples})
+    next_offset = start + _CATALOG_PAGE_SIZE
+    return templates.TemplateResponse(request, "catalog.html", {
+        "admin_mode": True,
+        "kind": active_kind,
+        "kind_titles": {"recipe": "Карточки рецептов", "ingredient": "Ингредиенты",
+                        "tool": "Инструменты"},
+        "items": page,
+        "total": total,
+        "query": query,
+        "offset": start,
+        "prev_offset": max(0, start - _CATALOG_PAGE_SIZE),
+        "has_prev": start > 0,
+        "has_next": next_offset < total,
+        "next_offset": next_offset,
+        "editing": editing,
+        "is_new": is_new,
+        "edit_key": edit_target,
+        "show_recipe_form": show_recipe_form,
+        "ingredient_names": ingredient_names,
+        "example": examples[active_kind],
+        "example_recipe": examples["recipe"],
+    })
 
 
 @router.get("/recipe-image/{recipe_id}")
@@ -913,7 +1729,33 @@ def recipe_image(request: Request, recipe_id: int) -> FileResponse:
 def seed_tools(request: Request, form: Posted) -> RedirectResponse:
     with session_scope(_factory(request)) as session:
         seed(session)
-    return _redirect("/catalog")
+    return _redirect("/catalog?kind=tool")
+
+
+def _resolve_ingredient_names(form: FormData, service: CatalogService) -> FormData:
+    """Простая форма шлёт название продукта из datalist (P1-03): подменяем на id справочника.
+
+    Явный числовой `ingredient_id` (старые формы и тесты) остаётся как есть.
+    """
+    raw_ids = [str(value).strip() for value in form.getlist("ingredient_id")]
+    if all(not raw or raw.isdigit() for raw in raw_ids):
+        return form
+    by_name = {
+        item.name.strip().casefold(): item.id for item in service.list_ingredients()
+    }
+    items: list[tuple[str, str | UploadFile]] = []
+    for key, value in form.multi_items():
+        if key == "ingredient_id" and isinstance(value, str):
+            cleaned = value.strip()
+            if cleaned and not cleaned.isdigit():
+                resolved = by_name.get(cleaned.casefold())
+                if resolved is None:
+                    raise BadInputError(
+                        f"Продукт «{cleaned}» не найден в справочнике — выберите название из подсказок."
+                    )
+                value = str(resolved)
+        items.append((key, value))
+    return FormData(items)
 
 
 @router.post("/catalog/{kind}")
@@ -935,6 +1777,7 @@ def save_catalog(request: Request, kind: str, form: Posted) -> RedirectResponse:
                 service.add_ingredient(ingredient)
         elif kind == "recipe":
             if text(form, "editor") == "simple":
+                form = _resolve_ingredient_names(form, service)
                 current_recipe = (
                     service.get_recipe(integer(form, "recipe_id")) if expected else None
                 )
@@ -960,7 +1803,7 @@ def save_catalog(request: Request, kind: str, form: Posted) -> RedirectResponse:
             service.add_tool(Tool.model_validate_json(raw))
         else:
             raise HTTPException(404, "Неизвестный тип документа")
-    return _redirect("/catalog")
+    return _redirect(f"/catalog?kind={kind}" if kind in _CATALOG_KINDS else "/catalog")
 
 
 @router.get("/stores", response_class=HTMLResponse)
@@ -984,17 +1827,50 @@ async def _find_stores(location: LocationQuery) -> list[StoreContext]:
         return await LentaPriceSource(client).resolve_stores(location)
 
 
+# Признаки сбоя внешнего сервиса (таймаут/сеть/HTTP 5xx/невалидный ответ) в тексте
+# `LentaMcpError`. Всё остальное — ответ сервиса по существу («адрес не разрешён»,
+# «магазины не найдены») — это ошибка пользователя, а не 5xx (P1-07).
+_MCP_UNAVAILABLE_MARKERS = (
+    "недоступен", "попыток", "сетевая", "timeout", "timed out", "http 5xx", "json",
+)
+_MCP_NOT_FOUND_MARKERS = ("не найдены", "не разрешён", "не геокодируется")
+
+
+def _mcp_failure_is_unavailable(exc: LentaMcpError) -> bool:
+    """Сбой связи с MCP «Ленты» → 503; ответ «адрес не найден» → 400."""
+    text = str(exc).casefold()
+    if any(marker in text for marker in _MCP_NOT_FOUND_MARKERS):
+        return False
+    return any(marker in text for marker in _MCP_UNAVAILABLE_MARKERS)
+
+
 @router.post("/stores/find")
 def find_stores(request: Request, form: Posted) -> RedirectResponse:
-    location = LocationQuery.model_validate({
-        "address": text(form, "address") or None,
-        "coordinates": {"latitude": text(form, "latitude"), "longitude": text(form, "longitude")}
-        if text(form, "latitude") or text(form, "longitude") else None,
-    })
+    address = text(form, "address").strip()
+    raw_latitude, raw_longitude = text(form, "latitude").strip(), text(form, "longitude").strip()
+    try:
+        location = LocationQuery.model_validate({
+            "address": address or None,
+            "coordinates": {"latitude": raw_latitude, "longitude": raw_longitude}
+            if raw_latitude or raw_longitude else None,
+        })
+    except ValidationError as exc:
+        raise BadInputError(
+            "Укажите адрес словами или пару координат (широта и долгота числами)."
+        ) from exc
     try:
         found = asyncio.run(_find_stores(location))
     except LentaMcpError as exc:
-        raise HTTPException(502, f"Поиск недоступен: {exc}. Доступен ручной ввод точки.") from exc
+        log.warning("web stores/find: MCP не ответил: %s", exc)
+        if _mcp_failure_is_unavailable(exc):
+            raise HTTPException(
+                503, "Сервис поиска магазинов временно недоступен. Введите точку вручную.",
+                headers={"Retry-After": "30"},
+            ) from exc
+        where = address or f"{raw_latitude}, {raw_longitude}"
+        raise BadInputError(
+            f"По адресу «{where}» магазины не найдены. Проверьте адрес или введите точку вручную."
+        ) from exc
     with session_scope(_factory(request)) as session:
         for store in found:
             PricesService(session).save_store(store)
@@ -1080,21 +1956,170 @@ def manual_price(request: Request, form: Posted) -> RedirectResponse:
     return _redirect(f"/prices?store_id={store_id}")
 
 
+# `/recipes` (P2-07): сколько карточек показываем за раз и максимум для ссылки «Показать ещё».
+RECIPES_PAGE_SIZE = 20
+_RECIPES_MAX_LIMIT = 200
+_RECIPES_MEAL_ALIASES: dict[str, Meal] = {
+    "zavtrak": "zavtrak", "завтрак": "zavtrak",
+    "obed": "obed", "обед": "obed",
+    "uzhin": "uzhin", "ужин": "uzhin",
+}
+# Значения фильтров: `key` — в адресе, `label` — подпись в списке (русский доменный язык).
+_RECIPES_MEALS: tuple[tuple[str, str], ...] = (
+    ("zavtrak", "Завтрак"), ("obed", "Обед"), ("uzhin", "Ужин"),
+)
+
+
+def _recipes_filter_text(value: str) -> str:
+    """Строка фильтра из query: без краевых пробелов; слишком длинный ввод обрезаем."""
+    return (value or "").strip()[:200]
+
+
+def _recipes_meal(value: str) -> Meal | None:
+    """Приём пищи из query: `zavtrak`/`завтрак` → `zavtrak`; неизвестное — без фильтра."""
+    raw = (value or "").strip().casefold().replace("ё", "е")
+    return _RECIPES_MEAL_ALIASES.get(raw)
+
+
+def _recipes_max_min(value: str) -> int | None:
+    """Ограничение по времени в минутах; пустое или кривое значение — без фильтра."""
+    try:
+        minutes = int((value or "").strip())
+    except ValueError:
+        return None
+    return minutes if minutes > 0 else None
+
+
+def _recipes_sort(value: str) -> RecipeSort:
+    candidate = (value or "").strip().casefold()
+    return cast(RecipeSort, candidate) if candidate in RECIPE_SORTS else "id"
+
+
+def _recipes_limit(value: str, default: int) -> int:
+    """Размер страницы списка: 1.._RECIPES_MAX_LIMIT, кривое значение — по умолчанию."""
+    try:
+        limit = int((value or "").strip())
+    except ValueError:
+        return default
+    return min(max(limit, 1), _RECIPES_MAX_LIMIT)
+
+
+def _recipes_offset(value: str) -> int:
+    """Сдвиг списка: неотрицательное целое, кривое значение — с начала списка."""
+    try:
+        return max(int((value or "").strip()), 0)
+    except ValueError:
+        return 0
+
+
+@dataclass(frozen=True)
+class _RecipesFilters:
+    """Нормализованные фильтры списка рецептов (для шаблона и ссылки «Показать ещё»)."""
+
+    q: str = ""
+    meal: Meal | None = None
+    max_min: int | None = None
+    tag: str = ""
+    diet: str = ""
+    sort: RecipeSort = "id"
+    liked: bool = False
+
+    @property
+    def active(self) -> bool:
+        """Задан ли хотя бы один фильтр (для ссылки «Сбросить»)."""
+        return bool(self.q or self.meal or self.max_min or self.tag or self.diet or self.liked) \
+            or self.sort != "id"
+
+    def to_url(self, *, limit: int | None = None, offset: int = 0) -> str:
+        """Адрес `/recipes` с непустыми фильтрами и пагинацией."""
+        params: dict[str, object] = {}
+        if self.q:
+            params["q"] = self.q
+        if self.meal is not None:
+            params["meal"] = self.meal
+        if self.max_min is not None:
+            params["max_min"] = self.max_min
+        if self.tag:
+            params["tag"] = self.tag
+        if self.diet:
+            params["diet"] = self.diet
+        if self.sort != "id":
+            params["sort"] = self.sort
+        if self.liked:
+            params["liked"] = "1"
+        if offset:
+            params["offset"] = offset
+        if limit is not None:
+            params["limit"] = limit
+        return "/recipes" + (f"?{urlencode(params)}" if params else "")
+
+
 @router.get("/recipes", response_class=HTMLResponse)
-def recipes_page(request: Request) -> HTMLResponse:
-    """Список утверждённых рецептов карточками с фото, описанием и тегами."""
+def recipes_page(
+    request: Request,
+    q: str = "",
+    meal: str = "",
+    max_min: str = "",
+    tag: str = "",
+    diet: str = "",
+    sort: str = "id",
+    liked: str = "",
+    limit: str = "",
+    offset: str = "",
+) -> HTMLResponse:
+    """Список утверждённых рецептов: поиск, фильтры, сортировка и «Показать ещё» (P2-07).
+
+    Все query-параметры принимаются строками и нормализуются здесь: кривое значение
+    (например `meal=abc` или `max_min=много`) не даёт 422, а просто не сужает выдачу.
+    """
     session_id = getattr(request.state, "session_id", None)
+    page_limit = _recipes_limit(limit, RECIPES_PAGE_SIZE)
+    page_offset = _recipes_offset(offset)
+    filters = _RecipesFilters(
+        q=_recipes_filter_text(q),
+        meal=_recipes_meal(meal),
+        max_min=_recipes_max_min(max_min),
+        tag=_recipes_filter_text(tag),
+        diet=_recipes_filter_text(diet),
+        sort=_recipes_sort(sort),
+        liked=liked == "1",
+    )
     with session_scope(_factory(request)) as session:
-        recipes = CatalogService(session).list_recipes(status="approved")
-        ingredients = CatalogService(session).list_ingredients()
+        catalog = CatalogService(session)
+        total = len(catalog.list_recipes(status="approved"))
         verdicts = (
             FeedbackService(session).verdicts(session_id)
             if isinstance(session_id, str) and session_id else {}
         )
+        # «Избранное» = прежний лайк (`verdict='like'`), без новой таблицы (P2-07).
+        liked_ids = frozenset(
+            recipe_id for recipe_id, verdict in verdicts.items() if verdict == "like"
+        )
+        matched = catalog.list_recipes(status="approved", criteria=RecipeFilter(
+            q=filters.q, meal=filters.meal, max_min=filters.max_min,
+            tag=filters.tag, diet=filters.diet, sort=filters.sort,
+            liked_ids=liked_ids if filters.liked else frozenset(),
+        ))
+        ingredients = catalog.list_ingredients()
+    page_recipes = matched[page_offset:page_offset + page_limit]
+    next_offset = page_offset + len(page_recipes)
     return templates.TemplateResponse(request, "recipes.html", {
-        "recipes": recipes,
+        "recipes": page_recipes,
+        "total": total,
+        "found": len(matched),
+        "shown": next_offset,
         "ingredient_names": {item.id: item.name for item in ingredients},
+        "ingredients": {item.id: item for item in ingredients},
         "verdicts": verdicts,
+        "filters": filters,
+        "filters_active": filters.active,
+        "meal_options": _RECIPES_MEALS,
+        "sort_options": RECIPE_SORT_LABELS,
+        "liked_count": len(liked_ids),
+        "next_url": (
+            filters.to_url(limit=page_limit, offset=next_offset)
+            if next_offset < len(matched) else ""
+        ),
     })
 
 
@@ -1110,5 +2135,6 @@ def recipe_page(request: Request, recipe_id: int) -> HTMLResponse:
         ingredients = catalog.list_ingredients()
     return templates.TemplateResponse(request, "recipe_page.html", {
         "recipe": recipe, "ingredient_names": {item.id: item.name for item in ingredients},
+        "ingredients": {item.id: item for item in ingredients},
     })
 

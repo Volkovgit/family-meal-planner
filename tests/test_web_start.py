@@ -17,11 +17,13 @@ from app import main
 from app.config import DEFAULTS, Settings
 from app.db.session import session_scope
 from app.services.contracts import (
+    FamilyProfile,
     Recipe,
     RecipeIngredient,
     Tool,
 )
 from app.services.planner.service import PlannerService
+from app.services.profile.service import ProfileService
 from app.services.recipes.service import CatalogService
 from app.web.routes import pages
 from tests.factories import make_ingredient, make_recipe
@@ -155,11 +157,208 @@ def test_start_exclusion_is_respected(client: TestClient) -> None:
     [
         ({"member_id": [""], "member_label": [""], "member_kcal": [""]},
          "Укажите имя и калорийность"),
-        ({"member_id": [""], "member_label": ["Даша"], "member_kcal": ["0"]}, "больше нуля"),
+        ({"member_id": [""], "member_label": ["Даша"], "member_kcal": ["0"]},
+         "Калорийность должна быть от 1 до 20000 ккал"),
     ],
 )
 def test_start_rejects_bad_members(client: TestClient, data: Fields, message: str) -> None:
     response = post(client, "/start", {**data, "duration_days": "7"})
+    assert response.status_code == 400
+    assert message in response.text
+
+
+def _save_profile(client: TestClient, **updates: object) -> None:
+    payload: dict[str, object] = {
+        "members": [
+            {"id": "d", "label": "Даша", "kcal_target": Decimal("2000")},
+            {"id": "s", "label": "Саша", "kcal_target": Decimal("2600")},
+        ],
+        "restrictions_answered": True,
+        "tools_answered": True,
+        "available_tool_ids": ["stove", "pot"],
+    }
+    payload.update(updates)
+    with session_scope(factory(client)) as session:
+        ProfileService(session).save_profile(FamilyProfile.model_validate(payload))
+
+
+def test_start_page_prefills_members_and_exclusions_from_profile(client: TestClient) -> None:
+    seed_catalog(client)
+    _save_profile(
+        client,
+        excluded_ingredient_ids=[1],
+        allergen_exclusions=["молоко", "орехи"],
+    )
+
+    response = client.get("/start")
+
+    assert response.status_code == 200
+    text = response.text
+    assert 'value="Даша"' in text and 'value="Саша"' in text
+    assert 'value="2000"' in text and 'value="2600"' in text
+    assert "Из настроек семьи:" in text
+    assert "аллергены: молоко, орехи" in text
+    assert 'name="excluded_ingredient_ids" value="1" checked' in text
+    assert "объединяются с выбранными здесь" in text
+
+
+def test_start_post_combines_profile_restrictions_and_form_allergens(client: TestClient) -> None:
+    seed_catalog(client)
+    _save_profile(client, excluded_ingredient_ids=[1], allergen_exclusions=["лактоза"])
+
+    response = post(client, "/start", {
+        **_two_members(), "duration_days": "7",
+        "excluded_ingredient_ids": "2",
+        "allergen_exclusions": "орехи, молоко",
+    })
+    plan_id = menu_id(response)
+    with session_scope(factory(client)) as session:
+        plan = PlannerService(session).get_document(plan_id)
+        request = plan.request_snapshot
+    assert request.excluded_ingredient_ids == [1, 2]
+    assert request.allergen_exclusions == ["milk", "tree_nuts"]
+    used = {item.ingredient_id for entry in plan.entries for item in entry.ingredients}
+    assert used.isdisjoint({1, 2})
+
+
+def test_start_post_rejects_unknown_allergen_with_hint(client: TestClient) -> None:
+    seed_catalog(client)
+    response = post(client, "/start", {
+        **_two_members(), "duration_days": "7",
+        "allergen_exclusions": "киви",
+    })
+    assert response.status_code == 400
+    assert "Не распознан аллерген" in response.text
+    assert "киви" in response.text
+    assert "молоко, яйца, рыба, орехи" in response.text
+
+
+def test_start_page_shows_budget_mode_choice(client: TestClient) -> None:
+    response = client.get("/start")
+    assert response.status_code == 200
+    text = response.text
+    assert 'name="budget_mode"' in text
+    assert 'value="any"' in text and 'value="economy"' in text
+    assert "Экономно" in text
+    # По умолчанию — «любой»: чекбокс/радио economy не выбран.
+    assert 'value="economy" required checked' not in text
+
+
+def test_start_saves_economy_mode_in_request_snapshot(client: TestClient) -> None:
+    seed_catalog(client)
+    response = post(client, "/start", {
+        **_two_members(), "duration_days": "7", "budget_mode": "economy",
+    })
+    plan_id = menu_id(response)
+    with session_scope(factory(client)) as session:
+        plan = PlannerService(session).get_document(plan_id)
+        request = plan.request_snapshot
+    assert request.budget_mode == "economy"
+    assert request.budget_kopecks is None  # цены не включаются
+
+
+def test_start_default_budget_mode_is_any(client: TestClient) -> None:
+    seed_catalog(client)
+    plan_id = menu_id(post(client, "/start", {**_two_members(), "duration_days": "7"}))
+    with session_scope(factory(client)) as session:
+        plan = PlannerService(session).get_document(plan_id)
+    assert plan.request_snapshot.budget_mode == "any"
+
+
+def test_start_rejects_unknown_budget_mode(client: TestClient) -> None:
+    seed_catalog(client)
+    response = post(client, "/start", {
+        **_two_members(), "duration_days": "7", "budget_mode": "premium",
+    })
+    assert response.status_code == 400
+    assert "уровень бюджета" in response.text
+
+
+def test_start_page_shows_extended_survey_fields_and_presets(client: TestClient) -> None:
+    """P2-02: необязательные поля времени/сложности/порций и пресеты на /start."""
+    response = client.get("/start")
+    assert response.status_code == 200
+    text = response.text
+    assert 'name="max_total_min"' in text
+    assert 'name="difficulty"' in text
+    assert 'name="cook_servings"' in text
+    assert 'name="exclude_spicy"' in text and 'name="prefer_light"' in text and 'name="avoid_oven"' in text
+    for label in ("Семейное", "Экономное", "Детское", "ПП", "Быстрое", "Без духовки"):
+        assert label in text
+    # Пресеты — кнопки отдельной GET-формы: без JS отправят /start?preset=…
+    assert 'action="/start"' in text
+    assert 'name="preset" value="economy"' in text
+    assert "data-preset-values" in text
+
+
+def test_start_preset_query_prefills_form_without_js(client: TestClient) -> None:
+    """P2-02: GET /start?preset=economy заполняет поля на сервере (прогрессивное улучшение)."""
+    economy = client.get("/start?preset=economy")
+    assert economy.status_code == 200
+    assert 'value="economy" required checked' in economy.text
+    assert 'name="max_total_min" type="number" min="1" max="1440" step="1" value="45"' in economy.text
+    assert '<option value="medium" selected>' in economy.text
+    assert "Экономное:" in economy.text
+
+    kids = client.get("/start?preset=kids")
+    assert kids.status_code == 200
+    assert 'name="exclude_spicy" value="1" checked' in kids.text
+    assert '<option value="easy" selected>' in kids.text
+    assert 'value="economy" required checked' not in kids.text
+
+    no_oven = client.get("/start?preset=no_oven")
+    assert no_oven.status_code == 200
+    assert 'name="avoid_oven" value="1" checked' in no_oven.text
+
+
+def test_start_saves_extended_fields_in_request_snapshot(client: TestClient) -> None:
+    """P2-02: расширенные поля с /start сохраняются в снимке анкеты."""
+    seed_catalog(client)
+    response = post(client, "/start", {
+        **_two_members(), "duration_days": "7",
+        "max_total_min": "30", "difficulty": "easy", "cook_servings": "4",
+        "exclude_spicy": "1", "prefer_light": "1",
+    })
+    plan_id = menu_id(response)
+    with session_scope(factory(client)) as session:
+        plan = PlannerService(session).get_document(plan_id)
+        request = plan.request_snapshot
+    assert request.max_total_min == 30
+    assert request.difficulty == "easy"
+    assert request.cook_servings == 4
+    assert request.exclude_spicy is True
+    assert request.prefer_light is True
+    assert request.avoid_oven is False
+
+
+def test_start_default_extended_fields_are_empty(client: TestClient) -> None:
+    """P2-02: без новых полей анкета прежняя (все новые поля — дефолты)."""
+    seed_catalog(client)
+    plan_id = menu_id(post(client, "/start", {**_two_members(), "duration_days": "7"}))
+    with session_scope(factory(client)) as session:
+        request = PlannerService(session).get_document(plan_id).request_snapshot
+    assert request.max_total_min is None
+    assert request.difficulty is None
+    assert request.cook_servings is None
+    assert request.exclude_spicy is False
+    assert request.prefer_light is False
+    assert request.avoid_oven is False
+
+
+@pytest.mark.parametrize(("field", "value", "message"), [
+    ("max_total_min", "0", "Время готовки"),
+    ("max_total_min", "abc", "Время готовки"),
+    ("cook_servings", "0", "Число порций"),
+    ("cook_servings", "100", "Число порций"),
+    ("difficulty", "expert", "сложность блюд"),
+])
+def test_start_rejects_invalid_extended_fields(
+    client: TestClient, field: str, value: str, message: str,
+) -> None:
+    seed_catalog(client)
+    response = post(client, "/start", {
+        **_two_members(), "duration_days": "7", field: value,
+    })
     assert response.status_code == 400
     assert message in response.text
 

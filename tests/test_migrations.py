@@ -17,10 +17,11 @@ EXPECTED_TABLES = {
     "ingredients", "tools", "recipes", "stores", "ingredient_map",
     "price_observations", "family_profile", "week_requests", "plans",
     "shopping_checks", "jobs_log", "recipe_usage", "recipe_feedback",
+    "recipe_reports", "cooked_marks",
 }
 
 PRE_PERIOD_REVISION = "4ce821fa9b71"
-HEAD_REVISION = "c1a2b3d4e5f6"
+HEAD_REVISION = "e3f4a5b6c7d8"
 UNCHANGED_TABLES = (
     "ingredients", "tools", "recipes", "stores", "ingredient_map", "price_observations",
     "family_profile", "plans", "shopping_checks", "jobs_log",
@@ -130,6 +131,212 @@ def test_existing_database_is_backed_up_before_upgrade(tmp_path: Path):
         assert connection.execute(
             "SELECT name FROM sqlite_master WHERE name='recipes'"
         ).fetchone() is None
+
+
+def test_recipe_reports_migration_backs_up_and_keeps_feedback(tmp_path: Path):
+    """P2-12: миграция жалоб на состав создаёт таблицу, сохраняет оценки и делает бэкап."""
+    from app.db.models import RecipeReportRow
+
+    db_path = tmp_path / "reports.db"
+    cfg = Config("alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
+    cfg.attributes["backup_dir"] = tmp_path / "backups"
+    command.upgrade(cfg, "c1a2b3d4e5f6")
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.execute("PRAGMA foreign_keys=ON")
+        connection.execute(
+            "INSERT INTO recipes (id, source, source_id, revision, status, document_json)"
+            " VALUES (1, 'manual', 'r1', 1, 'approved', ?)",
+            (json.dumps({"title_ru": "Каша"}, ensure_ascii=False),),
+        )
+        connection.execute(
+            "INSERT INTO recipe_feedback (session_id, recipe_id, verdict, updated_at)"
+            " VALUES ('session-a', 1, 'like', '2026-12-01T00:00:00+00:00')"
+        )
+        connection.commit()
+
+    command.upgrade(cfg, "head")
+    copies = list((tmp_path / "backups").glob("mp-backup-*.db"))
+    assert len(copies) == 1
+    with closing(sqlite3.connect(copies[0])) as connection:
+        assert connection.execute(
+            "SELECT name FROM sqlite_master WHERE name='recipe_reports'",
+        ).fetchone() is None
+        assert connection.execute(
+            "SELECT verdict FROM recipe_feedback",
+        ).fetchone() == ("like",)
+
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.execute("PRAGMA foreign_keys=ON")
+        assert connection.execute(
+            "SELECT version_num FROM alembic_version",
+        ).fetchone()[0] == HEAD_REVISION
+        assert connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='recipe_reports'",
+        ).fetchone() is not None
+        assert connection.execute(
+            "SELECT verdict FROM recipe_feedback",
+        ).fetchone() == ("like",)
+        # Ограничение статуса и внешний ключ на рецепт работают.
+        try:
+            connection.execute(
+                "INSERT INTO recipe_reports (recipe_id, session_id, status, created_at,"
+                " document_json) VALUES (1, 'session-a', 'bogus', '2026-12-01T00:00:00+00:00', '{}')"
+            )
+            raise AssertionError("CHECK(status) не сработал")
+        except sqlite3.IntegrityError:
+            pass
+        try:
+            connection.execute(
+                "INSERT INTO recipe_reports (recipe_id, session_id, status, created_at,"
+                " document_json) VALUES (999, 'session-a', 'new', '2026-12-01T00:00:00+00:00', '{}')"
+            )
+            raise AssertionError("FK(recipe_id) не сработал")
+        except sqlite3.IntegrityError:
+            pass
+        connection.execute(
+            "INSERT INTO recipe_reports (recipe_id, session_id, status, created_at, document_json)"
+            " VALUES (1, 'session-a', 'new', '2026-12-01T00:00:00+00:00', ?)",
+            (json.dumps({"schema_version": 1, "text": "В составе есть молоко"},
+                        ensure_ascii=False),),
+        )
+        connection.commit()
+        assert connection.execute(
+            "SELECT recipe_id, status FROM recipe_reports",
+        ).fetchall() == [(1, "new")]
+        assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+
+    # Модель читает миграционную таблицу той же формой, что ждёт сервис.
+    engine = make_engine(db_path)
+    try:
+        from sqlalchemy.orm import Session
+
+        from app.services.feedback import FeedbackService
+
+        with Session(engine) as session:
+            reports = FeedbackService(session).list_reports()
+            assert [(item.recipe_id, item.text) for item in reports] == [
+                (1, "В составе есть молоко"),
+            ]
+            assert isinstance(session.query(RecipeReportRow).first(), RecipeReportRow)
+    finally:
+        engine.dispose()
+
+    # Повторный upgrade head не создаёт лишнюю копию.
+    command.upgrade(cfg, "head")
+    assert list((tmp_path / "backups").glob("mp-backup-*.db")) == copies
+
+
+def test_cooked_marks_migration_backs_up_and_keeps_plans(tmp_path: Path):
+    """P2-08: миграция отметок «приготовлено» создаёт таблицу, хранит план и делает бэкап."""
+    from app.db.models import CookedMarkRow
+
+    db_path = tmp_path / "cooked.db"
+    cfg = Config("alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
+    cfg.attributes["backup_dir"] = tmp_path / "backups"
+    command.upgrade(cfg, "d2e3f4a5b6c7")
+    snapshot = json.dumps({
+        "kind": "plan", "week_key": "2026-W50", "revision": 1,
+        "entries": [], "request_snapshot": {}, "validation": {"ok": True},
+        "provenance": {
+            "algorithm_version": "1", "seed": 42, "input_hash": "x",
+        },
+        "created_at": "2026-12-01T00:00:00+00:00",
+    })
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.execute("PRAGMA foreign_keys=ON")
+        connection.execute(
+            "INSERT INTO week_requests (id, week_key, version, document_json, updated_at)"
+            " VALUES (1, '2026-W50', 1, '{}', '2026-12-01T00:00:00+00:00')"
+        )
+        connection.execute(
+            "INSERT INTO plans (id, week_request_id, request_version, revision, state,"
+            " is_active, snapshot_json, created_at)"
+            " VALUES (1, 1, 1, 1, 'accepted', 1, ?, '2026-12-01T00:00:00+00:00')",
+            (snapshot,),
+        )
+        connection.commit()
+
+    command.upgrade(cfg, "head")
+    copies = list((tmp_path / "backups").glob("mp-backup-*.db"))
+    assert len(copies) == 1
+    with closing(sqlite3.connect(copies[0])) as connection:
+        assert connection.execute(
+            "SELECT name FROM sqlite_master WHERE name='cooked_marks'",
+        ).fetchone() is None
+        assert connection.execute("SELECT snapshot_json FROM plans WHERE id = 1").fetchone()[0] == snapshot
+
+    with closing(sqlite3.connect(db_path)) as connection:
+        connection.execute("PRAGMA foreign_keys=ON")
+        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == HEAD_REVISION
+        assert connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='cooked_marks'",
+        ).fetchone() is not None
+        assert connection.execute("SELECT snapshot_json FROM plans WHERE id = 1").fetchone()[0] == snapshot
+        document = json.dumps({"schema_version": 1, "slot_label": "Завтрак"}, ensure_ascii=False)
+        connection.execute(
+            "INSERT INTO cooked_marks (plan_id, day, meal, slot_index, session_id,"
+            " cooked_at, document_json) VALUES (1, 0, 'zavtrak', 0, 'session-a',"
+            " '2026-12-01T00:00:00+00:00', ?)",
+            (document,),
+        )
+        # Повтор той же отметки той же сессией запрещён уникальностью.
+        try:
+            connection.execute(
+                "INSERT INTO cooked_marks (plan_id, day, meal, slot_index, session_id,"
+                " cooked_at, document_json) VALUES (1, 0, 'zavtrak', 0, 'session-a',"
+                " '2026-12-01T00:00:00+00:00', ?)",
+                (document,),
+            )
+            raise AssertionError("UNIQUE(plan_id, day, meal, slot_index, session_id) не сработал")
+        except sqlite3.IntegrityError:
+            pass
+        # Неизвестный приём пищи и внешний ключ на план проверяются.
+        for sql in (
+            "INSERT INTO cooked_marks (plan_id, day, meal, slot_index, session_id,"
+            " cooked_at, document_json) VALUES (1, 0, 'bogus', 0, 'session-b',"
+            " '2026-12-01T00:00:00+00:00', '{}')",
+            "INSERT INTO cooked_marks (plan_id, day, meal, slot_index, session_id,"
+            " cooked_at, document_json) VALUES (999, 0, 'obed', 0, 'session-b',"
+            " '2026-12-01T00:00:00+00:00', '{}')",
+        ):
+            try:
+                connection.execute(sql)
+                raise AssertionError(f"ограничение не сработало: {sql}")
+            except sqlite3.IntegrityError:
+                pass
+        connection.commit()
+        assert connection.execute(
+            "SELECT plan_id, day, meal, slot_index FROM cooked_marks",
+        ).fetchall() == [(1, 0, "zavtrak", 0)]
+        assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+
+    engine = make_engine(db_path)
+    try:
+        from sqlalchemy.orm import Session
+
+        from app.errors import BadInputError
+
+        with Session(engine) as session:
+            row = session.query(CookedMarkRow).first()
+            assert row is not None
+            assert json.loads(row.document_json)["slot_label"] == "Завтрак"
+            # Кривой документ плана не читается как MenuPlan — отметка не должна
+            # проходить дальше валидации плана (BadInputError, не падение).
+            from app.services.cooking import CookingService
+
+            try:
+                CookingService(session).set_cooked(1, 0, "zavtrak", 0, "session-c")
+                raise AssertionError("ожидалась BadInputError для нечитаемого плана")
+            except BadInputError:
+                pass
+    finally:
+        engine.dispose()
+
+    # Повторный upgrade head не создаёт лишнюю копию.
+    command.upgrade(cfg, "head")
+    assert list((tmp_path / "backups").glob("mp-backup-*.db")) == copies
 
 
 def test_cooking_limit_removal_preserves_saved_household_and_plan_snapshots(tmp_path: Path):

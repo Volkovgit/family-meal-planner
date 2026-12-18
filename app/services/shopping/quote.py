@@ -24,6 +24,7 @@ from app.services.contracts import (
     QuotePolicy,
     StoreProduct,
 )
+from app.services.diets import diet_matches
 from app.services.shopping.requirements import QuantityError, build_shopping_list, convert_quantity
 
 log = get_logger(__name__)
@@ -226,7 +227,7 @@ def _product_safe(product: StoreProduct, policy: QuotePolicy, excluded_names: se
         return False
     if set(product.allergens).intersection(policy.allergen_exclusions):
         return False
-    if policy.diet is not None and policy.diet not in product.diet_tags:
+    if policy.diet is not None and not diet_matches(product.diet_tags, policy.diet):
         return False
     return not any(
         allergen.casefold() in (product.composition or "").casefold()

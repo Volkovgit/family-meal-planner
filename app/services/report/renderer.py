@@ -5,6 +5,8 @@
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -25,7 +27,7 @@ from app.services.contracts import (
     QuoteItem,
     RecipeSnapshot,
 )
-from app.services.shopping.requirements import shopping_list_for
+from app.services.shopping.requirements import menu_unresolved_reasons, shopping_list_for
 
 log = get_logger(__name__)
 
@@ -169,6 +171,17 @@ def _plural(value: int, one: str, few: str, many: str) -> str:
     else:
         word = many
     return f"{value} {word}"
+
+
+def _percent(value: Decimal, *, places: int = 1) -> str:
+    """Процент по-русски с запятой и знаком: «+11,1%», «−1,2%», «+0,0%» (P2-09).
+
+    Знак «−» — типографский минус (U+2212), как в интерфейсе замены; Decimal
+    округляется half-even до `places` знаков, лишние нули не печатаются.
+    """
+    quantized = value.quantize(Decimal(1).scaleb(-places))
+    text = _number(abs(quantized), places)
+    return f"+{text}%" if quantized >= 0 else f"−{text}%"
 
 
 def _portions_text(value: Decimal | None) -> str:
@@ -340,7 +353,7 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
                 deviation = ((total - member.kcal_target) / member.kcal_target * 100).quantize(
                     Decimal("0.1")
                 )
-                values.append(f"{_fmt_kcal(total)} ккал ({deviation:+}%)")
+                values.append(f"{_fmt_kcal(total)} ккал ({_percent(deviation)})")
             else:
                 values.append(UNKNOWN)
         daily_rows.append((request.day_label(day), *values))
@@ -471,10 +484,21 @@ def _report(menu: MenuDraft | MenuPlan) -> Report:
             for item in resources.not_purchased
         ]))
     if requirements.unresolved:
-        shopping.append(Table("Нужно уточнить количество", ("Продукт", "Исходное количество"), [
-            (ingredient_name(item.ingredient_id), _fmt_qty(item.quantity, item.unit))
-            for item in requirements.needs if item.ingredient_id in requirements.unresolved
-        ]))
+        unresolved_reasons = menu_unresolved_reasons(menu)
+        shopping.append(Table(
+            "Нужно уточнить количество",
+            ("Продукт", "Исходное количество", "Причина"),
+            [
+                (
+                    ingredient_name(item.ingredient_id),
+                    _fmt_qty(item.quantity, item.unit),
+                    "не удалось перевести количество, проверьте единицы"
+                    + (f": {unresolved_reasons[item.ingredient_id]}"
+                       if item.ingredient_id in unresolved_reasons else ""),
+                )
+                for item in requirements.needs if item.ingredient_id in requirements.unresolved
+            ],
+        ))
     return Report(
         f"Меню на {_plural(request.duration_days, 'день', 'дня', 'дней')}: "
         f"{request.start_date} — {request.end_date}",
@@ -538,6 +562,66 @@ def render_text(menu: MenuDraft | MenuPlan) -> str:
     for value in report.shopping:
         table(value)
     return "\n".join(lines) + "\n"
+
+
+def snapshot_checksum(menu: MenuDraft | MenuPlan) -> str:
+    """Ключ актуальности PDF: хэш версионированного JSON снимка (P1-09)."""
+    payload = menu.model_dump_json()
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+
+
+def shopping_checksum(menu: MenuPlan, checks: dict[int, bool] | None = None) -> str:
+    """Ключ актуальности PDF списка покупок: снимок + отметки «куплено».
+
+    Отметки влияют только на колонку «Куплено», поэтому в кэш-файле учитываются
+    как часть имени: отметили продукт — PDF перегенерируется (P1-09).
+    """
+    marks = sorted({int(key): bool(value) for key, value in (checks or {}).items()}.items())
+    material = snapshot_checksum(menu) + "|" + json.dumps(marks)
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()[:12]
+
+
+def menu_cache_name(menu: MenuDraft | MenuPlan) -> str:
+    """Имя файла кэша меню: ревизия (для принятого) и хэш снимка (P1-09).
+
+    Хэш `snapshot_json` в имени — самый простой признак актуальности: поменялся
+    снимок (ревизия, порции, цены) — поменялось имя, старый файл не отдаётся.
+    """
+    revision = menu.revision if isinstance(menu, MenuPlan) else 0
+    return f"week-{menu.request_snapshot.week_key}-r{revision}-{snapshot_checksum(menu)}.pdf"
+
+
+def shopping_cache_name(menu: MenuPlan, checks: dict[int, bool] | None = None) -> str:
+    """Имя файла кэша списка покупок: ревизия, хэш снимка и хэш отметок «куплено»."""
+    return (
+        f"week-{menu.week_key}-r{menu.revision}-shopping-"
+        f"{shopping_checksum(menu, checks)}.pdf"
+    )
+
+
+def _human_filename(stem: str, menu: MenuDraft | MenuPlan, *, revision_note: bool = False) -> str:
+    """Читаемое имя файла для скачивания: «Меню на неделю 18.12.2026.pdf» (P1-09).
+
+    Внутреннее имя кэша остаётся латиницей (`week-…-rN-<hash>.pdf`), а
+    `Content-Disposition` получает русское имя; для архивной ревизии — «ревизия N».
+    """
+    request = menu.request_snapshot
+    period = "неделю" if request.duration_days == 7 else f"{request.duration_days} день"
+    name = f"{stem} на {period} {_date_only(request.start_date)}"
+    revision = menu.revision if isinstance(menu, MenuPlan) else 0
+    if revision_note or revision > 1:
+        name += f" (ревизия {revision})"
+    return name + ".pdf"
+
+
+def download_name(menu: MenuDraft | MenuPlan, *, revision_note: bool = False) -> str:
+    """Имя меню для `Content-Disposition` (RFC 5987 `filename*` формирует Starlette)."""
+    return _human_filename("Меню", menu, revision_note=revision_note)
+
+
+def shopping_download_name(menu: MenuPlan) -> str:
+    """Имя списка покупок для `Content-Disposition`."""
+    return _human_filename("Список покупок", menu)
 
 
 def render_pdf(menu: MenuDraft | MenuPlan, path: Path) -> Path:
@@ -648,8 +732,17 @@ def _shopping_report(menu: MenuPlan, checks: dict[int, bool]) -> ShoppingReport:
             for item in resources.not_purchased
         ]))
     if requirements.unresolved:
-        sections.append(ShoppingSection("Нужно уточнить количество", ("Продукт", "Исходное количество"), [
-            (ingredient_name(item.ingredient_id), _fmt_qty(item.quantity, item.unit))
+        unresolved_reasons = menu_unresolved_reasons(menu)
+        sections.append(ShoppingSection("Нужно уточнить количество", (
+            "Продукт", "Исходное количество", "Причина",
+        ), [
+            (
+                ingredient_name(item.ingredient_id),
+                _fmt_qty(item.quantity, item.unit),
+                "не удалось перевести количество, проверьте единицы"
+                + (f": {unresolved_reasons[item.ingredient_id]}"
+                   if item.ingredient_id in unresolved_reasons else ""),
+            )
             for item in requirements.needs if item.ingredient_id in requirements.unresolved
         ]))
     return ShoppingReport("Список покупок", summary, subtotal, sections, notices)

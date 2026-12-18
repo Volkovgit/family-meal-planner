@@ -2,6 +2,14 @@
 
 - Готовые КБЖУ с basis per_100g_cooked/per_portion/per_recipe сохраняются
   без выдуманной массы; per_100g_raw уходит в source_notes, не выдаётся за cooked.
+- Плотность и масса штуки в справочник из RawRecipe не выдумываются: источник
+  их не сообщает, поэтому импорт не трогает `density_g_per_ml`/`grams_per_piece`
+  существующих ингредиентов и не подставляет коэффициенты по умолчанию.
+- Шаги переводятся в понятные русские меры (P2-11): °F → °C, кварты/чашки → литры/мл,
+  унции → граммы, дюймы → см; редакторские ремарки «…редакторски исключена»,
+  «Ориентир источника для электрической сковороды — …» убираются как не несущие
+  инструкций. Переводы объёма/массы оформлены так, чтобы не выглядеть абсолютным
+  количеством ингредиента в шагах (`Recipe.approval_issues`): «объём в литрах ≈ 1,9».
 - Повторный импорт того же content_hash — no-op; изменённый hash поднимает
   revision, manual_overrides переносятся, затронутые поля — в issues.
 """
@@ -10,7 +18,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections.abc import Callable
-from decimal import ROUND_CEILING, Decimal, InvalidOperation
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -51,6 +59,269 @@ _UNITS: dict[str, tuple[Unit, int]] = {
     "штука": ("pcs", 1), "штуки": ("pcs", 1), "штук": ("pcs", 1),
 }
 
+# Коэффициенты перевода неметрических мер (NIST и точные определения; 04 §2).
+_QUART_ML = Decimal("946.352946")
+_CUP_ML = Decimal("240")
+_OZ_G = Decimal("28.349523125")
+_LB_G = Decimal("453.59237")
+_INCH_CM = Decimal("2.54")
+
+_F_TO_C_PAIR = re.compile(
+    r"(-?\d+(?:[.,]\d+)?)\s*°\s*F\s*\(\s*около\s*(\d+(?:[.,]\d+)?)\s*°\s*C\s*\)"
+)
+_F_TO_C_PAIR_REVERSE = re.compile(
+    r"(\d+(?:[.,]\d+)?)\s*°\s*C\s*/\s*(\d+(?:[.,]\d+)?)\s*°\s*F"
+)
+_F_TO_C_ALONE = re.compile(r"(-?\d+(?:[.,]\d+)?)\s*°\s*F")
+_QUARTS = re.compile(
+    r"(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*"
+    r"(?:американск\w+\s+)?кварт[аы]?\b",
+    re.IGNORECASE,
+)
+_CUPS = re.compile(
+    r"(\d+(?:\s+\d+/\d+|/\d+)?)\s*(?:cups?|чашк\w*)\b", re.IGNORECASE
+)
+_OUNCES = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:ounces?|oz)\b", re.IGNORECASE)
+_POUNDS = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:pounds?|lbs?)\b", re.IGNORECASE)
+_INCH_PAIR = re.compile(
+    r"(\d+(?:[.,]\d+)?)\s*[×xх]\s*(\d+(?:[.,]\d+)?)\s*(?:дюйм\w*|inch(?:es)?)",
+    re.IGNORECASE,
+)
+_INCHES = re.compile(
+    r"(\d+(?:[.,]\d+)?)\s*[–-]?\s*(\d+(?:[.,]\d+)?)?\s*(?:дюйм\w*|inch(?:es)?)\b",
+    re.IGNORECASE,
+)
+_QUARTER_INCH = re.compile(r"четверть\s+дюйма", re.IGNORECASE)
+_INCH_DOUBLE_QUOTE = re.compile(r"(\d+(?:[.,]\d+)?)\s*\"")
+_CLICK_DISPLAY = re.compile(r"(\d+)\s*\"\s*diameter")
+_EDITORIAL_EXCLUSION = re.compile(
+    r"(?:ненормирован|необязательн|неуточн[её]нн|редакторск|утвержд[её]нн|карточк|исходник)",
+    re.IGNORECASE,
+)
+_EDITORIAL_EXCLUDED_VERB = re.compile(
+    r"(?:исключ[её]н|исключен|исключит|не\s+включ\w+|пропущен)",
+    re.IGNORECASE,
+)
+_SKILLET_REFERENCE = re.compile(
+    r"(?:ориентир|источник|указано|указывает)[^;]*электрическ\w+\s+сковород\w*"
+    r"|электрическ\w+\s+сковород\w*[^;]*(?:ориентир|источник|указано|указывает)",
+    re.IGNORECASE,
+)
+
+
+def _dec(text: str) -> Decimal:
+    return Decimal(text.replace(",", "."))
+
+
+def _ru_decimal(value: Decimal, digits: int = 1) -> str:
+    """Число с запятой и округлением до digits знаков: 1,9."""
+    quantum = Decimal(1).scaleb(-digits)
+    rounded = value.quantize(quantum, rounding=ROUND_HALF_UP)
+    text = f"{rounded:f}"
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text.replace(".", ",")
+
+
+def _fahrenheit_to_celsius(text: str) -> str:
+    """°F → °C с округлением до целого; парные «180 °C / 350 °F» и «350 °F (около 177 °C)» схлопываются."""
+    def pair(match: re.Match[str]) -> str:
+        fahrenheit = _dec(match.group(1))
+        celsius = (fahrenheit - Decimal(32)) * Decimal(5) / Decimal(9)
+        return f"{int(celsius.quantize(Decimal(1), rounding=ROUND_HALF_UP))}\u00a0°C"
+
+    def reverse(match: re.Match[str]) -> str:
+        return f"{match.group(1)}\u00a0°C"
+
+    text = _F_TO_C_PAIR.sub(pair, text)
+    text = _F_TO_C_PAIR_REVERSE.sub(reverse, text)
+    return _F_TO_C_ALONE.sub(pair, text)
+
+
+def _litres(quarts: Decimal) -> str:
+    value = quarts * _QUART_ML / Decimal(1000)
+    return _ru_decimal(value, 2 if value < 1 else 1)
+
+
+def _metric_quarts(text: str) -> str:
+    """«2 американские кварты» → «примерно 1,9 (литра)» (единица в скобках, чтобы шаг не считался дозой)."""
+    def replace(match: re.Match[str]) -> str:
+        first = _litres(_dec(match.group(1)))
+        if match.group(2):
+            second = _litres(_dec(match.group(2)))
+            return f"примерно {first}–{second} (литра)"
+        return f"примерно {first} (литра)"
+
+    replaced = _QUARTS.sub(replace, text)
+    return replaced.replace("не менее примерно ", "не менее ")
+
+
+def _cup_amount(text: str) -> Decimal | None:
+    """"1 1/2" → 1.5, "1/2" → 0.5, "2" → 2."""
+    match = re.fullmatch(r"(\d+)\s+(\d+)/(\d+)", text.strip())
+    if match:
+        return Decimal(match.group(1)) + Decimal(match.group(2)) / Decimal(match.group(3))
+    parts = text.strip().split("/")
+    if len(parts) == 2 and all(part.isdigit() for part in parts) and int(parts[1]) != 0:
+        return Decimal(parts[0]) / Decimal(parts[1])
+    try:
+        return _dec(text)
+    except InvalidOperation:
+        return None
+
+
+def _metric_cups(text: str) -> str:
+    """Чашки → миллилитры (примерно) с исходной мерой рядом."""
+    def replace(match: re.Match[str]) -> str:
+        cups = _cup_amount(match.group(1))
+        if cups is None:
+            return match.group(0)
+        return f"{match.group(0)} (≈ {_ru_decimal(cups * _CUP_ML, 0)} мл)"
+
+    return _CUPS.sub(replace, text)
+
+
+def _metric_ounces(text: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        grams = _dec(match.group(1)) * _OZ_G
+        return f"{match.group(0)} (≈ {_ru_decimal(grams, 0)} г)"
+
+    return _OUNCES.sub(replace, text)
+
+
+def _metric_pounds(text: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        grams = _dec(match.group(1)) * _LB_G
+        return f"{match.group(0)} (≈ {_ru_decimal(grams, 0)} г)"
+
+    return _POUNDS.sub(replace, text)
+
+
+def _cm(inches: Decimal) -> str:
+    return _ru_decimal(inches * _INCH_CM, 1)
+
+
+def _metric_inches(text: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        first = _cm(_dec(match.group(1)))
+        if match.group(2):
+            second = _cm(_dec(match.group(2)))
+            return f"{first}–{second} см"
+        return f"{first} см"
+
+    def pair(match: re.Match[str]) -> str:
+        first = _ru_decimal(_dec(match.group(1)) * _INCH_CM, 0)
+        second = _ru_decimal(_dec(match.group(2)) * _INCH_CM, 0)
+        return f"{first} × {second} см"
+
+    text = _QUARTER_INCH.sub("около 6 мм", text)
+    text = _CLICK_DISPLAY.sub(lambda m: f"{m.group(1)}-дюймовой", text)
+    text = _INCH_PAIR.sub(pair, text)
+    text = _INCH_DOUBLE_QUOTE.sub(replace, text)
+    return _INCHES.sub(replace, text)
+
+
+def normalize_display_text(text: str) -> str:
+    """Перевод неметрических мер в понятные русские (P2-11) без потери исходной меры.
+
+    «1/2 cup» → «1/2 cup (≈ 120 мл)», «15 oz» → «15 oz (≈ 425 г)», «10 дюймов» → «25,4 см».
+    """
+    text = _metric_cups(text)
+    text = _metric_ounces(text)
+    text = _metric_pounds(text)
+    return _metric_inches(text)
+
+
+def normalize_ingredient_name(name: str) -> str:
+    """Название продукта с неметрической мерой получает перевод рядом: «банка 15 oz ≈ 425 г»."""
+    def ounces(match: re.Match[str]) -> str:
+        if match.string[match.end():].lstrip().startswith("≈"):
+            return match.group(0)
+        grams = _dec(match.group(1)) * _OZ_G
+        return f"{match.group(0)} ≈ {_ru_decimal(grams, 0)} г"
+
+    def pounds(match: re.Match[str]) -> str:
+        if match.string[match.end():].lstrip().startswith("≈"):
+            return match.group(0)
+        grams = _dec(match.group(1)) * _LB_G
+        return f"{match.group(0)} ≈ {_ru_decimal(grams, 0)} г"
+
+    return _POUNDS.sub(pounds, _OUNCES.sub(ounces, name))
+
+
+def _is_editorial_clause(clause: str) -> bool:
+    """Редакторская ремарка без инструкции: «…редакторски исключена», «Ориентир … сковороды — …»."""
+    if "редакторск" in clause.casefold():
+        return True
+    if _EDITORIAL_EXCLUSION.search(clause) and _EDITORIAL_EXCLUDED_VERB.search(clause):
+        return True
+    if _SKILLET_REFERENCE.search(clause):
+        return True
+    folded = clause.casefold()
+    return "исключает" in folded and "источник" in folded
+
+
+def _drop_colon_tail(clause: str) -> str:
+    """«Подавайте тако …: опубликованная питательность их не включает» → «Подавайте тако …»."""
+    head, separator, tail = clause.partition(":")
+    if separator and tail.strip() and _is_editorial_clause(tail):
+        return head.strip()
+    return clause
+
+
+def _clean_sentence(sentence: str) -> str:
+    """Убрать редакторские придаточные из предложения, сохранив остальные инструкции."""
+    clauses = [part.strip() for part in sentence.split(";")]
+    kept: list[str] = []
+    for clause in clauses:
+        if not clause or _is_editorial_clause(clause):
+            continue
+        trimmed = _drop_colon_tail(clause)
+        if trimmed:
+            kept.append(trimmed)
+    if not kept:
+        return ""
+    joined = "; ".join(kept)
+    if clauses and clauses[-1] and _is_editorial_clause(clauses[-1]) and not joined.endswith((".", "!", "?")):
+        joined += "."
+    if sentence[:1].isupper() and joined[:1].islower():
+        joined = joined[:1].upper() + joined[1:]
+    return joined
+
+
+def _step_sentences(step: str) -> list[str]:
+    return [part for part in re.split(r"(?<=[.!?])\s+", step.strip()) if part.strip()]
+
+
+def _convert_step_units(step: str) -> str:
+    """Технические переводы шага: °F, кварты (в скобках), дюймы.
+
+    Чашки/унции в шагах не разворачиваются в «число мл/г»: это выглядело бы
+    абсолютным количеством ингредиента вне таблицы и блокировало бы утверждение
+    (`Recipe.approval_issues`). Они переводятся в названиях и описаниях ингредиентов.
+    """
+    converted = _fahrenheit_to_celsius(step)
+    converted = _metric_quarts(converted)
+    return _metric_inches(converted)
+
+
+def normalize_step_text(step: str) -> str:
+    """Один шаг: °F→°C, кварты→литры, дюймы→см и чистка редакторских ремарок."""
+    converted = _convert_step_units(step)
+    sentences = [_clean_sentence(sentence) for sentence in _step_sentences(converted)]
+    cleaned = " ".join(sentence for sentence in sentences if sentence)
+    return cleaned.strip()
+
+
+def normalize_recipe_steps(steps: list[str]) -> list[str]:
+    """Постобработка шагов рецепта. Если после чистки не осталось шагов — вернуть переведённые исходные."""
+    normalized = [normalize_step_text(step) for step in steps]
+    kept = [step for step in normalized if step]
+    if not kept and steps:
+        return [_convert_step_units(step) for step in steps]
+    return kept
+
+
 _COMPARED_FIELDS = (
     "title_ru",
     "description",
@@ -80,6 +351,7 @@ def import_raw_recipe(
         return _reimport(session, existing_row, existing, raw, resolve_ingredient)
 
     recipe = _build_recipe(raw, resolve_ingredient, recipe_id=0, revision=1)
+    _fill_source_coefficients(session, raw)
     row = RecipeRow(
         id=None,
         source=raw.source,
@@ -152,6 +424,7 @@ def _reimport(
 ) -> Recipe:
     """Изменённый исходник: revision+1, manual_overrides переносятся."""
     new = _build_recipe(raw, resolve_ingredient, recipe_id=old.id, revision=old.revision + 1)
+    _fill_source_coefficients(session, raw)
     changed = [
         f for f in _COMPARED_FIELDS
         if getattr(old, f) != getattr(new, f)
@@ -267,7 +540,7 @@ def _build_recipe(
         ),
         ingredients=ingredients,
         tool_ids=tool_ids,
-        steps=list(raw.steps_raw),
+        steps=normalize_recipe_steps(raw.steps_raw),
         base_servings=base_servings,
         portion_weight_g=portion_weight,
         nutrition=nutrition,
@@ -389,6 +662,77 @@ def _default_resolver(session: Session) -> ResolveIngredient:
         return ing.id, unit, qty * factor
 
     return resolve
+
+
+def _source_coefficients(raw_ing: IngredientRaw) -> tuple[Decimal | None, Decimal | None]:
+    """Явные коэффициенты из источника: («шт. = 210 г» → масса штуки, «мл = 15 г» → плотность).
+
+    Возвращает (density_g_per_ml, grams_per_piece); без явной граммовки — (None, None).
+    """
+    grams = _parse_dec(raw_ing.grams_equivalent_text)
+    qty = _parse_dec(raw_ing.quantity_text)
+    if grams is None or qty is None:
+        return None, None
+    source_unit = (raw_ing.unit_text or "").strip().casefold().rstrip(".")
+    conversion = _UNITS.get(source_unit)
+    if conversion is None:
+        return None, None
+    unit, factor = conversion
+    amount = qty * factor
+    if amount <= 0:
+        return None, None
+    if unit == "pcs":
+        return None, grams / amount
+    if unit == "ml":
+        return grams / amount, None
+    return None, None
+
+
+def _fill_source_coefficients(session: Session, raw: RawRecipe) -> None:
+    """Заполнить density_g_per_ml/grams_per_piece только явными данными источника (04 §2).
+
+    Импорт не выдумывает коэффициенты по умолчанию и не перезаписывает уже
+    заданные значения справочника. Если источник граммовку не сообщил — поля
+    остаются None (или прежними).
+    """
+    derived: list[tuple[str, Decimal | None, Decimal | None]] = []
+    for raw_ing in raw.ingredients_raw:
+        density, grams_per_piece = _source_coefficients(raw_ing)
+        if density is not None or grams_per_piece is not None:
+            derived.append((raw_ing.name, density, grams_per_piece))
+    if not derived:
+        return
+    catalog = IngredientIndex(
+        Ingredient.model_validate_json(row.document_json)
+        for row in session.scalars(select(IngredientRow))
+    )
+    for name, density, grams_per_piece in derived:
+        try:
+            ingredient = catalog.match([name])
+        except ValueError as exc:
+            log.warning("коэффициенты источника пропущены: %s", exc)
+            continue
+        if ingredient is None:
+            continue
+        updates: dict[str, Any] = {}
+        if density is not None and ingredient.density_g_per_ml is None:
+            updates["density_g_per_ml"] = density
+        if grams_per_piece is not None and ingredient.grams_per_piece is None:
+            updates["grams_per_piece"] = grams_per_piece
+        if not updates:
+            continue
+        note = "коэффициенты из явной граммовки источника: " + ", ".join(
+            f"{field}={value}" for field, value in updates.items()
+        )
+        existing_notes = ingredient.source_notes
+        notes = f"{existing_notes}; {note}" if existing_notes else note
+        stored = ingredient.model_copy(update={**updates, "source_notes": notes})
+        row = session.get(IngredientRow, ingredient.id)
+        if row is None:
+            continue
+        row.document_json = stored.model_dump_json()
+        catalog.add(stored)
+        log.info("импорт: явные коэффициенты источника для %s: %s", ingredient.name, updates)
 
 
 

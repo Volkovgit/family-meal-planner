@@ -23,6 +23,10 @@ SCHEMA_VERSION: Literal[1] = 1
 
 Unit = Literal["g", "ml", "pcs"]
 Meal = Literal["zavtrak", "obed", "uzhin", "priem", "perekus"]
+# Эвристический режим «эконом» без расчёта цен (P2-01): не путать с бюджетом в рублях.
+BudgetMode = Literal["any", "economy"]
+# Оценка сложности блюда (P2-02): "easy" — простое, "medium" — среднее, "hard" — сложное.
+Difficulty = Literal["easy", "medium", "hard"]
 MEALS: tuple[Meal, ...] = ("zavtrak", "obed", "uzhin")
 MEAL_LABELS: dict[Meal, str] = {
     "zavtrak": "Завтрак",
@@ -460,6 +464,22 @@ class MenuRequest(VersionedPeriodDoc, MenuPeriod):
     snacks_per_day: int = Field(default=0, ge=0, le=3)
     snack_max_kcal: Dec | None = Field(default=None, gt=0)
     budget_kopecks: int | None = Field(default=None, gt=0)
+    # Режим «эконом» — эвристика по составу рецепта, цены не требуются.
+    # Необязательное поле с дефолтом: старые снимки без него читаются как "any".
+    budget_mode: BudgetMode = "any"
+    # P2-02: необязательные мягкие предпочтения расширенной анкеты `/start`.
+    # Все поля с дефолтами — старые снимки (v1/v2/v3) читаются без изменений,
+    # schema_version не повышается; пустые значения дают прежнюю генерацию.
+    max_total_min: int | None = Field(default=None, gt=0, le=1440)
+    difficulty: Difficulty | None = None
+    cook_servings: int | None = Field(default=None, gt=0, le=50)
+    exclude_spicy: bool = False
+    prefer_light: bool = False
+    avoid_oven: bool = False
+    # P2-03: «Готовить на два дня» — намеренный повтор: обед, ужин и
+    # дополнительные приёмы/перекусы дня N+1 повторяют день N (завтрак
+    # каждый день свой). Дефолт False — старые снимки читаются как прежде.
+    cook_two_days: bool = False
     budget_overrun_pct: int = Field(default=15, ge=0, le=15)
     kcal_tolerance_pct: Literal[5] = 5
     meal_split_pct: dict[Meal, int] = Field(
@@ -566,6 +586,24 @@ class MenuRequest(VersionedPeriodDoc, MenuPeriod):
         if meal == "perekus" and self.snacks_per_day > 1:
             return f"{MEAL_LABELS[meal]} {index + 1}"
         return MEAL_LABELS[meal]
+
+    def planned_days(self) -> list[int]:
+        """Дни, которые подбираются отдельно (P2-03).
+
+        Без «готовить на два дня» — все дни периода. С флагом день N+1
+        (`N` нечётный) не подбирается, а повторяет предыдущий: возвращаются
+        только дни-источники 0, 2, 4, … Следующий после последнего день-источник
+        (например, при 7 днях это день 6) — тоже повтор, а не новый подбор.
+        """
+        days = list(range(self.duration_days))
+        if not self.cook_two_days:
+            return days
+        return [day for day in days if day % 2 == 0]
+
+    @property
+    def repeats_previous_day(self) -> bool:
+        """True, если в меню есть дни-повторы (источник — `planned_days`)."""
+        return len(self.planned_days()) < self.duration_days
 
     def slot_kcal_target(self, member: Member, meal: Meal) -> Decimal:
         """Целевая калорийность участника на один слот указанной роли."""
@@ -903,7 +941,7 @@ class MenuPlan(VersionedPeriodDoc):
 
 
 PlanStatus = Literal[
-    "ready", "needs_home_confirmation", "needs_data", "no_solution_found",
+    "ready", "needs_home_confirmation", "needs_confirmation", "needs_data", "no_solution_found",
     "timed_out", "invalid_request",
 ]
 

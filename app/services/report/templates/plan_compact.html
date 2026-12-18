@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>{{ report.title }}</title>
+<style>
+@font-face { font-family: "DejaVu Sans"; src: url("{{ font_regular }}"); font-weight: normal; }
+@font-face { font-family: "DejaVu Sans"; src: url("{{ font_bold }}"); font-weight: bold; }
+@page {
+  size: {{ report.page_size }};
+  margin: 12mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font-size: 9pt; color: #57493d; }
+}
+* { box-sizing: border-box; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: {{ report.font_pt }}pt; color: #241E1A; background: white; margin: 0; }
+h1 { font-size: 20pt; color: #B08050; margin: 0 0 1mm; }
+.period { font-size: 11pt; margin: 0 0 3mm; }
+.draft-banner { border: 0.4mm solid #B08050; padding: 2mm 3mm; margin: 2mm 0; font-weight: bold; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+thead { display: table-header-group; }
+th, td { border: 0.3mm solid #cfc6bd; padding: 1.8mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f4ede4; }
+th.day { width: 12%; font-weight: bold; }
+tr { break-inside: avoid; }
+.dish { font-size: {{ report.font_pt }}pt; font-weight: bold; margin: 0; }
+.portions { font-size: {{ report.font_pt - 2 }}pt; margin: 0.8mm 0 0; color: #57493d; }
+</style>
+</head>
+<body>
+<h1>{{ report.title }}</h1>
+<p class="period">{{ report.period }}</p>
+{% if report.draft %}<div class="draft-banner">Черновик, расчёт не подтверждён.</div>{% endif %}
+<table class="menu-grid">
+  <thead><tr><th class="day">День</th>{% for meal in report.meals %}<th>{{ meal }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in report.rows %}
+  <tr><th class="day">{{ row.day }}</th>
+    {% for cell in row.cells %}
+    <td><p class="dish">{{ cell.title }}</p>{% for line in cell.portions %}<p class="portions">{{ line }}</p>{% endfor %}</td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</body>
+</html>
