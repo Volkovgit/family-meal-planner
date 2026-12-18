@@ -51,12 +51,11 @@ def test_quick_flow_with_visual_steps(page, steps, e2e_base_url: str, e2e_server
     expect(page.locator('form[method="post"][action="/start"]')).to_be_visible()
     steps.shot("start")
 
+    # /start подставляет участников из профиля семьи (Аня и Борис).
     member_rows = page.locator("#members .member-row")
-    expect(member_rows).to_have_count(1)
+    expect(member_rows).to_have_count(2)
     member_rows.nth(0).locator('input[name="member_label"]').fill("Аня")
     member_rows.nth(0).locator('input[name="member_kcal"]').fill("1800")
-    page.locator("#add-member").click()
-    expect(member_rows).to_have_count(2)
     member_rows.nth(1).locator('input[name="member_label"]').fill("Борис")
     member_rows.nth(1).locator('input[name="member_kcal"]').fill("2400")
 
