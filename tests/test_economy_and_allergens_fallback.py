@@ -45,6 +45,10 @@ from tests.factories import make_ingredient, make_recipe, make_request
 BUNDLE = Path(__file__).resolve().parents[1] / "data" / "seed" / "acceptance-bundle.json"
 START = date(2026, 12, 7)  # понедельник, ключ недели 2026-W50
 MEMBERS = [Member(id="a", label="Аня", kcal_target=Decimal("1800"))]
+MEMBERS_TWO = [
+    Member(id="a", label="Аня", kcal_target=Decimal("1800")),
+    Member(id="b", label="Борис", kcal_target=Decimal("2400")),
+]
 WARNING_COMPOSITION = (
     "У части блюд состав не проверен — проверьте аллергены в карточке/настройках"
 )
@@ -95,6 +99,58 @@ def test_economy_menu_is_ready_on_acceptance_catalog(session: Session) -> None:
     used_ids = {entry.recipe_id for entry in result.plan.entries}
     used_tiers = [cost_tier(recipes[recipe_id], ingredients) for recipe_id in used_ids]
     assert any(tier <= ECONOMY_TIER for tier in used_tiers), used_tiers
+
+
+def test_economy_menu_ready_for_two_members_on_acceptance_catalog(
+    session: Session,
+) -> None:
+    """Эконом на дефолтной семье из 2 едоков собирает все 21 приём за 7 дней.
+
+    «Удобные» недорогие рецепты до 45 минут не покрывают калорийность
+    Бориса (2400 ккал) на окне повторов — пул кандидатов не должен из-за
+    мягких предпочтений терять остальные блюда.
+    """
+    _seed_acceptance(session)
+    generation = generate_quick_menu(
+        session, members=MEMBERS_TWO, excluded_ingredient_ids=[],
+        duration_days=7, start_date=START, budget_mode="economy",
+        max_total_min=45, difficulty="medium",
+    )
+
+    result = generation.result
+    assert result.status == "ready", result.reasons
+    assert result.plan is not None
+    assert len(result.plan.entries) == 21
+    assert result.plan.validation.ok
+    assert not any(issue.code == "empty_slot" for issue in result.plan.validation.issues)
+    assert result.diagnostics.get("budget_mode") == "economy"
+    assert result.diagnostics.get("economy_relaxed") == "1"
+    assert "эконом" in result.diagnostics.get("economy_warning", "").casefold()
+    assert generation.plan_id is not None
+
+
+def test_economy_retries_full_pool_when_cheap_pool_cannot_cover_calories(
+    session: Session,
+) -> None:
+    """2 едока, окно повторов 2: дешёвый пул проходит по числу, но не по ккал — retry."""
+    _seed_acceptance(session)
+    ProfileService(session).save_profile(FamilyProfile(
+        members=MEMBERS_TWO, restrictions_answered=True, tools_answered=True,
+        available_tool_ids=[], no_repeat_days=2,
+    ))
+    session.flush()
+
+    generation = generate_quick_menu(
+        session, members=MEMBERS_TWO, excluded_ingredient_ids=[],
+        duration_days=7, start_date=START, budget_mode="economy",
+    )
+
+    result = generation.result
+    assert result.status == "ready", result.reasons
+    assert result.plan is not None
+    assert len(result.plan.entries) == 21
+    assert result.diagnostics.get("economy_relaxed") == "1"
+    assert "эконом" in result.diagnostics.get("economy_warning", "").casefold()
 
 
 def test_economy_menu_31_days_is_ready_on_acceptance_catalog(session: Session) -> None:
@@ -323,3 +379,51 @@ def test_web_start_economy_preset_builds_menu(client: TestClient) -> None:
     allergen_plan_page = client.get(f"/plan?id={allergen_plan_id}")
     assert allergen_plan_page.status_code == 200
     assert "состав ингредиентов не проверен" in allergen_plan_page.text
+
+
+def test_web_start_economy_preset_builds_menu_for_two_members(client: TestClient) -> None:
+    """GET /start?preset=economy и POST с 2 едоками (Аня/Борис) дают готовое меню."""
+    with session_scope(_factory(client)) as session:
+        _seed_acceptance(session)
+    preset_page = client.get("/start?preset=economy")
+    assert preset_page.status_code == 200
+    assert 'value="economy" required checked' in preset_page.text
+    assert 'name="max_total_min" type="number" min="1" max="1440" step="1" value="45"' in (
+        preset_page.text
+    )
+    assert "<option value=\"medium\" selected>" in preset_page.text
+
+    values: dict[str, Any] = {
+        "csrf_token": client.cookies.get("mp_csrf", ""),
+        "member_id": ["", ""],
+        "member_label": ["Аня", "Борис"],
+        "member_kcal": ["1800", "2400"],
+        "duration_days": "7",
+        "budget_mode": "economy",
+        "max_total_min": "45",
+        "difficulty": "medium",
+    }
+    response = client.post(
+        "/start", content=urlencode(values, doseq=True),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303, response.text
+    assert response.headers["location"].startswith("/menu?id=")
+    plan_id = int(parse_qs(urlsplit(response.headers["location"]).query)["id"][0])
+
+    with session_scope(_factory(client)) as session:
+        document = PlannerService(session).get_document(plan_id)
+    assert isinstance(document, MenuPlan)
+    assert document.request_snapshot.budget_mode == "economy"
+    assert len(document.request_snapshot.members) == 2
+    assert len(document.entries) == 21
+    assert document.validation.ok
+    assert not any(issue.code == "empty_slot" for issue in document.validation.issues)
+
+    page = client.get(f"/menu?id={plan_id}")
+    assert page.status_code == 200
+    assert "Меню сохранено" in page.text
+    assert "черновик" not in page.text.casefold()
+    assert "часть блюд может быть дороже" in page.text
+    assert 'id="plan-warnings"' in page.text

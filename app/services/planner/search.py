@@ -402,29 +402,42 @@ def _soft_preference_diagnostics(
 def _prefer_candidates(
     ctxs: list[_RecipeCtx], request: MenuRequest, limit: int,
 ) -> tuple[list[_RecipeCtx], bool]:
-    """Выбрать кандидатов с учётом мягких предпочтений и ослабить их при нехватке.
+    """Выбрать кандидатов с учётом мягких предпочтений, оставив место для остальных.
 
-    Сначала отбираются кандидаты, реально соответствующие предпочтению
-    (время и/или сложность). Если их меньше `limit`, пул дополняется
-    остальными по весу, а флаг `relaxed` говорит, что предпочтение пришлось
-    ослабить: меню всё равно собирается (спека 06 — время готовки не жёсткий
-    фильтр). Жёсткие ограничения (аллергены, диета, инструменты) уже применены
-    фильтром.
+    Большинство вакансий занимают кандидаты, реально соответствующие
+    предпочтению (время и/или сложность). Но предпочтение — не фильтр: часть
+    пула резервируется под остальные блюда, иначе для семьи из 2+ едоков
+    «удобные» рецепты могут не покрыть калорийность/окно повторов (например,
+    недорогие блюда до 45 минут уступают по калорийности дорогим/долгим), и
+    поиск упирается в пустой слот, хотя в каталоге есть подходящие варианты.
+    Остальные включаются с меньшим весом и используются, только если без них
+    меню не собрать; флаг `relaxed` говорит, что предпочтений не хватило даже
+    на основную часть пула. Жёсткие ограничения (аллергены, диета, инструменты)
+    уже применены фильтром.
     """
     if request.max_total_min is None and request.difficulty is None:
         return _select_candidates(ctxs, request, limit), False
     preferred = [ctx for ctx in ctxs if _matches_preferences(ctx.recipe, request)]
-    selected = _select_candidates(preferred, request, limit)
+    others = [ctx for ctx in ctxs if not _matches_preferences(ctx.recipe, request)]
+    if not preferred:
+        return _select_candidates(ctxs, request, limit), True
+    reserve = min(len(others), max(1, limit // 3))
+    selected = _select_candidates(preferred, request, limit - reserve)
     chosen_ids = {ctx.recipe.id for ctx in selected}
-    # Ослабление — только если подходящих рецептов было больше, чем попало
-    # в лимит (или их не хватило до лимита): если предпочтению соответствуют
-    # все доступные блюда, ослаблять нечего.
-    relaxed = len(selected) < min(limit, len(preferred))
-    if len(selected) < limit:
-        rest = _select_candidates(
-            [ctx for ctx in ctxs if ctx.recipe.id not in chosen_ids], request, limit - len(selected),
-        )
+    if reserve:
+        rest = _select_candidates(others, request, reserve)
         selected = [*selected, *rest]
+        chosen_ids.update(ctx.recipe.id for ctx in rest)
+    if len(selected) < limit:
+        remaining = [
+            ctx for ctx in ctxs if ctx.recipe.id not in chosen_ids
+        ]
+        fill = _select_candidates(remaining, request, limit - len(selected))
+        selected = [*selected, *fill]
+    # Ослабление — только если подходящих рецептов не хватило на основную
+    # часть пула (а не из-за резерва под остальные блюда); если все рецепты
+    # соответствуют предпочтениям, ослаблять нечего.
+    relaxed = bool(others) and len(preferred) < max(1, limit - reserve)
     return selected, relaxed
 
 
@@ -981,6 +994,35 @@ def generate(
         for code in ("allergen", "excluded_ingredient", "composition_unknown")
     )
 
+    def economy_retry_allowed(*, timed_out: bool = False) -> bool:
+        """Можно ли ослабить строгий «эконом» и повторить расчёт с полным пулом."""
+        return (
+            request.budget_mode == "economy"
+            and not relax_economy
+            and not economy_relaxed
+            and not timed_out
+            and time.monotonic() < deadline
+        )
+
+    def retry_relaxed_economy() -> PlanResult:
+        retry = generate(
+            request=request, recipes=recipes, ingredients=ingredients, prices=prices,
+            history_recipe_ids=history, deadline_s=max(0.0, deadline - time.monotonic()),
+            budget_phase_s=budget_phase_s, beam_width=beam_width,
+            max_candidates_per_meal=max_candidates_per_meal, tools=tools,
+            relax_economy=True,
+        )
+        retry.diagnostics.setdefault("economy_relaxed", "1")
+        retry.diagnostics.setdefault("economy_warning", ECONOMY_WARNING)
+        if ECONOMY_WARNING not in retry.reasons and retry.status in {
+            "ready", "needs_data", "needs_home_confirmation",
+        }:
+            retry.reasons.append(ECONOMY_WARNING)
+        retry.diagnostics["deadline_s"] = f"{deadline_s:.3f}"
+        retry.diagnostics["elapsed_s"] = f"{time.monotonic() - start:.3f}"
+        log.info("подбор меню: строгий «эконом» не дал меню, выполнен fallback (%s)", request.week_key)
+        return retry
+
     roles = list(request.slot_roles)
     specs = request.slot_specs()
     slots_per_day = len(specs)
@@ -1025,6 +1067,10 @@ def generate(
     capacity_reasons, capacity_diagnostics = _week_capacity(request, all_recipes_by_meal, history)
     diagnostics.update(capacity_diagnostics)
     if capacity_reasons:
+        if economy_retry_allowed():
+            # Строгий пул прошёл проверку по числу рецептов, но не по
+            # калорийности/окну повторов — пробуем полный пул с предупреждением.
+            return retry_relaxed_economy()
         tool_reason = _missing_tools_reason(candidates, recipes, request, tools)
         if tool_reason is not None:
             capacity_reasons.append(tool_reason)
@@ -1493,34 +1539,11 @@ def generate(
             )
             diagnostics["reserve_reason"] = reserve_reason
 
-    if (
-        solution is None
-        and request.budget_mode == "economy"
-        and not relax_economy
-        and not economy_relaxed
-        and not timed_out
-        and time.monotonic() < deadline
-    ):
+    if solution is None and economy_retry_allowed(timed_out=timed_out):
         # Строгий «эконом» не смог заполнить меню (например, дешёвых рецептов
         # хватило по количеству, но не по калорийности/порциям) — ослабляем
         # фильтр и пробуем ещё раз с полным пулом в оставшееся время.
-        retry = generate(
-            request=request, recipes=recipes, ingredients=ingredients, prices=prices,
-            history_recipe_ids=history, deadline_s=max(0.0, deadline - time.monotonic()),
-            budget_phase_s=budget_phase_s, beam_width=beam_width,
-            max_candidates_per_meal=max_candidates_per_meal, tools=tools,
-            relax_economy=True,
-        )
-        retry.diagnostics.setdefault("economy_relaxed", "1")
-        retry.diagnostics.setdefault("economy_warning", ECONOMY_WARNING)
-        if ECONOMY_WARNING not in retry.reasons and retry.status in {
-            "ready", "needs_data", "needs_home_confirmation",
-        }:
-            retry.reasons.append(ECONOMY_WARNING)
-        retry.diagnostics["deadline_s"] = f"{deadline_s:.3f}"
-        retry.diagnostics["elapsed_s"] = f"{time.monotonic() - start:.3f}"
-        log.info("подбор меню: строгий «эконом» не дал меню, выполнен fallback (%s)", request.week_key)
-        return retry
+        return retry_relaxed_economy()
 
     duration_ms = int((time.monotonic() - start) * 1000)
 
