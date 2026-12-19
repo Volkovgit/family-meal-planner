@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -49,6 +50,9 @@ _QUICK_STEP = Decimal("0.25")
 _QUICK_SCALE_MIN = Decimal("0.25")
 _QUICK_SCALE_MAX = Decimal("8")
 _ZERO = Decimal(0)
+# Запись результата короткая и сериализуется в процессе: два одновременных
+# POST /start не должны ловить SQLITE_BUSY при сохранении анкеты и плана.
+_PERSIST_LOCK = threading.Lock()
 
 
 @dataclass(frozen=True)
@@ -123,8 +127,10 @@ def generate_quick_menu(
     день свой), это намеренный повтор — из окна `repeat_window` исключён и
     не участвует в проверке повторов; порции и ингредиенты повтора
     пересчитываются по канону рецепта (`two_days.duplicate_two_days`).
-    Анкета недели сохраняется (или перезаписывается) перед расчётом, поэтому
-    `save_plan`/`save_draft` получают актуальную версию.
+    Анкета недели сохраняется (или перезаписывается) после расчёта, перед
+    записью плана: долгий поиск не держит write-транзакцию SQLite, а два
+    одновременных запроса не ловят `database is locked`. Read-транзакция
+    сбрасывается перед короткой фазой записи под `_PERSIST_LOCK`.
     Возвращает результат и id сохранённого плана (или черновика);
     `invalid_request` даёт `plan_id=None`.
     """
@@ -182,10 +188,6 @@ def generate_quick_menu(
         # каталог молча) — честно предупреждаем пользователя.
         log.info("быстрое меню: диета по дням из профиля %r не применяется", raw_diet)
     diet_warning = diet_spec.warning()
-    stored = profiles.get_week_request(week_key)
-    version = profiles.save_week_request(
-        request, expected_version=stored[1] if stored is not None else None,
-    )
     recipes = quick_recipes(catalog.list_recipes(status="approved"))
     ingredients = {ingredient.id: ingredient for ingredient in catalog.list_ingredients()}
     tools = {tool.id: tool for tool in catalog.list_tools()}
@@ -213,7 +215,6 @@ def generate_quick_menu(
         max_candidates_per_meal=max_candidates,
         tools=tools,
     )
-    result.diagnostics["request_version"] = str(version)
     # В простом потоке период и его меню самодостаточны: повторной проверки по
     # истории прошлых меню при сохранении не нужно (иначе принятие падает на
     # «рецепт повторяется раньше 4 дней», хотя поиск шёл без истории).
@@ -229,7 +230,17 @@ def generate_quick_menu(
     if diet_warning is not None:
         result.diagnostics["diet_warning"] = diet_warning
         log.warning("быстрое меню: диета %r — %s", raw_diet, diet_warning)
-    plan_id = _persist(planner, result, version)
+    # Долгий расчёт завершён; отпускаем read-снимок SQLite до короткой записи,
+    # чтобы за это время чужие коммиты не давали SQLITE_BUSY_SNAPSHOT.
+    if not session.new and not session.dirty and not session.deleted:
+        session.commit()
+    with _PERSIST_LOCK:
+        stored = profiles.get_week_request(week_key)
+        version = profiles.save_week_request(
+            request, expected_version=stored[1] if stored is not None else None,
+        )
+        result.diagnostics["request_version"] = str(version)
+        plan_id = _persist(planner, result, version)
     log.info(
         "быстрое меню: неделя %s, статус %s, план %s",
         week_key, result.status, plan_id,

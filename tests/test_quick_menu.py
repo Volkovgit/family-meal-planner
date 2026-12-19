@@ -625,3 +625,54 @@ def test_quick_menu_without_oven_excludes_oven_recipes(session: Session) -> None
         if "oven" in (recipe.tool_ids or [])
     }
     assert used.isdisjoint(oven_ids)
+
+
+def test_quick_generation_releases_lock_and_survives_concurrent_write(
+    session_factory, monkeypatch,
+) -> None:
+    """Долгий расчёт не держит write-lock и переживает чужой коммит (database is locked)."""
+    import threading
+
+    import app.services.planner.quick as quick_module
+    from app.db.session import session_scope
+    from app.services.feedback import FeedbackService
+
+    with session_scope(session_factory) as setup:
+        _seed_catalog(setup)
+    started = threading.Event()
+    release = threading.Event()
+    real_generate = quick_module.generate
+
+    def slow_generate(*args, **kwargs):
+        started.set()
+        assert release.wait(5)
+        return real_generate(*args, **kwargs)
+
+    monkeypatch.setattr(quick_module, "generate", slow_generate)
+    results: list = []
+    errors: list[Exception] = []
+
+    def run() -> None:
+        try:
+            with session_scope(session_factory) as own:
+                results.append(generate_quick_menu(
+                    own, members=MEMBERS, excluded_ingredient_ids=[],
+                    duration_days=7, start_date=START,
+                ))
+        except Exception as exc:
+            errors.append(exc)
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    try:
+        assert started.wait(5)
+        # Пока идёт расчёт, другой запрос пишет в ту же БД.
+        with session_scope(session_factory) as other:
+            FeedbackService(other).set_verdict("concurrent-writer", 2, "like")
+    finally:
+        release.set()
+        thread.join(15)
+    assert not thread.is_alive()
+    assert errors == []
+    assert len(results) == 1
+    assert results[0].result.status == "ready", results[0].result.reasons
