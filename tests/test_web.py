@@ -2231,3 +2231,53 @@ def test_replace_active_plan_after_week_request_version_advanced(client: TestCli
     with session_scope(factory(client)) as session:
         restored, restored_version = ProfileService(session).get_week_request(week)
         assert restored.no_repeat_days == original_window and restored_version > 2
+
+
+def test_second_replacement_compares_with_active_menu_not_rejected_draft(
+    client: TestClient,
+) -> None:
+    """«Что изменилось» сравнивает замену с активным меню, а не с непринятым черновиком."""
+    week, _ = seed_synthetic(client)
+    first = preview_id(post(client, "/generate", {"week": week, "version": "1"}))
+    accepted_id = preview_id(post(
+        client, "/accept", fields(client, f"/preview?id={first}", "/accept"),
+    ))
+    with session_scope(factory(client)) as session:
+        planner = PlannerService(session)
+        original = planner.get_document(accepted_id)
+        slot = next(e for e in original.entries if e.day == 0 and e.meal == "zavtrak")
+        sample = next(s.recipe for s in original.recipe_snapshots if s.recipe.id == slot.recipe_id)
+        original_title = sample.title_ru
+        catalog = CatalogService(session)
+        first_recipe = catalog.add_recipe(sample.model_copy(deep=True, update={
+            "id": 0, "title_ru": "Первая замена",
+            "source": SourceRef(name="manual", source_id="first-replacement"),
+        }))
+        first_recipe_id = catalog.approve_recipe(first_recipe.id).id
+        second_recipe = catalog.add_recipe(sample.model_copy(deep=True, update={
+            "id": 0, "title_ru": "Вторая замена",
+            "source": SourceRef(name="manual", source_id="second-replacement"),
+        }))
+        second_recipe_id = catalog.approve_recipe(second_recipe.id).id
+        portions = {portion.member_id: portion.servings for portion in slot.portions or []}
+    base = fields(client, f"/plan?id={accepted_id}", "/replace")
+
+    def replace(recipe_id: int) -> int:
+        data = dict(base)
+        data.update({
+            "day": "0", "meal": "zavtrak", "recipe_id": str(recipe_id),
+            **{f"servings_{member_id}": str(servings) for member_id, servings in portions.items()},
+        })
+        return preview_id(post(client, "/replace", data))
+
+    first_draft = replace(first_recipe_id)
+    first_page = client.get(f"/preview?id={first_draft}")
+    assert first_page.status_code == 200
+    assert f"было «{original_title}»" in first_page.text
+    assert "стало «Первая замена»" in first_page.text
+    second_draft = replace(second_recipe_id)
+    second_page = client.get(f"/preview?id={second_draft}")
+    assert second_page.status_code == 200
+    assert f"было «{original_title}»" in second_page.text
+    assert "стало «Вторая замена»" in second_page.text
+    assert "было «Первая замена»" not in second_page.text

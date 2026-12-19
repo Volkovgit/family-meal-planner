@@ -72,7 +72,7 @@
     <p class="eyebrow">{{ 'Готово к меню' if current.status == 'approved' else 'Черновик — участвует после проверки' }}</p>
     <h2>{{ current.title_ru }}</h2>
     <p>{{ description | truncate(260, True, '…') if description else 'Описание не указано.' }}</p>
-    {% if current.metadata.total_min %}<p class="small">Время: {{ current.metadata.total_min }} мин</p>{% endif %}
+    {% if current.metadata.total_min %}<p class="small">Время: {{ current.metadata.total_min }} мин{% if current.metadata.active_min is not none and current.metadata.active_min < current.metadata.total_min %} (активно {{ current.metadata.active_min }} мин){% endif %}</p>{% endif %}
     {% if current_verdict %}<p class="small">Ваша оценка{{ ' для этого приёма' if meal_slot != 'any' }}: {{ 'нравится' if current_verdict == 'like' else 'не нравится' }}</p>{% endif %}
     <p class="small"><a href="/recipes/{{ current.id }}">Открыть карточку рецепта</a> · <a href="/recipes/{{ current.id }}#report-composition">Сообщить об ошибке в составе</a></p>
   </div>
@@ -83,14 +83,14 @@
     <input type="hidden" name="recipe_id" value="{{ current.id }}">
     <input type="hidden" name="meal_slot" value="{{ meal_slot }}">
     <input type="hidden" name="verdict" value="dislike">
-    <button class="feedback-dislike" type="submit">👎 Не нравится</button>
+    <button class="feedback-dislike" type="submit" aria-label="Не нравится: {{ current.title_ru }}">👎 Не нравится</button>
   </form>
   <form method="post" action="/feedback/vote" data-feedback-form="like">
     <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
     <input type="hidden" name="recipe_id" value="{{ current.id }}">
     <input type="hidden" name="meal_slot" value="{{ meal_slot }}">
     <input type="hidden" name="verdict" value="like">
-    <button class="feedback-like" type="submit">❤️ Нравится</button>
+    <button class="feedback-like" type="submit" aria-label="Нравится: {{ current.title_ru }}">❤️ Нравится</button>
   </form>
 </div>
 <p class="swipe-hint">Свайп влево — не нравится · вправо — нравится</p>

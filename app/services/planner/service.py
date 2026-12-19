@@ -608,6 +608,7 @@ class PlannerService:
         draft.provenance = provenance.model_copy(update={
             "mode": "replacement", "budget_search_attempted": False,
             "budget_search_outcome": "not_attempted", "reserve_reason": None,
+            "base_plan_id": plan_id,
         })
         result = self._evaluate(draft)
         active = self._active_row(request_row.id)
@@ -1017,6 +1018,7 @@ class PlannerService:
                 draft.provenance.budget_search_outcome if draft.provenance else "not_attempted"
             ),
             reserve_reason=draft.provenance.reserve_reason if draft.provenance else None,
+            base_plan_id=draft.provenance.base_plan_id if draft.provenance else None,
         )
         if draft.quote is None or draft.quote.budget_status != "within_allowance":
             provenance.reserve_reason = None

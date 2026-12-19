@@ -261,3 +261,39 @@ def test_forms_js_logic_in_node(tmp_path: Path) -> None:
         capture_output=True, text=True, encoding="utf-8",
     )
     assert result.returncode == 0, f"{result.stdout}\n{result.stderr}"
+
+
+def test_stores_page_has_labeled_json_field_and_matching_button_hint(client: TestClient) -> None:
+    """Поле ручного ввода точки подписано, подсказка называет реальную кнопку."""
+    response = client.get("/stores")
+    assert response.status_code == 200
+    body = response.text
+    assert '<label for="store-document">' in body
+    assert '<textarea id="store-document" name="document"' in body
+    assert "кнопкой «Найти магазины»" in body
+    assert "Найти через MCP" not in body
+
+
+def test_start_has_no_technical_wording_about_repeats_and_snacks(client: TestClient) -> None:
+    """Подсказки /start — бытовым языком, без «окна запрета» и «порций × 2»."""
+    response = client.get("/start")
+    assert response.status_code == 200
+    body = response.text
+    assert "окно запрета повторов" not in body
+    assert "порций × 2" not in body
+    assert "основные приёмы делят остаток" not in body
+
+
+def test_error_page_offers_safe_same_origin_back_link(client: TestClient) -> None:
+    """На ошибке есть возврат к форме того же origin; чужой Referer игнорируется."""
+    same = client.get(
+        "/unknown-route", headers={"Referer": "http://127.0.0.1/plan?id=7"},
+        follow_redirects=False,
+    )
+    assert same.status_code == 404
+    assert '<a class="btn secondary" href="/plan?id=7">← Вернуться назад</a>' in same.text
+    evil = client.get(
+        "/unknown-route", headers={"Referer": "https://evil.example/plan?id=7"},
+        follow_redirects=False,
+    )
+    assert "← Вернуться назад" not in evil.text

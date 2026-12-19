@@ -71,7 +71,7 @@
 {{ composition_badges(recipe, ingredients if ingredients is defined else none) }}
 <div class="recipe-meta">
 {% if recipe.nutrition.per_portion %}<p class="small">{{ recipe.nutrition.per_portion.kcal | round(0) | int }} ккал на порцию</p>{% endif %}
-{% if recipe.metadata.total_min %}<p class="small">Время: {{ recipe.metadata.total_min }} мин</p>{% endif %}
+{% if recipe.metadata.total_min %}<p class="small">Время: {{ recipe.metadata.total_min }} мин{% if recipe.metadata.active_min is not none and recipe.metadata.active_min < recipe.metadata.total_min %} (активно {{ recipe.metadata.active_min }} мин){% endif %}</p>{% endif %}
 {% if recipe.metadata.tags %}<p class="small recipe-tags">Теги: {% for tag in recipe.metadata.tags %}{{ tag_label(tag) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 </div>
 <div class="recipe-vote" role="group" aria-label="Оценка рецепта: {{ recipe.title_ru }}">

@@ -82,8 +82,22 @@ def forbidden_page(request: Request, message: str) -> Response:
     )
 
 
+def _safe_back_url(request: Request) -> str | None:
+    """Путь возврата из Referer того же origin (только для кнопки «Вернуться назад»)."""
+    referer = request.headers.get("referer")
+    if not referer:
+        return None
+    parsed = urlsplit(referer)
+    if parsed.scheme != request.url.scheme or parsed.netloc != request.url.netloc:
+        return None
+    if not parsed.path.startswith("/") or parsed.path.startswith("//"):
+        return None
+    return parsed.path + (f"?{parsed.query}" if parsed.query else "")
+
+
 class LocalOnlyMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        request.state.back_url = _safe_back_url(request)
         lan = _lan_access(request)
         # В полном приложении Host дополнительно ограничиваем loopback/LAN (или
         # доверяем TrustedHostMiddleware с публичным allowlist). В изолированных
@@ -122,6 +136,18 @@ class LocalOnlyMiddleware(BaseHTTPMiddleware):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; img-src 'self' data: https:; "
+            "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
+            "connect-src 'self'; object-src 'none'; base-uri 'self'; "
+            "frame-ancestors 'none'; form-action 'self'"
+        )
+        if request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = (
+                "public, max-age=31536000, immutable"
+                if "v=" in request.url.query
+                else "public, max-age=3600"
+            )
         return response
 
 

@@ -221,7 +221,8 @@ def validate_menu(
                     ValidationIssue(
                         code="empty_slot",
                         message=(
-                            f"слот день {day} {request.slot_label(meal, slot_index)} не заполнен"
+                            f"День {day + 1}, {request.slot_label(meal, slot_index)}: "
+                            "блюдо не выбрано"
                         ),
                         day=day,
                         meal=meal,

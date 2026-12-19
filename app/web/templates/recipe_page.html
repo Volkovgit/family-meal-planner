@@ -42,7 +42,7 @@
 {% if recipe.nutrition.per_100g and recipe.nutrition.per_100g.kcal is not none %}<li>На 100 г: {{ recipe.nutrition.per_100g.kcal | round(0) | int }} ккал</li>{% endif %}
 {% if recipe.nutrition.per_portion and recipe.nutrition.per_portion.kcal is not none %}<li>На порцию: {{ recipe.nutrition.per_portion.kcal | round(0) | int }} ккал</li>{% endif %}
 {% if recipe.base_servings %}<li>Выход: {{ portions_word(recipe.base_servings) }}</li>{% endif %}
-{% if recipe.metadata.total_min %}<li>Время приготовления: {{ recipe.metadata.total_min }} мин</li>{% endif %}
+{% if recipe.metadata.total_min %}<li>Время приготовления: {{ recipe.metadata.total_min }} мин{% if recipe.metadata.active_min is not none and recipe.metadata.active_min < recipe.metadata.total_min %} (активно {{ recipe.metadata.active_min }} мин){% endif %}</li>{% endif %}
 </ul>
 </div>
 <h2>Ингредиенты</h2>

@@ -257,7 +257,11 @@ def test_validator_requires_each_snack_slot() -> None:
     )
     result = validate_menu(draft, request)
     empty = [issue for issue in result.issues if issue.code == "empty_slot"]
-    assert any(issue.meal == SNACK_MEAL and "Перекус 1" in issue.message for issue in empty)
+    assert any(
+        issue.meal == SNACK_MEAL and "Перекус 1" in issue.message and "День" in issue.message
+        for issue in empty
+    )
+    assert all("слот день" not in issue.message.casefold() for issue in empty)
 
 
 def test_validator_catches_duplicate_slot_key() -> None:

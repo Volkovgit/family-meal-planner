@@ -353,3 +353,18 @@ def test_forms_js_has_error_focus_and_group_label_logic(client: TestClient) -> N
     # Прежние обработчики на месте.
     assert "function submitShoppingCheck" in script
     assert "function filterIngredients" in script
+
+
+def test_feedback_vote_buttons_include_dish_name(client: TestClient) -> None:
+    """Кнопки оценки на /feedback называют блюдо в доступном имени."""
+    page = client.get("/feedback")
+    assert page.status_code == 200
+    assert 'aria-label="Нравится: ' in page.text
+    assert 'aria-label="Не нравится: ' in page.text
+
+
+def test_recipe_time_shows_active_minutes_when_less_than_total(client: TestClient) -> None:
+    """Долгое пассивное время (например, ночная овсянка) поясняется активными минутами."""
+    page = client.get("/recipes")
+    assert page.status_code == 200
+    assert "Время: 30 мин (активно 15 мин)" in page.text

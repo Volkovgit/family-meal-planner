@@ -782,9 +782,28 @@ def _active_plan_id(session: Session, week: str) -> int | None:
 
 
 def _previous_revision(
-    session: Session, service: PlannerService, metadata: dict[str, int | str], week: str,
+    session: Session,
+    service: PlannerService,
+    metadata: dict[str, int | str],
+    week: str,
+    document: MenuPlan | MenuDraft,
 ) -> tuple[int, MenuPlan | MenuDraft] | None:
-    """Предыдущая ревизия периода — база «было» для блока «Что изменилось» (P0-03)."""
+    """Предыдущая ревизия периода — база «было» для блока «Что изменилось» (P0-03).
+
+    Для замены берём сохранённую исходную ревизию (`provenance.base_plan_id`):
+    после непринятого черновика следующая замена из активного меню должна
+    сравниваться с активным меню, а не с отклонённым черновиком. Старые снимки
+    без поля сравниваются с ближайшей предыдущей ревизией.
+    """
+    base_id = document.provenance.base_plan_id if document.provenance is not None else None
+    if base_id is not None:
+        base_row = session.get(PlanRow, base_id)
+        if base_row is not None:
+            base_week = session.scalar(
+                select(WeekRequestRow.week_key).where(WeekRequestRow.id == base_row.week_request_id)
+            )
+            if base_week == week:
+                return base_row.id, service.get_document(base_id)
     row = session.scalar(
         select(PlanRow).join(WeekRequestRow).where(
             WeekRequestRow.week_key == week,
@@ -986,7 +1005,7 @@ def preview(request: Request, id: int) -> Response:
         replacement = _is_replacement(document)
         changes: dict[str, Any] = {"changes_rows": [], "changes_slots": []}
         if replacement:
-            previous = _previous_revision(session, service, metadata, week)
+            previous = _previous_revision(session, service, metadata, week, document)
             changes = _replacement_changes(document, previous[1] if previous is not None else None)
         fresh_draft_id = _newest_draft_id(session, week)
         fresh_is_replacement = (

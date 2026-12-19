@@ -640,7 +640,7 @@ def render_pdf(menu: MenuDraft | MenuPlan, path: Path) -> Path:
 
     path.parent.mkdir(parents=True, exist_ok=True)
     log.info("report: рендер %s (%s)", path, menu.kind)
-    HTML(string=render_html(menu)).write_pdf(path)
+    HTML(string=render_html(menu)).write_pdf(path, pdf_tags=True)
     log.info("report: готов %s (%d байт)", path, path.stat().st_size)
     return path
 
@@ -800,6 +800,6 @@ def render_shopping_pdf(menu: MenuPlan, path: Path, checks: dict[int, bool] | No
 
     path.parent.mkdir(parents=True, exist_ok=True)
     log.info("report: рендер списка покупок %s (ревизия %s)", path, menu.revision)
-    HTML(string=render_shopping_html(menu, checks or {})).write_pdf(path)
+    HTML(string=render_shopping_html(menu, checks or {})).write_pdf(path, pdf_tags=True)
     log.info("report: список покупок готов %s (%d байт)", path, path.stat().st_size)
     return path

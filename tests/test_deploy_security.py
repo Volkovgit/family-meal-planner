@@ -75,3 +75,22 @@ def test_non_loopback_client_forbidden() -> None:
         assert http.get("/health").status_code == 403
     finally:
         http.close()
+
+
+def test_security_headers_static_cache_and_favicon() -> None:
+    """CSP на ответах, кэш версионированной статики и 204 на /favicon.ico."""
+    http = _client_for_main("http://127.0.0.1", ("127.0.0.1", 50000))
+    try:
+        health = http.get("/health")
+        assert health.status_code == 200
+        csp = health.headers["Content-Security-Policy"]
+        assert "default-src 'self'" in csp and "frame-ancestors 'none'" in csp
+        assert http.get("/favicon.ico").status_code == 204
+        versioned = http.get("/static/styles.css?v=abc")
+        assert versioned.status_code == 200
+        assert "immutable" in versioned.headers["Cache-Control"]
+        plain = http.get("/static/styles.css")
+        assert plain.status_code == 200
+        assert "max-age=3600" in plain.headers["Cache-Control"]
+    finally:
+        http.close()

@@ -983,6 +983,8 @@ class Provenance(Doc):
     budget_search_attempted: bool | None = None
     budget_search_outcome: BudgetSearchOutcome | None = None
     reserve_reason: str | None = None
+    # Исходная ревизия для замены: база «было» в блоке «Что изменилось» (P0-03).
+    base_plan_id: int | None = None
 
 
 class RecipeSnapshot(Doc):

@@ -15,7 +15,7 @@
 {% if not stores %}
 <section class="card empty-state" role="status" data-empty="stores">
 <p>Сохранённых торговых точек пока нет — выбирать не из чего, поэтому расчёт стоимости недоступен.</p>
-<p class="small">Найдите магазин по адресу или координатам кнопкой «Найти через MCP» выше либо добавьте точку вручную в блоке ниже (работает без сети). Для составления меню магазин не требуется.</p>
+<p class="small">Найдите магазин по адресу или координатам кнопкой «Найти магазины» выше либо добавьте точку вручную в блоке ниже (работает без сети). Для составления меню магазин не требуется.</p>
 </section>
 {% endif %}
 {% for store in stores %}
@@ -25,7 +25,7 @@
 </div>
 {% endfor %}
 <details class="card"><summary>Ручной ввод точки (доступен без сети)</summary>
-<form method="post" action="/stores/manual"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}"><textarea name="document" rows="18" required>{{ example.model_dump_json(indent=2) }}</textarea><button>Добавить точку</button></form>
+<form method="post" action="/stores/manual"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}"><label for="store-document">Документ торговой точки (JSON) <textarea id="store-document" name="document" rows="18" required>{{ example.model_dump_json(indent=2) }}</textarea></label><button>Добавить точку</button></form>
 </details>
 </section>
 {% endblock %}

@@ -163,7 +163,7 @@ def render_compact_pdf(
     path.parent.mkdir(parents=True, exist_ok=True)
     revision = menu.revision if isinstance(menu, MenuPlan) else "черновик"
     log.info("report: компактный рендер %s (ревизия %s)", path, revision)
-    HTML(string=render_compact_html(menu, landscape=landscape)).write_pdf(path)
+    HTML(string=render_compact_html(menu, landscape=landscape)).write_pdf(path, pdf_tags=True)
     log.info("report: компактный рендер готов %s (%d байт)", path, path.stat().st_size)
     return path
 
@@ -240,7 +240,7 @@ def render_shopping_print_pdf(
 
     path.parent.mkdir(parents=True, exist_ok=True)
     log.info("report: печать списка покупок %s (ревизия %s, бланк=%s)", path, menu.revision, blank)
-    HTML(string=render_shopping_print_html(menu, checks, blank=blank)).write_pdf(path)
+    HTML(string=render_shopping_print_html(menu, checks, blank=blank)).write_pdf(path, pdf_tags=True)
     log.info("report: печать списка покупок готова %s (%d байт)", path, path.stat().st_size)
     return path
 

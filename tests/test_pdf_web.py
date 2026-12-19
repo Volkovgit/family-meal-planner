@@ -248,3 +248,19 @@ def test_pdf_button_31_day_hint_mentions_ten_seconds(client: TestClient) -> None
     plan = client.get(f"/plan?id={plan_id}")
     assert plan.status_code == 200
     assert "примерно 10 секунд" in plan.text
+
+
+def test_pdf_documents_have_accessibility_structure_tree(client: TestClient) -> None:
+    """PDF (меню, покупки, компактный) содержат /StructTreeRoot для скринридеров."""
+    plan_id = create_menu(client)
+    for path in (
+        f"/pdf?id={plan_id}",
+        f"/shopping/pdf?id={plan_id}",
+        f"/pdf/compact?id={plan_id}",
+    ):
+        response = client.get(path)
+        assert response.status_code == 200, (path, response.text[:200])
+        with pymupdf.open(stream=response.content, filetype="pdf") as document:  # type: ignore[no-untyped-call]
+            catalog = document.pdf_catalog()
+            assert document.xref_get_key(catalog, "StructTreeRoot")[0] == "xref", path
+            assert document.xref_get_key(catalog, "MarkInfo")[0] == "dict", path
