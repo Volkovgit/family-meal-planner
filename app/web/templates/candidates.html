@@ -128,11 +128,11 @@
   <a class="btn secondary" href="/setup#repeat-preferences">Повторы блюд</a>
 </div>
 {% else %}
-<form method="post" action="/generate">
+<form method="post" action="/generate" data-generating-form>
   <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
   <input type="hidden" name="version" value="{{ version }}">
   <input type="hidden" name="week" value="{{ week }}">
-  <button type="submit">🍽️ Составить меню на {{ req.duration_days | days_word }}</button>
+  <button type="submit" data-generating-submit>🍽️ Составить меню на {{ req.duration_days | days_word }}</button>
 </form>
 {% endif %}
 <form class="admin-only" method="post" action="/draft/new">

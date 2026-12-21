@@ -125,10 +125,10 @@
 <h2>Повторить без изменения анкеты</h2>
 <p class="small">Повторный расчёт создаст отдельный черновик. Если не хватает продуктов или рецептов, сначала уточните данные — повторение само их не добавит.</p>
 {% if is_replacement %}<p class="warn" role="note">Повторный расчёт заменит текущий черновик замены: он станет устаревшим и будет доступен только для чтения. Если вы хотели поправить только одно блюдо — выберите «Заменить блюдо» ниже.</p>{% endif %}
-<form method="post" action="/generate">
+<form method="post" action="/generate" data-generating-form>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}"><input type="hidden" name="version" value="{{ current_version | default(version) }}">
 {% if is_replacement %}<label><input type="checkbox" name="confirm_retry" value="on" required> Понимаю, что текущий черновик замены станет устаревшим</label>{% endif %}
-<button>🔄 Повторить расчёт</button>
+<button data-generating-submit>🔄 Повторить расчёт</button>
 </form>
 </section>
 {% endif %}
