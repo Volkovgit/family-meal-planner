@@ -163,17 +163,31 @@ const assert = require("assert");
 const source = fs.readFileSync(process.argv[2], "utf8");
 const noop = () => {};
 let queryImpl = () => null;
+let getElementByIdImpl = () => null;
+const submitListeners = [];
+const pageshowListeners = [];
+const bodyClasses = new Set();
 const document = {
   documentElement: { classList: { add: noop } },
+  body: {
+    classList: {
+      add: (name) => bodyClasses.add(name),
+      remove: (name) => bodyClasses.delete(name),
+    },
+  },
   readyState: "complete",
   activeElement: null,
-  addEventListener: noop,
+  addEventListener: (type, handler) => {
+    if (type === "submit") submitListeners.push(handler);
+  },
   querySelector: (selector) => queryImpl(selector),
   querySelectorAll: () => [],
-  getElementById: () => null,
+  getElementById: (id) => getElementByIdImpl(id),
 };
 const window = {
-  addEventListener: noop,
+  addEventListener: (type, handler) => {
+    if (type === "pageshow") pageshowListeners.push(handler);
+  },
   matchMedia: () => ({ matches: false, addEventListener: noop }),
 };
 const sessionStorage = {
@@ -249,6 +263,58 @@ const invalid = { focus(opts) { focused = opts; } };
 queryImpl = (selector) => (selector === '[aria-invalid="true"]' ? invalid : null);
 context.focusErrorTarget();
 assert.strictEqual(focused.preventScroll, false);
+
+// Оверлей расчёта: показывается на валидной форме /start и action=generate на /survey,
+// скрыт при невалидных полях и других действиях анкеты; сбрасывается по pageshow.
+const overlay = { hidden: true };
+getElementByIdImpl = (id) => (id === "generation-overlay" ? overlay : null);
+const makeButton = (attrs) => ({
+  attrs: { ...attrs },
+  matches(selector) {
+    return selector === "[data-generating-submit]" && "data-generating-submit" in this.attrs;
+  },
+  setAttribute(name, value) { this.attrs[name] = value; },
+  removeAttribute(name) { delete this.attrs[name]; },
+  classList: { add: noop, remove: noop },
+});
+const makeForm = (generating, valid = true) => ({
+  generating,
+  valid,
+  querySelectorAll: () => [],
+  querySelector: () => null,
+  matches(selector) { return selector === "[data-generating-form]" && this.generating; },
+  checkValidity() { return this.valid; },
+});
+const submitEvent = (form, submitter) => ({
+  target: form,
+  submitter,
+  defaultPrevented: false,
+  preventDefault() { this.defaultPrevented = true; },
+});
+
+const generateButton = makeButton({ "data-generating-submit": "", name: "action", value: "generate" });
+const startForm = makeForm(true, true);
+submitListeners.forEach((fn) => fn(submitEvent(startForm, generateButton)));
+assert.strictEqual(overlay.hidden, false);
+assert.strictEqual(generateButton.attrs["aria-disabled"], "true");
+assert.ok(bodyClasses.has("is-generating-menu"));
+const repeat = submitEvent(startForm, generateButton);
+submitListeners.forEach((fn) => fn(repeat));
+assert.strictEqual(repeat.defaultPrevented, true);
+pageshowListeners.forEach((fn) => fn({ persisted: true }));
+assert.strictEqual(overlay.hidden, true);
+assert.strictEqual(generateButton.attrs["aria-disabled"], undefined);
+assert.ok(!bodyClasses.has("is-generating-menu"));
+
+const invalidForm = makeForm(true, false);
+submitListeners.forEach((fn) => fn(submitEvent(invalidForm, generateButton)));
+assert.strictEqual(overlay.hidden, true);
+
+const backButton = makeButton({ name: "action", value: "back" });
+submitListeners.forEach((fn) => fn(submitEvent(makeForm(false), generateButton)));
+assert.strictEqual(overlay.hidden, true);
+submitListeners.forEach((fn) => fn(submitEvent(makeForm(true), backButton)));
+assert.strictEqual(overlay.hidden, true);
 """
 
 

@@ -80,3 +80,21 @@ def test_survey_warns_about_long_month_calculation() -> None:
         ingredient_picker=lambda *args, **kwargs: "",
     )
     assert "до 1–2 минут" in html
+    assert '<form method="post" action="/survey/2026-12-01-P31" data-generating-form>' in html
+    assert '<button name="action" value="generate" data-generating-submit>Рассчитать меню</button>' in html
+
+    for step, action in ((1, "save"), (2, "skip")):
+        step_html = template.render(
+            step=step, week="2026-12-01-P31", version=1, req=period, request=_request(),
+            ingredient_names={}, ingredients=[], ingredient_groups={},
+            ingredient_picker=lambda *args, **kwargs: "",
+        )
+        assert 'data-generating-form' not in step_html
+        assert 'data-generating-submit' not in step_html
+        assert f'value="{action}"' in step_html
+
+
+def test_retry_form_marks_generation_loader() -> None:
+    html = _render()
+    assert '<form method="post" action="/generate" data-generating-form>' in html
+    assert "<button data-generating-submit>🔄 Повторить расчёт</button>" in html

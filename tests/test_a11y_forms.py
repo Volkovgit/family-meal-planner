@@ -343,6 +343,27 @@ def test_error_page_has_focusable_alert(client: TestClient) -> None:
     assert re.search(r"<h1>[^<]+</h1>", body)
 
 
+def test_base_and_start_have_accessible_generation_overlay(client: TestClient) -> None:
+    """Оверлей скрыт без JS (`hidden` + `[hidden]`), имеет role=status и помечает форму /start."""
+    body = client.get("/start").text
+    assert (
+        '<div class="generation-overlay" id="generation-overlay" role="status" '
+        'aria-live="polite" aria-atomic="true" hidden>'
+    ) in body
+    assert "Составляем меню…" in body
+    assert "до 1–2 минут" in body
+    assert '<form method="post" action="/start" data-menu-form data-generating-form novalidate>' in body
+    assert "<button data-generating-submit>" in body
+    css = Path("app/web/static/styles.css").read_text(encoding="utf-8")
+    assert "[hidden] { display: none !important; }" in css
+    assert ".generation-overlay {" in css
+    assert "@media (prefers-reduced-motion: reduce)" in css
+    script = client.get("/static/forms.js").text
+    assert "function resetGenerationOverlay()" in script
+    assert 'form.checkValidity' in script
+    assert 'event.preventDefault();' in script
+
+
 def test_forms_js_has_error_focus_and_group_label_logic(client: TestClient) -> None:
     """P1-04: forms.js переносит фокус на ошибку и обновляет доступное имя категории."""
     script = client.get("/static/forms.js").text

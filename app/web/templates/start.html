@@ -68,7 +68,7 @@
 <p class="small" data-preset-hint role="status" aria-live="polite">{% if preset_hint is defined %}{{ preset_hint }}{% else %}Пресет не выбран — действуют значения ниже.{% endif %}</p>
 </section>
 
-<form method="post" action="/start" data-menu-form novalidate>
+<form method="post" action="/start" data-menu-form data-generating-form novalidate>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
 
 <fieldset>
@@ -175,6 +175,6 @@
 <p class="small">Обед, ужин и перекусы следующего дня повторяют предыдущий день — завтрак каждый день новый. Это задуманный повтор: меню не будет ругаться на повтор блюд, а список покупок объединит продукты обоих дней. Если указано «Сколько порций готовим», на два дня оно удвоится.</p>
 </fieldset>
 
-<div class="actions"><button><span aria-hidden="true">🍽️</span> Составить меню</button></div>
+<div class="actions"><button data-generating-submit><span aria-hidden="true">🍽️</span> Составить меню</button></div>
 </form>
 {% endblock %}

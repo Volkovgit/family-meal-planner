@@ -316,6 +316,28 @@ def test_profile_survey_and_full_week_without_cooking_limits(
     assert "None мин" not in preview.text
 
 
+def test_generation_loader_forms_and_survey_generate_action(client: TestClient) -> None:
+    """Формы /candidates и шага 3 /survey помечены для оверлея; action=generate доходит до сервера."""
+    week, _ = seed_synthetic(client)
+    candidates = client.get(f"/candidates?week={week}")
+    assert candidates.status_code == 200
+    assert '<form method="post" action="/generate" data-generating-form>' in candidates.text
+    assert "data-generating-submit" in candidates.text
+
+    step1 = client.get(f"/survey?week={week}&step=1").text
+    assert "data-generating-form" not in step1
+    step3 = client.get(f"/survey?week={week}&step=3").text
+    assert f'<form method="post" action="/survey/{week}" data-generating-form>' in step3
+    assert '<button name="action" value="generate" data-generating-submit>Рассчитать меню</button>' in step3
+
+    survey_data = fields(client, f"/survey?week={week}&step=3", f"/survey/{week}")
+    survey_data["action"] = "generate"
+    response = post(client, f"/survey/{week}", survey_data)
+    draft_id = preview_id(response)
+    with session_scope(factory(client)) as session:
+        assert isinstance(PlannerService(session).get_document(draft_id), MenuDraft)
+
+
 def test_store_manual_price_mapping_and_no_implicit_selection(client: TestClient) -> None:
     ingredient = Ingredient(
         id=0, name="Synthetic рис", unit="g", department="бакалея", composition_reviewed=True,

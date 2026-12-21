@@ -6,7 +6,7 @@
 <ol class="step-list"><li{% if step == 1 %} aria-current="step"{% endif %}>1. Исключения</li><li{% if step == 2 %} aria-current="step"{% endif %}>2. Желательные продукты</li><li{% if step == 3 %} aria-current="step"{% endif %}>3. Период и генерация</li></ol>
 <h1>{{ {1: 'Какие продукты исключить?', 2: 'Какие продукты хотелось бы видеть?', 3: 'На какой период составить меню?'}[step] }}</h1>
 <p class="lead">Семья и дневные калории автоматически берутся из <a href="/setup">настроек семьи</a>. Повторно вводить их не нужно.</p>
-<form method="post" action="/survey/{{ week }}">
+<form method="post" action="/survey/{{ week }}"{% if step == 3 %} data-generating-form{% endif %}>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
 <input type="hidden" name="version" value="{{ version }}">
 <input type="hidden" name="step" value="{{ step }}">
@@ -45,7 +45,7 @@
 <h2>Семья из настроек</h2><ul>{% for member in req.members %}<li>{{ member.label }}: {{ member.kcal_target }} ккал в день</li>{% endfor %}</ul>
 </section>
 <p class="notice">Магазин, бюджет и цены для расчёта не нужны. Принятое меню останется прежним до принятия нового варианта.</p>
-<div class="actions"><button name="action" value="generate">Рассчитать меню</button><button class="secondary" name="action" value="back">Назад к желательным продуктам</button></div>
+<div class="actions"><button name="action" value="generate" data-generating-submit>Рассчитать меню</button><button class="secondary" name="action" value="back">Назад к желательным продуктам</button></div>
 {% endif %}
 </form>
 {% endblock %}

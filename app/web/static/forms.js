@@ -313,9 +313,49 @@ document.addEventListener("change", (event) => {
   }
 });
 
+// Оверлей расчёта меню: показывается для форм с data-generating-form, если
+// браузерная проверка полей прошла (у форм с novalidate, например /start,
+// пустые обязательные поля уходят на сервер без оверлея). Кнопка получает
+// aria-disabled вместо disabled, чтобы браузер отправил её name/value
+// (action=generate на /survey), а повторную отправку блокирует generationForms.
+const generationForms = new WeakSet();
+let activeGenerationButton = null;
+
+function resetGenerationOverlay() {
+  const overlay = document.getElementById("generation-overlay");
+  if (overlay) overlay.hidden = true;
+  document.body.classList.remove("is-generating-menu");
+  if (activeGenerationButton) {
+    activeGenerationButton.removeAttribute("aria-disabled");
+    activeGenerationButton.classList.remove("is-generating");
+    activeGenerationButton = null;
+  }
+}
+
+function showGenerationOverlay(form, button) {
+  const overlay = document.getElementById("generation-overlay");
+  if (!overlay) return;
+  generationForms.add(form);
+  activeGenerationButton = button;
+  button.setAttribute("aria-disabled", "true");
+  button.classList.add("is-generating");
+  document.body.classList.add("is-generating-menu");
+  overlay.hidden = false;
+}
+
 document.addEventListener("submit", (event) => {
-  event.target.querySelectorAll(".member-row").forEach(assignMemberId);
+  const form = event.target;
+  if (generationForms.has(form)) {
+    event.preventDefault();
+    return;
+  }
+  form.querySelectorAll(".member-row").forEach(assignMemberId);
   rememberNavigationFocus();
+  if (!form.matches("[data-generating-form]") || event.defaultPrevented) return;
+  if (typeof form.checkValidity === "function" && !form.checkValidity()) return;
+  const button = event.submitter || form.querySelector("[data-generating-submit]");
+  if (!button || !button.matches("[data-generating-submit]")) return;
+  showGenerationOverlay(form, button);
 });
 
 function applyMealFilter(form) {
@@ -480,6 +520,7 @@ function focusMainAfterNavigation() {
 }
 
 window.addEventListener("pageshow", () => {
+  resetGenerationOverlay();
   document.querySelectorAll("form").forEach((form) => {
     updateGroups(form);
     syncSnackSettings(form);
