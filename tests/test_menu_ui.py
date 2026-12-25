@@ -207,6 +207,14 @@ def test_menu_day_total_status_marks_below_target_when_underfed(client: TestClie
     assert "в норме" in text or "ниже цели" in text
 
 
+def test_menu_ready_has_family_setup_and_conditions_links(client: TestClient) -> None:
+    """В готовом меню есть доступные ссылки на настройки семьи и изменение условий."""
+    plan_id = create_menu(client)
+    text = client.get(f"/menu?id={plan_id}").text
+    assert '<a class="btn secondary" href="/setup">Настройки семьи</a>' in text
+    assert '<a class="btn secondary" href="/start">Изменить условия</a>' in text
+
+
 def test_menu_has_saved_status_and_pdf_hint(client: TestClient) -> None:
     """P1-10: на `/menu` есть «Меню сохранено» и подсказка про PDF/печать."""
     plan_id = create_menu(client)

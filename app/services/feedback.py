@@ -26,6 +26,14 @@ log = get_logger(__name__)
 Verdict = Literal["like", "dislike"]
 REPORT_TEXT_MAX = 2000
 REPORT_SCHEMA_VERSION = 1
+# Порядок разрешения ничьих в сводной оценке (при равном updated_at побеждает более поздний слот).
+_SCOPE_PRIORITY: dict[FeedbackScope, int] = {
+    "any": 0,
+    "zavtrak": 1,
+    "obed": 2,
+    "uzhin": 3,
+    "perekus": 4,
+}
 
 
 @dataclass(frozen=True)
@@ -103,6 +111,25 @@ class FeedbackService:
             if scope == "any"
         }
 
+    def aggregate_verdicts(self, session_id: str) -> dict[int, Verdict]:
+        """Сводная оценка рецепта по всем слотам: побеждает более поздняя запись.
+
+        Нужна для обзорных экранов («Все», «Мои оценки», сброс, `/recipes`), где
+        важна одна оценка на рецепт. Планировщик продолжает использовать
+        `effective_verdicts` (`any` + переопределение конкретного приёма).
+        """
+        rows = self._session.scalars(
+            select(RecipeFeedbackRow).where(RecipeFeedbackRow.session_id == session_id)
+        ).all()
+        latest: dict[int, tuple[str, int, Verdict]] = {}
+        for row in rows:
+            scope = cast(FeedbackScope, row.meal_slot)
+            candidate = (row.updated_at, _SCOPE_PRIORITY[scope], cast(Verdict, row.verdict))
+            previous = latest.get(row.recipe_id)
+            if previous is None or candidate[:2] > previous[:2]:
+                latest[row.recipe_id] = candidate
+        return {recipe_id: verdict for recipe_id, (_, _, verdict) in latest.items()}
+
     def reset(self, session_id: str) -> int:
         count = self._session.scalar(
             select(func.count()).select_from(RecipeFeedbackRow)
@@ -115,9 +142,26 @@ class FeedbackService:
         return int(count)
 
     def remove_verdict(
-        self, session_id: str, recipe_id: int, meal_slot: FeedbackScope = "any",
+        self, session_id: str, recipe_id: int, meal_slot: FeedbackScope | None = None,
     ) -> bool:
-        """Убрать оценку рецепта из истории сессии."""
+        """Убрать оценку рецепта; без слота — все оценки рецепта во всех слотах."""
+        if meal_slot is None:
+            rows = self._session.scalars(
+                select(RecipeFeedbackRow).where(
+                    RecipeFeedbackRow.session_id == session_id,
+                    RecipeFeedbackRow.recipe_id == recipe_id,
+                )
+            ).all()
+            if not rows:
+                return False
+            for entry in rows:
+                self._session.delete(entry)
+            self._session.flush()
+            log.info(
+                "feedback: сессия %s, рецепт %s — убраны все оценки (%s)",
+                session_id[:8], recipe_id, len(rows),
+            )
+            return True
         row = self._session.get(RecipeFeedbackRow, (session_id, recipe_id, meal_slot))
         if row is None:
             return False

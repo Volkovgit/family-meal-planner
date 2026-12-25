@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app import main
 from app.config import DEFAULTS, Settings
 from app.db.session import session_scope
-from app.services.contracts import Recipe, RecipeIngredient, Tool
+from app.services.contracts import Recipe, RecipeIngredient, SourceRef, Tool
 from app.services.recipes.service import CatalogService
 from app.services.report.compact import render_compact_html
 from app.services.report.renderer import _percent, render_text
@@ -189,6 +189,22 @@ def test_recipes_empty_state_is_humane(client: TestClient) -> None:
     assert "Пока рецептов нет" in body
 
 
+def test_my_recipes_non_empty_has_import_and_catalog_links(client: TestClient) -> None:
+    """P10: у непустого списка «Мои рецепты» есть ссылки на импорт по ссылке и каталог."""
+    with session_scope(factory(client)) as session:
+        CatalogService(session).add_recipe(Recipe(
+            id=0, revision=1, status="needs_review", title_ru="Моя карточка",
+            source=SourceRef(name="manual", source_id="my-1"),
+        ))
+    body = client.get("/my-recipes").text
+    assert "Моя карточка" in body
+    nav = body.split('aria-label="Действия с рецептами"', 1)[1].split("</nav>", 1)[0]
+    assert 'href="/recipes/import"' in nav
+    assert "Импортировать рецепт по ссылке" in nav
+    assert 'href="/catalog"' in nav
+    assert "Каталог" in nav
+
+
 # ------------------------------------------------------------------ P2-09 проценты в отчёте/PDF
 
 
@@ -223,3 +239,84 @@ def test_report_daily_lines_have_no_dot_percent() -> None:
         if "ккал (" in line and "%" in line:
             assert "." not in line.split("ккал (", 1)[1].split("%", 1)[0], line
     assert re.search(r"\d+ ккал \([+\u2212]\d+%\)", text)
+
+
+# ------------------------------------------------------------------ P25/P27/P29: тексты и навигация
+
+
+def test_recipes_page_has_discovery_links_empty_and_filled(client: TestClient) -> None:
+    """P25: на `/recipes` постоянно доступны импорт, «Мои рецепты» и каталог."""
+    empty = client.get("/recipes").text
+    assert "Пока рецептов нет" in empty
+    assert "«Составить меню»" not in empty
+    nav = empty.split('aria-label="Действия с рецептами"', 1)[1].split("</nav>", 1)[0]
+    assert 'href="/recipes/import"' in nav
+    assert 'href="/my-recipes"' in nav
+    assert 'href="/catalog"' in nav
+
+    _seed(client, per_meal=1)
+    filled = client.get("/recipes").text
+    nav_filled = filled.split('aria-label="Действия с рецептами"', 1)[1].split("</nav>", 1)[0]
+    assert 'href="/recipes/import"' in nav_filled
+    assert 'href="/my-recipes"' in nav_filled
+
+
+def test_recipes_filter_empty_state_does_not_claim_no_recipes(client: TestClient) -> None:
+    _seed(client, per_meal=1)
+    body = client.get("/recipes?q=щщщщщ").text
+    assert "По выбранным фильтрам ничего не найдено." in body
+    assert "Пока нет рецептов." not in body
+    assert '<a href="/recipes">Сбросить фильтры</a>' in body
+
+
+def test_recipes_intro_does_not_promise_steps_on_card(client: TestClient) -> None:
+    _seed(client, per_meal=1)
+    body = client.get("/recipes").text
+    assert "шаги — в карточке рецепта" in body
+    assert "состав, ограничения и шаги" not in body
+    assert "в фильтре «Мне нравится (избранное)»" in body
+
+
+def test_feedback_without_recipes_shows_empty_state(client: TestClient) -> None:
+    """P25: при 0 рецептов `/feedback` не говорит «Все рецепты оценены» и не предлагает сброс."""
+    body = client.get("/feedback").text
+    assert "Пока нет рецептов для оценки" in body
+    assert "Все рецепты оценены" not in body
+    assert "Сбросить все оценки" not in body
+    assert 'href="/feedback/reset-confirm"' not in body
+
+
+def test_feedback_hides_reset_when_no_ratings(client: TestClient) -> None:
+    _seed(client, per_meal=1)
+    body = client.get("/feedback").text
+    assert 'href="/feedback/reset-confirm"' not in body
+    assert "Сбросить все оценки" not in body
+
+
+def test_setup_copy_fixes_and_tools_link(client: TestClient) -> None:
+    body = client.get("/setup").text
+    assert 'placeholder="Например: вегетарианская"' in body
+    assert "Проверенный тег диеты" not in body
+    assert "Не повторять одно блюдо (дней)" in body
+    assert 'href="/catalog?kind=tool"' in body
+    assert "Настроить справочник инструментов" in body
+    assert "Отметьте продукты, которые не любите" in body
+    assert "Это не запрет и не аллергия. Отметьте продукты, которые нельзя есть" not in body
+
+
+def test_catalog_status_is_human_readable_and_has_recipe_links(client: TestClient) -> None:
+    _seed(client, per_meal=1)
+    body = client.get("/catalog?kind=recipe").text
+    assert "утверждён, версия 1" in body
+    assert "— approved" not in body
+    nav = body.split('aria-label="Действия с рецептами"', 1)[1].split("</nav>", 1)[0]
+    assert 'href="/recipes/import"' in nav
+    assert 'href="/my-recipes"' in nav
+
+
+def test_index_period_dates_are_human_readable(client: TestClient) -> None:
+    """B9: период и даты сохранённых меню — по-русски, ISO остаётся в datetime."""
+    body = client.get("/?week=2026-W52").text
+    assert "21.12.2026" in body and "27.12.2026" in body
+    assert 'datetime="2026-12-21"' in body
+    assert "2026-12-21 — 2026-12-27" not in body

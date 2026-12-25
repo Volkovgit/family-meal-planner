@@ -51,7 +51,7 @@ from app.web.form_validation import (
     validate_no_repeat,
 )
 
-_MEAL_LABELS: dict[str, str] = {"zavtrak": "завтрак", "obed": "обед", "uzhin": "ужин"}
+_MEAL_LABELS_GENITIVE: dict[str, str] = {"zavtrak": "завтрака", "obed": "обеда", "uzhin": "ужина"}
 
 # Имена полей формы, к которым привязываются ошибки `FieldError` (P0-04).
 _PROFILE_FIELDS: tuple[str, ...] = (
@@ -266,13 +266,10 @@ def shared_fields(form: FormData, tools: list[Tool], ingredients: list[Ingredien
             "available_tool_ids",
             "kitchen-tools",
         )
-    if tool_answer == "none" and available:
-        _form_error(
-            "Ответ «без инструментов» несовместим с выбранными инструментами",
-            "available_tool_ids",
-            "kitchen-tools",
-        )
-    if tool_answer == "specified" and not available:
+    if tool_answer == "none":
+        # Без JS снятие radio не сбрасывает чекбоксы — игнорируем их.
+        available = []
+    elif not available:
         _form_error(
             "Выберите инструменты или явно ответьте «ни одного»",
             "available_tool_ids",
@@ -290,12 +287,10 @@ def shared_fields(form: FormData, tools: list[Tool], ingredients: list[Ingredien
     if diet_length_error is not None:
         _form_error(diet_length_error, "diet", "restrictions")
     diet = diet_raw or None
-    if restrictions == "none" and (excluded or allergens or diet or dislikes):
-        _form_error(
-            "Выбрано «нет ограничений», но заполнены ограничения или предпочтения",
-            "restrictions_answer",
-            "restrictions",
-        )
+    if restrictions == "none":
+        # Без JS переключение radio не сбрасывает чекбоксы и текстовые поля:
+        # валидные остатки игнорируем, сохраняя профиль без ограничений.
+        excluded, dislikes, allergens, diet = [], [], [], None
     address, latitude, longitude = (text(form, key) for key in ("address", "latitude", "longitude"))
     raw_location = validate_location(latitude, longitude)
     for field, message in raw_location.items():
@@ -360,8 +355,9 @@ def _known_ingredient_ids(
 
 def profile_from_form(form: FormData, current: FamilyProfile, catalog: CatalogService) -> FamilyProfile:
     payload = current.model_dump()
+    tools = catalog.list_tools()
     try:
-        payload.update(shared_fields(form, catalog.list_tools(), catalog.list_ingredients()))
+        payload.update(shared_fields(form, tools, catalog.list_ingredients()))
     except FieldError as exc:
         raise FieldError(
             exc.user_message, field=exc.field, anchor=exc.anchor,
@@ -372,7 +368,7 @@ def profile_from_form(form: FormData, current: FamilyProfile, catalog: CatalogSe
     except ValidationError as exc:
         raise _profile_validation_error(exc) from exc
     try:
-        _ensure_tools_cover_meals(profile, catalog.list_recipes(status="approved"))
+        _ensure_tools_cover_meals(profile, catalog.list_recipes(status="approved"), tools)
     except FieldError as exc:
         raise FieldError(
             exc.user_message, field=exc.field, anchor=exc.anchor,
@@ -504,7 +500,17 @@ def _message_for(error: Any, field: str) -> str:
     return "Проверьте введённые данные"
 
 
-def _ensure_tools_cover_meals(profile: FamilyProfile, approved: list[Recipe]) -> None:
+def _meals_list_genitive(meals: list[str]) -> str:
+    """Перечислить приёмы в родительном падеже: «завтрака, обеда и ужина»."""
+    names = [_MEAL_LABELS_GENITIVE.get(meal, meal) for meal in meals]
+    if len(names) <= 1:
+        return "".join(names)
+    return f"{', '.join(names[:-1])} и {names[-1]}"
+
+
+def _ensure_tools_cover_meals(
+    profile: FamilyProfile, approved: list[Recipe], tools: list[Tool],
+) -> None:
     """Выбранного оборудования должно хватать хотя бы на один рецепт каждого приёма (E2E-01).
 
     Базовый инвентарь считается доступным всегда, поэтому проверяется только
@@ -536,11 +542,13 @@ def _ensure_tools_cover_meals(profile: FamilyProfile, approved: list[Recipe]) ->
         for tool_id in recipe.tool_ids or []:
             if tool_id not in selected_ids and tool_kind(tool_id) == EQUIPMENT:
                 unavailable[tool_id] = unavailable.get(tool_id, 0) + 1
+    tool_names = {tool.id: (tool.name or "").strip() or tool.id for tool in tools}
     suggestions = ", ".join(
-        tool_id for tool_id, _ in sorted(unavailable.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
+        tool_names.get(tool_id, tool_id)
+        for tool_id, _ in sorted(unavailable.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
     )
-    meals = ", ".join(_MEAL_LABELS[meal] for meal in empty)
-    hint = f": добавьте {suggestions}" if suggestions else ""
+    meals = _meals_list_genitive(empty)
+    hint = f". Добавьте в набор: {suggestions}" if suggestions else ""
     raise FieldError(
         f"Этого набора кухонной техники не хватает для {meals}{hint}",
         field="tools",

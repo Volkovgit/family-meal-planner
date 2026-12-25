@@ -1,8 +1,8 @@
 """P2-06: импорт рецепта по ссылке из веб-интерфейса и «Мои рецепты».
 
 Офлайн: сеть не используется — транспорт подменяется `httpx.MockTransport`
-через `url_import.make_client`. Проверяются админ-режим, CSRF, валидация
-ссылки (включая запрет внутренних адресов), сохранение в `needs_review`
+через `url_import.make_client`. Проверяются доступность без админ-режима, CSRF,
+валидация ссылки (включая запрет внутренних адресов), сохранение в `needs_review`
 и понятная ошибка при блокировке источника.
 """
 from __future__ import annotations
@@ -70,50 +70,27 @@ def _mock_client(
     return requested
 
 
-def _admin(http: TestClient) -> None:
-    http.cookies.set("mp_mode", "admin")
-
-
-def _user(http: TestClient) -> None:
-    http.cookies.delete("mp_mode")
-
-
-def test_import_form_only_in_admin_mode(client: TestClient) -> None:
-    _user(client)
-    stub = client.get("/recipes/import")
-    assert stub.status_code == 200
-    assert "раздел администратора" in stub.text
-    assert 'action="/recipes/import-url"' not in stub.text
-    _admin(client)
-    try:
-        form = client.get("/recipes/import")
-    finally:
-        _user(client)
+def test_import_form_available_without_admin_mode(client: TestClient) -> None:
+    form = client.get("/recipes/import")
     assert form.status_code == 200
+    assert "раздел администратора" not in form.text
+    assert "режиме администратора" not in form.text
     assert 'action="/recipes/import-url"' in form.text
     assert 'name="csrf_token"' in form.text
     assert 'name="url"' in form.text
     assert "<title>Импорт рецепта по ссылке —" in form.text
 
 
-def test_import_url_requires_admin_and_csrf(client: TestClient) -> None:
-    _user(client)
-    denied = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/r1"})
-    assert denied.status_code == 403
-    assert "только в режиме администратора" in denied.text
-    _admin(client)
-    try:
-        # Без CSRF токена — отказ posted_form, до сети дело не доходит.
-        no_csrf = client.post(
-            "/recipes/import-url", content="url=https%3A%2F%2Ffood.ru%2Frecipes%2Fr1",
-            headers={"Content-Type": "application/x-www-form-urlencoded"},
-            follow_redirects=False,
-        )
-        assert no_csrf.status_code == 403
-        assert "CSRF" in no_csrf.text
-    finally:
-        _user(client)
-
+def test_import_url_requires_csrf(client: TestClient) -> None:
+    # Без CSRF токена — отказ posted_form, до сети дело не доходит.
+    no_csrf = client.post(
+        "/recipes/import-url", content="url=https%3A%2F%2Ffood.ru%2Frecipes%2Fr1",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        follow_redirects=False,
+    )
+    assert no_csrf.status_code == 403
+    assert "CSRF" in no_csrf.text
+    assert "режиме администратора" not in no_csrf.text
 
 def test_import_url_saves_needs_review_recipe(
     client: TestClient, monkeypatch: pytest.MonkeyPatch,
@@ -122,22 +99,18 @@ def test_import_url_saves_needs_review_recipe(
         200, content=_synthetic_page(),
         headers={"content-type": "text/html; charset=utf-8"},
     ))
-    _admin(client)
-    try:
-        response = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/kasha-1"})
-        assert response.status_code == 303, response.text
-        location = response.headers["location"]
-        recipe_id = int(parse_qs(urlsplit(location).query)["imported"][0])
-        page = client.get(location)
-        assert page.status_code == 200
-        assert "Овсяная каша по ссылке" in page.text
-        assert "сохранён в каталоге" in page.text
-        catalog = client.get("/catalog?kind=recipe")
-        assert catalog.status_code == 200
-        assert "Овсяная каша по ссылке" in catalog.text
-        assert "needs_review" in catalog.text
-    finally:
-        _user(client)
+    response = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/kasha-1"})
+    assert response.status_code == 303, response.text
+    location = response.headers["location"]
+    recipe_id = int(parse_qs(urlsplit(location).query)["imported"][0])
+    page = client.get(location)
+    assert page.status_code == 200
+    assert "Овсяная каша по ссылке" in page.text
+    assert "сохранён в каталоге" in page.text
+    catalog = client.get("/catalog?kind=recipe")
+    assert catalog.status_code == 200
+    assert "Овсяная каша по ссылке" in catalog.text
+    assert "требует проверки" in catalog.text
     with session_scope(factory(client)) as session:
         recipe = CatalogService(session).get_recipe(recipe_id)
         assert recipe.status == "needs_review"
@@ -155,11 +128,7 @@ def test_import_url_blocked_source_gives_friendly_400(
     client: TestClient, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _mock_client(monkeypatch, lambda request: httpx.Response(429, content=b"too many"))
-    _admin(client)
-    try:
-        response = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/kasha-2"})
-    finally:
-        _user(client)
+    response = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/kasha-2"})
     assert response.status_code == 400
     assert "заблокировал загрузку" in response.text
     assert "Traceback" not in response.text
@@ -177,7 +146,6 @@ def test_import_url_rejects_bad_links_without_network(
         return httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(500)))
 
     monkeypatch.setattr(url_import, "make_client", fail_client)
-    _admin(client)
     cases = [
         ("", "Укажите ссылку на рецепт"),
         ("ftp://food.ru/recipes/1", "только ссылки http:// и https://"),
@@ -188,13 +156,10 @@ def test_import_url_rejects_bad_links_without_network(
         ("https://food.ru/", "нет идентификатора рецепта"),
         ("https://food.ru/recipes/" + "a" * 3000, "Ссылка слишком длинная"),
     ]
-    try:
-        for url, expected in cases:
-            response = post(client, "/recipes/import-url", {"url": url})
-            assert response.status_code == 400, url
-            assert expected in response.text, url
-    finally:
-        _user(client)
+    for url, expected in cases:
+        response = post(client, "/recipes/import-url", {"url": url})
+        assert response.status_code == 400, url
+        assert expected in response.text, url
     assert called == 0
 
 
@@ -204,11 +169,7 @@ def test_import_url_rejects_page_without_recipe(
     _mock_client(monkeypatch, lambda request: httpx.Response(
         200, content="<html><body><h1>Нет рецепта</h1></body></html>".encode(),
     ))
-    _admin(client)
-    try:
-        response = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/empty-1"})
-    finally:
-        _user(client)
+    response = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/empty-1"})
     assert response.status_code == 400
     assert "не найден рецепт" in response.text
 
@@ -221,14 +182,10 @@ def test_import_repeat_same_url_is_idempotent(
     ))
     # resume: повторный импорт того же URL читает сохранённый артефакт без сети.
     monkeypatch.setattr("app.ingestion.fetch.time.sleep", lambda _s: None)
-    _admin(client)
-    try:
-        first = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/repeat-1"})
-        assert first.status_code == 303, first.text
-        second = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/repeat-1"})
-        assert second.status_code == 303, second.text
-    finally:
-        _user(client)
+    first = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/repeat-1"})
+    assert first.status_code == 303, first.text
+    second = post(client, "/recipes/import-url", {"url": "https://food.ru/recipes/repeat-1"})
+    assert second.status_code == 303, second.text
     assert first.headers["location"] == second.headers["location"]
     assert len(requested) == 1
     with session_scope(factory(client)) as session:

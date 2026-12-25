@@ -46,21 +46,42 @@ class RecipeFilter:
     """Параметры поиска и фильтрации списка рецептов (P2-07).
 
     Пустые значения не сужают выдачу; `None` в `max_min` — без ограничения по времени.
+    `tag` и `diet` принимают строку (совместимость) или несколько значений:
+    внутри поля действует OR, между тегом и диетой — AND.
     Неизвестные имена приёма/сортировки нормализуются вызывающим кодом.
     """
 
     q: str = ""
     meal: Meal | None = None
     max_min: int | None = None
-    tag: str = ""
-    diet: str = ""
+    tag: tuple[str, ...] = ()
+    diet: tuple[str, ...] = ()
     sort: RecipeSort = "id"
     liked_ids: frozenset[int] = frozenset()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "tag", _filter_values(self.tag))
+        object.__setattr__(self, "diet", _filter_values(self.diet))
 
 
 def _key(value: str) -> str:
     """Нормализованный ключ для сравнения тегов: регистр, пробелы и «ё» → «е»."""
     return " ".join(value.strip().casefold().replace("ё", "е").split())
+
+
+def _filter_values(value: str | tuple[str, ...]) -> tuple[str, ...]:
+    """Одиночное или множественное значение фильтра → уникальные непустые строки."""
+    items = (value,) if isinstance(value, str) else value
+    result: list[str] = []
+    seen: set[str] = set()
+    for item in items:
+        cleaned = item.strip()
+        key = _key(cleaned)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        result.append(cleaned)
+    return tuple(result)
 
 
 def _matches(recipe: Recipe, criteria: RecipeFilter) -> bool:
@@ -76,12 +97,12 @@ def _matches(recipe: Recipe, criteria: RecipeFilter) -> bool:
         if total_min is None or total_min > criteria.max_min:
             return False
     if criteria.tag:
-        wanted = _key(criteria.tag)
-        if not any(_key(tag) == wanted for tag in recipe.metadata.tags):
+        wanted_tags = {_key(tag) for tag in criteria.tag}
+        if not any(_key(tag) in wanted_tags for tag in recipe.metadata.tags):
             return False
     if criteria.diet:
-        wanted = _key(criteria.diet)
-        if not any(_key(tag) == wanted for tag in recipe.metadata.diet_tags):
+        wanted_diets = {_key(tag) for tag in criteria.diet}
+        if not any(_key(tag) in wanted_diets for tag in recipe.metadata.diet_tags):
             return False
     return not (criteria.liked_ids and recipe.id not in criteria.liked_ids)
 

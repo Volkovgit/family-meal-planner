@@ -20,6 +20,7 @@ from app.services.contracts import (
     FamilyProfile,
     Recipe,
     RecipeIngredient,
+    RecipeMetadata,
     Tool,
 )
 from app.services.planner.service import PlannerService
@@ -90,6 +91,37 @@ def _recipe(recipe_id: int, meal: str, kcal: str, ingredient_id: int) -> Recipe:
     )
 
 
+def _seed_short_breakfast_catalog(client: TestClient) -> None:
+    """Каталог, где после аллергенов остаётся только 2 завтрака — окно 4 не собирается."""
+    with session_scope(factory(client)) as session:
+        catalog = CatalogService(session)
+        for tool_id in ("stove", "pot"):
+            catalog.add_tool(Tool(id=tool_id, name=tool_id, kind="appliance"))
+        recipe_id = 1
+        full_allergens = [["milk"], ["milk"], ["tree_nuts"], ["tree_nuts"], [], [], [], []]
+        short_breakfast = [["milk"], ["milk"], ["tree_nuts"], ["tree_nuts"], [], []]
+        allergens_by_meal = {
+            "zavtrak": short_breakfast,
+            "obed": full_allergens,
+            "uzhin": full_allergens,
+        }
+        for meal, kcal in _MEAL_KCAL.items():
+            for allergens in allergens_by_meal[meal]:
+                ingredient = make_ingredient(
+                    id=recipe_id, name=f"Продукт {recipe_id}", composition_reviewed=True,
+                    allergens=list(allergens),
+                )
+                catalog.add_ingredient(ingredient)
+                recipe = _recipe(recipe_id, meal, kcal, ingredient.id).model_copy(update={
+                    "metadata": RecipeMetadata(
+                        primary_meal=meal, meal_types=[meal], total_min=30, active_min=15,
+                        allergens=list(allergens),
+                    ),
+                })
+                catalog.add_recipe(recipe)
+                recipe_id += 1
+
+
 def _two_members() -> Fields:
     return {
         "member_id": ["", ""],
@@ -122,8 +154,127 @@ def test_start_page_shows_members_exclusions_and_durations(client: TestClient) -
     assert 'value="7"' in text and "checked" in text
 
 
-def test_start_has_snacks_selector(client: TestClient) -> None:
+def test_start_default_mode_is_simple_with_only_members_and_duration(client: TestClient) -> None:
+    """По умолчанию `/start` — простой режим: только «Кто ест», период и переключатель."""
+    _save_profile(client, allergen_exclusions=["молоко"])
     response = client.get("/start")
+    assert response.status_code == 200
+    text = response.text
+    assert 'name="mode" value="simple"' in text
+    assert 'href="/start?mode=simple" aria-current="page"' in text
+    assert 'href="/start?mode=advanced" aria-current="page"' not in text
+    assert 'href="/start?mode=advanced"' in text
+    assert 'aria-label="Режим составления меню"' in text
+    assert 'name="member_label"' in text and 'name="member_kcal"' in text
+    assert 'name="duration_days"' in text
+    assert "data-generating-submit" in text
+    for hidden in (
+        'name="excluded_ingredient_ids"',
+        'name="allergen_exclusions"',
+        'name="meals_per_day"',
+        'name="add_snacks"',
+        'name="snacks_per_day"',
+        'name="max_total_min"',
+        'name="budget_mode"',
+        'name="difficulty"',
+        'name="cook_servings"',
+        'name="exclude_spicy"',
+        'name="prefer_light"',
+        'name="avoid_oven"',
+        'name="cook_two_days"',
+        "Пресеты меню",
+        "Из настроек семьи",
+    ):
+        assert hidden not in text
+
+
+def test_start_advanced_mode_shows_all_fieldsets_and_presets(client: TestClient) -> None:
+    """Режим `advanced` показывает все прежние пункты `/start` и пресеты."""
+    seed_catalog(client)
+    _save_profile(client, allergen_exclusions=["молоко"])
+    response = client.get("/start?mode=advanced")
+    assert response.status_code == 200
+    text = response.text
+    assert 'name="mode" value="advanced"' in text
+    assert 'href="/start?mode=advanced" aria-current="page"' in text
+    assert 'href="/start?mode=simple" aria-current="page"' not in text
+    assert 'href="/start?mode=simple"' in text
+    assert "Из настроек семьи" in text
+    assert "Пресеты меню" in text and "data-preset-values" in text
+    for field in (
+        'name="excluded_ingredient_ids"',
+        'name="allergen_exclusions"',
+        'name="meals_per_day"',
+        'name="add_snacks"',
+        'name="snacks_per_day"',
+        'name="max_total_min"',
+        'name="budget_mode"',
+        'name="difficulty"',
+        'name="cook_servings"',
+        'name="exclude_spicy"',
+        'name="prefer_light"',
+        'name="avoid_oven"',
+        'name="cook_two_days"',
+    ):
+        assert field in text
+    assert text.count('name="mode" value="advanced"') == 2  # основная форма и GET-форма пресетов
+
+
+def test_start_simple_post_uses_defaults_for_hidden_fields(client: TestClient) -> None:
+    """Простая форма без скрытых полей валидно генерирует меню с дефолтами."""
+    seed_catalog(client)
+    response = post(client, "/start", {**_two_members(), "duration_days": "7", "mode": "simple"})
+    plan_id = menu_id(response)
+    with session_scope(factory(client)) as session:
+        request = PlannerService(session).get_document(plan_id).request_snapshot
+    assert len(request.members) == 2
+    assert request.meals_per_day == 3
+    assert request.snacks_per_day == 0
+    assert request.budget_mode == "any"
+    assert request.excluded_ingredient_ids == []
+    assert request.allergen_exclusions == []
+    assert request.max_total_min is None
+    assert request.difficulty is None
+    assert request.cook_servings is None
+    assert request.exclude_spicy is False
+    assert request.prefer_light is False
+    assert request.avoid_oven is False
+    assert request.cook_two_days is False
+
+
+def test_start_simple_error_keeps_simple_mode(client: TestClient) -> None:
+    """Ошибка простой формы перерисовывает её в простом режиме с введёнными значениями."""
+    response = post(client, "/start", {
+        "member_id": [""], "member_label": ["Даша"], "member_kcal": ["0"],
+        "duration_days": "7", "mode": "simple",
+    })
+    assert response.status_code == 400
+    text = response.text
+    assert "Калорийность должна быть от 1 до 20000 ккал" in text
+    assert 'value="Даша"' in text
+    assert 'name="mode" value="simple"' in text
+    assert 'href="/start?mode=simple" aria-current="page"' in text
+    assert 'name="budget_mode"' not in text
+    assert "Пресеты меню" not in text
+
+
+def test_start_advanced_error_keeps_advanced_mode_and_values(client: TestClient) -> None:
+    """Ошибка расширенной формы сохраняет расширенный режим и введённые поля."""
+    response = post(client, "/start", {
+        **_two_members(), "duration_days": "7", "mode": "advanced",
+        "allergen_exclusions": "киви",
+    })
+    assert response.status_code == 400
+    text = response.text
+    assert "Не распознан аллерген" in text
+    assert 'name="allergen_exclusions" value="киви"' in text
+    assert 'name="mode" value="advanced"' in text
+    assert 'href="/start?mode=advanced" aria-current="page"' in text
+    assert 'name="budget_mode"' in text
+
+
+def test_start_has_snacks_selector(client: TestClient) -> None:
+    response = client.get("/start?mode=advanced")
     assert response.status_code == 200
     assert 'name="snacks_per_day"' in response.text
     assert "Перекусов в день" in response.text
@@ -158,7 +309,7 @@ def test_start_saves_snacks_and_menu_and_pdf_show_them(client: TestClient) -> No
     candidates_page = client.get(f"/candidates?week={plan.request_snapshot.week_key}")
     assert candidates_page.status_code == 200
     assert "Перекус (пул)" in candidates_page.text
-    assert "перекусы" in candidates_page.text
+    assert re.search(r"<summary>Перекус \(пул\) · \d+ рецепт", candidates_page.text)
 
     pdf = client.get(f"/pdf?id={plan_id}")
     assert pdf.status_code == 200
@@ -220,6 +371,61 @@ def test_start_rejects_bad_members(client: TestClient, data: Fields, message: st
     assert message in response.text
 
 
+@pytest.mark.parametrize(
+    "rows",
+    [
+        {"member_id": ["d", "s"], "member_label": ["", "Саша"], "member_kcal": ["", "2600"]},
+        {
+            "member_0": ["d||"], "member_1": ["s|Саша|2600"],
+            "member_label": ["", "Саша"], "member_kcal": ["", "2600"],
+        },
+    ],
+)
+def test_start_empty_existing_member_is_rejected_not_skipped(client: TestClient, rows: Fields) -> None:
+    """Пустая строка с сохранённым id — ошибка у полей, а не меню для остальных."""
+    seed_catalog(client)
+    response = post(client, "/start", {**rows, "duration_days": "7"})
+    assert response.status_code == 400
+    text = response.text
+    assert "Укажите имя и калорийность каждого человека" in text
+    assert 'id="err-member_label-0"' in text
+    assert 'id="err-member_kcal-0"' in text
+    assert 'name="member_id" value="d"' in text
+    assert 'value="Саша"' in text
+
+
+def test_start_error_summary_is_single_block_with_correct_grammar(client: TestClient) -> None:
+    missing_kcal = post(client, "/start", {
+        "member_id": [""], "member_label": ["Даша"], "member_kcal": [""], "duration_days": "7",
+    })
+    assert missing_kcal.status_code == 400
+    body = missing_kcal.text
+    assert "Проверьте введённые данные" not in body
+    assert 'id="form-errors"' in body
+    assert "Найдено: 1 ошибка" in body
+    assert "отмечено 1 ошибка" not in body
+    assert "Укажите калорийность" in body
+    assert "Укажите имя и калорийность" not in body
+
+    empty = post(client, "/start", {
+        "member_id": [""], "member_label": [""], "member_kcal": [""], "duration_days": "7",
+    })
+    assert empty.status_code == 400
+    assert "Найдено: 2 ошибки" in empty.text
+    assert "Укажите имя и калорийность каждого человека" in empty.text
+
+
+def test_start_advanced_preset_hint_shows_default_and_selected(client: TestClient) -> None:
+    default = client.get("/start?mode=advanced")
+    assert default.status_code == 200
+    assert "Пресет не выбран — действуют значения ниже." in default.text
+    assert "data-preset-hint" in default.text
+    economy = client.get("/start?mode=advanced&preset=economy")
+    assert economy.status_code == 200
+    assert "Экономное: недорогие блюда из привычных продуктов, до 45 минут." in economy.text
+    assert "Пресет не выбран — действуют значения ниже." not in economy.text
+
+
 def _save_profile(client: TestClient, **updates: object) -> None:
     payload: dict[str, object] = {
         "members": [
@@ -235,6 +441,32 @@ def _save_profile(client: TestClient, **updates: object) -> None:
         ProfileService(session).save_profile(FamilyProfile.model_validate(payload))
 
 
+def test_start_simple_has_setup_link_and_restrictions_note(client: TestClient) -> None:
+    plain = client.get("/start")
+    assert plain.status_code == 200
+    assert '<a href="/setup">Настройки семьи</a>' in plain.text
+    assert "Ограничения из ваших настроек семьи уже учтены автоматически." not in plain.text
+    _save_profile(client, allergen_exclusions=["молоко"])
+    text = client.get("/start").text
+    assert '<a href="/setup">Настройки семьи</a>' in text
+    assert "Ограничения из ваших настроек семьи уже учтены автоматически." in text
+    assert "Из настроек семьи" not in text
+
+
+def test_start_simple_relaxes_repeat_window_with_profile_allergens(client: TestClient) -> None:
+    _seed_short_breakfast_catalog(client)
+    _save_profile(client, allergen_exclusions=["молоко", "орехи"], no_repeat_days=4)
+    response = post(client, "/start", {
+        **_two_members(), "duration_days": "7", "mode": "simple",
+    })
+    plan_id = menu_id(response)
+    with session_scope(factory(client)) as session:
+        plan = PlannerService(session).get_document(plan_id)
+    assert plan.request_snapshot.no_repeat_days == 2
+    assert plan.request_snapshot.allergen_exclusions == ["milk", "tree_nuts"]
+    assert len(plan.entries) == 21
+
+
 def test_start_page_prefills_members_and_exclusions_from_profile(client: TestClient) -> None:
     seed_catalog(client)
     _save_profile(
@@ -243,7 +475,7 @@ def test_start_page_prefills_members_and_exclusions_from_profile(client: TestCli
         allergen_exclusions=["молоко", "орехи"],
     )
 
-    response = client.get("/start")
+    response = client.get("/start?mode=advanced")
 
     assert response.status_code == 200
     text = response.text
@@ -287,7 +519,7 @@ def test_start_post_rejects_unknown_allergen_with_hint(client: TestClient) -> No
 
 
 def test_start_page_shows_budget_mode_choice(client: TestClient) -> None:
-    response = client.get("/start")
+    response = client.get("/start?mode=advanced")
     assert response.status_code == 200
     text = response.text
     assert 'name="budget_mode"' in text
@@ -329,7 +561,7 @@ def test_start_rejects_unknown_budget_mode(client: TestClient) -> None:
 
 def test_start_page_shows_extended_survey_fields_and_presets(client: TestClient) -> None:
     """P2-02: необязательные поля времени/сложности/порций и пресеты на /start."""
-    response = client.get("/start")
+    response = client.get("/start?mode=advanced")
     assert response.status_code == 200
     text = response.text
     assert 'name="max_total_min"' in text
@@ -345,21 +577,22 @@ def test_start_page_shows_extended_survey_fields_and_presets(client: TestClient)
 
 
 def test_start_preset_query_prefills_form_without_js(client: TestClient) -> None:
-    """P2-02: GET /start?preset=economy заполняет поля на сервере (прогрессивное улучшение)."""
-    economy = client.get("/start?preset=economy")
+    """P2-02: GET /start?mode=advanced&preset=economy заполняет поля на сервере (без JS)."""
+    economy = client.get("/start?mode=advanced&preset=economy")
     assert economy.status_code == 200
     assert 'value="economy" required checked' in economy.text
     assert 'name="max_total_min" type="number" min="1" max="1440" step="1" value="45"' in economy.text
     assert '<option value="medium" selected>' in economy.text
     assert "Экономное:" in economy.text
+    assert 'name="mode" value="advanced"' in economy.text
 
-    kids = client.get("/start?preset=kids")
+    kids = client.get("/start?mode=advanced&preset=kids")
     assert kids.status_code == 200
     assert 'name="exclude_spicy" value="1" checked' in kids.text
     assert '<option value="easy" selected>' in kids.text
     assert 'value="economy" required checked' not in kids.text
 
-    no_oven = client.get("/start?preset=no_oven")
+    no_oven = client.get("/start?mode=advanced&preset=no_oven")
     assert no_oven.status_code == 200
     assert 'name="avoid_oven" value="1" checked' in no_oven.text
 
@@ -442,3 +675,71 @@ def test_menu_shopping_navigation_shows_back_arrow_and_keeps_origin(client: Test
     })
     assert checked.status_code == 303
     assert checked.headers["location"] == f"/shopping?id={plan_id}&from=menu"
+
+
+def test_start_no_js_edit_prefers_visible_members_over_packed(client: TestClient) -> None:
+    """P15: без JS скрытые member_<n> устарели — берутся видимые имя/ккал и member_id."""
+    seed_catalog(client)
+    response = post(client, "/start", {
+        "member_id": ["d", ""],
+        "member_label": ["  Тест Без JS  ", "Саша"],
+        "member_kcal": ["2100", "2600"],
+        "member_0": ["d|Даша|2000"],
+        "member_1": ["s|Саша|2600"],
+        "duration_days": "7",
+    })
+    plan_id = menu_id(response)
+    with session_scope(factory(client)) as session:
+        plan = PlannerService(session).get_document(plan_id)
+        members = plan.request_snapshot.members
+        assert [(m.id, m.label, m.kcal_target) for m in members] == [
+            ("d", "Тест Без JS", Decimal("2100")),
+            ("s", "Саша", Decimal("2600")),
+        ]
+
+
+def test_start_no_js_invalid_visible_kcal_not_masked_by_packed(client: TestClient) -> None:
+    seed_catalog(client)
+    response = post(client, "/start", {
+        "member_id": ["d"],
+        "member_label": ["Тест Без JS"],
+        "member_kcal": ["0"],
+        "member_0": ["d|Даша|2000"],
+        "duration_days": "7",
+    })
+    assert response.status_code == 400
+    assert "Калорийность должна быть от 1 до 20000 ккал" in response.text
+    assert 'value="Тест Без JS"' in response.text
+    assert 'value="0"' in response.text
+
+
+def test_start_advanced_has_setup_link_even_when_profile_empty(client: TestClient) -> None:
+    """P25: в расширенном режиме ссылка на /setup видна и без сохранённого профиля."""
+    fresh = client.get("/start?mode=advanced")
+    assert fresh.status_code == 200
+    assert fresh.text.count('href="/setup"') == 1
+    assert '<a href="/setup">Настройки семьи</a>' in fresh.text
+
+    _save_profile(client, allergen_exclusions=["молоко"])
+    filled = client.get("/start?mode=advanced")
+    assert filled.text.count('href="/setup"') == 1
+    assert "Из настроек семьи:" in filled.text
+
+
+def test_start_cook_two_days_help_is_accurate_and_accessible(client: TestClient) -> None:
+    """P27: подсказка не обещает уникальный завтрак и удвоение порций; чекбокс связан с подсказкой."""
+    text = client.get("/start?mode=advanced").text
+    assert 'id="cook-two-days-check"' in text
+    assert 'for="cook-two-days-check"' in text
+    assert 'aria-describedby="cook-two-days-hint"' in text
+    assert 'id="cook-two-days-hint"' in text
+    assert "завтрак каждый день новый" not in text
+    assert "удвоится" not in text
+    assert "Порции на два дня не удваиваются" in text
+    assert "Не повторять одно блюдо (дней)" in text
+
+
+def test_start_max_total_min_label_is_readable(client: TestClient) -> None:
+    text = client.get("/start?mode=advanced").text
+    assert "Максимальное время готовки, минут" in text
+    assert "Готовим быстро — до, минут" not in text

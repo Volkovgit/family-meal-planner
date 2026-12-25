@@ -1,9 +1,9 @@
 """Импорт рецептов по URL из веб-интерфейса и страница «Мои рецепты» (P2-06).
 
-Импорт доступен только в админ-режиме (`mp_mode=admin`), как и остальные
-разделы настройки каталога. Карточка сохраняется со статусом `needs_review`
-и утверждается отдельно в каталоге. Ошибки блокировки источника (`SourceBlocked`)
-и проверки ссылки показываются понятным текстом, без трассировки.
+Импорт доступен из веб-интерфейса как обычная страница. Карточка сохраняется
+со статусом `needs_review` и утверждается отдельно в каталоге. Ошибки блокировки
+источника (`SourceBlocked`) и проверки ссылки показываются понятным текстом,
+без трассировки.
 
 Маршруты объявляются до `pages_router` (см. `app/main.py`), чтобы
 `/recipes/import` не перехватывался шаблоном `/recipes/{recipe_id}`.
@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.db.session import session_scope
@@ -25,13 +25,6 @@ from app.web.routes.pages import Posted, _factory, _redirect, templates
 log = get_logger(__name__)
 router = APIRouter()
 
-_ADMIN_ONLY = "Импорт рецептов по ссылке доступен только в режиме администратора."
-
-
-def _admin_mode(request: Request) -> bool:
-    """Режим интерфейса: админ-разделы открываются только с cookie `mp_mode=admin`."""
-    return request.cookies.get("mp_mode") == "admin"
-
 
 def _raw_dir(request: Request) -> Path:
     raw_dir = request.app.state.settings.path("raw_dir")
@@ -41,9 +34,7 @@ def _raw_dir(request: Request) -> Path:
 
 @router.get("/recipes/import", response_class=HTMLResponse)
 def import_page(request: Request, imported: int | None = None) -> HTMLResponse:
-    """Форма «Импортировать рецепт по ссылке» (только админ-режим)."""
-    if not _admin_mode(request):
-        return templates.TemplateResponse(request, "recipes_import.html", {"admin_mode": False})
+    """Форма «Импортировать рецепт по ссылке»."""
     imported_recipe = None
     needs_review_count = 0
     with session_scope(_factory(request)) as session:
@@ -55,7 +46,6 @@ def import_page(request: Request, imported: int | None = None) -> HTMLResponse:
                 imported_recipe = None
         needs_review_count = len(catalog.needs_review_queue())
     return templates.TemplateResponse(request, "recipes_import.html", {
-        "admin_mode": True,
         "imported": imported_recipe,
         "needs_review_count": needs_review_count,
     })
@@ -68,8 +58,6 @@ def import_url(request: Request, form: Posted) -> RedirectResponse:
     Ошибки проверки ссылки, блокировки источника и сети — `BadInputError`
     (HTTP 400 с понятным текстом на странице ошибки).
     """
-    if not _admin_mode(request):
-        raise HTTPException(403, _ADMIN_ONLY)
     url = text(form, "url")
     with session_scope(_factory(request)) as session:
         result = import_recipe_from_url(session, url, _raw_dir(request))

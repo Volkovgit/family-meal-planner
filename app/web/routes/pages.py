@@ -16,7 +16,7 @@ from typing import Annotated, Any, cast
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
@@ -56,7 +56,7 @@ from app.services.contracts import (
     Tool,
     Unit,
 )
-from app.services.diets import diet_label, parse_diet
+from app.services.diets import DIET_CODES, diet_label, parse_diet
 from app.services.feedback import FeedbackService
 from app.services.planner.affordability import estimate_cost
 from app.services.planner.filtering import filter_recipes
@@ -78,7 +78,7 @@ from app.services.recipes.service import (
     RecipeFilter,
     RecipeSort,
 )
-from app.services.recipes.tags import tag_label
+from app.services.recipes.tags import KNOWN_TAGS, normalize_tag, tag_label
 from app.services.shopping.requirements import (
     build_shopping_list,
     ingredient_needs,
@@ -443,7 +443,9 @@ def _entered_profile(values: dict[str, Any], version: int, member_errors: list[s
             for index, member in enumerate(members)
         ],
         "restrictions_answer": values.get("restrictions_answer", ""),
+        "restrictions_answered": values.get("restrictions_answer") in {"none", "specified"},
         "tools_answer": values.get("tools_answer", ""),
+        "tools_answered": values.get("tools_answer") in {"none", "specified"},
         "available_tool_ids": values.get("available_tool_ids", []),
         "excluded_ingredient_ids": values.get("excluded_ingredient_ids", []),
         "dislikes": values.get("dislikes", []),
@@ -1667,11 +1669,6 @@ _CATALOG_PAGE_SIZE = 20
 CatalogItem = Ingredient | Recipe | Tool
 
 
-def _admin_mode(request: Request) -> bool:
-    """Режим интерфейса: админ-разделы открываются только с cookie `mp_mode=admin`."""
-    return request.cookies.get("mp_mode") == "admin"
-
-
 def _catalog_items(service: CatalogService, kind: str) -> list[CatalogItem]:
     items: list[CatalogItem] = []
     if kind == "ingredient":
@@ -1696,16 +1693,11 @@ def catalog(
     offset: int = 0,
     edit: str | None = None,
 ) -> HTMLResponse:
-    """Админ-каталог: постранично, с поиском; форма — только у выбранной записи (P1-03).
+    """Каталог: постранично, с поиском; форма — только у выбранной записи (P1-03).
 
-    Обычному пользователю отдаётся лёгкая заглушка без выборки каталога. В админ-режиме
-    показывается порция записей выбранного вида (по умолчанию рецепты), а форма и полный
+    Показывается порция записей выбранного вида (по умолчанию рецепты), а форма и полный
     JSON рендерятся лишь для записи из `?edit=kind:id` (или `?edit=kind:new`).
     """
-    if not _admin_mode(request):
-        return templates.TemplateResponse(request, "catalog.html", {
-            "admin_mode": False, "kind": "recipe",
-        })
     active_kind = kind if kind in _CATALOG_KINDS else "recipe"
     query = (q or "").strip()
     edit_kind, _, raw_id = (edit or "").partition(":")
@@ -1743,7 +1735,6 @@ def catalog(
     }
     next_offset = start + _CATALOG_PAGE_SIZE
     return templates.TemplateResponse(request, "catalog.html", {
-        "admin_mode": True,
         "kind": active_kind,
         "kind_titles": {"recipe": "Карточки рецептов", "ingredient": "Ингредиенты",
                         "tool": "Инструменты"},
@@ -2041,6 +2032,27 @@ def _recipes_filter_text(value: str) -> str:
     return (value or "").strip()[:200]
 
 
+def _recipes_filter_key(value: str) -> str:
+    """Ключ дедупликации фильтра: регистр, пробелы и «ё» → «е»."""
+    return " ".join(value.strip().casefold().replace("ё", "е").split())
+
+
+def _recipes_filter_list(values: list[str] | None) -> tuple[str, ...]:
+    """Значения мультифильтра из query: обрезка, без пустых и дублей, порядок сохраняется."""
+    result: list[str] = []
+    seen: set[str] = set()
+    for raw in values or ():
+        value = _recipes_filter_text(raw)
+        if not value:
+            continue
+        key = _recipes_filter_key(value)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(value)
+    return tuple(result)
+
+
 def _recipes_meal(value: str) -> Meal | None:
     """Приём пищи из query: `zavtrak`/`завтрак` → `zavtrak`; неизвестное — без фильтра."""
     raw = (value or "").strip().casefold().replace("ё", "е")
@@ -2079,14 +2091,75 @@ def _recipes_offset(value: str) -> int:
 
 
 @dataclass(frozen=True)
+class _RecipesFilterOption:
+    """Вариант мультиселекта фильтра: значение, подпись и признак выбора."""
+
+    value: str
+    label: str
+    selected: bool = False
+
+    @property
+    def search(self) -> str:
+        """Строка поиска по варианту: каноническое значение и подпись."""
+        return f"{self.value} {self.label}"
+
+
+def _recipes_tag_options(
+    recipes: list[Recipe], selected: tuple[str, ...]
+) -> tuple[_RecipesFilterOption, ...]:
+    """Теги фильтра: из утверждённых рецептов плюс выбранные значения, порядок KNOWN_TAGS."""
+    available: dict[str, str] = {}
+    for recipe in recipes:
+        for raw_tag in recipe.metadata.tags:
+            tag = normalize_tag(raw_tag)
+            if tag:
+                available.setdefault(tag, tag)
+    chosen: set[str] = set()
+    for raw_tag in selected:
+        tag = normalize_tag(raw_tag)
+        if tag:
+            available.setdefault(tag, tag)
+            chosen.add(tag)
+    known_order = {tag: index for index, tag in enumerate(KNOWN_TAGS)}
+    ordered = sorted(
+        available,
+        key=lambda tag: (tag not in known_order, known_order.get(tag, 0), tag.casefold()),
+    )
+    return tuple(
+        _RecipesFilterOption(value=tag, label=tag_label(tag), selected=tag in chosen)
+        for tag in ordered
+    )
+
+
+def _recipes_diet_options(selected: tuple[str, ...]) -> tuple[_RecipesFilterOption, ...]:
+    """Диеты фильтра: справочник DIET_CODES плюс выбранные значения вне справочника."""
+    values = list(DIET_CODES)
+    known_keys = {_recipes_filter_key(value) for value in values}
+    for raw_value in selected:
+        key = _recipes_filter_key(raw_value)
+        if key and key not in known_keys:
+            known_keys.add(key)
+            values.append(raw_value)
+    chosen = {_recipes_filter_key(value) for value in selected}
+    return tuple(
+        _RecipesFilterOption(
+            value=value,
+            label=diet_label(value),
+            selected=_recipes_filter_key(value) in chosen,
+        )
+        for value in values
+    )
+
+
+@dataclass(frozen=True)
 class _RecipesFilters:
     """Нормализованные фильтры списка рецептов (для шаблона и ссылки «Показать ещё»)."""
 
     q: str = ""
     meal: Meal | None = None
     max_min: int | None = None
-    tag: str = ""
-    diet: str = ""
+    tag: tuple[str, ...] = ()
+    diet: tuple[str, ...] = ()
     sort: RecipeSort = "id"
     liked: bool = False
 
@@ -2095,6 +2168,19 @@ class _RecipesFilters:
         """Задан ли хотя бы один фильтр (для ссылки «Сбросить»)."""
         return bool(self.q or self.meal or self.max_min or self.tag or self.diet or self.liked) \
             or self.sort != "id"
+
+    @property
+    def active_count(self) -> int:
+        """Количество активных фильтров (значений мультиселектов — по числу выбранных)."""
+        return (
+            int(bool(self.q))
+            + int(self.meal is not None)
+            + int(self.max_min is not None)
+            + len(self.tag)
+            + len(self.diet)
+            + int(self.liked)
+            + int(self.sort != "id")
+        )
 
     def to_url(self, *, limit: int | None = None, offset: int = 0) -> str:
         """Адрес `/recipes` с непустыми фильтрами и пагинацией."""
@@ -2106,9 +2192,9 @@ class _RecipesFilters:
         if self.max_min is not None:
             params["max_min"] = self.max_min
         if self.tag:
-            params["tag"] = self.tag
+            params["tag"] = list(self.tag)
         if self.diet:
-            params["diet"] = self.diet
+            params["diet"] = list(self.diet)
         if self.sort != "id":
             params["sort"] = self.sort
         if self.liked:
@@ -2117,7 +2203,7 @@ class _RecipesFilters:
             params["offset"] = offset
         if limit is not None:
             params["limit"] = limit
-        return "/recipes" + (f"?{urlencode(params)}" if params else "")
+        return "/recipes" + (f"?{urlencode(params, doseq=True)}" if params else "")
 
 
 @router.get("/recipes", response_class=HTMLResponse)
@@ -2126,8 +2212,8 @@ def recipes_page(
     q: str = "",
     meal: str = "",
     max_min: str = "",
-    tag: str = "",
-    diet: str = "",
+    tag: Annotated[list[str] | None, Query()] = None,
+    diet: Annotated[list[str] | None, Query()] = None,
     sort: str = "id",
     liked: str = "",
     limit: str = "",
@@ -2135,8 +2221,9 @@ def recipes_page(
 ) -> HTMLResponse:
     """Список утверждённых рецептов: поиск, фильтры, сортировка и «Показать ещё» (P2-07).
 
-    Все query-параметры принимаются строками и нормализуются здесь: кривое значение
-    (например `meal=abc` или `max_min=много`) не даёт 422, а просто не сужает выдачу.
+    Все query-параметры нормализуются здесь: кривое значение (например `meal=abc`,
+    `max_min=много` или пустой `tag`) не даёт 422, а просто не сужает выдачу.
+    `tag`/`diet` принимают несколько значений (`?tag=суп&tag=выпечка`).
     """
     session_id = getattr(request.state, "session_id", None)
     page_limit = _recipes_limit(limit, RECIPES_PAGE_SIZE)
@@ -2145,19 +2232,22 @@ def recipes_page(
         q=_recipes_filter_text(q),
         meal=_recipes_meal(meal),
         max_min=_recipes_max_min(max_min),
-        tag=_recipes_filter_text(tag),
-        diet=_recipes_filter_text(diet),
+        tag=_recipes_filter_list(tag),
+        diet=_recipes_filter_list(diet),
         sort=_recipes_sort(sort),
         liked=liked == "1",
     )
     with session_scope(_factory(request)) as session:
         catalog = CatalogService(session)
-        total = len(catalog.list_recipes(status="approved"))
+        approved = catalog.list_recipes(status="approved")
+        total = len(approved)
+        tag_options = _recipes_tag_options(approved, filters.tag)
+        diet_options = _recipes_diet_options(filters.diet)
         verdicts = (
-            FeedbackService(session).verdicts(session_id)
+            FeedbackService(session).aggregate_verdicts(session_id)
             if isinstance(session_id, str) and session_id else {}
         )
-        # «Избранное» = прежний лайк (`verdict='like'`), без новой таблицы (P2-07).
+        # «Избранное» = лайки по всем слотам (`aggregate_verdicts`), без новой таблицы.
         liked_ids = frozenset(
             recipe_id for recipe_id, verdict in verdicts.items() if verdict == "like"
         )
@@ -2179,6 +2269,8 @@ def recipes_page(
         "verdicts": verdicts,
         "filters": filters,
         "filters_active": filters.active,
+        "tag_options": tag_options,
+        "diet_options": diet_options,
         "meal_options": _RECIPES_MEALS,
         "sort_options": RECIPE_SORT_LABELS,
         "liked_count": len(liked_ids),

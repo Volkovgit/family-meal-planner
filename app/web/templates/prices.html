@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 {% set page_title = 'Цены и товары' %}
 {% block content %}
-<section class="notice user-only"><h1>Настройка цен</h1><p>Цены и связи товаров настраиваются в режиме «Админ». Сохранённые меню и список покупок доступны в обычном режиме.</p><a class="btn secondary" href="/">Вернуться к планированию</a></section>
-<section class="admin-only">
-<h2>Цены и подтверждённые товары</h2>
+<section>
+<h1>Цены и подтверждённые товары</h1>
 <p class="small">Изменения цен не меняют сохранённые меню. Все прежние наблюдения остаются в истории.</p>
 <form method="get" action="/prices"><label>Точка <select name="store_id" required>{% for option in stores %}<option value="{{ option.id }}" {% if store and store.id == option.id %}selected{% endif %}>#{{ option.id }} {{ option.address }} / {{ option.channel }}</option>{% endfor %}</select></label><button>Открыть</button></form>
 {% if store %}

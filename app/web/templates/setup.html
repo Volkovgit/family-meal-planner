@@ -16,9 +16,9 @@
 {# P1-04: сводка ошибок с id/tabindex, как на /start: forms.js переводит на неё фокус
    после перерисовки формы (400), чтобы скринридер сразу объявил ошибки. #}
 <div class="notice warn field-errors-summary" id="form-errors" tabindex="-1" role="alert" aria-labelledby="form-errors-title">
-  <p id="form-errors-title">Проверьте введённые данные: {{ field_error or 'исправьте отмеченные поля.' }}</p>
+  <p id="form-errors-title"><strong>Проверьте поля формы:</strong> {{ field_error or 'исправьте отмеченные поля.' }}</p>
   {% if error_fields %}
-  <p>Проверьте поля формы: отмечено {{ error_fields | length }} {{ plural_ru(error_fields | length, 'ошибка', 'ошибки', 'ошибок') }} — сообщения под соответствующими полями.</p>
+  <p>Найдено: {{ error_fields | length }} {{ plural_ru(error_fields | length, 'ошибка', 'ошибки', 'ошибок') }} — сообщения под соответствующими полями.</p>
   {% endif %}
 </div>
 {% endif %}

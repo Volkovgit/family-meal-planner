@@ -147,16 +147,13 @@ def _pdf_text_from_bytes(content: bytes, path: Path) -> str:
 
 
 def test_catalog_empty_states(client: TestClient) -> None:
-    # P1-03: админ-каталог открывается в режиме «Админ» и показывает разделы по одному.
-    client.cookies.set("mp_mode", "admin")
-    try:
-        for kind in ("ingredient", "recipe", "tool"):
-            response = client.get(f"/catalog?kind={kind}")
-            assert response.status_code == 200
-            assert f'data-empty="{kind}"' in response.text
-            assert "Добавить" in response.text
-    finally:
-        client.cookies.delete("mp_mode")
+    # Каталог открывается как обычная страница и показывает разделы по одному.
+    for kind in ("ingredient", "recipe", "tool"):
+        response = client.get(f"/catalog?kind={kind}")
+        assert response.status_code == 200
+        assert "раздел администратора" not in response.text
+        assert f'data-empty="{kind}"' in response.text
+        assert "Добавить" in response.text
 
 
 def test_stores_empty_state(client: TestClient) -> None:

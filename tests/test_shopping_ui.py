@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -157,3 +158,94 @@ def test_text_filters_are_registered_in_templates() -> None:
     assert pages.templates.env.globals["shop_quantity"] is not None
     assert pages.templates.env.globals["department_label"] is not None
     assert pages.templates.env.filters["shop_quantity"] is not None
+
+
+def test_shopping_card_and_on_hand_markup_follow_grid_contract(client: TestClient) -> None:
+    """P01: обёртка товара — .shopping-body, переключатель — в своей grid-области,
+    а строки кладовой имеют компактные классы вместо голого .member-row."""
+    plan_id, ingredient_id = _accepted_plan(client)
+    body = client.get(f"/shopping?id={plan_id}").text
+    article = re.search(
+        rf'<article class="shopping-item[^"]*" data-shopping-item="{ingredient_id}">.*?</article>',
+        body,
+        re.S,
+    )
+    assert article is not None
+    card = article.group(0)
+    assert '<div class="shopping-toggle-wrap">' in card
+    assert '<div class="shopping-body">' in card
+    assert f'id="bought-{ingredient_id}"' in card
+    assert f'for="bought-{ingredient_id}"' in card
+    assert "Отметить купленным" in card
+
+    assert '<details class="card" id="on-hand">' in body
+    assert '<details class="card" id="on-hand" open' not in body
+    on_hand = body.split('<details class="card" id="on-hand">', 1)[1].split("</details>", 1)[0]
+    summary = on_hand.split("</summary>", 1)[0]
+    assert "Что уже есть дома · " in summary
+    assert re.search(r"продукт(?:а|ов)?\s*$", summary)
+    assert '<form method="post" action="/shopping/on-hand">' in on_hand
+    assert 'class="member-row on-hand-row"' in on_hand
+    assert 'class="on-hand-check"' in on_hand
+    assert 'class="on-hand-qty"' in on_hand
+    assert 'class="small on-hand-needed"' in on_hand
+
+
+def test_on_hand_collapsible_details_form_still_submits(client: TestClient) -> None:
+    """P31: свёрнутая кладовая не мешает отправке формы без JS."""
+    plan_id, ingredient_id = _accepted_plan(client)
+    data = fields(client, f"/shopping?id={plan_id}", "/shopping/on-hand")
+    data["on_hand"] = [str(ingredient_id)]
+    response = post(client, "/shopping/on-hand", data)
+    assert response.status_code == 303
+    assert response.headers["location"] == f"/shopping?id={plan_id}"
+    after = client.get(f"/shopping?id={plan_id}")
+    assert after.status_code == 200
+    assert 'id="home-items"' in after.text
+    assert "подтверждено" in after.text
+
+
+def test_shopping_css_keeps_cards_and_on_hand_rows_compact() -> None:
+    css = (Path(__file__).resolve().parent.parent / "app" / "web" / "static" / "styles.css").read_text(
+        encoding="utf-8"
+    )
+
+    item_rules = [
+        rule
+        for rule in re.findall(r"\.shopping-item\s*\{([^}]*)\}", css)
+        if "grid-template-areas" in rule
+    ]
+    assert len(item_rules) >= 2  # базовая сетка и мобильная
+    for rule in item_rules:
+        assert '"body price" "toggle save"' in rule
+        assert "check body" not in rule
+
+    toggle_wrap = re.search(r"\.shopping-toggle-wrap\s*\{([^}]*)\}", css)
+    assert toggle_wrap is not None
+    assert "grid-area: toggle" in toggle_wrap.group(1)
+    assert "min-height: 44px" in toggle_wrap.group(1)
+
+    toggle = re.search(r"\.shopping-toggle\s*\{([^}]*)\}", css)
+    assert toggle is not None
+    assert "min-height: 44px" in toggle.group(1)
+    assert "cursor: pointer" in toggle.group(1)
+
+    on_hand_row = re.search(r"#on-hand \.on-hand-row\s*\{([^}]*)\}", css)
+    assert on_hand_row is not None
+    assert 'grid-template-areas: "check qty" "needed qty"' in on_hand_row.group(1)
+
+    on_hand_check = re.search(r"#on-hand \.on-hand-check\s*\{([^}]*)\}", css)
+    assert on_hand_check is not None
+    assert "grid-area: check" in on_hand_check.group(1)
+    assert "min-height: 44px" in on_hand_check.group(1)
+
+    on_hand_qty = re.search(r"#on-hand \.on-hand-qty\s*\{([^}]*)\}", css)
+    assert on_hand_qty is not None
+    assert "grid-area: qty" in on_hand_qty.group(1)
+    on_hand_input = re.search(r"#on-hand \.on-hand-qty input\s*\{([^}]*)\}", css)
+    assert on_hand_input is not None
+    assert "min-height: 44px" in on_hand_input.group(1)
+
+    slot_chip = re.search(r"\.slot-switch \.chip\s*\{([^}]*)\}", css)
+    assert slot_chip is not None
+    assert "min-height: 44px" in slot_chip.group(1)

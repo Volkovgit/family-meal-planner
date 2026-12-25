@@ -18,14 +18,14 @@
 <div class="card">
 {{ composition_block(recipe, ingredients if ingredients is defined else none, page_heading=true, alert_role='alert') }}
 {# P2-12: сообщить об ошибке в составе — форма рядом с честной оговоркой; текст хранится
-   в отдельной таблице recipe_reports и виден администратору, снимок Recipe не меняется. #}
+   в отдельной таблице recipe_reports и видно в разделе «Жалобы на состав», снимок Recipe не меняется. #}
 <div id="report-composition">
 {% if request.query_params.get('reported') == '1' %}
-<div class="notice ok" role="status">Спасибо! Сообщение об ошибке в составе сохранено — администратор увидит его в разделе «Жалобы на состав».</div>
+<div class="notice ok" role="status">Спасибо! Сообщение об ошибке в составе сохранено — его видно в разделе «Жалобы на состав».</div>
 {% endif %}
 <details>
 <summary>Сообщить об ошибке в составе</summary>
-<p class="small">Нашли аллерген или ингредиент, которого нет в карточке? Опишите, что не так, — сообщение попадёт администратору.</p>
+<p class="small">Нашли аллерген или ингредиент, которого нет в карточке? Опишите, что не так, — сообщение появится в разделе «Жалобы на состав».</p>
 <form method="post" action="/recipes/{{ recipe.id }}/report">
   <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
   <label>Что не так в составе?

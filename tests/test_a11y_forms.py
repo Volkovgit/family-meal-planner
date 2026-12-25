@@ -231,18 +231,32 @@ def test_setup_restriction_and_tools_errors_are_linked(client: TestClient) -> No
 
 def test_ingredient_picker_category_buttons_have_descriptive_names(client: TestClient) -> None:
     """P1-04: кнопка категории — «Выбрать все продукты категории: …», количество в имени."""
-    text = client.get("/start").text
+    text = client.get("/start?mode=advanced").text
     assert 'class="chips" role="group" aria-label="Категории продуктов: Какие продукты исключить"' in text
     buttons = re.findall(r'<button[^>]*data-ingredient-group="[^"]+"[^>]*>', text)
     assert buttons, "нет кнопок категорий"
     for button in buttons:
         assert 'aria-pressed="' in button
         assert 'aria-label="Выбрать все продукты категории: ' in button
-        assert re.search(r"— (Выбрано|Не выбрано) \d+ из \d+ (продукт|продукта|продуктов)", button)
+        assert re.search(r"— (Выбрано|Не выбрано) \d+ из \d+ продукт(?:а|ов)", button)
         assert 'data-group-label="' in button
     # Нативный <details> для отдельных продуктов — свёрнут, с summary.
     assert '<details class="ingredient-options">' in text
     assert "<summary>Выбрать отдельные продукты: Какие продукты исключить</summary>" in text
+
+
+def test_ingredient_picker_category_count_uses_genitive_after_iz() -> None:
+    """P29/T4: после «из» — «1 продукта», «2 продуктов», а не «1 продукт»/«2 продукта»."""
+    module = pages.templates.env.get_template("ingredient_picker.html").module
+    rendered = module.ingredient_picker(
+        "excluded_ingredient_ids", "Какие продукты исключить", [], [],
+        [
+            {"id": "eggs", "label": "Яйца", "emoji": "🥚", "ingredients": [{"id": 1}]},
+            {"id": "grains", "label": "Крупы", "emoji": "🌾", "ingredients": [{"id": 2}, {"id": 3}]},
+        ],
+    )
+    assert "из 1 продукта" in rendered
+    assert "из 2 продуктов" in rendered
 
 
 def test_ingredient_picker_error_is_linked_to_group_and_checkboxes(client: TestClient) -> None:
@@ -330,6 +344,35 @@ def test_navigation_marks_current_page_without_js(client: TestClient) -> None:
     assert '<main id="main-content" tabindex="-1">' in start
 
 
+def test_subpages_keep_parent_nav_item_and_css_highlights_nested_marker(client: TestClient) -> None:
+    """Активная ссылка навигации подсвечивается и на подстраницах (маркер — внутри <a>)."""
+    css = (Path(__file__).resolve().parent.parent / "app" / "web" / "static" / "styles.css").read_text(
+        encoding="utf-8"
+    )
+    assert re.search(
+        r'nav a:hover[^{]*nav a:has\(\[aria-current="page"\]\)[^{]*\{[^}]*background:\s*var\(--cream\)',
+        css,
+    )
+    cases = {
+        "/recipes/1": '<a href="/recipes">📖 Рецепты<span class="visually-hidden" aria-current="page">',
+        "/feedback/rated": (
+            '<a href="/feedback">❤️ Оценки блюд<span class="visually-hidden" aria-current="page">'
+        ),
+        "/feedback/reports": (
+            '<a href="/feedback">❤️ Оценки блюд<span class="visually-hidden" aria-current="page">'
+        ),
+        "/setup": (
+            '<a href="/start">🍽️ Новое меню<span class="visually-hidden" aria-current="page">'
+        ),
+    }
+    for path, expected in cases.items():
+        response = client.get(path)
+        assert response.status_code == 200, path
+        nav = response.text.split('aria-label="Основная навигация"', 1)[1].split("</nav>", 1)[0]
+        assert expected in nav, path
+        assert nav.count('aria-current="page"') == 1, path
+
+
 def test_error_page_has_focusable_alert(client: TestClient) -> None:
     """P1-04: error.html — блок ошибки с role=alert и tabindex=-1 (фокус от forms.js)."""
     response = client.get("/unknown-route", follow_redirects=False)
@@ -389,3 +432,90 @@ def test_recipe_time_shows_active_minutes_when_less_than_total(client: TestClien
     page = client.get("/recipes")
     assert page.status_code == 200
     assert "Время: 30 мин (активно 15 мин)" in page.text
+
+
+def test_responsive_css_keeps_member_rows_flat_chips_readable_and_multiselect_in_flow() -> None:
+    """P08/P12/P16: строка участника не съезжает при ошибке, chip-state ≥12px,
+    панель мультиселекта в потоке на всех ширинах и не перекрывает кнопки формы."""
+    css = (Path(__file__).resolve().parent.parent / "app" / "web" / "static" / "styles.css").read_text(
+        encoding="utf-8"
+    )
+    row = re.search(r"\.member-row\s*\{([^}]*)\}", css)
+    assert row is not None
+    assert "align-items: start" in row.group(1)
+    button = re.search(r"\.member-row button\s*\{([^}]*)\}", css)
+    assert button is not None
+    assert "margin:" in button.group(1) and "1.36rem" in button.group(1)
+
+    chip_state = re.search(r"\.chip-state\s*\{([^}]*)\}", css)
+    assert chip_state is not None
+    size = re.search(r"font-size:\s*(\.\d+|\d+(?:\.\d+)?)rem", chip_state.group(1))
+    assert size is not None and float(size.group(1)) >= 0.76
+
+    panel = re.search(r"\.multiselect-panel\s*\{([^}]*)\}", css)
+    assert panel is not None
+    assert "position: static" in panel.group(1)
+    assert "position: absolute" not in panel.group(1)
+    narrow = re.search(r"@media \(max-width: 720px\)\s*\{(.*?)\n\}", css, re.S)
+    assert narrow is not None
+    assert ".multiselect-panel" not in narrow.group(1)
+    assert ".multiselect-panel" not in css.split("@media (max-width: 600px)", 1)[1]
+
+
+def test_mobile_inputs_use_16px_font_to_prevent_ios_zoom() -> None:
+    """P13-03/P30: на экранах ≤1024px (включая iPad landscape) поля ввода не мельче 16px."""
+    css = (Path(__file__).resolve().parent.parent / "app" / "web" / "static" / "styles.css").read_text(
+        encoding="utf-8"
+    )
+    tablet = re.search(r"@media \(max-width: 1024px\)\s*\{(.*?)\n\}", css, re.S)
+    assert tablet is not None
+    rule = re.search(
+        r'input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):not\(\[type="hidden"\]\), '
+        r"select, textarea \{([^}]*)\}",
+        tablet.group(1),
+    )
+    assert rule is not None
+    assert "font-size: 16px" in rule.group(1)
+    for excluded in (':not([type="checkbox"])', ':not([type="radio"])', ':not([type="hidden"])'):
+        assert excluded in rule.group(0)
+
+
+def test_touch_targets_css_for_nav_summaries_and_checkbox_rows() -> None:
+    """P30: навигация, summary пикера/каталога и строки чекбоксов — не ниже 44px."""
+    css = (Path(__file__).resolve().parent.parent / "app" / "web" / "static" / "styles.css").read_text(
+        encoding="utf-8"
+    )
+    nav = re.search(r"nav a\s*\{([^}]*)\}", css)
+    assert nav is not None and "min-height: 44px" in nav.group(1)
+
+    summaries = re.search(
+        r"#on-hand > summary,\s*\.ingredient-options > summary,\s*"
+        r"details\.catalog-item > summary\s*\{([^}]*)\}",
+        css,
+    )
+    assert summaries is not None and "min-height: 44px" in summaries.group(1)
+
+    labels = re.search(
+        r"#meal-settings > label,\s*#preferences > label,\s*"
+        r"#cook-two-days > label,\s*#budget > label\s*\{([^}]*)\}",
+        css,
+    )
+    assert labels is not None
+    block = labels.group(1)
+    for prop in ("display: flex", "align-items: center", "min-height: 44px"):
+        assert prop in block
+    checkbox = re.search(r'input\[type="checkbox"\], input\[type="radio"\]\s*\{([^}]*)\}', css)
+    assert checkbox is not None and "width: 18px" in checkbox.group(1)
+
+
+def test_multiselect_empty_is_announced_and_stores_prices_have_h1(client: TestClient) -> None:
+    """P20/P21: пустой поиск мультиселекта — живой регион; /stores и /prices имеют h1."""
+    recipes = client.get("/recipes")
+    assert recipes.status_code == 200
+    assert recipes.text.count('data-multiselect-empty role="status" aria-live="polite"') == 2
+    stores = client.get("/stores")
+    assert stores.status_code == 200
+    assert "<h1>Торговая точка</h1>" in stores.text
+    prices = client.get("/prices")
+    assert prices.status_code == 200
+    assert "<h1>Цены и подтверждённые товары</h1>" in prices.text

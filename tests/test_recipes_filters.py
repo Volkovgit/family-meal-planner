@@ -13,6 +13,8 @@
 """
 from __future__ import annotations
 
+import html
+import re
 from collections.abc import Iterator
 from decimal import Decimal
 from pathlib import Path
@@ -177,6 +179,46 @@ def test_catalog_filter_by_query_meal_time_tag_diet(session: Session) -> None:
     assert [r.title_ru for r in liked] == ["Овсяная каша"]
 
 
+def test_catalog_filter_multiple_tags_and_diets_or_within_and_between(session: Session) -> None:
+    catalog = CatalogService(session)
+    catalog.add_ingredient(make_ingredient())
+    rows = [
+        ("Макароны с сыром", ["быстрое"], ["vegetarian"]),
+        ("Борщ", ["суп"], ["vegetarian"]),
+        ("Салат", ["салат"], ["vegan"]),
+        ("Овсяная каша", ["варка"], []),
+    ]
+    for index, (title, tags, diet_tags) in enumerate(rows, start=1):
+        _stored_recipe(
+            catalog, index, title, kcal="300", minutes=20,
+            tags=tags, diet_tags=diet_tags,
+        )
+
+    by_tags = catalog.list_recipes(
+        status="approved", criteria=RecipeFilter(tag=("быстрое", "суп")),
+    )
+    assert {r.title_ru for r in by_tags} == {"Макароны с сыром", "Борщ"}
+
+    by_diets = catalog.list_recipes(
+        status="approved", criteria=RecipeFilter(diet=("vegetarian", "vegan")),
+    )
+    assert {r.title_ru for r in by_diets} == {"Макароны с сыром", "Борщ", "Салат"}
+
+    # Тег и диета объединяются по AND: «суп» ИЛИ «салат», но только веганское.
+    both = catalog.list_recipes(
+        status="approved",
+        criteria=RecipeFilter(tag=("суп", "салат"), diet=("vegan",)),
+    )
+    assert [r.title_ru for r in both] == ["Салат"]
+
+    # Одиночные значения и строка как раньше дают тот же результат.
+    assert [r.title_ru for r in catalog.list_recipes(
+        status="approved", criteria=RecipeFilter(tag="быстрое", diet="vegetarian"),
+    )] == ["Макароны с сыром"]
+    assert RecipeFilter(tag="быстрое").tag == ("быстрое",)
+    assert RecipeFilter(tag=("суп", " Суп ", "")).tag == ("суп",)
+
+
 def test_catalog_filter_sort_orders_and_keeps_unknown_values_last(session: Session) -> None:
     catalog = CatalogService(session)
     catalog.add_ingredient(make_ingredient())
@@ -244,6 +286,89 @@ def test_recipes_page_query_and_meal_narrow_results_and_counter(client: TestClie
     assert "Найдено 1 из 4" in by_diet.text and f'id="recipe-{ids["salad"]}"' in by_diet.text
 
 
+def test_recipes_page_multiple_filters_and_options_markup(client: TestClient) -> None:
+    ids = _seed_small_catalog(client)
+    custom_id = _seed(
+        client, "Картофельный омлет", meal="zavtrak", kcal="250", minutes=15,
+        tags=["Картофель"], diet_tags=["vegetarian"],
+    )
+
+    page = client.get("/recipes")
+    assert page.status_code == 200
+    assert '<details class="card filters" data-recipes-filters>' in page.text
+    assert '<details class="card filters" data-recipes-filters open>' not in page.text
+    assert "Поиск и фильтры" in page.text
+    assert "применены" not in page.text
+
+    # Свёрнутые мультиселекты: чекбоксы с именами tag/diet, поиск без name скрыт до JS.
+    assert 'data-multiselect="tag"' in page.text and 'data-multiselect="diet"' in page.text
+    assert 'name="tag" value="картофель"' in page.text
+    assert 'name="tag" value="быстрое"' in page.text
+    assert 'data-search="быстрое Быстрое"' in page.text
+    assert 'data-search="картофель картофель"' in page.text
+    assert 'name="diet" value="vegetarian"' in page.text
+    assert 'data-search="vegetarian вегетарианская"' in page.text
+    assert 'data-search="vegan веганская"' in page.text
+    # Известные теги идут раньше пользовательских.
+    assert page.text.index('value="суп"') < page.text.index('value="картофель"')
+    search_input = re.search(r"<input[^>]*data-multiselect-search[^>]*>", page.text)
+    assert search_input is not None and 'name="' not in search_input.group(0)
+    assert 'data-multiselect-search-wrap hidden' in page.text
+    assert 'data-multiselect-chips hidden' in page.text
+
+    by_tags = client.get("/recipes", params=[("tag", "суп"), ("tag", "быстрое")])
+    assert by_tags.status_code == 200
+    assert "Найдено 2 из 5" in by_tags.text
+    assert f'id="recipe-{ids["soup"]}"' in by_tags.text
+    assert f'id="recipe-{ids["pasta"]}"' in by_tags.text
+    assert f'id="recipe-{ids["porridge"]}"' not in by_tags.text
+    assert '<details class="card filters" data-recipes-filters open>' in by_tags.text
+
+    by_diets = client.get("/recipes", params=[("diet", "vegetarian"), ("diet", "vegan")])
+    assert by_diets.status_code == 200
+    assert "Найдено 3 из 5" in by_diets.text
+    assert f'id="recipe-{ids["pasta"]}"' in by_diets.text
+    assert f'id="recipe-{ids["salad"]}"' in by_diets.text
+    assert f'id="recipe-{custom_id}"' in by_diets.text
+    assert f'id="recipe-{ids["porridge"]}"' not in by_diets.text
+
+    # OR внутри тегов, AND между тегом и диетой.
+    combined = client.get("/recipes", params=[
+        ("tag", "суп"), ("tag", "салат"), ("diet", "vegan"),
+    ])
+    assert combined.status_code == 200
+    assert "Найдено 1 из 5" in combined.text
+    assert f'id="recipe-{ids["salad"]}"' in combined.text
+    assert f'id="recipe-{ids["soup"]}"' not in combined.text
+
+    # Активные значения (в т.ч. отсутствующие в каталоге) остаются выбранными.
+    active = client.get("/recipes", params=[
+        ("tag", "быстрое"), ("tag", "редкое"), ("tag", " Быстрое "),
+        ("diet", "vegetarian"), ("diet", "сыроедение"), ("diet", "vegetarian"),
+    ])
+    assert active.status_code == 200
+    assert "Найдено 1 из 5" in active.text
+    assert '<details class="card filters" data-recipes-filters open>' in active.text
+    assert "применены" in active.text and "Активных фильтров: 4" in active.text
+    assert 'href="/recipes">Сбросить' in active.text
+    assert 'name="tag" value="быстрое" checked' in active.text
+    assert 'name="tag" value="редкое" checked' in active.text
+    assert 'name="diet" value="vegetarian" checked' in active.text
+    assert 'name="diet" value="сыроедение" checked' in active.text
+    assert "Быстрое, редкое</span>" in active.text
+    assert "вегетарианская, сыроедение</span>" in active.text
+
+    # Пробелы, пустые значения и дубли по регистру нормализуются без 422.
+    weird = client.get("/recipes", params=[
+        ("tag", "  "), ("tag", " суп "), ("tag", "Суп"), ("tag", "суп"),
+        ("diet", ""), ("diet", "   "),
+    ])
+    assert weird.status_code == 200
+    assert "Найдено 1 из 5" in weird.text
+    assert f'id="recipe-{ids["soup"]}"' in weird.text
+    assert 'name="tag" value="суп" checked' in weird.text
+
+
 def test_recipes_page_invalid_query_values_do_not_fail(client: TestClient) -> None:
     _seed_small_catalog(client)
     # Кривые значения не дают 422 и не ломают страницу: фильтр просто не применяется.
@@ -275,6 +400,43 @@ def test_recipes_page_pagination_shows_20_and_more_link(client: TestClient) -> N
     assert 'sort=title' in filtered.text and "offset=20" in filtered.text
 
 
+def test_recipes_page_next_url_keeps_multiple_tags_and_diets(client: TestClient) -> None:
+    for index in range(25):
+        _seed(
+            client, f"Рецепт {index:02d}", meal="obed", kcal="300", minutes=20,
+            tags=["быстрое"], diet_tags=["vegetarian"],
+        )
+    first = client.get("/recipes", params=[
+        ("tag", "быстрое"), ("tag", "суп"),
+        ("diet", "vegetarian"), ("diet", "vegan"),
+    ])
+    assert first.status_code == 200
+    assert "Найдено 25 из 25" in first.text
+    assert "показано 20" in first.text
+    assert '<details class="card filters" data-recipes-filters open>' in first.text
+
+    unescaped = html.unescape(first.text)
+    expected_query = urlencode([
+        ("tag", "быстрое"), ("tag", "суп"),
+        ("diet", "vegetarian"), ("diet", "vegan"),
+        ("offset", 20), ("limit", 20),
+    ])
+    assert f'href="/recipes?{expected_query}"' in unescaped
+    more = re.search(
+        r'<a class="btn secondary" href="(/recipes\?[^"]+)" data-recipes-more>', unescaped,
+    )
+    assert more is not None
+    second = client.get(more.group(1))
+    assert second.status_code == 200
+    assert second.text.count('class="card recipe-card"') == 5
+    assert "Найдено 25 из 25" in second.text
+    assert '<details class="card filters" data-recipes-filters open>' in second.text
+    assert 'name="tag" value="быстрое" checked' in second.text
+    assert 'name="tag" value="суп" checked' in second.text
+    assert 'name="diet" value="vegetarian" checked' in second.text
+    assert 'name="diet" value="vegan" checked' in second.text
+
+
 # ------------------------------------------------------ избранное и подписи
 
 
@@ -296,6 +458,30 @@ def test_recipes_page_liked_filter_shows_only_liked(client: TestClient) -> None:
     # Фильтр «Мне нравится» — это лайки из `recipe_feedback` (без новой таблицы).
     assert 'name="liked" value="1" checked' in liked.text
     assert "избранное: 1" in client.get("/recipes").text
+
+
+def test_recipes_page_slot_like_is_liked_and_pressed(client: TestClient) -> None:
+    ids = _seed_small_catalog(client)
+    voted = _post(client, "/feedback/vote", {
+        "recipe_id": str(ids["pasta"]), "verdict": "like",
+        "meal_slot": "zavtrak", "source": "recipes",
+    })
+    assert voted.status_code == 303
+
+    page = client.get("/recipes")
+    assert page.status_code == 200
+    assert "избранное: 1" in page.text
+    card = page.text.split(f'id="recipe-{ids["pasta"]}"', 1)[1].split("</article>", 1)[0]
+    assert 'data-verdict="like" aria-pressed="true"' in card
+    assert 'data-verdict="dislike" aria-pressed="false"' in card
+
+    liked = client.get("/recipes?liked=1")
+    assert liked.status_code == 200
+    assert "Найдено 1 из 4" in liked.text
+    assert f'id="recipe-{ids["pasta"]}"' in liked.text
+    assert f'id="recipe-{ids["soup"]}"' not in liked.text
+    assert 'name="liked" value="1" checked' in liked.text
+    assert 'data-verdict="like" aria-pressed="true"' in liked.text
 
 
 def test_recipes_and_feedback_use_unified_vote_labels(client: TestClient) -> None:

@@ -121,7 +121,8 @@ jobs:
       - name: Run and probe through Caddy
         run: |
           docker run -d --name mp-ci -p 8080:8080 \
-            -e PORT=8080 -e MP_BOOTSTRAP_SEED=1 mp:ci
+            -e PORT=8080 -e MP_BOOTSTRAP_SEED=1 \
+            -e MP_ALLOWED_HOSTS=localhost,127.0.0.1,public.example mp:ci
           trap 'docker logs mp-ci || true; docker rm -f mp-ci || true' EXIT
           for _ in $(seq 1 60); do
             if [ "$(docker inspect -f '{{.State.Running}}' mp-ci 2>/dev/null || echo false)" != "true" ]; then
@@ -145,11 +146,16 @@ jobs:
           start=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/start)
           echo "start: $start"
           test "$start" = 200
-          # /health должен проходить даже с внутренним Host (как у Fly).
+          # Healthcheck и /start с внутренним loopback-Host.
           health_host=$(curl -sS -o /dev/null -w '%{http_code}' \
             -H 'Host: internal.fly:8080' http://127.0.0.1:8080/health)
           echo "health internal host: $health_host"
           test "$health_host" = 200
+          # Публичный Host из MP_ALLOWED_HOSTS должен проходить LocalOnly+TrustedHost.
+          public=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H 'Host: public.example' http://127.0.0.1:8080/start)
+          echo "public host: $public"
+          test "$public" = 200
           evil=$(curl -sS -o /dev/null -w '%{http_code}' \
             -H 'Host: evil.example' http://127.0.0.1:8080/start)
           echo "evil host: $evil"

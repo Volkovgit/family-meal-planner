@@ -1,6 +1,7 @@
 """`/setup`: чипы только оборудования, инвентарь не сабмитится, проверка набора (E2E-01)."""
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from decimal import Decimal
 from pathlib import Path
@@ -98,8 +99,41 @@ def test_setup_rejects_tool_set_without_recipes_for_meal(client: TestClient) -> 
         "available_tool_ids": "stove", "no_repeat_days": "4",
     })
     assert response.status_code == 400
-    assert "Этого набора кухонной техники не хватает для завтрак, обед, ужин" in response.text
-    assert "добавьте oven" in response.text
+    assert "Этого набора кухонной техники не хватает для завтрака, обеда и ужина" in response.text
+    assert "Добавьте в набор: Духовка" in response.text
+    assert "добавьте oven" not in response.text
+    assert '<p class="field-error" id="err-tools" role="alert">' in response.text
+    assert 'id="kitchen-tools" aria-invalid="true" aria-describedby="err-tools"' in response.text
+    assert (
+        'aria-label="Доступная кухонная техника" aria-invalid="true" aria-describedby="err-tools"'
+        in response.text
+    )
+    assert re.search(r'name="tools_answer" value="specified"[^>]*checked', response.text)
+    with session_scope(factory(client)) as session:
+        assert ProfileService(session).get_profile() is None
+
+
+def test_setup_tools_none_keeps_radio_and_explains_missing_equipment(client: TestClient) -> None:
+    """«Ничего из перечисленного» → 400 с названиями техники, связанной ошибкой и radio."""
+    _seed_breakfast_only(client)
+    response = post(client, "/setup", {
+        "version": "0",
+        "member_id": "anna", "member_label": "Анна", "member_kcal": "1800",
+        "restrictions_answer": "none", "tools_answer": "none", "no_repeat_days": "4",
+    })
+    assert response.status_code == 400
+    body = response.text
+    assert re.search(r'name="tools_answer" value="none"[^>]*checked', body)
+    error = re.search(r'<p class="field-error" id="err-tools" role="alert">(.*?)</p>', body)
+    assert error is not None
+    assert "для завтрака, обеда и ужина" in error.group(1)
+    assert "Духовка" in error.group(1)
+    assert "oven" not in error.group(1)
+    assert 'id="kitchen-tools" aria-invalid="true" aria-describedby="err-tools"' in body
+    assert (
+        'aria-label="Доступная кухонная техника" aria-invalid="true" aria-describedby="err-tools"'
+        in body
+    )
     with session_scope(factory(client)) as session:
         assert ProfileService(session).get_profile() is None
 
@@ -114,6 +148,7 @@ def test_setup_accepts_equipment_that_covers_every_meal(client: TestClient) -> N
     })
     # Ровно один рецепт завтрака покрывает только завтрак — обед и ужин пусты.
     assert response.status_code == 400
+    assert "Этого набора кухонной техники не хватает для обеда и ужина" in response.text
 
     with session_scope(factory(client)) as session:
         catalog = CatalogService(session)

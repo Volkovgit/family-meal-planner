@@ -12,14 +12,13 @@
 <div class="notice" role="status">Оценка убрана, рецепт вернулся в очередь.</div>
 {% endif %}
 
-<p class="small" role="status">❤️ {{ liked }} · 👎 {{ disliked }}</p>
+<p class="small" role="status">Оценок: {{ ratings_total }} · рецептов: {{ rated_recipes }} · ❤️ {{ liked }} · 👎 {{ disliked }}</p>
 
 {% if rated %}
 <div class="feedback-list">
-{% for recipe, verdict in rated %}
-{% set other = 'dislike' if verdict == 'like' else 'like' %}
-<article class="feedback-row">
-  <div class="feedback-thumb">
+  {% for recipe, scope, verdict in rated %}
+  <article class="feedback-row">
+    <div class="feedback-thumb">
     {% if recipe.image and recipe.image.source_url %}
     <img src="{{ recipe.image.source_url }}" alt="{{ recipe.image.alt or recipe.title_ru }}" referrerpolicy="no-referrer" loading="lazy" width="120" height="90">
     {% elif recipe.image and recipe.image.local_path %}
@@ -27,27 +26,29 @@
     {% else %}
     <div class="photo-placeholder">Без фото</div>
     {% endif %}
-  </div>
-  <div class="feedback-row-info">
-    <h2><a href="/recipes/{{ recipe.id }}">{{ recipe.title_ru }}</a></h2>
-    <p class="small"><span class="feedback-verdict {{ 'feedback-verdict-like' if verdict == 'like' else 'feedback-verdict-dislike' }}">{{ '❤️ Нравится' if verdict == 'like' else '👎 Не нравится' }}</span></p>
-  </div>
-  <div class="feedback-row-actions">
-    <form method="post" action="/feedback/vote">
-      <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
-      <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
-      <input type="hidden" name="verdict" value="{{ other }}">
-      <input type="hidden" name="source" value="rated">
-      <button class="secondary" type="submit">{{ '👎 Не нравится' if verdict == 'like' else '❤️ Нравится' }}</button>
-    </form>
-    <form method="post" action="/feedback/remove">
-      <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
-      <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
-      <button class="secondary" type="submit">Убрать оценку</button>
-    </form>
-  </div>
-</article>
-{% endfor %}
+    </div>
+    <div class="feedback-row-info">
+      <h2><a href="/recipes/{{ recipe.id }}">{{ recipe.title_ru }}</a></h2>
+      <p class="small"><span class="feedback-verdict {{ 'feedback-verdict-like' if verdict == 'like' else 'feedback-verdict-dislike' }}">{{ '❤️ Нравится' if verdict == 'like' else '👎 Не нравится' }}</span> · {% if scope == 'any' %}для всех приёмов{% else %}{{ scope_labels[scope] }}{% endif %}</p>
+    </div>
+    <div class="feedback-row-actions">
+      <form method="post" action="/feedback/vote">
+        <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+        <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+        <input type="hidden" name="meal_slot" value="{{ scope }}">
+        <input type="hidden" name="verdict" value="{{ 'dislike' if verdict == 'like' else 'like' }}">
+        <input type="hidden" name="source" value="rated">
+        <button class="secondary" type="submit">{{ '👎 Не нравится' if verdict == 'like' else '❤️ Нравится' }}</button>
+      </form>
+      <form method="post" action="/feedback/remove">
+        <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+        <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+        <input type="hidden" name="meal_slot" value="{{ scope }}">
+        <button class="secondary" type="submit">Убрать оценку</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
 </div>
 {% else %}
 <div class="card">

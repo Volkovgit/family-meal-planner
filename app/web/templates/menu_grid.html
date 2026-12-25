@@ -43,10 +43,9 @@
 <details><summary>Порции для семьи</summary>
 {% for portion in entry.portions or [] %}
 {% set member = plan.request_snapshot.members | selectattr('id', 'equalto', portion.member_id) | first %}
-<p>{{ member.label if member else portion.member_id }}: {{ portions_word(portion.servings) }}{% if portion.weight_g is not none %} · {{ quantity(portion.weight_g, 'g') }}{% endif %} · {{ portion.nutrients.kcal | round(0) | int }} ккал<span class="admin-only">; Б {{ quantity(portion.nutrients.protein_g, 'g') if portion.nutrients.protein_g is not none else 'неизвестно' }} / Ж {{ quantity(portion.nutrients.fat_g, 'g') if portion.nutrients.fat_g is not none else 'неизвестно' }} / У {{ quantity(portion.nutrients.carbs_g, 'g') if portion.nutrients.carbs_g is not none else 'неизвестно' }}</span>.</p>
+<p>{{ member.label if member else portion.member_id }}: {{ portions_word(portion.servings) }}{% if portion.weight_g is not none %} · {{ quantity(portion.weight_g, 'g') }}{% endif %} · {{ portion.nutrients.kcal | round(0) | int }} ккал.</p>
 {% else %}<p class="warn">Порции ещё не рассчитаны.</p>{% endfor %}
 </details>
-<p class="small admin-only">Приготовлено на {{ portions_word(entry.cooked_servings) }}, {{ portions_word(entry.unused_servings) }} не использовано.</p>
 {% endif %}
 {% else %}<div class="meal-title">Пока не подобрано</div><p class="small">Нужен повторный расчёт или уточнение анкеты.</p>{% endif %}
 </article>
@@ -55,10 +54,4 @@
 {% endfor %}
 </div>
 {% if plan %}
-<details class="card admin-only"><summary>Калории по дням и участникам</summary>
-<div class="table-scroll"><table><thead><tr><th>День</th>{% for member in plan.request_snapshot.members %}<th>{{ member.label }} / цель {{ member.kcal_target | round(0) | int }} ккал</th>{% endfor %}</tr></thead><tbody>
-{% for day in range(period.duration_days) %}<tr><th>{{ period.day_label(day) }}</th>
-{% for member in plan.request_snapshot.members %}{% set total = namespace(kcal=0, count=0) %}{% for entry in plan.entries if entry.day == day %}{% for portion in entry.portions or [] if portion.member_id == member.id %}{% set total.kcal = total.kcal + portion.nutrients.kcal %}{% set total.count = total.count + 1 %}{% endfor %}{% endfor %}<td>{{ (total.kcal | round(0) | int) if total.count == period.slots_per_day else 'неполный день' }}</td>{% endfor %}
-</tr>{% endfor %}</tbody></table></div>
-</details>
 {% endif %}

@@ -200,7 +200,7 @@ def test_start_kcal_hint_is_linked_to_field_via_aria_describedby(client: TestCli
 
 def test_start_snack_limit_is_explained_next_to_field(client: TestClient) -> None:
     """P1-06: «Перекусы: лимит калорий на один перекус на человека» и подпись значения 150."""
-    text = client.get("/start").text
+    text = client.get("/start?mode=advanced").text
     assert 'id="snack-hint"' in text
     assert "Перекусы: лимит калорий на один перекус на человека" in text
     assert "150 ккал — лёгкий перекус" in text
@@ -252,7 +252,7 @@ def test_ingredient_picker_has_search_counter_and_collapsed_details(client: Test
 
 def test_start_picker_has_search_and_collapsed_details(client: TestClient) -> None:
     """На `/start` тот же пикер с поиском и счётчиком продуктов каталога."""
-    text = client.get("/start").text
+    text = client.get("/start?mode=advanced").text
     assert 'type="search"' in text
     assert 'data-ingredient-filter="excluded_ingredient_ids"' in text
     assert 'data-ingredient-count="excluded_ingredient_ids" data-total="2"' in text
@@ -281,7 +281,7 @@ def test_start_is_prefilled_from_saved_setup(client: TestClient) -> None:
     ))
     assert response.status_code == 303 and response.headers["location"] == "/setup?saved=1"
 
-    start = client.get("/start")
+    start = client.get("/start?mode=advanced")
     assert start.status_code == 200
     text = start.text
     assert 'value="Мама"' in text and 'value="Папа"' in text

@@ -24,8 +24,18 @@ def test_start_page_visual(page, steps, e2e_base_url: str) -> None:
     expect(member_rows.nth(0).locator('input[name="member_kcal"]')).to_have_value("1800")
     expect(member_rows.nth(1).locator('input[name="member_label"]')).to_have_value("Борис")
     expect(member_rows.nth(1).locator('input[name="member_kcal"]')).to_have_value("2400")
-    expect(page.locator('select[name="snacks_per_day"] option')).to_have_count(4)
+    # Простой режим: только «Кто ест» и «На сколько дней», без перекусов.
+    expect(page.locator('nav.slot-switch a[href="/start?mode=simple"]')).to_have_attribute(
+        "aria-current", "page"
+    )
+    expect(page.locator('nav.slot-switch a[href="/start?mode=advanced"]')).not_to_have_attribute(
+        "aria-current", "page"
+    )
+    expect(page.locator("#members")).to_be_visible()
     expect(page.locator('input[name="duration_days"]')).to_have_count(2)
+    expect(page.locator('select[name="snacks_per_day"]')).to_have_count(0)
+    expect(page.locator('input[name="add_snacks"]')).to_have_count(0)
+    expect(page.locator("#meal-settings")).to_have_count(0)
     steps.shot("start")
     # Новая строка участника получает уникальные id и подпись кнопки удаления.
     page.locator("#add-member").click()
@@ -39,6 +49,30 @@ def test_start_page_visual(page, steps, e2e_base_url: str) -> None:
     expect(member_rows.nth(2).locator("[data-remove-member]")).to_have_attribute(
         "aria-label", "Удалить участника Миша"
     )
+
+
+def test_start_advanced_page_visual(page, steps, e2e_base_url: str) -> None:
+    response = page.goto(f"{e2e_base_url}/start?mode=advanced")
+    assert response is not None and response.status == 200
+    expect(page.locator("h1")).to_have_text("Составим меню для семьи")
+    expect(page.locator('form[method="post"][action="/start"]')).to_be_visible()
+    expect(page.locator('nav.slot-switch a[href="/start?mode=advanced"]')).to_have_attribute(
+        "aria-current", "page"
+    )
+    expect(page.locator('nav.slot-switch a[href="/start?mode=simple"]')).not_to_have_attribute(
+        "aria-current", "page"
+    )
+    expect(page.locator("#presets-title")).to_have_text("Пресеты меню")
+    expect(page.locator("#excluded")).to_be_visible()
+    expect(page.locator("#allergen")).to_be_visible()
+    expect(page.locator("#meal-settings")).to_be_visible()
+    expect(page.locator('input[name="add_snacks"]')).to_be_visible()
+    expect(page.locator('select[name="snacks_per_day"] option')).to_have_count(4)
+    expect(page.locator("#budget")).to_be_visible()
+    expect(page.locator("#preferences")).to_be_visible()
+    expect(page.locator("#cook-two-days")).to_be_visible()
+    expect(page.locator('input[name="duration_days"]')).to_have_count(2)
+    steps.shot("start-advanced")
 
 
 def test_setup_page_visual(page, steps, e2e_base_url: str) -> None:
@@ -63,17 +97,11 @@ def test_survey_page_visual(page, steps, e2e_base_url: str) -> None:
 
 
 def test_catalog_page_visual(page, steps, e2e_base_url: str) -> None:
-    # P1-03: в user-режиме /catalog — лёгкая заглушка без админ-раздела и выборки каталога.
-    response = page.goto(f"{e2e_base_url}/catalog")
-    assert response is not None and response.status == 200
-    expect(page.locator("h1")).to_have_text("Настройка каталога")
-    expect(page.locator("section.admin-only")).to_have_count(0)
-    expect(page.locator('form[action="/catalog/seed-tools"]')).to_have_count(0)
-    page.context.add_cookies([{"name": "mp_mode", "value": "admin", "url": e2e_base_url}])
+    # P1-03: /catalog — обычная страница без админ-режима и без cookie.
     response = page.goto(f"{e2e_base_url}/catalog")
     assert response is not None and response.status == 200
     expect(page.locator("h1")).to_have_text("Каталог рецептов и продуктов")
-    expect(page.locator("section.admin-only")).to_have_count(1)
+    expect(page.locator("section.admin-only")).to_have_count(0)
     expect(page.locator('form[action="/catalog/seed-tools"]')).to_have_count(1)
     # Приёмочный каталог заполнен: пустых состояний быть не должно.
     expect(page.locator("[data-empty]")).to_have_count(0)

@@ -1,11 +1,13 @@
 {# Подписи аллергенов и диеты для карточки рецепта (P0-05).
    Если в окружении Jinja зарегистрирован глобальный `allergen_label` из
    `app.services.allergens`, используется он; локальный словарь — резерв,
-   пока `pages.py` не зарегистрировал глобал. #}
+   пока `pages.py` не зарегистрировал глобал. Для известных диет фильтра
+   (`DIET_CODES`) подпись берётся из глобального `diet_label`, чтобы карточка
+   и фильтр совпадали; локальный словарь — резерв и для остальных тегов. #}
 {% set allergen_labels = {'milk': 'молоко', 'eggs': 'яйца', 'fish': 'рыба', 'tree_nuts': 'орехи', 'peanut': 'арахис', 'gluten': 'глютен', 'wheat': 'пшеница', 'soy': 'соя', 'sesame': 'кунжут', 'mustard': 'горчица'} %}
-{% set diet_labels = {'vegetarian': 'вегетарианское', 'vegan': 'веганское', 'pescatarian': 'пескетарианское', 'gluten_free': 'без глютена', 'lactose_free': 'без лактозы', 'keto': 'кето', 'halal': 'халяль', 'kosher': 'кошерное'} %}
+{% set diet_labels = {'vegetarian': 'вегетарианская', 'vegan': 'веганская', 'pescatarian': 'пескетарианская', 'gluten_free': 'без глютена', 'lactose_free': 'без лактозы', 'keto': 'кето', 'halal': 'халяль', 'kosher': 'кошерная'} %}
 {% macro allergen_title(code) %}{% set key = 'eggs' if code == 'egg' else code %}{% if allergen_label is defined %}{{ allergen_label(key) }}{% else %}{{ allergen_labels.get(key, key) }}{% endif %}{% endmacro %}
-{% macro diet_title(tag) %}{% if tag in diet_labels %}{{ diet_labels[tag] }}{% elif diet_label is defined %}{{ diet_label(tag) }}{% else %}{{ tag }}{% endif %}{% endmacro %}
+{% macro diet_title(tag) %}{% if diet_label is defined and tag in ('vegetarian', 'vegan', 'gluten_free', 'dairy_free') %}{{ diet_label(tag) }}{% elif tag in diet_labels %}{{ diet_labels[tag] }}{% elif diet_label is defined %}{{ diet_label(tag) }}{% else %}{{ tag }}{% endif %}{% endmacro %}
 {# Словарь продуктов: маршрут может передать и dict{id: Ingredient}, и список Ingredient. #}
 {% macro _ingredient_lookup(ingredients, out) %}
 {% if ingredients is mapping %}{% set _ = out.lookup.update(ingredients) %}

@@ -2,9 +2,18 @@
 {% from "ingredient_picker.html" import ingredient_picker %}
 {% set page_title = 'Составить меню' %}
 {% block content %}
+{% set mode = mode | default('simple') %}
 <p class="eyebrow">Новое меню · один шаг</p>
 <h1>Составим меню для семьи</h1>
+{% if mode == 'advanced' %}
 <p class="lead">Укажите, кто ест и сколько калорий в день нужно каждому, отметьте нежелательные продукты и выберите период. Меню считается от сегодняшней даты — техника и магазины не нужны.</p>
+{% else %}
+<p class="lead">Укажите, кто ест и сколько калорий в день нужно каждому, и выберите период. Меню считается от сегодняшней даты — техника и магазины не нужны.</p>
+{% endif %}
+<nav class="slot-switch" aria-label="Режим составления меню">
+  <a class="chip" href="/start?mode=simple"{% if mode == 'simple' %} aria-current="page"{% endif %}>Простой</a>
+  <a class="chip" href="/start?mode=advanced"{% if mode == 'advanced' %} aria-current="page"{% endif %}>Расширенный</a>
+</nav>
 {# P2-13: позиционирование и краткие шаги — что это за приложение и как оно работает. #}
 <section class="notice" id="about-app" aria-labelledby="about-app-title">
   <h2 id="about-app-title" class="small-heading">Просто, по-домашнему и без лишних забот</h2>
@@ -22,7 +31,11 @@
 {# Общая ошибка строк участников, не привязанная к конкретному полю (например, «нужен хотя бы один участник»). #}
 {% set members_error = field_errors.get('members') or field_errors.get('member_rows') %}
 
-{% if profile_summary %}
+{% if mode == 'simple' or not profile_summary %}
+<p class="small"><a href="/setup">Настройки семьи</a> · состав семьи, калории и ограничения.{% if has_profile_restrictions %} Ограничения из ваших настроек семьи уже учтены автоматически.{% endif %}</p>
+{% endif %}
+
+{% if mode == 'advanced' and profile_summary %}
 <section class="notice" role="status">
   <p><strong>Из настроек семьи:</strong> {{ profile_summary }}</p>
   <p class="small">Ограничения из настроек действуют всегда и объединяются с выбранными здесь: блюда с ними не попадут в меню. Изменить настройки семьи можно на странице <a href="/setup">«Семья»</a>.</p>
@@ -32,16 +45,14 @@
 </section>
 {% endif %}
 
-{% if field_error %}
-<div class="notice warn" role="alert">
-  <p>Проверьте введённые данные: {{ field_error }}</p>
-</div>
-{% endif %}
 {# P1-04: сводка ошибок у полей — после перерисовки формы по POST фокус
    переносится на этот блок (forms.js), чтобы скринридер объявил ошибки. #}
-{% if field_errors %}
+{% if field_error or field_errors %}
 <div class="notice warn field-errors-summary" id="form-errors" tabindex="-1" role="alert" aria-labelledby="form-errors-title">
-  <p id="form-errors-title"><strong>Проверьте поля формы:</strong> отмечено {{ field_errors | length }} {{ plural_ru(field_errors | length, 'ошибка', 'ошибки', 'ошибок') }} — сообщения под соответствующими полями.</p>
+  <p id="form-errors-title"><strong>Проверьте поля формы:</strong> {{ field_error or 'исправьте отмеченные поля.' }}</p>
+  {% if field_errors %}
+  <p>Найдено: {{ field_errors | length }} {{ plural_ru(field_errors | length, 'ошибка', 'ошибки', 'ошибок') }} — сообщения под соответствующими полями.</p>
+  {% endif %}
 </div>
 {% endif %}
 
@@ -52,24 +63,28 @@
 </div>
 {% endif %}
 
-{# Пресеты меню (P2-02): кнопки в отдельной GET-форме. Без JS кнопка
-   перезагружает /start?preset=… и сервер применяет набор ограничений;
+{# Пресеты меню (P2-02): в расширенном режиме — отдельная GET-форма.
+   Без JS кнопка перезагружает /start?mode=…&preset=… и сервер применяет набор;
    с JS forms.js подставляет значения в поля основной формы без перезагрузки. #}
+{% if mode == 'advanced' %}
 <section aria-labelledby="presets-title">
 <h2 id="presets-title">Пресеты меню</h2>
 <p class="small">Выберите готовый набор настроек — поля ниже заполнятся автоматически, их можно изменить. Пресет не отменяет ограничения из настроек семьи.</p>
 <form method="get" action="/start" class="preset-form">
+<input type="hidden" name="mode" value="{{ mode }}">
 <div class="chips" role="group" aria-label="Пресеты меню">
 {% for preset in menu_presets %}
 <button class="chip" type="submit" name="preset" value="{{ preset.key }}" data-menu-preset="{{ preset.key }}" data-preset-values='{{ preset.values | tojson }}' aria-pressed="{{ 'true' if preset_key is defined and preset_key == preset.key else 'false' }}" title="{{ preset.hint }}">{{ preset.label }}</button>
 {% endfor %}
 </div>
 </form>
-<p class="small" data-preset-hint role="status" aria-live="polite">{% if preset_hint is defined %}{{ preset_hint }}{% else %}Пресет не выбран — действуют значения ниже.{% endif %}</p>
+<p class="small" data-preset-hint role="status" aria-live="polite">{% if preset_hint %}{{ preset_hint }}{% else %}Пресет не выбран — действуют значения ниже.{% endif %}</p>
 </section>
+{% endif %}
 
 <form method="post" action="/start" data-menu-form data-generating-form novalidate>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
+<input type="hidden" name="mode" value="{{ mode }}">
 
 <fieldset>
 <legend>👨‍👩‍👧 Кто ест</legend>
@@ -85,12 +100,16 @@
 <div class="member-row">
 <input type="hidden" name="member_id" value="{{ member.id }}">
 <input type="hidden" name="member_{{ loop.index0 }}" value="{{ member.id }}|{{ member.label }}|{{ member.kcal }}">
+<div class="member-field">
 <label for="member-label-{{ loop.index0 }}">Имя <input id="member-label-{{ loop.index0 }}" name="member_label" value="{{ member.label }}" placeholder="Например, Маша" autocomplete="off" maxlength="80" required{% if label_error %} aria-invalid="true" aria-describedby="err-member_label-{{ loop.index0 }}"{% endif %}></label>
 {% if label_error %}<p class="field-error" id="err-member_label-{{ loop.index0 }}" role="alert">{{ label_error }}</p>{% endif %}
+</div>
+<div class="member-field">
 {# P1-06: без ошибки поле ссылается на подсказку-диапазон `kcal-hint`; при ошибке — на текст
    ошибки (P0-04), чтобы экранный читатель услышал именно её. #}
 <label for="member-kcal-{{ loop.index0 }}">ккал в день <input id="member-kcal-{{ loop.index0 }}" name="member_kcal" type="number" min="1" max="20000" step="any" value="{{ member.kcal }}" placeholder="2000" required {% if kcal_error %}aria-invalid="true" aria-describedby="err-member_kcal-{{ loop.index0 }}"{% else %}aria-describedby="kcal-hint"{% endif %}></label>
 {% if kcal_error %}<p class="field-error" id="err-member_kcal-{{ loop.index0 }}" role="alert">{{ kcal_error }}</p>{% endif %}
+</div>
 <button class="secondary" type="button" data-remove-member aria-label="Удалить участника {{ member.label }}">Убрать</button>
 </div>
 {% endfor %}
@@ -99,6 +118,7 @@
 <button class="secondary" type="button" id="add-member">＋ Добавить человека</button>
 </fieldset>
 
+{% if mode == 'advanced' %}
 <fieldset id="excluded">
 <legend>🚫 Что нельзя</legend>
 <p class="small">Блюда с этими продуктами не попадут в меню. Оставьте пустым, если ограничений нет.</p>
@@ -111,6 +131,7 @@
 {% if error_fields.get('allergen_exclusions') %}<p class="field-error" id="err-allergen_exclusions" role="alert">{{ error_fields.get('allergen_exclusions') }}</p>{% endif %}
 <p class="small" id="allergen-hint">Известные аллергены: {{ allergen_hint }}. Аллергены из настроек семьи уже учтены и действуют всегда; здесь можно добавить аллерген на этот расчёт.</p>
 </fieldset>
+{% endif %}
 
 <fieldset id="duration">
 <legend>📅 На сколько дней</legend>
@@ -120,16 +141,21 @@
 <p class="small">Меню считается от сегодняшней даты. Техника и магазины не нужны.</p>
 </fieldset>
 
+{% if mode == 'advanced' %}
 <fieldset id="meal-settings">
 <legend>🍽️ Приёмы пищи</legend>
 <label>Основных приёмов пищи в день <select name="meals_per_day"{% if error_fields.get('meals_per_day') %} aria-invalid="true" aria-describedby="err-meals_per_day"{% endif %}>{% for count in [3, 4, 5, 6] %}<option value="{{ count }}"{% if count == meals_per_day %} selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
 {% if error_fields.get('meals_per_day') %}<p class="field-error" id="err-meals_per_day" role="alert">{{ error_fields.get('meals_per_day') }}</p>{% endif %}
 <label><input type="checkbox" name="add_snacks" value="1" data-snack-toggle{% if add_snacks %} checked{% endif %}> Добавить перекусы</label>
 <div class="form-grid" data-snack-settings{% if not add_snacks %} hidden{% endif %}>
+<div class="form-field">
 <label>Перекусов в день <select name="snacks_per_day"{% if error_fields.get('snacks_per_day') %} aria-invalid="true" aria-describedby="err-snacks_per_day"{% endif %}><option value="0"{% if not add_snacks and snacks_per_day == 1 %} selected{% endif %}>0 — без перекусов</option>{% for count in [1, 2, 3] %}<option value="{{ count }}"{% if count == snacks_per_day %} selected{% endif %}>{{ count }}</option>{% endfor %}</select></label>
 {% if error_fields.get('snacks_per_day') %}<p class="field-error" id="err-snacks_per_day" role="alert">{{ error_fields.get('snacks_per_day') }}</p>{% endif %}
+</div>
+<div class="form-field">
 <label>Не более ккал в одном перекусе (на человека) <input name="snack_max_kcal" type="number" min="1" max="20000" step="any" value="{{ snack_max_kcal }}" aria-describedby="snack-hint{% if error_fields.get('snack_max_kcal') %} err-snack_max_kcal{% endif %}"{% if error_fields.get('snack_max_kcal') %} aria-invalid="true"{% endif %}></label>
 {% if error_fields.get('snack_max_kcal') %}<p class="field-error" id="err-snack_max_kcal" role="alert">{{ error_fields.get('snack_max_kcal') }}</p>{% endif %}
+</div>
 </div>
 {# P1-06: поясняем лимит перекуса рядом с полем; значение 150 — пример по умолчанию, а не норма. #}
 <p class="small" id="snack-hint">Перекусы: лимит калорий на один перекус на человека — блюдо для перекуса не должно превышать это число. Например, 150 ккал — лёгкий перекус (фрукт, йогурт). Перекусы добавляются к основным приёмам пищи. На каждый перекус приходится около 10% дневной нормы калорий, остальное — на завтрак, обед и ужин.</p>
@@ -147,8 +173,11 @@
 <legend>⏱️ Время, сложность и порции <span class="small">(необязательно)</span></legend>
 <p class="small">Это мягкие пожелания: планировщик сначала подбирает подходящие блюда, но если их не хватает, меню всё равно будет составлено — с пометкой.</p>
 <div class="form-grid">
-<label>Готовим быстро — до, минут <input name="max_total_min" type="number" min="1" max="1440" step="1" value="{{ max_total_min }}" placeholder="30"{% if error_fields.get('max_total_min') %} aria-invalid="true" aria-describedby="err-max_total_min"{% endif %}></label>
+<div class="form-field">
+<label>Максимальное время готовки, минут <input name="max_total_min" type="number" min="1" max="1440" step="1" value="{{ max_total_min }}" placeholder="30"{% if error_fields.get('max_total_min') %} aria-invalid="true" aria-describedby="err-max_total_min"{% endif %}></label>
 {% if error_fields.get('max_total_min') %}<p class="field-error" id="err-max_total_min" role="alert">{{ error_fields.get('max_total_min') }}</p>{% endif %}
+</div>
+<div class="form-field">
 <label>Сложность блюд <select name="difficulty"{% if error_fields.get('difficulty') %} aria-invalid="true" aria-describedby="err-difficulty"{% endif %}>
 <option value=""{% if not difficulty %} selected{% endif %}>Любая</option>
 <option value="easy"{% if difficulty == 'easy' %} selected{% endif %}>Только простые</option>
@@ -156,8 +185,11 @@
 <option value="hard"{% if difficulty == 'hard' %} selected{% endif %}>Любой сложности</option>
 </select></label>
 {% if error_fields.get('difficulty') %}<p class="field-error" id="err-difficulty" role="alert">{{ error_fields.get('difficulty') }}</p>{% endif %}
+</div>
+<div class="form-field">
 <label>Сколько порций готовим <input name="cook_servings" type="number" min="1" max="50" step="1" value="{{ cook_servings }}" placeholder="например, 4"{% if error_fields.get('cook_servings') %} aria-invalid="true" aria-describedby="err-cook_servings"{% endif %}></label>
 {% if error_fields.get('cook_servings') %}<p class="field-error" id="err-cook_servings" role="alert">{{ error_fields.get('cook_servings') }}</p>{% endif %}
+</div>
 </div>
 <label><input type="checkbox" name="exclude_spicy" value="1"{% if exclude_spicy %} checked{% endif %}> Без острых блюд</label>
 <label><input type="checkbox" name="prefer_light" value="1"{% if prefer_light %} checked{% endif %}> Лёгкие блюда (ПП)</label>
@@ -166,14 +198,15 @@
 </fieldset>
 
 {# P2-03: «Готовить на два дня» — обед, ужин и дополнительные приёмы/перекусы
-   дня N+1 повторяют день N (завтрак каждый день свой). Повторы — намеренные,
-   из запрета повторов исключены; продукты обоих дней складываются в общий
-   список покупок. #}
+   дня N+1 повторяют день N; завтрак каждый день составляется отдельно, его
+   повторы — по общему окну no_repeat_days. Повторы — намеренные, продукты
+   обоих дней складываются в общий список покупок; порции не удваиваются. #}
 <fieldset id="cook-two-days">
 <legend>🍲 Готовить на два дня <span class="small">(необязательно)</span></legend>
-<label><input type="checkbox" name="cook_two_days" value="1"{% if cook_two_days %} checked{% endif %}> Готовить на два дня — обед и ужин следующего дня повторяют предыдущий</label>
-<p class="small">Обед, ужин и перекусы следующего дня повторяют предыдущий день — завтрак каждый день новый. Это задуманный повтор: меню не будет ругаться на повтор блюд, а список покупок объединит продукты обоих дней. Если указано «Сколько порций готовим», на два дня оно удвоится.</p>
+<label for="cook-two-days-check"><input id="cook-two-days-check" type="checkbox" name="cook_two_days" value="1" aria-describedby="cook-two-days-hint"{% if cook_two_days %} checked{% endif %}> Готовить на два дня — обед и ужин следующего дня повторяют предыдущий</label>
+<p class="small" id="cook-two-days-hint">Обед, ужин и перекусы следующего дня повторяют предыдущий день. Завтрак каждый день составляется отдельно, повторы — по общему правилу «Не повторять одно блюдо (дней)». Это задуманный повтор: меню не будет ругаться на повтор блюд, а список покупок объединит продукты обоих дней. Порции на два дня не удваиваются автоматически: если указано «Сколько порций готовим», блюдо следующего дня получит те же порции — при необходимости увеличьте значение вручную.</p>
 </fieldset>
+{% endif %}
 
 <div class="actions"><button data-generating-submit><span aria-hidden="true">🍽️</span> Составить меню</button></div>
 </form>

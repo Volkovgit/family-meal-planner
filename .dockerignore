@@ -12,6 +12,7 @@ __pycache__
 .pytest_cache
 .mypy_cache
 .ruff_cache
+.agents
 .coverage
 htmlcov
 reports
@@ -23,11 +24,16 @@ tools
 requirements
 gtk
 data/*.db*
+data/**/*.db*
+*.db-wal
+*.db-shm
 data/*.lock
-data/backups
-data/logs
+data/backups*
+data/logs*
+data/restore-work-backups
 data/raw
 data/imports
 data/vkusvill
 data/source-checks
 data/store-search.json
+data/mp-lan-proxy.py

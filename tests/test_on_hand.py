@@ -89,7 +89,7 @@ def test_save_on_hand_rebuilds_shopping_and_keeps_plan_snapshot(client: TestClie
     assert "Synthetic крупа" in home
     assert shop_quantity(needed, "g") in home
     assert "подтверждено" in home
-    # Пользовательский режим (без cookie mp_mode=admin) видит раздел целиком.
+    # Статус подтверждения видит обычный пользователь; админ-классов в разметке нет.
     assert 'class="admin-only"' not in home
 
 

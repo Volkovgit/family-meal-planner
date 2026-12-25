@@ -3,13 +3,6 @@
 // (например, скрытие кнопок «Сохранить» в списке покупок при автосохранении).
 document.documentElement.classList.add("has-js");
 
-function updateMode(mode) {
-  document.documentElement.dataset.mode = mode;
-  document.querySelectorAll("[data-mode-choice]").forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.modeChoice === mode));
-  });
-}
-
 function groupInputs(button) {
   const ids = new Set(button.dataset.ingredientIds.split(","));
   return Array.from(button.form.querySelectorAll(`input[name="${button.dataset.targetName}"]`))
@@ -136,6 +129,11 @@ function filterIngredients(input) {
   }
 }
 
+// id, которые JS сам сгенерировал для новой строки: только их можно очистить,
+// если пользователь стёр введённые имя и ккал. Сохранённый id участника
+// (из профиля/сервера) не очищаем — строка должна получить ошибки валидации.
+const generatedMemberIds = new WeakSet();
+
 function assignMemberId(row) {
   const id = row.querySelector('[name="member_id"]');
   const label = row.querySelector('[name="member_label"]');
@@ -144,10 +142,15 @@ function assignMemberId(row) {
   // кладовой «Что уже есть дома» на /shopping) — без полей участника выходим,
   // иначе submit/input падает с TypeError Cannot read properties of null.
   if (!id || !label || !kcal) return;
-  if (!label.value.trim() && !kcal.value.trim()) {
-    id.value = "";
+  const blank = !label.value.trim() && !kcal.value.trim();
+  if (blank) {
+    if (generatedMemberIds.has(id)) {
+      id.value = "";
+      generatedMemberIds.delete(id);
+    }
   } else if (!id.value) {
     id.value = `member_${crypto.randomUUID()}`;
+    generatedMemberIds.add(id);
   }
   const started = Boolean(label.value.trim() || kcal.value.trim());
   // E2E-27: разметка уже помечает первую строку required; JS держит это правило
@@ -198,14 +201,21 @@ function reindexMemberRows(rows) {
   });
 }
 
+// P08: после удаления строки участника фокус не должен падать на <body>.
+// Возвращаем его на «Имя» соседней строки (предыдущей, иначе следующей) или
+// на её кнопку удаления; если строк не осталось — на кнопку добавления.
+function focusAfterMemberRemoval(rows, removedIndex) {
+  const remaining = Array.from(rows.querySelectorAll(".member-row"));
+  const targetRow = removedIndex > 0 ? remaining[removedIndex - 1] : remaining[0];
+  const labelInput = targetRow ? targetRow.querySelector('[name="member_label"]') : null;
+  const removeButton = targetRow ? targetRow.querySelector("[data-remove-member]") : null;
+  const target = labelInput || removeButton || document.getElementById("add-member");
+  if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
+}
+
 document.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
-  if (button.dataset.modeChoice) {
-    const mode = button.dataset.modeChoice;
-    document.cookie = `mp_mode=${mode}; Path=/; Max-Age=31536000; SameSite=Lax`;
-    updateMode(mode);
-  }
   if (button.dataset.menuPreset) {
     // С JS пресет применяется на месте; без JS кнопка отправит GET /start?preset=…
     event.preventDefault();
@@ -265,10 +275,13 @@ document.addEventListener("click", (event) => {
   }
   if (button.hasAttribute("data-remove-member")) {
     const row = button.closest(".member-row");
-    if (row.parentElement.children.length > 1) {
-      const rows = row.parentElement;
+    const rows = row.parentElement;
+    if (rows.children.length > 1) {
+      const memberRows = Array.from(rows.querySelectorAll(".member-row"));
+      const removedIndex = memberRows.indexOf(row);
       row.remove();
       reindexMemberRows(rows);
+      focusAfterMemberRemoval(rows, removedIndex);
     } else {
       row.querySelectorAll("input").forEach((input) => {
         input.value = "";
@@ -467,9 +480,6 @@ document.addEventListener("invalid", (event) => {
     details.open = true;
     details = details.parentElement.closest("details");
   }
-  if (document.documentElement.dataset.mode === "user" && input.closest(".admin-only")) {
-    updateMode("admin");
-  }
 }, true);
 
 // P1-04: после ответа сервера фокус переносится на сообщение об ошибке
@@ -519,6 +529,25 @@ function focusMainAfterNavigation() {
   if (main && typeof main.focus === "function") main.focus({ preventScroll: true });
 }
 
+// P07: после ошибки валидации POST /start в расширенном режиме URL остаётся
+// /start, и F5 открывает простой режим. Если форма уже в advanced, а mode в
+// query нет — дописываем ?mode=advanced (прочие параметры сохраняем);
+// simple и URL, где mode уже есть, не трогаем.
+function syncStartModeUrl() {
+  const location = window.location;
+  const history = window.history;
+  if (!location || !history || typeof history.replaceState !== "function") return;
+  const pathname = location.pathname || "";
+  if (pathname !== "/start" && !pathname.endsWith("/start")) return;
+  const modeInput = document.querySelector('form[data-menu-form] input[name="mode"]') ||
+    document.querySelector('form[method="post"] input[name="mode"]');
+  if (!modeInput || modeInput.value !== "advanced") return;
+  const params = new URLSearchParams(location.search || "");
+  if (params.has("mode")) return;
+  params.set("mode", "advanced");
+  history.replaceState(null, "", `${pathname}?${params.toString()}${location.hash || ""}`);
+}
+
 window.addEventListener("pageshow", () => {
   resetGenerationOverlay();
   document.querySelectorAll("form").forEach((form) => {
@@ -535,24 +564,19 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     focusErrorTarget();
     focusMainAfterNavigation();
+    syncStartModeUrl();
   });
 } else {
   focusErrorTarget();
   focusMainAfterNavigation();
+  syncStartModeUrl();
 }
 // P1-04: сервер уже помечает активный раздел `aria-current` (span внутри ссылки);
 // JS дублирует маркер на самой ссылке для CSS `nav a[aria-current="page"]`.
-// Только основная навигация и админ-навигация шапки: иначе маркер получают все
+// Только основная навигация шапки: иначе маркер получают все
 // ссылки фильтров (`/feedback?meal=…`) и оглавления дней (`#day-…`) с тем же путём.
 document.querySelectorAll('header nav a:not(.is-empty)').forEach((link) => {
   if (link.pathname === location.pathname && !link.querySelector('[aria-current="page"]')) {
     link.setAttribute("aria-current", "page");
   }
 });
-const adminNav = document.querySelector("details.admin-nav");
-if (adminNav) {
-  const adminNavQuery = window.matchMedia("(max-width: 600px)");
-  const syncAdminNav = () => { adminNav.open = !adminNavQuery.matches; };
-  syncAdminNav();
-  adminNavQuery.addEventListener("change", syncAdminNav);
-}

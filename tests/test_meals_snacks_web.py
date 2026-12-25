@@ -100,7 +100,7 @@ def _two_members() -> Fields:
 def test_start_five_meals_and_snack_generates_expected_slots(client: TestClient) -> None:
     with session_scope(factory(client)) as session:
         _seed_rich_catalog(session)
-    start_page = client.get("/start")
+    start_page = client.get("/start?mode=advanced")
     assert start_page.status_code == 200
     assert "data-snack-settings hidden" in start_page.text
     response = post(client, "/start", {

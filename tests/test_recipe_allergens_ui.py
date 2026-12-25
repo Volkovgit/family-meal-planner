@@ -94,7 +94,7 @@ def test_recipe_page_shows_allergens_diet_and_reviewed_status(client: TestClient
     assert page.status_code == 200
     assert "Состав и ограничения" in page.text
     assert "Аллергены:</strong> молоко." in page.text
-    assert "Диета:</strong> вегетарианское." in page.text
+    assert "Диета:</strong> вегетарианская." in page.text
     # Маршрут `/recipes/{id}` передаёт состав ингредиентов: проверенный состав
     # не даёт предупреждения о неполной проверке.
     assert "Состав ингредиентов проверен." in page.text
@@ -117,7 +117,7 @@ def test_composition_block_unions_metadata_and_ingredient_allergens() -> None:
         recipe, ingredients,
     )
     assert "Аллергены:</strong> молоко, орехи." in html
-    assert "Диета:</strong> веганское." in html
+    assert "Диета:</strong> веганская." in html
     assert "Состав ингредиентов проверен." in html
     assert "Состав проверен не полностью" not in html
     from_list = pages.templates.env.get_template("recipe_content.html").module.composition_block(
@@ -173,7 +173,7 @@ def test_recipes_list_shows_badges_and_no_photo_note(client: TestClient) -> None
     assert page.status_code == 200
     card = page.text.split(f'id="recipe-{recipe_id}"', 1)[1].split("</article>", 1)[0]
     assert "Аллергены: молоко" in card
-    assert "Диета: вегетарианское" in card
+    assert "Диета: вегетарианская" in card
     assert "Фото нет" in card
 
 
@@ -190,7 +190,7 @@ def test_composition_badges_marks_unreviewed_composition() -> None:
     template = pages.templates.env.get_template("recipe_content.html").module
     html = template.composition_badges(recipe, ingredients)
     assert "Аллергены: молоко" in html
-    assert "Диета: вегетарианское" in html
+    assert "Диета: вегетарианская" in html
     assert "Состав не подтверждён" in html
     reviewed = template.composition_badges(recipe, {
         7: Ingredient(id=7, name="Молоко", unit="g", department="молочные",

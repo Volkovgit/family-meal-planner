@@ -4,9 +4,11 @@ from __future__ import annotations
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from starlette.middleware import Middleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import main
+from app.config import DEFAULTS, Settings
 from app.web.security import LocalOnlyMiddleware
 
 
@@ -46,6 +48,7 @@ def test_allowed_hosts_rejects_wildcards(
 def test_public_host_allowed_for_loopback_client(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("MP_ALLOWED_HOSTS", "demo.onrender.com")
     application = FastAPI()
+    application.state.settings = Settings(values=dict(DEFAULTS))
 
     @application.get("/health")
     def health() -> dict[str, str]:
@@ -59,6 +62,53 @@ def test_public_host_allowed_for_loopback_client(monkeypatch: pytest.MonkeyPatch
         application, base_url="http://demo.onrender.com", client=("127.0.0.1", 50000),
     ) as http:
         assert http.get("/health").status_code == 200
+        assert http.get(
+            "/health", headers={"Host": "demo.onrender.com:443"}
+        ).status_code == 200
+        assert http.get("/health", headers={"Host": "evil.example"}).status_code == 400
+
+
+def test_main_app_public_host_with_settings_and_trusted_host(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Реальный main.app: Host из MP_ALLOWED_HOSTS проходит оба middleware."""
+    monkeypatch.setenv("MP_ALLOWED_HOSTS", "demo.onrender.com")
+    monkeypatch.setattr(
+        main.app.state, "settings", Settings(values=dict(DEFAULTS)), raising=False
+    )
+    allowed_hosts = main._allowed_hosts()
+    middlewares = [
+        Middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
+        if middleware.cls is TrustedHostMiddleware
+        else middleware
+        for middleware in main.app.user_middleware
+    ]
+    monkeypatch.setattr(main.app, "user_middleware", middlewares)
+    monkeypatch.setattr(main.app, "middleware_stack", main.app.build_middleware_stack())
+    http = _client_for_main("http://demo.onrender.com", ("127.0.0.1", 50000))
+    try:
+        assert http.get("/health").status_code == 200
+        assert http.get("/health", headers={"Host": "evil.example"}).status_code == 400
+    finally:
+        http.close()
+
+
+def test_unlisted_public_host_rejected_by_local_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("MP_ALLOWED_HOSTS", raising=False)
+    application = FastAPI()
+    application.state.settings = Settings(values=dict(DEFAULTS))
+    application.add_middleware(LocalOnlyMiddleware)
+
+    @application.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    with TestClient(
+        application, base_url="http://demo.onrender.com", client=("127.0.0.1", 50000),
+    ) as http:
+        assert http.get("/health").status_code == 400
 
 
 def test_evil_host_rejected_for_loopback_client() -> None:

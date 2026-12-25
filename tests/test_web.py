@@ -961,13 +961,14 @@ def test_recalculation_keeps_accepted_menu_until_accept_and_preserves_history(
         assert old.status_code == new.status_code == 200
         assert "Synthetic крупа" in new.text
         assert "Количество" in old.text and "Количество" in new.text
-    # Меню показывает номер ревизии: у архива и у активного он свой.
-    # История снимков перечисляет обе ревизии, поэтому берём часть до неё.
-    old_body = client.get(f"/plan?id={accepted_id}").text.split("История снимков")[0]
-    new_body = client.get(f"/plan?week={week}").text.split("История снимков")[0]
-    assert f"Ревизия {original_revision}" in old_body
-    assert f"Ревизия {new_revision}" in new_body
+    # Служебная диагностика ревизий и история снимков в интерфейс не выводятся:
+    # у архива остаётся полезная пометка, у активного плана номера ревизий нет.
+    old_body = client.get(f"/plan?id={accepted_id}").text
+    new_body = client.get(f"/plan?week={week}").text
+    assert f"Ревизия {original_revision} сохранена в истории" in old_body
     assert f"Ревизия {new_revision}" not in old_body
+    assert f"Ревизия {new_revision}" not in new_body
+    assert "История снимков" not in old_body and "История снимков" not in new_body
     assert original_revision != new_revision
 
 
@@ -1056,7 +1057,7 @@ def test_superseded_plan_and_stale_draft_open_read_only_without_conflict(
     assert active.status_code == 200
     assert "Меню принято" in active.text and 'action="/replace"' in active.text
     assert "PDF архивной ревизии" not in active.text and "Заменено ревизией" not in active.text
-    assert "История снимков" in active.text and "Черновик устарел" in active.text
+    assert "История снимков" not in active.text and "Черновик устарел" not in active.text
 
 
 @pytest.mark.parametrize("path,title", [
@@ -1383,9 +1384,10 @@ def test_unpriced_plan_shopping_and_pdf_without_store(client: TestClient) -> Non
         page = client.get(path)
         assert page.status_code == 200
         main_nav = page.text.split('aria-label="Основная навигация"', 1)[1].split("</nav>", 1)[0]
-        admin_nav = page.text.split('aria-label="Администрирование"', 1)[1].split("</nav>", 1)[0]
         assert 'href="/prices"' not in main_nav and 'href="/stores"' not in main_nav
-        assert 'href="/stores"' not in admin_nav
+        assert 'aria-label="Администрирование"' not in page.text
+        assert "data-mode=" not in page.text
+        assert "admin-only" not in page.text and "user-only" not in page.text
     # P1-08: пояснение про стоимость есть в /plan и /shopping со ссылкой «Как посчитать стоимость».
     for path in ("/plan?id=" + plan_id, "/shopping?id=" + plan_id):
         page = client.get(path)
@@ -1800,7 +1802,7 @@ def test_survey_marks_current_step_with_accent_marker(client: TestClient) -> Non
 
 
 def test_main_navigation_has_no_saved_weeks_duplicate(client: TestClient) -> None:
-    """E2E-22: верхнее меню без дубля «Покупок», «Анкета» доступна всегда."""
+    """E2E-22: верхнее меню без дубля «Покупок» и без админ-пунктов; анкета — в истории."""
     week, _ = seed_synthetic(client)
     home = client.get("/?week=" + week)
     assert home.status_code == 200
@@ -1808,8 +1810,9 @@ def test_main_navigation_has_no_saved_weeks_duplicate(client: TestClient) -> Non
     # «Меню» и «Покупки» больше не делят якорь /#saved-weeks, покупки — только из меню.
     assert nav.count('href="/#saved-weeks"') == 0
     assert 'href="/shopping' not in nav and "Покупки" not in nav
-    # «Анкета» доступна всегда и ведёт на шаг 1 выбранного периода.
-    assert f'href="/survey?week={week}"' in nav
+    # «Анкета периода» остаётся доступной из истории на главной, но её нет в шапке.
+    assert 'href="/survey' not in nav
+    assert f'href="/survey?week={week}"' in home.text
     # Есть анкета периода — «Меню» ведёт на план этого периода.
     assert f'href="/plan?week={week}"' in nav
     # P1-11: у страницы ошибки «К новому расчёту» ведёт на /start, якоря /#new-calculation нет.
@@ -1822,42 +1825,65 @@ def test_main_navigation_has_no_saved_weeks_duplicate(client: TestClient) -> Non
 def test_main_navigation_without_week_falls_back_to_home(client: TestClient) -> None:
     """E2E-22: простой поток — «Новое меню» и «Рецепты» в основной навигации.
 
-    Старая анкета периода живёт в админ-навигации: обычный путь не требует
-    повторного ввода семьи и не ведёт в многошаговую анкету.
+    Верхнее меню не содержит админ-разделов; настройки семьи открываются из
+    содержимого главной, а не из шапки.
     """
-    seed_synthetic(client)
+    week, _ = seed_synthetic(client)
     response = client.get("/setup")
     assert response.status_code == 200
     nav = response.text.split('aria-label="Основная навигация"', 1)[1].split("</nav>", 1)[0]
     assert 'href="/start">🍽️ Новое меню' in nav
     assert 'href="/recipes">📖 Рецепты' in nav
     assert 'href="/#saved-weeks"' not in nav
-    admin_nav = response.text.split('aria-label="Администрирование"', 1)[1].split("</nav>", 1)[0]
-    assert 'href="/setup">👨‍👩‍👧 Семья' in admin_nav
+    for href in (
+        "/catalog", "/stores", "/prices", "/recipes/import", "/my-recipes", "/survey", "/candidates",
+    ):
+        assert f'href="{href}' not in nav
+    assert 'aria-label="Администрирование"' not in response.text
+    home = client.get(f"/?week={week}")
+    assert home.status_code == 200
+    assert 'href="/setup"' in home.text
+    assert f'href="/survey?week={week}"' in home.text
 
-
-def test_admin_nav_links_price_tools_only_in_admin_mode(client: TestClient) -> None:
-    """E2E-17: «Магазины» и «Цены» есть в навигации только админ-режима."""
-    seed_synthetic(client)
-    user_page = client.get("/")
-    assert user_page.status_code == 200
-    assert 'href="/stores"' not in user_page.text and 'href="/prices"' not in user_page.text
-    assert 'html lang="ru" data-mode="user"' in user_page.text
+def test_no_admin_nav_or_mode_switch_and_price_pages_available_directly(
+    client: TestClient,
+) -> None:
+    """Страницы цен и магазинов доступны как обычные; админ-навигации и режима нет."""
+    week, _ = seed_synthetic(client)
+    paths = ("/", "/start", "/setup", f"/?week={week}")
+    for path in paths:
+        page = client.get(path)
+        assert page.status_code == 200
+        assert 'href="/stores"' not in page.text and 'href="/prices"' not in page.text
+        assert 'aria-label="Администрирование"' not in page.text
+        assert "data-mode=" not in page.text
+        assert 'class="mode-switch"' not in page.text
+        assert "data-mode-choice" not in page.text
+        assert "admin-only" not in page.text and "user-only" not in page.text
+    # Без админ-режима главная ведёт к настройкам семьи и анкете периода.
+    home = client.get(f"/?week={week}").text
+    assert 'href="/setup"' in home
+    assert f'href="/survey?week={week}"' in home
+    # Легаси-cookie не включает админ-интерфейс.
     client.cookies.set("mp_mode", "admin")
     try:
-        admin_page = client.get("/")
+        legacy = client.get(f"/?week={week}")
     finally:
         client.cookies.delete("mp_mode")
-    assert admin_page.status_code == 200
-    assert 'html lang="ru" data-mode="admin"' in admin_page.text
-    admin_nav = admin_page.text.split('aria-label="Администрирование"', 1)[1].split("</nav>", 1)[0]
-    assert 'href="/stores"' in admin_nav and 'href="/prices"' in admin_nav
-    # Текст раздела магазинов больше не обещает выбор магазина в настройках семьи.
+    assert legacy.status_code == 200
+    assert 'aria-label="Администрирование"' not in legacy.text
+    assert "data-mode=" not in legacy.text
+    assert 'class="mode-switch"' not in legacy.text
+    # Инструменты цен открываются по прямому URL без предупреждений о режиме.
     stores = client.get("/stores")
     assert stores.status_code == 200
-    assert "Магазины и цены настраиваются здесь" in stores.text
-    assert "Выбрать уже сохранённый магазин можно в настройках семьи" not in stores.text
-
+    assert "Торговая точка" in stores.text
+    assert "раздел администратора" not in stores.text
+    assert "режиме «Админ»" not in stores.text
+    prices = client.get("/prices")
+    assert prices.status_code == 200
+    assert "Цены и подтверждённые товары" in prices.text
+    assert "режиме «Админ»" not in prices.text
 
 def test_candidates_failure_screen_offers_survey_and_setup_instead_of_retry(
     client: TestClient,
@@ -1893,16 +1919,12 @@ def test_candidates_failure_screen_offers_survey_and_setup_instead_of_retry(
 def test_catalog_example_documents_are_non_empty_and_copyable(client: TestClient) -> None:
     """E2E-07: примеры JSON не содержат пустых имён и копируются как осмысленные.
 
-    P1-03: тяжёлые формы примеров открываются по одной — только в админ-режиме
-    и по ссылке «Добавить» (`?kind=…&edit=…:new`).
+    P1-03: тяжёлые формы примеров открываются по одной — по ссылке «Добавить»
+    (`?kind=…&edit=…:new`), без админ-режима.
     """
-    client.cookies.set("mp_mode", "admin")
-    try:
-        recipe_body = client.get("/catalog?kind=recipe&edit=recipe:new").text
-        ingredient_body = client.get("/catalog?kind=ingredient&edit=ingredient:new").text
-        tool_body = client.get("/catalog?kind=tool&edit=tool:new").text
-    finally:
-        client.cookies.delete("mp_mode")
+    recipe_body = client.get("/catalog?kind=recipe&edit=recipe:new").text
+    ingredient_body = client.get("/catalog?kind=ingredient&edit=ingredient:new").text
+    tool_body = client.get("/catalog?kind=tool&edit=tool:new").text
     assert "Морковь" in recipe_body and "Морковь с чесноком" in recipe_body
     assert "Морковь" in ingredient_body and "Сковорода-гриль" in tool_body
     for body in (recipe_body, ingredient_body, tool_body):

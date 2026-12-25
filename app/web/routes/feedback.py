@@ -34,6 +34,7 @@ _SCOPE_LABELS: dict[FeedbackScope, str] = {
     "perekus": "Перекус",
 }
 _SLOT_OPTIONS = tuple((value, _SCOPE_LABELS[value]) for value in FEEDBACK_SCOPES)
+_SCOPE_ORDER = {value: index for index, value in enumerate(FEEDBACK_SCOPES)}
 
 
 def _factory(request: Request) -> sessionmaker[Session]:
@@ -45,11 +46,6 @@ def _session_id(request: Request) -> str:
     if not isinstance(session_id, str) or not session_id:
         raise BadInputError("Сессия не создана; обновите страницу")
     return session_id
-
-
-def _admin_mode(request: Request) -> bool:
-    """Режим интерфейса: админ-разделы открываются только с cookie `mp_mode=admin`."""
-    return request.cookies.get("mp_mode") == "admin"
 
 
 def _recipes(session: Session) -> list[Recipe]:
@@ -71,8 +67,9 @@ def _scope(value: str) -> FeedbackScope:
 
 
 def _effective(service: FeedbackService, session_id: str, scope: FeedbackScope) -> dict[int, Verdict]:
+    """Оценки вкладки: «Все» — сводно по всем слотам, приём — any + переопределение слота."""
     if scope == "any":
-        return service.verdicts(session_id)
+        return service.aggregate_verdicts(session_id)
     return service.effective_verdicts(session_id, scope)
 
 
@@ -86,7 +83,8 @@ def feedback_page(
         recipes = _recipes(session)
         service = FeedbackService(session)
         verdicts = _effective(service, session_id, scope)
-        reports_total = service.reports_count() if _admin_mode(request) else 0
+        ratings_total = len(service.scoped_verdicts(session_id))
+        reports_total = service.reports_count()
     by_id = {item.id: item for item in recipes}
     current = by_id.get(recipe) if recipe is not None else None
     if current is None:
@@ -102,11 +100,11 @@ def feedback_page(
         "disliked": disliked,
         "total": len(recipes),
         "rated": len(verdicts),
+        "ratings_total": ratings_total,
         "reset_done": reset,
         "meal_slot": scope,
         "slot_options": _SLOT_OPTIONS,
         "reports_page": False,
-        "admin_mode": _admin_mode(request),
         "reports_total": reports_total,
     })
 
@@ -118,12 +116,24 @@ def feedback_rated_page(
     session_id = _session_id(request)
     with session_scope(_factory(request)) as session:
         recipes = _recipes(session)
-        verdicts = FeedbackService(session).verdicts(session_id)
-    rated = [(recipe, verdicts[recipe.id]) for recipe in recipes if recipe.id in verdicts]
+        scoped = FeedbackService(session).scoped_verdicts(session_id)
+    grouped: dict[int, list[tuple[FeedbackScope, Verdict]]] = {}
+    for (recipe_id, scope), verdict in sorted(
+        scoped.items(), key=lambda item: (item[0][0], _SCOPE_ORDER[item[0][1]]),
+    ):
+        grouped.setdefault(recipe_id, []).append((scope, verdict))
+    rated = [
+        (recipe, scope, verdict)
+        for recipe in recipes
+        for scope, verdict in grouped.get(recipe.id, ())
+    ]
     return templates.TemplateResponse(request, "feedback_rated.html", {
         "rated": rated,
-        "liked": sum(1 for _, verdict in rated if verdict == "like"),
-        "disliked": sum(1 for _, verdict in rated if verdict == "dislike"),
+        "rated_recipes": len({recipe.id for recipe, _, _ in rated}),
+        "ratings_total": len(rated),
+        "liked": sum(1 for _, _, verdict in rated if verdict == "like"),
+        "disliked": sum(1 for _, _, verdict in rated if verdict == "dislike"),
+        "scope_labels": _SCOPE_LABELS,
         "updated": updated,
         "removed": removed,
     })
@@ -134,9 +144,10 @@ def feedback_reset_confirm_page(request: Request) -> HTMLResponse:
     """Страница подтверждения сброса всех оценок: POST — только после явного согласия."""
     session_id = _session_id(request)
     with session_scope(_factory(request)) as session:
-        verdicts = FeedbackService(session).verdicts(session_id)
-    liked = sum(1 for verdict in verdicts.values() if verdict == "like")
-    disliked = sum(1 for verdict in verdicts.values() if verdict == "dislike")
+        scoped = FeedbackService(session).scoped_verdicts(session_id)
+    liked = sum(1 for verdict in scoped.values() if verdict == "like")
+    disliked = sum(1 for verdict in scoped.values() if verdict == "dislike")
+    ratings_total = len(scoped)
     return templates.TemplateResponse(request, "feedback.html", {
         "confirm_reset": True,
         "current": None,
@@ -147,10 +158,10 @@ def feedback_reset_confirm_page(request: Request) -> HTMLResponse:
         "liked": liked,
         "disliked": disliked,
         "total": 0,
-        "rated": len(verdicts),
+        "rated": ratings_total,
+        "ratings_total": ratings_total,
         "reset_done": False,
         "reports_page": False,
-        "admin_mode": _admin_mode(request),
         "reports_total": 0,
     })
 
@@ -182,8 +193,10 @@ def vote(request: Request, form: Posted) -> Response:
 def remove(request: Request, form: Posted) -> RedirectResponse:
     session_id = _session_id(request)
     recipe_id = integer(form, "recipe_id")
+    raw_slot = text(form, "meal_slot")
+    slot = _scope(raw_slot) if raw_slot else None
     with session_scope(_factory(request)) as session:
-        FeedbackService(session).remove_verdict(session_id, recipe_id)
+        FeedbackService(session).remove_verdict(session_id, recipe_id, meal_slot=slot)
     return RedirectResponse("/feedback/rated?removed=1", status_code=303)
 
 
@@ -208,18 +221,7 @@ def report_recipe(request: Request, recipe_id: int, form: Posted) -> RedirectRes
 
 @router.get("/feedback/reports", response_class=HTMLResponse)
 def feedback_reports_page(request: Request) -> HTMLResponse:
-    """Жалобы на состав для администратора (видимы только в `mp_mode=admin`)."""
-    admin_mode = _admin_mode(request)
-    if not admin_mode:
-        return templates.TemplateResponse(request, "feedback.html", {
-            "confirm_reset": False,
-            "meal_slot": "any",
-            "slot_options": _SLOT_OPTIONS,
-            "reports_page": True, "admin_mode": False, "reports": [],
-            "reports_total": 0, "status_labels": _REPORT_STATUS_LABELS,
-            "current": None, "liked": 0, "disliked": 0, "total": 0, "rated": 0,
-            "reset_done": False,
-        })
+    """Жалобы на состав рецептов: всегда доступный список сообщений."""
     with session_scope(_factory(request)) as session:
         service = FeedbackService(session)
         reports = service.list_reports()
@@ -229,7 +231,6 @@ def feedback_reports_page(request: Request) -> HTMLResponse:
         "meal_slot": "any",
         "slot_options": _SLOT_OPTIONS,
         "reports_page": True,
-        "admin_mode": True,
         "reports": reports,
         "reports_total": reports_total,
         "status_labels": _REPORT_STATUS_LABELS,

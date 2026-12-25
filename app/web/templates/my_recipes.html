@@ -4,6 +4,10 @@
 <p class="eyebrow">Каталог · мои рецепты</p>
 <h1>Мои рецепты</h1>
 <p class="small">Карточки каталога без демонстрационных: ваши рецепты, импортированные по ссылке и проверенные. Утверждённые рецепты участвуют в подборе меню.</p>
+<nav class="actions page-nav" aria-label="Действия с рецептами">
+  <a class="btn secondary" href="/recipes/import">Импортировать рецепт по ссылке</a>
+  <a class="btn secondary" href="/catalog">Каталог</a>
+</nav>
 {% if recipes %}
 <div class="grid recipes-grid">
 {% for recipe in recipes %}

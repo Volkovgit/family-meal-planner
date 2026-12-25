@@ -26,6 +26,8 @@
   <a class="btn secondary" href="/pdf/compact?id={{ plan_id }}" title="1–2 страницы: блюда по дням">Компактно для печати</a>
   <a class="btn secondary" href="/shopping?id={{ plan_id }}&amp;from=menu">Список покупок</a>
   {% if can_replace %}<a class="btn secondary" href="#replace">✏️ Изменить блюдо</a>{% endif %}
+  <a class="btn secondary" href="/start">Изменить условия</a>
+  <a class="btn secondary" href="/setup">Настройки семьи</a>
 </div>
 <p class="small" id="pdf-hint" aria-live="polite">{% if period.duration_days > 7 %}PDF на {{ period.duration_days | days_word }} готовится дольше — примерно 10 секунд. Подождите после нажатия.{% else %}PDF готовится несколько секунд; кнопка покажет «Готовим PDF…».{% endif %} Нужен короткий лист на холодильник — «Компактно для печати». Для печати подойдёт и кнопка «Печать» в браузере (Ctrl+P).</p>
 <script>

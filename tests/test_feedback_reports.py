@@ -2,8 +2,8 @@
 
 Офлайн, временная SQLite через фикстуры `conftest.py` и `TestClient`.
 Проверяются: страница подтверждения сброса без поломки POST `/feedback/reset`,
-сохранение жалобы в `recipe_reports` с CSRF, видимость жалоб только админу
-(`mp_mode=admin`) и наличие формы рядом с честной оговоркой о составе.
+сохранение жалобы в `recipe_reports` с CSRF, общедоступность списка жалоб
+и наличие формы рядом с честной оговоркой о составе.
 """
 from __future__ import annotations
 
@@ -124,10 +124,16 @@ def test_reset_requires_confirmation_page_and_keeps_post(client: TestClient) -> 
     recipe_id = _seed_recipe(client)
     feedback = client.get("/feedback")
     assert feedback.status_code == 200
-    assert 'href="/feedback/reset-confirm"' in feedback.text
+    # При 0 оценок сбрасывать нечего — кнопка сброса скрыта.
+    assert 'href="/feedback/reset-confirm"' not in feedback.text
+    assert "Сбросить все оценки" not in feedback.text
     assert _post(client, "/feedback/vote", {
         "recipe_id": str(recipe_id), "verdict": "like",
     }).status_code == 303
+    rated = client.get("/feedback")
+    assert rated.status_code == 200
+    assert 'href="/feedback/reset-confirm"' in rated.text
+    assert "Сбросить все оценки" in rated.text
 
     # GET страницы подтверждения сам по себе оценки не трогает.
     confirm = client.get("/feedback/reset-confirm")
@@ -195,32 +201,22 @@ def test_recipe_page_report_form_and_submission(client: TestClient) -> None:
     assert missing.status_code == 404
 
 
-def test_reports_visible_only_in_admin_mode(client: TestClient) -> None:
+def test_reports_page_and_link_are_always_available(client: TestClient) -> None:
     recipe_id = _seed_recipe(client, "Блюдо с соусом")
     assert _post(client, f"/recipes/{recipe_id}/report", {
         "text": "В составе есть арахис, которого нет в карточке",
     }).status_code == 303
 
-    # Обычному пользователю список жалоб не показывается.
-    user_page = client.get("/feedback/reports")
-    assert user_page.status_code == 200
-    assert "только в режиме администратора" in user_page.text
-    assert "арахис" not in user_page.text
-    assert "Жалобы на состав" not in client.get("/feedback").text
-
-    # В админ-режиме жалоба видна со ссылкой на карточку и пометкой в /feedback.
-    client.cookies.set("mp_mode", "admin")
-    try:
-        admin_page = client.get("/feedback/reports")
-        assert admin_page.status_code == 200
-        assert "Блюдо с соусом" in admin_page.text
-        assert "В составе есть арахис, которого нет в карточке" in admin_page.text
-        assert f'href="/recipes/{recipe_id}"' in admin_page.text
-        assert "статус: новая" in admin_page.text
-        feedback = client.get("/feedback")
-        assert "Жалобы на состав (1)" in feedback.text
-    finally:
-        client.cookies.delete("mp_mode")
+    # Список жалоб доступен как обычная страница, без режимов и cookie.
+    page = client.get("/feedback/reports")
+    assert page.status_code == 200
+    assert "только в режиме администратора" not in page.text
+    assert "Блюдо с соусом" in page.text
+    assert "В составе есть арахис, которого нет в карточке" in page.text
+    assert f'href="/recipes/{recipe_id}"' in page.text
+    assert "статус: новая" in page.text
+    feedback = client.get("/feedback")
+    assert "Жалобы на состав (1)" in feedback.text
 
     # Жалоба не зависит от оценок сессии: сброс оценок её не удаляет.
     assert _post(client, "/feedback/reset", {}).status_code == 303
