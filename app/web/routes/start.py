@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Request
@@ -49,6 +49,51 @@ _DURATIONS = {"7": 7, "31": 31}
 # Префикс id строки участника: поле формы `member_<n>` — `name="member_id|<label>|<kcal>"`.
 _MEMBER_FIELD_PREFIX = "member_"
 _MEMBER_FIELD_SEP = "|"
+Mode = Literal["simple", "advanced"]
+# Поля, которых нет в простой форме: их отсутствие даёт дефолты, а старый POST без `mode` с
+# любым из них разбирается как расширенный (совместимость с прежней формой и тестами).
+_ADVANCED_FORM_FIELDS = (
+    "excluded_ingredient_ids",
+    "allergen_exclusions",
+    "meals_per_day",
+    "add_snacks",
+    "snacks_per_day",
+    "snack_max_kcal",
+    "budget_mode",
+    "max_total_min",
+    "difficulty",
+    "cook_servings",
+    "exclude_spicy",
+    "prefer_light",
+    "avoid_oven",
+    "cook_two_days",
+)
+
+
+def _get_mode(mode: str | None, preset: str | None) -> Mode:
+    """Режим GET `/start`: явный `mode`; старые ссылки с `preset` открывают расширенный."""
+    if mode == "simple":
+        return "simple"
+    if mode == "advanced":
+        return "advanced"
+    return "advanced" if preset else "simple"
+
+
+def _form_mode(form: FormData) -> Mode:
+    """Режим POST `/start`: поле формы `mode`, иначе — по наличию расширенных полей."""
+    raw = str(form.get("mode", "")).strip()
+    if raw == "simple":
+        return "simple"
+    if raw == "advanced":
+        return "advanced"
+    if any(form.get(name) is not None for name in _ADVANCED_FORM_FIELDS):
+        return "advanced"
+    return "simple"
+
+
+def _simple_meal_settings() -> dict[str, Any]:
+    """Приёмы пищи простого режима: 3 основных приёма и 0 перекусов."""
+    return {"meals_per_day": 3, "snacks_per_day": 0, "snack_max_kcal": None}
 
 
 @router.get("/")
@@ -115,22 +160,29 @@ def _member_rows_error(rows: list[dict[str, str]], exc: ValidationIssue) -> Fiel
 def _raw_member_rows(form: FormData) -> list[dict[str, str]]:
     """Строки участников из формы без потери ввода.
 
-    Поддерживаются два формата:
-    - прежний `member_id`/`member_label`/`member_kcal` (списки одинаковой длины);
-    - P0-04: скрытые поля `member_<n>` = `id|label|kcal`, чтобы при ошибке
-      вернуть введённые значения каждой строки (у участников без id `member_id`
-      пустой и не различает строки).
+    Видимые `member_label`/`member_kcal` приоритетнее: без JS скрытые
+    `member_<n>` остаются со старыми значениями. Скрытые поля `member_<n>` =
+    `id|label|kcal` — запасной формат для старых POST без видимых полей; из них
+    же берётся id, если соответствующий `member_id` пуст.
     """
     packed = _packed_member_rows(form)
-    ids = form.getlist("member_id")
-    labels = form.getlist("member_label")
-    kcals = form.getlist("member_kcal")
+    ids = [str(value).strip() for value in form.getlist("member_id")]
+    labels = [str(value).strip() for value in form.getlist("member_label")]
+    kcals = [str(value).strip() for value in form.getlist("member_kcal")]
+    if labels and kcals and len(labels) == len(kcals):
+        rows: list[dict[str, str]] = []
+        for index, (label, kcal) in enumerate(zip(labels, kcals, strict=True)):
+            member_id = ids[index] if index < len(ids) else ""
+            if not member_id and len(packed) == len(labels):
+                member_id = packed[index]["id"]
+            rows.append({"id": member_id, "label": label, "kcal": kcal})
+        return rows
     if packed and len(packed) >= max(len(ids), len(labels), len(kcals)):
         return packed
     if len(ids) == len(labels) == len(kcals):
         return [
-            {"id": str(i).strip(), "label": str(lbl).strip(), "kcal": str(kc).strip()}
-            for i, lbl, kc in zip(ids, labels, kcals, strict=True)
+            {"id": member_id, "label": label, "kcal": kcal}
+            for member_id, label, kcal in zip(ids, labels, kcals, strict=True)
         ]
     return parse_members_safe(form)
 
@@ -298,9 +350,16 @@ def _rows_payload(rows: list[dict[str, str]]) -> list[dict[str, str]]:
 
 
 def _profile_summary(profile: FamilyProfile | None) -> dict[str, object]:
-    """Краткая строка «Из настроек семьи: …» и нераспознанные аллергены профиля."""
+    """Краткая строка «Из настроек семьи: …», нераспознанные аллергены и флаг ограничений."""
     if profile is None:
-        return {"profile_summary": None, "unknown_profile_allergens": []}
+        return {
+            "profile_summary": None,
+            "unknown_profile_allergens": [],
+            "has_profile_restrictions": False,
+        }
+    has_restrictions = bool(
+        profile.allergen_exclusions or profile.excluded_ingredient_ids or profile.dislikes or profile.diet
+    )
     parts: list[str] = []
     if profile.members:
         parts.append(", ".join(
@@ -315,10 +374,15 @@ def _profile_summary(profile: FamilyProfile | None) -> dict[str, object]:
     if profile.diet:
         parts.append(f"диета: {profile.diet}")
     if not parts:
-        return {"profile_summary": None, "unknown_profile_allergens": []}
+        return {
+            "profile_summary": None,
+            "unknown_profile_allergens": [],
+            "has_profile_restrictions": has_restrictions,
+        }
     return {
         "profile_summary": " · ".join(parts),
         "unknown_profile_allergens": unresolved_allergens(profile.allergen_exclusions),
+        "has_profile_restrictions": has_restrictions,
     }
 
 
@@ -355,12 +419,15 @@ def _start_context(
     error_fields: dict[str, str] | None = None,
     field_error: str | None = None,
     form_error: dict[str, str] | None = None,
+    mode: str = "simple",
 ) -> dict[str, object]:
     """Контекст `start.html`: справочник, профиль семьи и сохранённый ввод формы.
 
     P0-04: `error_fields` — сообщения у полей (`member_label:0`, `allergen_exclusions`, …);
     `field_error`/`form_error` — общий текст ошибки и сырые значения формы для перерисовки.
+    `mode` — `simple` или `advanced` (неизвестное значение сводится к `simple`).
     """
+    selected_mode: Mode = "advanced" if mode == "advanced" else "simple"
     context = _form_context(session)
     context.update(_profile_summary(profile))
     has_member_error = bool(error_fields) and any(
@@ -391,6 +458,7 @@ def _start_context(
         menu_presets=list(MENU_PRESETS.values()),
         preset_key=preset_key,
         preset_hint=preset_hint,
+        mode=selected_mode,
         error_fields=dict(error_fields or {}),
         field_error=field_error or "",
         has_member_error=has_member_error,
@@ -453,6 +521,7 @@ def _render_start_error(
     request: Request, form: FormData, error: FieldError,
 ) -> HTMLResponse:
     """Перерисовать `/start` с введёнными значениями и сообщениями у полей (HTTP 400)."""
+    mode = _form_mode(form)
     values = _form_error_values(error, form)
     rows = values.get("rows")
     row_list: list[dict[str, str]] = (
@@ -487,6 +556,7 @@ def _render_start_error(
             prefer_light=_flag(form, "prefer_light"),
             avoid_oven=_flag(form, "avoid_oven"),
             cook_two_days=_flag(form, "cook_two_days"),
+            mode=mode,
             error_fields=dict(error.field_errors),
             field_error=error.user_message,
             form_error={
@@ -500,8 +570,9 @@ def _render_start_error(
 
 
 @router.get("/start", response_class=HTMLResponse)
-def start(request: Request, preset: str | None = None) -> HTMLResponse:
-    """Форма простого старта: участники из профиля; `?preset=` задаёт поля без JS."""
+def start(request: Request, mode: str | None = None, preset: str | None = None) -> HTMLResponse:
+    """Форма старта: участники из профиля; `?mode=simple|advanced`, `?preset=` без JS."""
+    selected_mode = _get_mode(mode, preset)
     chosen = MENU_PRESETS.get(preset or "")
     extra: dict[str, object] = {}
     if chosen is not None:
@@ -522,6 +593,7 @@ def start(request: Request, preset: str | None = None) -> HTMLResponse:
         context = _start_context(
             session, profile=profile,
             selected_excluded_ids=list(profile.excluded_ingredient_ids) if profile else [],
+            mode=selected_mode,
             **extra,  # type: ignore[arg-type]
         )
     context.update(problems=[], error_fields={}, field_error="", form_error={})
@@ -535,27 +607,39 @@ def create_menu(request: Request, form: Posted) -> Response:
     P0-04: ошибка валидации перерисовывает форму с введёнными значениями и
     сообщением у поля (HTTP 400), а не уходит на общую страницу ошибок.
     """
+    selected_mode = _form_mode(form)
+    advanced = selected_mode == "advanced"
     try:
         members = _members(form)
         duration = _duration(form)
-        meal_settings = meal_settings_from_form(form)
-        additional_allergens = _additional_allergens(form)
-        budget_mode = _budget_mode(form)
-        max_total_min = _max_total_min(form)
-        difficulty = _difficulty(form)
-        cook_servings = _cook_servings(form)
+        if advanced:
+            meal_settings = meal_settings_from_form(form)
+            additional_allergens = _additional_allergens(form)
+            budget_mode = _budget_mode(form)
+            max_total_min = _max_total_min(form)
+            difficulty = _difficulty(form)
+            cook_servings = _cook_servings(form)
+        else:
+            meal_settings = _simple_meal_settings()
+            additional_allergens = []
+            budget_mode = "any"
+            max_total_min = None
+            difficulty = None
+            cook_servings = None
     except FieldError as exc:
         return _render_start_error(request, form, exc)
-    exclude_spicy = _flag(form, "exclude_spicy")
-    prefer_light = _flag(form, "prefer_light")
-    avoid_oven = _flag(form, "avoid_oven")
-    cook_two_days = _flag(form, "cook_two_days")
+    exclude_spicy = _flag(form, "exclude_spicy") if advanced else False
+    prefer_light = _flag(form, "prefer_light") if advanced else False
+    avoid_oven = _flag(form, "avoid_oven") if advanced else False
+    cook_two_days = _flag(form, "cook_two_days") if advanced else False
     with session_scope(_factory(request)) as session:
-        known_ids = {ingredient.id for ingredient in CatalogService(session).list_ingredients()}
-        try:
-            excluded = _excluded(form, known_ids)
-        except FieldError as exc:
-            return _render_start_error(request, form, exc)
+        excluded: list[int] = []
+        if advanced:
+            known_ids = {ingredient.id for ingredient in CatalogService(session).list_ingredients()}
+            try:
+                excluded = _excluded(form, known_ids)
+            except FieldError as exc:
+                return _render_start_error(request, form, exc)
         generation = generate_quick_menu(
             session, members=members, excluded_ingredient_ids=excluded,
             duration_days=duration, session_id=request.state.session_id,
@@ -571,6 +655,7 @@ def create_menu(request: Request, form: Posted) -> Response:
             prefer_light=prefer_light,
             avoid_oven=avoid_oven,
             cook_two_days=cook_two_days,
+            relax_no_repeat=not advanced,
         )
         plan_id = generation.plan_id
         result = generation.result
@@ -581,6 +666,7 @@ def create_menu(request: Request, form: Posted) -> Response:
         context = _start_context(
             session,
             profile=profile,
+            mode=selected_mode,
             rows=[
                 {"id": member.id, "label": member.label, "kcal": _number_text(member.kcal_target)}
                 for member in members

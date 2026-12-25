@@ -1,4 +1,4 @@
-{% macro ingredient_picker(field, title, selected_ids, ingredients, ingredient_groups, error_message='', error_id='', search_label='') %}
+{% macro ingredient_picker(field, title, selected_ids, ingredients, ingredient_groups, error_message='', error_id='', search_label='', pick_hint='') %}
 {# P1-04: у группы категорий `role="group"` с именем; кнопки-категории подписаны
    «Выбрать все продукты категории: …» + количество (`plural_ru`), состояние —
    `aria-pressed`; ошибка группы связана с кнопками через `aria-invalid`/`aria-describedby`,
@@ -14,7 +14,7 @@
 {% set selected = namespace(count=0) %}{% for ingredient in group.ingredients %}{% if ingredient.id in selected_ids %}{% set selected.count = selected.count + 1 %}{% endif %}{% endfor %}
 {% set total = group.ingredients | length %}
 {% set chosen = 'Выбрано' if selected.count else 'Не выбрано' %}
-<button type="button" class="chip" data-ingredient-group="{{ group.id }}" data-target-name="{{ field }}" data-ingredient-ids="{{ group.ingredients | map(attribute='id') | join(',') }}" aria-pressed="{{ 'true' if selected.count == total and selected.count else 'mixed' if selected.count else 'false' }}" aria-label="Выбрать все продукты категории: {{ group.label }} — {{ chosen }} {{ selected.count }} из {{ total }} {{ plural_ru(total, 'продукт', 'продукта', 'продуктов') }}" data-group-label="{{ group.label }}" data-group-count="{{ selected.count }}"{% if error_message %} aria-invalid="true" aria-describedby="{{ _err_id }}"{% endif %}><span aria-hidden="true">{{ group.emoji }}</span> {{ group.label }} <span class="chip-state" data-group-state>{{ chosen }}: {{ selected.count }}/{{ total }}</span></button>
+<button type="button" class="chip" data-ingredient-group="{{ group.id }}" data-target-name="{{ field }}" data-ingredient-ids="{{ group.ingredients | map(attribute='id') | join(',') }}" aria-pressed="{{ 'true' if selected.count == total and selected.count else 'mixed' if selected.count else 'false' }}" aria-label="Выбрать все продукты категории: {{ group.label }} — {{ chosen }} {{ selected.count }} из {{ total }} {{ plural_ru(total, 'продукта', 'продуктов', 'продуктов') }}" data-group-label="{{ group.label }}" data-group-count="{{ selected.count }}"{% if error_message %} aria-invalid="true" aria-describedby="{{ _err_id }}"{% endif %}><span aria-hidden="true">{{ group.emoji }}</span> {{ group.label }} <span class="chip-state" data-group-state>{{ chosen }}: {{ selected.count }}/{{ total }}</span></button>
 {% endfor %}
 </div>
 {% if error_message %}<p class="field-error" id="{{ _err_id }}" role="alert">{{ error_message }}</p>{% endif %}
@@ -22,7 +22,7 @@
    а списки продуктов раскрываются нативным <details>; с JS forms.js фильтрует чекбоксы. #}
 <details class="ingredient-options">
 <summary>Выбрать отдельные продукты: {{ title }}</summary>
-<p class="small">Отметьте продукты, которые нельзя есть (аллергии, нелюбимые). Начните вводить название в поиске, чтобы не листать весь список.</p>
+<p class="small">{{ pick_hint or 'Отметьте продукты, которые нельзя есть (аллергии, нелюбимые).' }} Начните вводить название в поиске, чтобы не листать весь список.</p>
 <label class="ingredient-search">Поиск продукта <input type="search" data-ingredient-filter="{{ field }}" aria-controls="ingredient-options-{{ field }}" placeholder="Например, молоко" autocomplete="off"{% if search_label %} aria-label="{{ search_label }}"{% endif %}></label>
 <p class="small" role="status" aria-live="polite" data-ingredient-count="{{ field }}" data-total="{{ ingredients | length }}">Показано {{ ingredients | length }} из {{ ingredients | length }}</p>
 <div class="preference-options" id="ingredient-options-{{ field }}" data-ingredient-options="{{ field }}"{% if error_message %} aria-describedby="{{ _err_id }}"{% endif %}>

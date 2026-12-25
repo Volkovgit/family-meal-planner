@@ -1,59 +1,122 @@
 {% extends "base.html" %}
 {% from "recipe_content.html" import composition_badges %}
+
 {% set page_title = 'Рецепты' %}
 {% block content %}
 <p class="eyebrow">Каталог · рецепты для меню</p>
 <h1>Рецепты</h1>
-<p class="small">Каждая карточка показывает описание, калорийность, состав, ограничения и шаги. Фото есть не у всех рецептов. Откройте рецепт, чтобы увидеть подробности.</p>
+<p class="small">Каждая карточка показывает описание, калорийность и состав; шаги — в карточке рецепта. Фото есть не у всех рецептов. Откройте рецепт, чтобы увидеть подробности.</p>
+<nav class="actions page-nav" aria-label="Действия с рецептами">
+  <a class="btn secondary" href="/recipes/import">Импортировать рецепт по ссылке</a>
+  <a class="btn secondary" href="/my-recipes">Мои рецепты</a>
+  <a class="btn secondary" href="/catalog">Каталог</a>
+</nav>
 {# P2-07: поиск, фильтры и сортировка списка. Форма отправляется GET-запросом,
    все поля подписаны, доступны с клавиатуры и работают без JS. #}
-<form class="card filters" method="get" action="/recipes" role="search" aria-label="Поиск и фильтры рецептов">
-  <div class="form-grid">
-    <div class="field">
-      <label for="recipes-q">Поиск по названию и описанию</label>
-      <input id="recipes-q" type="search" name="q" value="{{ filters.q }}" placeholder="Например: макароны, овсянка" autocomplete="off">
+<details class="card filters" data-recipes-filters{% if filters_active %} open{% endif %}>
+  <summary class="filters-summary">
+    <span class="filters-summary-title">Поиск и фильтры</span>
+    {% if filters_active %}
+    <span class="filters-badge">применены</span>
+    <span class="filters-count">Активных фильтров: {{ filters.active_count }}</span>
+    {% endif %}
+    <span class="filters-caret" aria-hidden="true">▾</span>
+  </summary>
+  <form class="filters-form" method="get" action="/recipes" role="search" aria-label="Поиск и фильтры рецептов">
+    <div class="form-grid">
+      <div class="field">
+        <label for="recipes-q">Поиск по названию и описанию</label>
+        <input id="recipes-q" type="search" name="q" value="{{ filters.q }}" placeholder="Например: макароны, овсянка" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="recipes-meal">Приём пищи</label>
+        <select id="recipes-meal" name="meal">
+          <option value="">Любой приём</option>
+          {% for key, label in meal_options %}
+          <option value="{{ key }}"{% if filters.meal == key %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="recipes-max-min">Время приготовления, не более (минут)</label>
+        <input id="recipes-max-min" type="number" name="max_min" min="1" max="1440" step="1" inputmode="numeric" value="{{ filters.max_min if filters.max_min else '' }}" placeholder="Например: 30">
+      </div>
+      <div class="field">
+        <span class="field-label" id="recipes-tag-label">Тег</span>
+        {% set tag_selected = tag_options|selectattr('selected')|list %}
+        <details class="multiselect" data-multiselect="tag" data-multiselect-empty-label="Все теги">
+          <summary class="multiselect-toggle" aria-labelledby="recipes-tag-label recipes-tag-summary">
+            <span class="multiselect-value" id="recipes-tag-summary" data-multiselect-summary>{% if tag_selected %}{{ tag_selected|map(attribute='label')|join(', ') }}{% else %}Все теги{% endif %}</span>
+            <span class="multiselect-caret" aria-hidden="true">▾</span>
+          </summary>
+          <div class="multiselect-panel">
+            <div class="multiselect-search-wrap" data-multiselect-search-wrap hidden>
+              <input type="search" class="multiselect-search" data-multiselect-search placeholder="Поиск по тегам" aria-label="Поиск по тегам" autocomplete="off">
+            </div>
+            <div class="multiselect-chips" data-multiselect-chips hidden></div>
+            <div class="multiselect-options" role="group" aria-label="Теги">
+              {% for option in tag_options %}
+              <label class="multiselect-option" data-multiselect-option data-search="{{ option.value }} {{ option.label }}">
+                <input type="checkbox" name="tag" value="{{ option.value }}"{% if option.selected %} checked{% endif %}>
+                <span class="multiselect-option-label">{{ option.label }}</span>
+              </label>
+              {% else %}
+              <p class="small multiselect-empty">Нет доступных тегов.</p>
+              {% endfor %}
+            </div>
+            <p class="small multiselect-empty" data-multiselect-empty role="status" aria-live="polite" hidden>Ничего не найдено.</p>
+          </div>
+        </details>
+      </div>
+      <div class="field">
+        <span class="field-label" id="recipes-diet-label">Диета</span>
+        {% set diet_selected = diet_options|selectattr('selected')|list %}
+        <details class="multiselect" data-multiselect="diet" data-multiselect-empty-label="Любая диета">
+          <summary class="multiselect-toggle" aria-labelledby="recipes-diet-label recipes-diet-summary">
+            <span class="multiselect-value" id="recipes-diet-summary" data-multiselect-summary>{% if diet_selected %}{{ diet_selected|map(attribute='label')|join(', ') }}{% else %}Любая диета{% endif %}</span>
+            <span class="multiselect-caret" aria-hidden="true">▾</span>
+          </summary>
+          <div class="multiselect-panel">
+            <div class="multiselect-search-wrap" data-multiselect-search-wrap hidden>
+              <input type="search" class="multiselect-search" data-multiselect-search placeholder="Поиск по диетам" aria-label="Поиск по диетам" autocomplete="off">
+            </div>
+            <div class="multiselect-chips" data-multiselect-chips hidden></div>
+            <div class="multiselect-options" role="group" aria-label="Диеты">
+              {% for option in diet_options %}
+              <label class="multiselect-option" data-multiselect-option data-search="{{ option.value }} {{ option.label }}">
+                <input type="checkbox" name="diet" value="{{ option.value }}"{% if option.selected %} checked{% endif %}>
+                <span class="multiselect-option-label">{{ option.label }}</span>
+              </label>
+              {% else %}
+              <p class="small multiselect-empty">Нет доступных диет.</p>
+              {% endfor %}
+            </div>
+            <p class="small multiselect-empty" data-multiselect-empty role="status" aria-live="polite" hidden>Ничего не найдено.</p>
+          </div>
+        </details>
+      </div>
+      <div class="field">
+        <label for="recipes-sort">Сортировка</label>
+        <select id="recipes-sort" name="sort">
+          {% for key, label in sort_options.items() %}
+          <option value="{{ key }}"{% if filters.sort == key %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field-check">
+        <input id="recipes-liked" type="checkbox" name="liked" value="1"{% if filters.liked %} checked{% endif %}>
+        <label for="recipes-liked">Мне нравится (избранное: {{ liked_count }})</label>
+      </div>
     </div>
-    <div class="field">
-      <label for="recipes-meal">Приём пищи</label>
-      <select id="recipes-meal" name="meal">
-        <option value="">Любой приём</option>
-        {% for key, label in meal_options %}
-        <option value="{{ key }}"{% if filters.meal == key %} selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
+    <div class="actions">
+      <button type="submit">Показать рецепты</button>
+      {% if filters_active %}<a class="btn secondary" href="/recipes">Сбросить</a>{% endif %}
     </div>
-    <div class="field">
-      <label for="recipes-max-min">Время приготовления, не более (минут)</label>
-      <input id="recipes-max-min" type="number" name="max_min" min="1" max="1440" step="1" inputmode="numeric" value="{{ filters.max_min if filters.max_min else '' }}" placeholder="Например: 30">
-    </div>
-    <div class="field">
-      <label for="recipes-tag">Тег</label>
-      <input id="recipes-tag" type="text" name="tag" value="{{ filters.tag }}" placeholder="Например: суп, выпечка" autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="recipes-diet">Диета</label>
-      <input id="recipes-diet" type="text" name="diet" value="{{ filters.diet }}" placeholder="Например: vegetarian" autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="recipes-sort">Сортировка</label>
-      <select id="recipes-sort" name="sort">
-        {% for key, label in sort_options.items() %}
-        <option value="{{ key }}"{% if filters.sort == key %} selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </div>
-  </div>
-  <div class="field-check">
-    <input id="recipes-liked" type="checkbox" name="liked" value="1"{% if filters.liked %} checked{% endif %}>
-    <label for="recipes-liked">Мне нравится (избранное: {{ liked_count }})</label>
-  </div>
-  <div class="actions">
-    <button type="submit">Показать рецепты</button>
-    {% if filters_active %}<a class="btn secondary" href="/recipes">Сбросить</a>{% endif %}
-  </div>
-</form>
+  </form>
+</details>
 <p class="small" role="status" data-recipes-counter>{% if filters_active %}Найдено {{ found }} из {{ total }}{% if shown < found %} · показано {{ shown }}{% endif %}{% else %}Всего рецептов: {{ total }}{% if shown < total %} · показано {{ shown }}{% endif %}{% endif %}</p>
-<p class="small">Оценка «Нравится» — блюдо чаще попадает в меню (и остаётся в разделе «Мне нравится»), «Не нравится» — убирает блюдо из меню. Оценки хранятся только на этом компьютере.</p>
+<p class="small">Оценка «Нравится» — блюдо чаще попадает в меню (и остаётся в фильтре «Мне нравится (избранное)»), «Не нравится» — убирает блюдо из меню. Оценки хранятся только на этом компьютере.</p>
+
 {% if recipes %}
 <div class="grid recipes-grid">
 {% for recipe in recipes %}
@@ -74,6 +137,7 @@
 {% if recipe.metadata.total_min %}<p class="small">Время: {{ recipe.metadata.total_min }} мин{% if recipe.metadata.active_min is not none and recipe.metadata.active_min < recipe.metadata.total_min %} (активно {{ recipe.metadata.active_min }} мин){% endif %}</p>{% endif %}
 {% if recipe.metadata.tags %}<p class="small recipe-tags">Теги: {% for tag in recipe.metadata.tags %}{{ tag_label(tag) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 </div>
+<div class="recipe-card-footer">
 <div class="recipe-vote" role="group" aria-label="Оценка рецепта: {{ recipe.title_ru }}">
 <form method="post" action="/feedback/vote" data-recipe-vote>
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
@@ -92,6 +156,7 @@
 </div>
 {# P1-04: ссылки «Открыть рецепт» должны различаться — доступное имя содержит название блюда. #}
 <p class="recipe-card-action"><a class="btn" href="/recipes/{{ recipe.id }}" aria-label="Открыть рецепт: {{ recipe.title_ru }}">Открыть рецепт<span class="visually-hidden">: {{ recipe.title_ru }}</span></a></p>
+</div>
 </article>
 {% endfor %}
 </div>
@@ -102,9 +167,9 @@
 </div>
 {% endif %}
 {% elif filters_active %}
-<p class="status warn" role="status">Пока нет рецептов. <a href="/recipes">Сбросить фильтры</a></p>
+<p class="status warn" role="status">По выбранным фильтрам ничего не найдено. <a href="/recipes">Сбросить фильтры</a></p>
 {% else %}
-<p class="status warn">Пока рецептов нет. Откройте <a href="/start">«Составить меню»</a>, чтобы проверить появление рецептов позже, или добавьте рецепты в <a href="/catalog">каталоге</a> (раздел администратора).</p>
+<p class="status warn">Пока рецептов нет. Добавьте рецепты в <a href="/catalog">каталоге</a> или <a href="/recipes/import">импортируйте рецепт по ссылке</a>.</p>
 {% endif %}
 <script src="{{ asset_url('recipes.js') }}" defer></script>
 {% endblock %}

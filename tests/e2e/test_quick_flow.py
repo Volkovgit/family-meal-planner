@@ -46,7 +46,7 @@ def _pdf_text(path: Path) -> tuple[int, str]:
 
 
 def test_quick_flow_with_visual_steps(page, steps, e2e_base_url: str, e2e_server) -> None:
-    page.goto(f"{e2e_base_url}/start")
+    page.goto(f"{e2e_base_url}/start?mode=advanced")
     expect(page).to_have_title(re.compile("Составить меню"))
     expect(page.locator('form[method="post"][action="/start"]')).to_be_visible()
     steps.shot("start")

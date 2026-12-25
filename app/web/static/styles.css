@@ -10,6 +10,7 @@
   --border: #decebb;
   --success: #386149;
   --warning: #8d461e;
+  --error: #a4261d;
   --radius: 20px;
   --space-1: 4px;
   --space-2: 8px;
@@ -24,7 +25,6 @@
    продуктов и .form-grid у настроек перекусов) — иначе поиск не фильтрует список. */
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
-html[data-mode="user"] .admin-only, html[data-mode="admin"] .user-only { display: none !important; }
 body {
   margin: 0;
   background: var(--bg);
@@ -52,28 +52,22 @@ li > ul, li > ol { margin-block: var(--space-1); }
 img { max-width: 100%; }
 
 /* Header */
-.brand { color: var(--text); font-weight: 800; font-size: 1.25rem; line-height: 1.25; text-decoration: none; }
+.brand { display: inline-block; min-height: 44px; color: var(--text); font-weight: 800; font-size: 1.25rem; line-height: 1.25; text-decoration: none; }
 .brand small { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); margin-top: 2px; }
 .header-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); }
-.mode-switch { display: inline-flex; flex: 0 0 auto; padding: 4px; background: var(--cream); border-radius: 99px; gap: 4px; }
-.mode-switch button { background: transparent; color: var(--muted); padding: 4px 14px; min-height: 36px; font-size: .85rem; border-radius: 99px; box-shadow: none; }
-.mode-switch button:hover { background: transparent; color: var(--accent-dark); }
-.mode-switch button[aria-pressed="true"] { background: var(--surface); color: var(--accent-dark); box-shadow: 0 2px 6px #61402715; }
 nav { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .nav-main, .nav-context { display: contents; }
-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; border-radius: 99px; text-decoration: none; font-weight: 600; }
-nav a:hover, nav a[aria-current="page"] { background: var(--cream); color: var(--accent-dark); }
+nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 99px; text-decoration: none; font-weight: 600; }
+nav a:hover, nav a[aria-current="page"], nav a:has([aria-current="page"]) { background: var(--cream); color: var(--accent-dark); }
 nav a.context-link { color: var(--muted); font-weight: 500; background: transparent; }
 nav a.context-link:hover { color: var(--text); background: var(--cream); }
-nav a.context-link[aria-current="page"] { background: var(--cream); color: var(--accent-dark); font-weight: 600; }
+nav a.context-link[aria-current="page"], nav a.context-link:has([aria-current="page"]) { background: var(--cream); color: var(--accent-dark); font-weight: 600; }
 nav a.is-empty { color: var(--muted); font-weight: 500; }
-.admin-nav { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--border); }
-.admin-nav > summary { display: none; }
-.admin-nav > nav { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
-.admin-nav a { min-height: 36px; padding: 6px 12px; font-size: .95rem; }
 .skip-link { position: absolute; top: -80px; left: 16px; padding: 10px 20px; background: var(--surface); border-radius: 0 0 12px 12px; z-index: 20; }
 .skip-link:focus { top: 0; }
 :focus-visible { outline: 3px solid #a16a38; outline-offset: 4px; }
+/* После POST→303 фокус возвращается на main; рамка вокруг всей страницы не нужна. */
+main:focus, main:focus-visible, main#main-content:focus, main#main-content:focus-visible { outline: none; }
 
 /* Surfaces */
 .card, .day-card {
@@ -93,6 +87,8 @@ nav a.is-empty { color: var(--muted); font-weight: 500; }
 .grid, .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-4); }
 .grid > .card, .form-grid > .card { margin: 0; }
 .form-grid > label { margin: 0; }
+.form-grid > .form-field { min-width: 0; }
+.form-grid > .form-field > label { margin: 0; }
 
 /* Forms */
 fieldset { border: 0; padding: 0; margin: 0; background: none; min-width: 0; }
@@ -125,6 +121,18 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, t
 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select { min-height: 44px; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; vertical-align: middle; margin: 0 8px 0 0; flex: 0 0 auto; }
 textarea { resize: vertical; }
+input:not([type="checkbox"]):not([type="radio"])[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--error);
+  background: #fff7f5;
+  box-shadow: 0 0 0 1px var(--error);
+}
+input[type="checkbox"][aria-invalid="true"], input[type="radio"][aria-invalid="true"] {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+.field-error { margin: 6px 0 0; color: var(--error); font-size: .9rem; font-weight: 650; line-height: 1.4; }
 label:has(> input[type="radio"]) {
   display: flex;
   align-items: center;
@@ -178,34 +186,66 @@ form > .picker { margin-bottom: var(--space-4); }
 button.chip:hover { background: var(--cream); color: var(--text); }
 .chip[aria-pressed="true"], .chip:has(input:checked) { background: #ead9c2; border-color: var(--accent); color: var(--accent-dark); }
 .chip[aria-pressed="mixed"] { background: #f8eddb; border: 2px dashed var(--accent); padding: 7px 11px; }
-.chip-state { font-size: .72rem; color: var(--muted); }
+.chip-state { font-size: .8rem; color: var(--muted); }
 .chip[aria-pressed="true"] .chip-state, .chip:has(input:checked) .chip-state { color: var(--accent-dark); }
 .preference-options {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  gap: 2px var(--space-3);
+  gap: 4px var(--space-3);
   max-height: 360px;
   overflow-y: auto;
   padding: var(--space-1);
 }
-.preference-options label { display: flex; align-items: center; gap: var(--space-2); margin: 4px 0; min-height: 32px; cursor: pointer; }
+.preference-options label { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding-block: 6px; min-height: 44px; cursor: pointer; }
 .preference-options label > input[type="checkbox"] { margin: 0; }
+#meal-settings > label, #preferences > label, #cook-two-days > label, #budget > label { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; margin: 2px 0; cursor: pointer; }
 
 /* Member rows */
 #members { display: grid; gap: var(--space-2); }
 .member-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: start;
   gap: var(--space-3);
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--cream);
 }
 .member-row:last-child { border-bottom: 0; }
-.member-row label { margin: 0; color: var(--muted); font-size: .85rem; font-weight: 650; }
+.member-row label { margin: 0; color: var(--muted); font-size: .85rem; font-weight: 650; line-height: 1.36rem; }
 .member-row input { margin-top: var(--space-1); }
-.member-row button { margin: 0; }
+/* Кнопка на уровне input: ошибка в соседнем .member-field больше не сдвигает строку. */
+.member-row button { margin: calc(1.36rem + 6px) 0 0; }
 #add-member { margin-top: var(--space-3); }
+
+/* Кладовая /shopping: компактные строки «Что уже есть дома» вместо высоких
+   форм .member-row (84 строки не должны раздувать страницу на телефоне). */
+#on-hand .on-hand-row {
+  grid-template-columns: minmax(0, 1fr) minmax(7.25rem, 9.5rem);
+  grid-template-areas: "check qty" "needed qty";
+  align-items: center;
+  gap: 2px var(--space-3);
+  padding: var(--space-2) 0;
+}
+#on-hand .on-hand-check {
+  grid-area: check;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  color: var(--text);
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+#on-hand .on-hand-check input { flex: 0 0 auto; margin: 0; }
+#on-hand .on-hand-needed { grid-area: needed; align-self: start; color: var(--muted); line-height: 1.3; }
+#on-hand .on-hand-qty { grid-area: qty; align-self: center; margin: 0; color: var(--muted); font-size: .75rem; font-weight: 650; line-height: 1.25; }
+#on-hand .on-hand-qty input { display: block; width: 100%; min-height: 44px; margin-top: 4px; }
+#on-hand > summary, .ingredient-options > summary, details.catalog-item > summary { min-height: 44px; padding-block: 10px; }
+#home-items ul { display: grid; gap: 2px; margin: var(--space-2) 0 0; padding-left: 20px; }
+#home-items li { margin: 0; }
 
 details { margin: 0 0 var(--space-3); }
 summary { cursor: pointer; font-weight: 650; color: var(--accent-dark); padding: 6px 0; }
@@ -279,7 +319,7 @@ button.is-generating { opacity: .65; cursor: wait; pointer-events: none; }
   to { transform: rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .generation-spinner { animation-duration: 2.4s; }
+  .generation-spinner { animation: none; }
 }
 
 /* Small helpers */
@@ -342,18 +382,21 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 .department-title::first-letter { text-transform: uppercase; }
 .shopping-item {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "check body price" "check body save";
-  gap: 2px var(--space-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "body price" "toggle save";
+  gap: 0 var(--space-3);
   align-items: start;
+  min-width: 0;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
   background: var(--surface);
   border-radius: 14px;
 }
 .shopping-check { display: contents; }
-.shopping-check input[type="checkbox"] { grid-area: check; width: 20px; height: 20px; margin: 10px 0 0; }
-.shopping-check button { grid-area: save; justify-self: end; align-self: end; min-height: 32px; padding: 3px 10px; font-size: .9rem; border-radius: 8px; }
+.shopping-toggle-wrap { grid-area: toggle; display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; }
+.shopping-check input[type="checkbox"] { width: 20px; height: 20px; margin: 0; flex: 0 0 auto; }
+.shopping-toggle { display: inline-flex; align-items: center; min-height: 44px; margin: 0; color: var(--accent-dark); font-size: .9rem; font-weight: 650; line-height: 1.25; cursor: pointer; }
+.shopping-check button { grid-area: save; justify-self: end; align-self: center; min-height: 44px; padding: 4px 12px; font-size: .9rem; border-radius: 8px; }
 /* P1-02: при работающем JS отметка сохраняется по change — кнопки «Сохранить»
    у строк не нужны в Tab-порядке и скрываются; без JS (.has-js нет) остаются. */
 .has-js .shopping-check .shopping-save { display: none; }
@@ -362,7 +405,7 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 .shopping-body details { margin: 2px 0 0; font-size: .85rem; }
 .shopping-body summary { padding: 3px 0; }
 .shopping-name { font-weight: 700; line-height: 1.4; }
-.shopping-price { grid-area: price; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 9px; }
+.shopping-price { grid-area: price; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 1px; }
 .shopping-item:has(input:checked) .shopping-name, .shopping-item.is-bought .shopping-name { text-decoration: line-through; color: var(--muted); }
 .shopping-item.is-bought { background: var(--cream); background: color-mix(in srgb, var(--success) 4%, var(--surface)); }
 .bought-mark { display: inline-block; font-size: .75rem; font-weight: 700; color: var(--success); background: var(--cream); background: color-mix(in srgb, var(--success) 10%, var(--surface)); border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
@@ -394,11 +437,199 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 .grid > .card { display: flex; flex-direction: column; }
 .grid > .card > h2 { margin-top: var(--space-1); }
 
+/* Recipe cards: описание/мета/теги и футер с оценками и «Открыть рецепт» */
+.recipe-card { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.recipe-card > * { min-width: 0; }
+.recipe-card > h2 { margin-top: var(--space-1); }
+.recipe-card > .meal-photo { flex: 0 0 auto; }
+.recipe-description { margin-bottom: var(--space-2); }
+.recipe-description-empty { color: var(--muted); font-style: italic; }
+.recipe-restrictions { margin-bottom: var(--space-2); line-height: 1.9; }
+.recipe-meta { display: grid; gap: 2px; margin: var(--space-2) 0; }
+.recipe-meta:empty { display: none; }
+.recipe-meta p { margin: 0; }
+.recipe-card-footer { display: grid; gap: var(--space-2); margin-top: auto; padding-top: var(--space-3); }
+.recipe-card-footer .recipe-card-action { margin: 0; }
+.recipe-vote { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); align-items: stretch; }
+.recipe-vote form { display: flex; min-width: 0; margin: 0; }
+.recipe-vote-btn {
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--accent-dark);
+  box-shadow: none;
+  font-size: .85rem;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: normal;
+  /* .recipe-card задаёт overflow-wrap: anywhere для длинных названий;
+     кнопке оценки он не нужен — иначе слова рвутся «Нравитс/я». */
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.recipe-vote-btn:hover { background: #e8d8c4; color: var(--accent-dark); }
+.recipe-vote-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent-dark); color: white; }
+.recipe-vote-btn[aria-pressed="true"]:hover { background: var(--accent-dark); color: white; }
+.recipe-vote-btn span[aria-hidden="true"] { flex: 0 0 auto; line-height: 1; }
+.recipe-card-action .btn { width: 100%; min-height: 44px; }
+/* my_recipes.html рендерит ссылку без .recipe-card-footer — сохраняем прижатие к низу. */
+.recipe-card > .recipe-card-action:last-child { margin-top: auto; padding-top: var(--space-3); margin-bottom: 0; }
+
+/* Recipe filters: сворачиваемый блок и мультиселекты с поиском */
+.filters { margin-bottom: var(--space-4); }
+.filters > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-2);
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  cursor: pointer;
+  color: var(--accent-dark);
+}
+.filters > summary::-webkit-details-marker { display: none; }
+.filters-summary-title { font-size: 1.08rem; font-weight: 750; }
+.filters-badge { display: inline-flex; align-items: center; padding: 2px 10px; border: 1px solid #dcbf99; border-radius: 99px; background: #f7e9d8; color: var(--accent-dark); font-size: .78rem; font-weight: 700; line-height: 1.5; }
+.filters-count { color: var(--muted); font-size: .85rem; }
+.filters-caret { flex: 0 0 auto; margin-left: auto; color: var(--muted); transition: transform .15s ease; }
+.filters[open] > summary { margin-bottom: var(--space-3); }
+.filters[open] .filters-caret { transform: rotate(180deg); }
+.filters-form { margin: 0; }
+.filters-form .form-grid { align-items: start; }
+.filters-form .field, .filters-form .field-check { min-width: 0; }
+.field-label { display: block; margin: var(--space-3) 0; font-size: .95rem; }
+.field-check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-top: var(--space-3); }
+.field-check label { display: inline-flex; align-items: center; min-height: 44px; margin: 0; cursor: pointer; }
+.field-check input[type="checkbox"] { margin: 0; }
+.multiselect { position: relative; }
+.multiselect > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+}
+.multiselect > summary::-webkit-details-marker { display: none; }
+.multiselect[open] > summary { margin-bottom: 0; border-color: var(--accent); }
+.multiselect-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.multiselect-caret { flex: 0 0 auto; color: var(--muted); transition: transform .15s ease; }
+.multiselect[open] .multiselect-caret { transform: rotate(180deg); }
+.multiselect-panel {
+  position: static;
+  max-height: min(360px, 60vh);
+  margin-top: 4px;
+  overflow-y: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px #34291f26;
+}
+.multiselect-search-wrap { margin: 0 0 var(--space-2); }
+.multiselect-search { font-size: .95rem; }
+.multiselect-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--space-2); }
+.multiselect-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 44px; padding: 0 0 0 12px; border: 1px solid var(--border); border-radius: 99px; background: var(--cream); color: var(--accent-dark); font-size: .85rem; line-height: 1.4; }
+.multiselect-chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.multiselect-chip-remove { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 99px; background: transparent; color: var(--accent-dark); font-size: 1.05rem; line-height: 1; }
+.multiselect-chip-remove:hover { background: #e8d8c4; color: var(--accent-dark); }
+.multiselect-options { display: grid; gap: 8px; }
+.multiselect-option { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; margin: 0; padding: 6px 8px; border-radius: 8px; font-size: .95rem; line-height: 1.35; cursor: pointer; }
+.multiselect-option:hover { background: var(--cream); }
+.multiselect-option input[type="checkbox"] { margin: 0; }
+.multiselect-option:has(input:checked) { color: var(--accent-dark); font-weight: 650; }
+.multiselect-option-label { min-width: 0; overflow-wrap: anywhere; }
+.multiselect-empty { margin: var(--space-1) 0 0; }
+
 /* Feedback */
-.slot-switch { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-3) 0; }
-.slot-switch .chip { min-height: 40px; padding: 6px 12px; }
+.slot-switch { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
+.swipe-badge {
+  position: absolute;
+  top: var(--space-3);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: .85rem;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px) scale(.96);
+  transition: opacity .15s ease, transform .15s ease;
+}
+.swipe-like {
+  left: var(--space-3);
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  color: var(--success);
+}
+.swipe-dislike {
+  right: var(--space-3);
+  border-color: #d9a997;
+  background: #f7e3dc;
+  color: #8a3b26;
+}
+.feedback-card.is-dragging .swipe-badge { transition: opacity .1s ease; }
+.feedback-card.is-like .swipe-like,
+.feedback-card.is-dislike .swipe-dislike {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-badge,
+  .feedback-card.is-dragging .swipe-badge,
+  .filters-caret,
+  .multiselect-caret { transition: none; }
+}
+.slot-switch .chip { min-height: 44px; padding: 6px 12px; }
 .slot-switch .chip[aria-current="page"] { background: #ead9c2; border-color: var(--accent); color: var(--accent-dark); }
-.feedback-card { display: grid; gap: var(--space-4); }
+.feedback-card { position: relative; display: grid; gap: var(--space-4); overflow: hidden; }
+/* Фото/заглушка в /feedback: без правил .photo-placeholder схлопывался в строку текста. */
+.feedback-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--cream);
+}
+.feedback-photo.photo-placeholder {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  color: var(--muted);
+  font-size: .95rem;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+/* overflow: hidden не должен обрезать фокус-рамку у ссылок и кнопок карточки. */
+.feedback-card :focus-visible { outline-offset: -3px; }
 .feedback-media { min-width: 0; }
 .feedback-media .meal-photo { max-width: none; margin: 0; }
 .feedback-body > :last-child { margin-bottom: 0; }
@@ -407,12 +638,88 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 .feedback-votes button { width: 100%; font-size: .9rem; padding-inline: var(--space-2); }
 .feedback-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .feedback-actions form { display: flex; }
-.feedback-actions form button, .feedback-actions > .btn { width: 100%; font-size: .8rem; padding-inline: var(--space-1); }
+.feedback-actions form button, .feedback-actions > .btn { width: 100%; font-size: 1rem; padding-inline: var(--space-1); }
+.feedback-like,
+.feedback-dislike { background: var(--cream); color: var(--accent-dark); border-color: var(--border); }
+.feedback-like:hover,
+.feedback-dislike:hover { background: #e8d8c4; color: var(--accent-dark); }
+.feedback-like[aria-pressed="true"],
+.feedback-dislike[aria-pressed="true"] { background: var(--accent); border-color: var(--accent-dark); color: #fffdf9; }
+.feedback-like[aria-pressed="true"]:hover,
+.feedback-dislike[aria-pressed="true"]:hover { background: var(--accent-dark); color: #fffdf9; }
+.swipe-hint { display: none; }
+
+/* «Мои оценки» (/feedback/rated): карточки-строки с миниатюрой и действиями. */
+.feedback-list { display: grid; gap: var(--space-3); margin: var(--space-4) 0; }
+.feedback-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 5px 20px #61402705;
+}
+.feedback-thumb {
+  width: 120px;
+  height: 90px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--cream);
+}
+.feedback-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.feedback-thumb .photo-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: center;
+}
+.feedback-row-info { min-width: 0; }
+.feedback-row-info h2 { margin: 0 0 4px; font-size: 1.1rem; line-height: 1.35; overflow-wrap: anywhere; }
+.feedback-row-info h2 a { display: inline-flex; align-items: center; min-height: 44px; }
+.feedback-row-info p { margin: 0; }
+.feedback-verdict { font-weight: 700; }
+.feedback-verdict-like { color: var(--success); }
+.feedback-verdict-dislike { color: var(--warning); }
+.feedback-row-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); min-width: 0; }
+.feedback-row-actions form { margin: 0; }
+.feedback-row-actions button { width: 100%; min-height: 44px; min-width: 44px; margin: 0; font-size: .88rem; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
+/* На широкой кнопке (одна колонка карточек) иконка и подпись снова в строку. */
+@media (max-width: 560px) {
+  .recipe-vote-btn { flex-direction: row; gap: 4px; padding: 8px 6px; }
+}
+
 @media (min-width: 760px) {
   .feedback-card { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: start; }
+}
+
+/* P30: iOS Safari зумит страницу, если у поля фокуса шрифт <16px; iPad 1024px тоже. */
+@media (max-width: 1024px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea { font-size: 16px; }
+}
+
+@media (max-width: 720px) {
+  .swipe-hint { display: block; margin: var(--space-2) 0 0; color: var(--muted); font-size: .85rem; text-align: center; }
+  .feedback-row {
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-areas: "thumb info" "actions actions";
+    align-items: start;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+  .feedback-thumb { grid-area: thumb; width: 96px; height: 72px; }
+  .feedback-row-info { grid-area: info; }
+  .feedback-row-actions { grid-area: actions; flex-direction: row; flex-wrap: wrap; }
+  .feedback-row-actions form { flex: 1 1 140px; }
+  .feedback-row-actions button { width: 100%; }
 }
 
 @media (max-width: 900px) {
@@ -424,38 +731,24 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
   main { padding-block: var(--space-2) var(--space-5); }
   .header-top { flex-direction: column; align-items: stretch; gap: var(--space-3); margin-bottom: var(--space-3); }
   .brand { font-size: 1.15rem; }
-  .mode-switch { display: flex; width: 100%; }
-  .mode-switch button { flex: 1 1 0; min-height: 40px; }
-  nav[aria-label="Основная навигация"] { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
-  html[data-mode="admin"] nav[aria-label="Основная навигация"]:has(.nav-main a:nth-child(4)):has(.nav-context a:nth-child(2)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
+  nav[aria-label="Основная навигация"] { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: stretch; }
   .nav-main, .nav-context { display: contents; }
   nav[aria-label="Основная навигация"] a { flex: 0 0 auto; justify-content: flex-start; min-height: 44px; height: auto; padding: 8px 6px; font-size: .9rem; text-align: left; white-space: nowrap; }
-  details.admin-nav { margin-top: var(--space-2); padding-top: 0; border-top: 0; }
-  details.admin-nav > summary { display: inline-flex; align-items: center; justify-content: flex-start; gap: var(--space-2); width: 100%; min-height: 44px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--accent-dark); font-weight: 650; cursor: pointer; list-style: none; }
-  details.admin-nav > summary::-webkit-details-marker { display: none; }
-  details.admin-nav[open] > summary { margin-bottom: var(--space-2); }
-  details.admin-nav > nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
-  details.admin-nav:not([open]) > nav { display: none; }
-  details.admin-nav a { width: 100%; min-height: 44px; padding: 8px 12px; font-size: .9rem; justify-content: flex-start; }
-  html[data-mode="admin"] body > header { padding-block: var(--space-2); }
-  html[data-mode="admin"] .header-top { margin-bottom: var(--space-1); }
-  html[data-mode="admin"] nav[aria-label="Основная навигация"] { gap: var(--space-1); }
-  html[data-mode="admin"] details.admin-nav { margin-top: 0; }
-  .admin-hint { display: none; }
   .hero { padding: var(--space-5); }
   .card { padding: var(--space-4); }
   form > fieldset { padding: var(--space-4); padding-top: var(--space-2); }
   .member-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); padding: var(--space-3) 0; }
   .member-row label:first-of-type { grid-column: 1 / -1; }
-  .member-row button { align-self: end; }
+  .member-row button { align-self: start; margin-top: 0; }
+  #on-hand .on-hand-row { grid-template-columns: minmax(0, 1fr) minmax(6.5rem, 8rem); gap: 2px var(--space-2); padding: var(--space-2) 0; }
   .chips { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
   .shopping-item {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "check body body" "check price save";
-    gap: 2px var(--space-2);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "body price" "toggle save";
+    gap: 0 var(--space-2);
     padding: var(--space-3);
   }
-  .shopping-price { padding-top: 0; align-self: center; }
+  .shopping-price { padding-top: 1px; align-self: start; }
   .shopping-check button { justify-self: end; align-self: center; width: auto; min-height: 44px; margin-top: 0; padding: 4px 12px; }
   .actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .actions > *, .actions form, .actions form > button, .actions > a, .actions > .btn { width: 100%; }
@@ -466,6 +759,7 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
   .feedback-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feedback-actions form button, .feedback-actions > .btn { width: 100%; }
   .grid, .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .recipe-vote { gap: var(--space-2); }
   .step-list { gap: var(--space-2) var(--space-4); }
 }
 
@@ -474,15 +768,36 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
   nav[aria-label="Основная навигация"] a { padding: 8px 3px; font-size: .75rem; }
 }
 
+/* Каталог и карточка рецепта: тач-таргеты и зазоры между действиями (P23). */
+#kitchen-tools > a[href="/catalog"] { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-1); }
+#catalog-editor > details > summary,
+#report-composition > details > summary { min-height: 44px; padding-block: 10px; }
+#catalog-editor > details { margin-top: var(--space-3); }
+#catalog-editor [data-recipe-ingredients] + [data-add-ingredient] { margin-top: var(--space-3); }
+#catalog-editor form > button[name="action"] { margin: 8px 8px 0 0; }
+
 @media (max-width: 360px) {
-  .mode-switch button { padding-inline: 8px; font-size: .8rem; }
-  .feedback-votes, .feedback-actions { grid-template-columns: minmax(0, 1fr); }
+  .recipe-vote, .feedback-votes, .feedback-actions { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media print {
-  header, footer, button, nav, .admin-only, .actions, .generation-overlay { display: none !important; }
+  header, footer, button, nav, .actions, .generation-overlay { display: none !important; }
   body { background: white; }
   main { width: 100%; padding: 0; }
   .card, .day-card, .shopping-item { break-inside: avoid; box-shadow: none; }
   .meal-photo, .grid > .card > .meal-photo, .feedback-media .meal-photo { max-width: 240px; }
+  /* /menu: убираем экранные действия, замену блюда и служебные подсказки. */
+  .meal-replace,
+  #replace,
+  #replace + p,
+  main > p.status.ok[role="status"],
+  #pdf-hint,
+  .day-top-link { display: none !important; }
+  /* /shopping: только список товаров, без интерактива, прогресса и ссылки на /prices. */
+  body:has(.shopping-grid, #shopping-summary, #shopping-empty) .lead,
+  body:has(.shopping-grid, #shopping-summary, #shopping-empty) .eyebrow,
+  body:has(.shopping-grid, #shopping-summary, #shopping-empty) .card > h2 + p.small,
+  #shopping-summary,
+  .shopping-toggle-wrap,
+  [data-cost-note] { display: none !important; }
 }

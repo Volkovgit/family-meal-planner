@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ipaddress
+import os
 import secrets
 from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
 from urllib.parse import parse_qsl, urlsplit
@@ -67,6 +68,31 @@ def _lan_access(request: Request) -> bool:
     return settings is not None and settings.get("lan_access") is True
 
 
+def _env_allowed_hosts() -> set[str]:
+    """Явные Host из MP_ALLOWED_HOSTS — тот же env, что читает main._allowed_hosts.
+
+    Шаблоны не допускаем даже здесь: TrustedHostMiddleware уже отклонит их при
+    сборке приложения, а локальная проверка не должна внезапно открывать wildcard.
+    """
+    allowed: set[str] = set()
+    for item in os.environ.get("MP_ALLOWED_HOSTS", "").split(","):
+        host = item.strip().lower().rstrip(".")
+        if not host or "*" in host:
+            continue
+        if host.startswith("[") and host.endswith("]"):
+            host = host[1:-1]
+        allowed.add(host)
+    return allowed
+
+
+def _allowed_request_host(host: str | None, lan: bool) -> bool:
+    if host is None:
+        return False
+    if host == "localhost" or host in _env_allowed_hosts():
+        return True
+    return is_lan_host(host) if lan else is_loopback_host(host)
+
+
 def forbidden_page(request: Request, message: str) -> Response:
     """403 как страница error.html, а не голый текст (E2E-15).
 
@@ -104,10 +130,10 @@ class LocalOnlyMiddleware(BaseHTTPMiddleware):
         # middleware-приложениях без настроек Host проверяет TrustedHost снаружи.
         if getattr(request.app.state, "settings", None) is not None:
             host = _request_hostname(request)
-            allowed_host = host == "localhost" or (
-                host is not None and (is_lan_host(host) if lan else is_loopback_host(host))
-            )
-            if not allowed_host:
+            # Публичный Host разрешён, только если он явно в MP_ALLOWED_HOSTS
+            # (его же проверяет TrustedHostMiddleware снаружи); loopback/LAN —
+            # как раньше. wildcard сюда не попадает.
+            if not _allowed_request_host(host, lan):
                 return PlainTextResponse("Invalid host header", status_code=400)
         client = request.client
         client_host = client.host if client is not None else ""

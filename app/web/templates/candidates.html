@@ -26,11 +26,11 @@
 <p class="eyebrow">Расчёт меню</p>
 <h1>{% if failed %}Почему не удалось собрать меню{% else %}Кандидаты для меню{% endif %}</h1>
 {% if failed %}
-<p class="lead user-only">Это не тупик: подходящих рецептов не хватило. Уточните ограничения в анкете или добавьте технику и продукты, затем вернитесь к расчёту.</p>
+<p class="lead">Это не тупик: подходящих рецептов не хватило. Уточните ограничения в анкете или добавьте технику и продукты, затем вернитесь к расчёту.</p>
 {% else %}
-<p class="lead user-only">Кандидаты подобраны для {{ req.duration_days | days_word }}. Их можно проверить перед составлением меню.</p>
+<p class="lead">Кандидаты подобраны для {{ req.duration_days | days_word }}. Их можно проверить перед составлением меню.</p>
 {% endif %}
-<h2 class="admin-only">Кандидаты периода {{ req.start_date }} — {{ req.end_date }}</h2>
+<h2>Кандидаты периода {{ req.start_date }} — {{ req.end_date }}</h2>
 {% if diet_notice is defined and diet_notice %}
 <section class="card warn" id="diet-notice" role="alert">
 <h2>Диета</h2>
@@ -81,22 +81,16 @@
 <h2>Не подтверждён состав ингредиентов</h2>
 <p><strong>Заблокированных рецептов: {{ composition_blockers | length }}</strong>. Это число рецептов, не ингредиентов и не код ошибки.</p>
 <p>Для некоторых продуктов не проверены компоненты и аллергены. При обязательных исключениях или диете приложение не может подтвердить совместимость этих рецептов. Это не означает, что продукт вреден: данных недостаточно.</p>
-<p>Если продукт просто не нравится, используйте «Не люблю». При аллергии сохраняйте обязательное ограничение. В режиме «Админ» состав подтверждают только после проверки источника или этикетки.</p>
+<p>Если продукт просто не нравится, используйте «Не люблю». При аллергии сохраняйте обязательное ограничение. Состав подтверждают только после проверки источника или этикетки.</p>
 <details><summary>Какие рецепты и продукты требуют проверки</summary>
 <div class="table-scroll"><table><thead><tr><th>Рецепт</th><th>Непроверенный ингредиент</th></tr></thead><tbody>
 {% for blocker in composition_blockers %}<tr><td>{{ blocker.recipe }}</td><td>{{ blocker.ingredient }}</td></tr>{% endfor %}
 </tbody></table></div>
 </details>
 {% else %}
-<p class="small user-only">Нет рецептов, заблокированных из-за неподтверждённого состава ингредиентов.</p>
+<p class="small">Нет рецептов, заблокированных из-за неподтверждённого состава ингредиентов.</p>
 {% endif %}
 </section>
-<div class="card admin-only">
-  <p>Кандидатов: {% for meal in req.slot_roles %}{% if meal == 'perekus' %}перекусы{% else %}{{ req.slot_label(meal, 0) | lower }}{% endif %} {{ cs.by_meal.get(meal, []) | length }}{{ ', ' if not loop.last }}{{ '.' if loop.last }}{% endfor %}</p>
-  {% if reasons %}
-    <p class="small">Другие причины исключения: {% for code, n in reasons.items() if code != 'composition_unknown' %}{{ labels.get(code, 'Другая причина') }} — {{ n }}{{ ", " if not loop.last }}{% else %}нет{% endfor %}</p>
-  {% endif %}
-</div>
 
 <section class="card" id="available-recipes">
 <h2>Доступные рецепты</h2>
@@ -112,7 +106,7 @@
 {{ recipe_content(recipe, ingredients) }}
 <p class="small">Стандартная порция{% if recipe.portion_weight_g is not none %}: {{ recipe.portion_weight_g }} г{% endif %} · {{ recipe.nutrition.per_portion.kcal }} ккал.</p>
 {% set tool_count = (recipe.tool_ids or []) | length %}
-<p class="small admin-only">Инструментов и посуды: {{ tool_count if tool_count else 'не указаны' }}. Полные названия — в карточке рецепта.</p>
+<p class="small">Инструментов и посуды: {{ tool_count if tool_count else 'не указаны' }}. Полные названия — в карточке рецепта.</p>
 </details>
 {% else %}<p>Нет подходящих рецептов. Проверьте ограничения и инструменты в <a href="/setup">настройках семьи</a>.</p>{% endfor %}
 </details>
@@ -135,7 +129,7 @@
   <button type="submit" data-generating-submit>🍽️ Составить меню на {{ req.duration_days | days_word }}</button>
 </form>
 {% endif %}
-<form class="admin-only" method="post" action="/draft/new">
+<form method="post" action="/draft/new">
   <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
   <input type="hidden" name="version" value="{{ version }}">
   <input type="hidden" name="week" value="{{ week }}">

@@ -32,7 +32,7 @@ SNACKS_PER_DAY_MAX = 3
 
 KCAL_MESSAGE = "Калорийность должна быть от 1 до 20000 ккал"
 LABEL_MESSAGE = "Имя участника должно быть от 1 до 80 символов"
-KCAL_MISSING_MESSAGE = "Укажите имя и калорийность каждого человека"
+KCAL_MISSING_MESSAGE = "Укажите калорийность"
 MEMBERS_MESSAGE = "Укажите имя и калорийность каждого человека"
 DUPLICATE_MEMBER_MESSAGE = "Идентификаторы участников должны различаться"
 ALLERGENS_TOO_LONG_MESSAGE = "Список аллергенов должен быть не длиннее 100 символов"

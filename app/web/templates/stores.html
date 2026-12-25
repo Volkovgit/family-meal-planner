@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 {% set page_title = 'Магазины и цены' %}
 {% block content %}
-<section class="notice user-only"><h1>Настройка магазинов</h1><p>Магазины и цены настраиваются здесь; этот раздел нужен только для расчёта стоимости. Для составления меню магазин и цены не требуются — основное меню работает без них.</p><a class="btn secondary" href="/setup">К настройкам семьи</a></section>
-<section class="admin-only">
-<h2>Торговая точка</h2>
+<section>
+<h1>Торговая точка</h1>
 <p>Список содержит только сохранённые и найденные варианты, не все магазины сети. Без расстояний ближайший не определяется. Выбор всегда явный. Поиск выполняется только по кнопке.</p>
 <form method="post" action="/stores/find" class="card">
 <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><input type="hidden" name="week" value="{{ week }}">

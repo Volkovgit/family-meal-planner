@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from decimal import Decimal
 from pathlib import Path
@@ -23,8 +24,11 @@ from app import main
 from app.config import DEFAULTS, Settings
 from app.db.models import PlanRow
 from app.db.session import session_scope
+from app.services.contracts import Tool
 from app.services.profile.service import ProfileService
+from app.services.recipes.service import CatalogService
 from app.web.routes import pages
+from tests.factories import make_ingredient, make_recipe
 from tests.test_web import FormReader
 from tests.test_web_start import _two_members, seed_catalog
 
@@ -89,6 +93,14 @@ def _setup_payload(client: TestClient, **updates: object) -> Fields:
     })
     data.update(cast(Fields, updates))
     return data
+
+
+def _form_field_block(body: str, field_name: str) -> str:
+    """Вернуть HTML-блок `.form-field`, в котором находится поле `field_name`."""
+    blocks = re.findall(r'<div class="form-field">.*?</div>', body, re.S)
+    matches = [block for block in blocks if f'name="{field_name}"' in block]
+    assert len(matches) == 1, f"ожидался один .form-field для {field_name}, найдено {len(matches)}"
+    return matches[0]
 
 
 # ------------------------------------------------------------------ /start
@@ -238,6 +250,49 @@ def test_start_snack_and_allergen_errors_are_inline(client: TestClient) -> None:
     assert _plans(client) == 0
 
 
+@pytest.mark.parametrize(("field_name", "field_value", "error_id"), [
+    ("max_total_min", "abc", "err-max_total_min"),
+    ("difficulty", "expert", "err-difficulty"),
+    ("cook_servings", "100", "err-cook_servings"),
+])
+def test_start_extended_grid_errors_live_inside_their_form_field(
+    client: TestClient, field_name: str, field_value: str, error_id: str,
+) -> None:
+    """Ошибка поля в `.form-grid` — в том же `.form-field`, что и само поле."""
+    seed_catalog(client)
+    response = post(client, "/start", {
+        "mode": "advanced", **_two_members(), "duration_days": "7", field_name: field_value,
+    })
+    assert response.status_code == 400
+    block = _form_field_block(response.text, field_name)
+    assert f'id="{error_id}"' in block and 'role="alert"' in block
+    assert block.index(f'name="{field_name}"') < block.index(f'id="{error_id}"')
+
+
+@pytest.mark.parametrize(("extra", "field_name", "error_id"), [
+    (
+        {"add_snacks": "1", "snacks_per_day": "9", "snack_max_kcal": "150"},
+        "snacks_per_day", "err-snacks_per_day",
+    ),
+    (
+        {"add_snacks": "1", "snacks_per_day": "1", "snack_max_kcal": "50000"},
+        "snack_max_kcal", "err-snack_max_kcal",
+    ),
+])
+def test_start_snack_grid_errors_live_inside_their_form_field(
+    client: TestClient, extra: dict[str, str], field_name: str, error_id: str,
+) -> None:
+    """Ошибка в сетке перекусов не уезжает к соседнему полю."""
+    seed_catalog(client)
+    response = post(client, "/start", {
+        "mode": "advanced", **_two_members(), "duration_days": "7", **extra,
+    })
+    assert response.status_code == 400
+    block = _form_field_block(response.text, field_name)
+    assert f'id="{error_id}"' in block and 'role="alert"' in block
+    assert block.index(f'name="{field_name}"') < block.index(f'id="{error_id}"')
+
+
 # ------------------------------------------------------------------ /setup
 
 
@@ -251,6 +306,8 @@ def test_setup_invalid_kcal_redraws_form_with_checked_products(client: TestClien
     assert "<h1>Не удалось выполнить действие</h1>" not in body
     assert 'id="err-member_kcal-0"' in body
     assert 'aria-invalid="true"' in body and 'role="alert"' in body
+
+
     # Введённые значения и 200+ чекбоксов не потеряны.
     assert 'value="Анна"' in body and 'value="0"' in body and 'value="Борис"' in body
     assert 'name="excluded_ingredient_ids" value="1" checked' in body
@@ -261,6 +318,78 @@ def test_setup_invalid_kcal_redraws_form_with_checked_products(client: TestClien
     assert 'name="address" autocomplete="street-address" value="Москва, Тверская 1"' in body
     with session_scope(factory(client)) as session:
         assert ProfileService(session).get_profile() is None
+
+
+def test_setup_error_summary_has_correct_grammar(client: TestClient) -> None:
+    """P29/T2: сводка ошибок `/setup` — как на `/start`, без «отмечено 1 ошибка»."""
+    seed_catalog(client)
+    response = post(client, "/setup", _setup_payload(client, member_label=["", "Борис"]))
+    assert response.status_code == 400
+    body = response.text
+    assert "Найдено: 1 ошибка" in body
+    assert "Проверьте поля формы:" in body
+    assert "отмечено 1 ошибка" not in body
+    assert "Проверьте введённые данные" not in body
+
+
+def test_setup_empty_existing_member_does_not_silently_delete(client: TestClient) -> None:
+    """Очищенные имя/ккал участника с сохранённым id — 400, профиль в БД не меняется."""
+    seed_catalog(client)
+    assert post(client, "/setup", _setup_payload(client)).status_code == 303
+    with session_scope(factory(client)) as session:
+        version = ProfileService(session).get_profile_version()
+    assert version is not None
+    response = post(client, "/setup", _setup_payload(
+        client,
+        version=str(version),
+        member_id=["anna", "boris"],
+        member_label=["", "Борис"],
+        member_kcal=["", "2400"],
+    ))
+    assert response.status_code == 400
+    body = response.text
+    assert "Укажите имя" in body
+    assert 'id="err-member_label-0"' in body
+    assert 'name="member_id" value="anna"' in body
+    assert 'name="member_id" value="boris"' in body
+    with session_scope(factory(client)) as session:
+        profile = ProfileService(session).get_profile()
+        assert profile is not None
+        assert [(member.id, member.label) for member in profile.members] == [
+            ("anna", "Анна"), ("boris", "Борис"),
+        ]
+
+
+def test_setup_error_preserves_radio_answers_and_retry_succeeds(client: TestClient) -> None:
+    """После 400 из-за другого поля выбранные radio и техника сохраняются, повтор проходит."""
+    seed_catalog(client)
+    invalid = post(client, "/setup", _setup_payload(client, no_repeat_days="99"))
+    assert invalid.status_code == 400
+    body = invalid.text
+    assert "Нужны явные ответы" not in body
+    assert re.search(r'name="restrictions_answer" value="specified"[^>]*checked', body)
+    assert not re.search(r'name="restrictions_answer" value="none"[^>]*checked', body)
+    assert re.search(r'name="tools_answer" value="specified"[^>]*checked', body)
+    assert not re.search(r'name="tools_answer" value="none"[^>]*checked', body)
+    assert 'name="available_tool_ids" value="stove" checked' in body
+    assert 'name="available_tool_ids" value="pot" checked' in body
+
+    none = post(client, "/setup", {
+        "version": "0",
+        "member_id": ["anna"], "member_label": ["Анна"], "member_kcal": ["1800"],
+        "restrictions_answer": "none", "tools_answer": "none", "no_repeat_days": "99",
+    })
+    assert none.status_code == 400
+    assert re.search(r'name="restrictions_answer" value="none"[^>]*checked', none.text)
+    assert re.search(r'name="tools_answer" value="none"[^>]*checked', none.text)
+
+    fixed = post(client, "/setup", _setup_payload(client, no_repeat_days="4"))
+    assert fixed.status_code == 303, fixed.text
+    with session_scope(factory(client)) as session:
+        profile = ProfileService(session).get_profile()
+        assert profile is not None
+        assert profile.restrictions_answered is True
+        assert profile.tools_answered is True
 
 
 def test_setup_empty_name_and_huge_kcal_are_inline_errors(client: TestClient) -> None:
@@ -321,11 +450,34 @@ def test_setup_tools_without_meals_keeps_selection_on_error(client: TestClient) 
     body = response.text
     assert "кухонной техники не хватает" in body
     assert 'id="err-tools"' in body
+    assert 'id="kitchen-tools" aria-invalid="true" aria-describedby="err-tools"' in body
+    assert (
+        'aria-label="Доступная кухонная техника" aria-invalid="true" aria-describedby="err-tools"'
+        in body
+    )
     assert 'name="available_tool_ids" value="stove" checked' in body
     assert 'name="available_tool_ids" value="pot" checked' not in body
     assert 'name="excluded_ingredient_ids" value="1" checked' in body
     with session_scope(factory(client)) as session:
         assert ProfileService(session).get_profile() is None
+
+
+@pytest.mark.parametrize(("updates", "field_name", "error_id"), [
+    ({"allergen_exclusions": "молоко, " * 20}, "allergen_exclusions", "err-allergen_exclusions"),
+    ({"diet": "в" * 51}, "diet", "err-diet"),
+    ({"latitude": "999"}, "latitude", "err-latitude"),
+    ({"longitude": "999"}, "longitude", "err-longitude"),
+])
+def test_setup_grid_errors_live_inside_their_form_field(
+    client: TestClient, updates: Fields, field_name: str, error_id: str,
+) -> None:
+    """Ошибки полей `.form-grid` на `/setup` остаются под своим полем."""
+    seed_catalog(client)
+    response = post(client, "/setup", _setup_payload(client, **updates))
+    assert response.status_code == 400
+    block = _form_field_block(response.text, field_name)
+    assert f'id="{error_id}"' in block and 'role="alert"' in block
+    assert block.index(f'name="{field_name}"') < block.index(f'id="{error_id}"')
 
 
 def test_setup_valid_form_saves_and_redirects(client: TestClient) -> None:
@@ -347,3 +499,69 @@ def test_setup_valid_form_saves_and_redirects(client: TestClient) -> None:
         assert profile.location_query.coordinates.latitude == Decimal("55.75")
     # Повторный POST со старой версией — 409, как раньше.
     assert post(client, "/setup", payload).status_code == 409
+
+
+def test_setup_tools_none_ignores_stale_checked_tools(client: TestClient) -> None:
+    """P15: без JS остаются отмеченные инструменты — сохраняем профиль без них."""
+    with session_scope(factory(client)) as session:
+        catalog = CatalogService(session)
+        for tool_id in ("stove", "pot"):
+            catalog.add_tool(Tool(id=tool_id, name=tool_id, kind="appliance"))
+        catalog.add_ingredient(make_ingredient(id=1, name="Продукт 1", composition_reviewed=True))
+        for recipe_id, meal in enumerate(("zavtrak", "obed", "uzhin"), start=1):
+            catalog.add_recipe(make_recipe(
+                id=recipe_id, title=f"{meal}-{recipe_id}", meal=meal, tools=(),
+            ))
+    response = post(client, "/setup", _setup_payload(
+        client,
+        restrictions_answer="none",
+        excluded_ingredient_ids=[],
+        dislikes=[],
+        allergen_exclusions="",
+        diet="",
+        tools_answer="none",
+        available_tool_ids=["stove", "pot"],
+    ))
+    assert response.status_code == 303, response.text
+    with session_scope(factory(client)) as session:
+        profile = ProfileService(session).get_profile()
+        assert profile is not None
+        assert profile.tools_answered is True
+        assert profile.available_tool_ids == []
+
+
+def test_setup_restrictions_none_ignores_stale_restrictions(client: TestClient) -> None:
+    """P15: без JS остаются отмеченные ограничения — сохраняем профиль без них."""
+    seed_catalog(client)
+    response = post(client, "/setup", _setup_payload(
+        client,
+        restrictions_answer="none",
+        excluded_ingredient_ids=["1"],
+        dislikes=["2"],
+        allergen_exclusions="молоко",
+        diet="vegetarian",
+    ))
+    assert response.status_code == 303, response.text
+    with session_scope(factory(client)) as session:
+        profile = ProfileService(session).get_profile()
+        assert profile is not None
+        assert profile.restrictions_answered is True
+        assert profile.excluded_ingredient_ids == []
+        assert profile.dislikes == []
+        assert profile.allergen_exclusions == []
+        assert profile.diet is None
+
+
+@pytest.mark.parametrize(("updates", "message"), [
+    ({"excluded_ingredient_ids": ["999999"]}, "Неизвестный ингредиент"),
+    ({"allergen_exclusions": "молоко, " * 20}, "не длиннее 100 символов"),
+])
+def test_setup_restrictions_none_still_validates_explicit_values(
+    client: TestClient, updates: Fields, message: str,
+) -> None:
+    seed_catalog(client)
+    response = post(client, "/setup", _setup_payload(
+        client, restrictions_answer="none", **updates,
+    ))
+    assert response.status_code == 400
+    assert message in response.text

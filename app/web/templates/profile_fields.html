@@ -1,6 +1,13 @@
 {% from "ingredient_picker.html" import ingredient_picker %}
 {% set _errors = error_fields | default({}, true) %}
 {% set _has_restrictions = profile.has_restrictions if profile.has_restrictions is defined else (profile.allergen_exclusions or profile.excluded_ingredient_ids or profile.dislikes or profile.diet) %}
+{% set _restrictions_answer = profile.restrictions_answer if profile.restrictions_answer is defined else ('specified' if profile.restrictions_answered and _has_restrictions else ('none' if profile.restrictions_answered else '')) %}
+{% set _tools_answer = profile.tools_answer if profile.tools_answer is defined else ('specified' if profile.tools_answered and profile.available_tool_ids else ('none' if profile.tools_answered else '')) %}
+{% set _tools_error = _errors.get('tools') %}
+{% set _tools_answer_error = _errors.get('tools_answer') %}
+{% set _available_tools_error = _errors.get('available_tool_ids') %}
+{% set _tools_answer_describedby = ((('err-tools_answer ' if _tools_answer_error else '') ~ ('err-tools' if _tools_error else '')) | trim) %}
+{% set _available_tools_describedby = ((('err-available_tool_ids ' if _available_tools_error else '') ~ ('err-tools' if _tools_error else '')) | trim) %}
 {# P1-04: ключи строк участников `member_label:N`/`member_kcal:N` (как на /start) или
    свёрнутые `member_label`/`member_kcal` (первая строка) — карта «индекс → ошибки». #}
 {% set _member_errors = {} %}
@@ -24,16 +31,11 @@
 {% set row_kcal_error = row_error and not (label_error or kcal_error) and member_label_text %}
 {% set label_invalid = label_error or (row_error and not kcal_error and not member_label_text) %}
 {% set kcal_invalid = kcal_error or row_kcal_error %}
-<div class="member-row"><input type="hidden" name="member_id" value="{{ member.id }}"><label for="member-label-{{ index }}">Имя <input id="member-label-{{ index }}" name="member_label" value="{{ member.label }}" autocomplete="off" maxlength="80"{% if loop.first %} required{% endif %}{% if label_invalid %} aria-invalid="true" aria-describedby="err-member_label-{{ index }}"{% endif %}></label><label for="member-kcal-{{ index }}">Цель, ккал в день <input id="member-kcal-{{ index }}" name="member_kcal" type="number" step="any" min="1" max="20000" value="{{ member.kcal_target }}"{% if loop.first %} required{% endif %}{% if kcal_invalid %} aria-invalid="true" aria-describedby="err-member_kcal-{{ index }}"{% endif %}></label><button class="secondary" type="button" data-remove-member aria-label="Удалить участника {{ member.label }}">Убрать</button></div>
-{% if label_error %}<p class="field-error" id="err-member_label-{{ index }}" role="alert">{{ label_error }}</p>{% endif %}
-{% if kcal_error and kcal_error != label_error %}<p class="field-error" id="err-member_kcal-{{ index }}" role="alert">{{ kcal_error }}</p>{% endif %}
-{% if row_kcal_error %}<p class="field-error" id="err-member_kcal-{{ index }}" role="alert">{{ row_error }}</p>{% elif row_error and not (label_error or kcal_error) and not member_label_text %}<p class="field-error" id="err-member_label-{{ index }}" role="alert">{{ row_error }}</p>{% endif %}
+<div class="member-row"><input type="hidden" name="member_id" value="{{ member.id }}"><div class="member-field"><label for="member-label-{{ index }}">Имя <input id="member-label-{{ index }}" name="member_label" value="{{ member.label }}" autocomplete="off" maxlength="80"{% if loop.first %} required{% endif %}{% if label_invalid %} aria-invalid="true" aria-describedby="err-member_label-{{ index }}"{% endif %}></label>{% if label_error %}<p class="field-error" id="err-member_label-{{ index }}" role="alert">{{ label_error }}</p>{% elif row_error and not (label_error or kcal_error) and not member_label_text %}<p class="field-error" id="err-member_label-{{ index }}" role="alert">{{ row_error }}</p>{% endif %}</div><div class="member-field"><label for="member-kcal-{{ index }}">Цель, ккал в день <input id="member-kcal-{{ index }}" name="member_kcal" type="number" step="any" min="1" max="20000" value="{{ member.kcal_target }}"{% if loop.first %} required{% endif %}{% if kcal_invalid %} aria-invalid="true" aria-describedby="err-member_kcal-{{ index }}"{% endif %}></label>{% if kcal_error %}<p class="field-error" id="err-member_kcal-{{ index }}" role="alert">{{ kcal_error }}</p>{% elif row_kcal_error %}<p class="field-error" id="err-member_kcal-{{ index }}" role="alert">{{ row_error }}</p>{% endif %}</div><button class="secondary" type="button" data-remove-member aria-label="Удалить участника {{ member.label }}">Убрать</button></div>
 {% else %}
 {% set label_error = _errors.get('member_label') %}
 {% set kcal_error = _errors.get('member_kcal') %}
-<div class="member-row"><input type="hidden" name="member_id"><label for="member-label-0">Имя <input id="member-label-0" name="member_label" placeholder="Например, Маша" autocomplete="off" maxlength="80" required{% if label_error %} aria-invalid="true" aria-describedby="err-member_label-0"{% endif %}></label><label for="member-kcal-0">Цель, ккал в день <input id="member-kcal-0" name="member_kcal" type="number" step="any" min="1" max="20000" required{% if kcal_error %} aria-invalid="true" aria-describedby="err-member_kcal-0"{% endif %}></label><button class="secondary" type="button" data-remove-member aria-label="Удалить участника">Убрать</button></div>
-{% if label_error %}<p class="field-error" id="err-member_label-0" role="alert">{{ label_error }}</p>{% endif %}
-{% if kcal_error and kcal_error != label_error %}<p class="field-error" id="err-member_kcal-0" role="alert">{{ kcal_error }}</p>{% endif %}
+<div class="member-row"><input type="hidden" name="member_id"><div class="member-field"><label for="member-label-0">Имя <input id="member-label-0" name="member_label" placeholder="Например, Маша" autocomplete="off" maxlength="80" required{% if label_error %} aria-invalid="true" aria-describedby="err-member_label-0"{% endif %}></label>{% if label_error %}<p class="field-error" id="err-member_label-0" role="alert">{{ label_error }}</p>{% endif %}</div><div class="member-field"><label for="member-kcal-0">Цель, ккал в день <input id="member-kcal-0" name="member_kcal" type="number" step="any" min="1" max="20000" required{% if kcal_error %} aria-invalid="true" aria-describedby="err-member_kcal-0"{% endif %}></label>{% if kcal_error %}<p class="field-error" id="err-member_kcal-0" role="alert">{{ kcal_error }}</p>{% endif %}</div><button class="secondary" type="button" data-remove-member aria-label="Удалить участника">Убрать</button></div>
 {% endfor %}
 </div>
 {% if _errors.get('members') %}<p class="field-error" id="err-members" role="alert">{{ _errors.get('members') }}</p>{% endif %}
@@ -42,40 +44,44 @@
 <fieldset id="restrictions">
 <legend>🥗 Еда и предпочтения</legend>
 {# P1-04: ошибка радиогруппы — после группы, чтобы поле ссылалось на уже существующий id. #}
-<label><input type="radio" name="restrictions_answer" value="none" required {% if profile.restrictions_answered and not _has_restrictions %}checked{% endif %}{% if _errors.get('restrictions_answer') %} aria-invalid="true" aria-describedby="err-restrictions_answer"{% endif %}> Едим всё, ограничений и предпочтений нет</label>
-<label><input type="radio" name="restrictions_answer" value="specified" required {% if profile.restrictions_answered and _has_restrictions %}checked{% endif %}{% if _errors.get('restrictions_answer') %} aria-invalid="true" aria-describedby="err-restrictions_answer"{% endif %}> Есть ограничения или предпочтения</label>
+<label><input type="radio" name="restrictions_answer" value="none" required {% if _restrictions_answer == 'none' %}checked{% endif %}{% if _errors.get('restrictions_answer') %} aria-invalid="true" aria-describedby="err-restrictions_answer"{% endif %}> Едим всё, ограничений и предпочтений нет</label>
+<label><input type="radio" name="restrictions_answer" value="specified" required {% if _restrictions_answer == 'specified' %}checked{% endif %}{% if _errors.get('restrictions_answer') %} aria-invalid="true" aria-describedby="err-restrictions_answer"{% endif %}> Есть ограничения или предпочтения</label>
 {% if _errors.get('restrictions_answer') %}<p class="field-error" id="err-restrictions_answer" role="alert">{{ _errors.get('restrictions_answer') }}</p>{% endif %}
 <div class="form-grid">
+<div class="form-field">
 <label>Аллергены через запятую <input name="allergen_exclusions" value="{{ profile.allergen_exclusions | join(', ') if profile.allergen_exclusions is iterable and profile.allergen_exclusions is not string else profile.allergen_exclusions }}" maxlength="100" placeholder="Укажите известные аллергены"{% if _errors.get('allergen_exclusions') %} aria-invalid="true" aria-describedby="err-allergen_exclusions"{% endif %}><span class="small">Аллергии — отдельные строгие ограничения, не «не люблю».</span></label>
 {% if _errors.get('allergen_exclusions') %}<p class="field-error" id="err-allergen_exclusions" role="alert">{{ _errors.get('allergen_exclusions') }}</p>{% endif %}
-<label>Диета, если нужна <input name="diet" value="{{ profile.diet or '' }}" maxlength="50" placeholder="Проверенный тег диеты"{% if _errors.get('diet') %} aria-invalid="true" aria-describedby="err-diet"{% endif %}><span class="small">Оставьте пустым, если специальной диеты нет.</span></label>
+</div>
+<div class="form-field">
+<label>Диета, если нужна <input name="diet" value="{{ profile.diet or '' }}" maxlength="50" placeholder="Например: вегетарианская"{% if _errors.get('diet') %} aria-invalid="true" aria-describedby="err-diet"{% endif %}><span class="small">Оставьте пустым, если специальной диеты нет.</span></label>
 {% if _errors.get('diet') %}<p class="field-error" id="err-diet" role="alert">{{ _errors.get('diet') }}</p>{% endif %}
 </div>
-{% for field, title, explanation in [('excluded_ingredient_ids', '🚫 Полностью исключить', 'Блюда с этими продуктами не попадут в меню.'), ('dislikes', '💛 Не люблю', 'По возможности выберем другие продукты. Это не запрет и не аллергия.')] %}
-<p class="small">{{ explanation }} Отметьте продукты, которые нельзя есть (аллергии, нелюбимые).</p>
-{{ ingredient_picker(field, title, profile.excluded_ingredient_ids if field == 'excluded_ingredient_ids' else profile.dislikes, ingredients, ingredient_groups, _errors.get(field, ''), 'err-' ~ field, 'Поиск продукта: ' ~ title) }}
+</div>
+{% for field, title, explanation, pick_hint in [('excluded_ingredient_ids', '🚫 Полностью исключить', 'Блюда с этими продуктами не попадут в меню.', 'Отметьте продукты, которые нельзя есть (аллергии, нелюбимые).'), ('dislikes', '💛 Не люблю', 'По возможности выберем другие продукты. Это не запрет и не аллергия.', 'Отметьте продукты, которые не любите: по возможности заменим их другими.')] %}
+<p class="small">{{ explanation }}</p>
+{{ ingredient_picker(field, title, profile.excluded_ingredient_ids if field == 'excluded_ingredient_ids' else profile.dislikes, ingredients, ingredient_groups, _errors.get(field, ''), 'err-' ~ field, 'Поиск продукта: ' ~ title, pick_hint) }}
 {% endfor %}
 </fieldset>
-<fieldset id="kitchen-tools">
+<fieldset id="kitchen-tools"{% if _tools_error %} aria-invalid="true" aria-describedby="err-tools"{% endif %}>
 <legend>🍳 На чём готовим?</legend>
-<label><input type="radio" name="tools_answer" value="specified" required {% if profile.tools_answered and profile.available_tool_ids %}checked{% endif %}{% if _errors.get('tools_answer') %} aria-invalid="true" aria-describedby="err-tools_answer"{% endif %}> Используем выбранные инструменты</label>
-<label><input type="radio" name="tools_answer" value="none" required {% if profile.tools_answered and not profile.available_tool_ids %}checked{% endif %}{% if _errors.get('tools_answer') %} aria-invalid="true" aria-describedby="err-tools_answer"{% endif %}> Ничего из перечисленного</label>
-{% if _errors.get('tools_answer') %}<p class="field-error" id="err-tools_answer" role="alert">{{ _errors.get('tools_answer') }}</p>{% endif %}
-{% if _errors.get('available_tool_ids') %}<p class="field-error" id="err-available_tool_ids" role="alert">{{ _errors.get('available_tool_ids') }}</p>{% endif %}
-{% if _errors.get('tools') %}<p class="field-error" id="err-tools" role="alert">{{ _errors.get('tools') }}</p>{% endif %}
+<label><input type="radio" name="tools_answer" value="specified" required {% if _tools_answer == 'specified' %}checked{% endif %}{% if _tools_answer_error or _tools_error %} aria-invalid="true" aria-describedby="{{ _tools_answer_describedby }}"{% endif %}> Используем выбранные инструменты</label>
+<label><input type="radio" name="tools_answer" value="none" required {% if _tools_answer == 'none' %}checked{% endif %}{% if _tools_answer_error or _tools_error %} aria-invalid="true" aria-describedby="{{ _tools_answer_describedby }}"{% endif %}> Ничего из перечисленного</label>
+{% if _tools_answer_error %}<p class="field-error" id="err-tools_answer" role="alert">{{ _tools_answer_error }}</p>{% endif %}
+{% if _available_tools_error %}<p class="field-error" id="err-available_tool_ids" role="alert">{{ _available_tools_error }}</p>{% endif %}
+{% if _tools_error %}<p class="field-error" id="err-tools" role="alert">{{ _tools_error }}</p>{% endif %}
 <p class="small">Мерная посуда, нож, доска и другая базовая утварь считаются всегда доступными.</p>
 {% if presets %}<div class="chips" role="group" aria-label="Готовые наборы инструментов">{% for name, ids in presets.items() %}<button class="chip" type="button" data-preset="{{ ids | join(',') }}">🍳 {{ name }}</button>{% endfor %}</div>{% endif %}
 {# P1-04: у группы инструментов — `role="group"` с именем, ошибка группы помечена
    `aria-invalid` у каждого чекбокса и привязана через `aria-describedby`. #}
-<div class="chips" role="group" aria-label="Доступная кухонная техника"{% if _errors.get('available_tool_ids') %} aria-describedby="err-available_tool_ids"{% endif %} data-tools-group>
-{% for tool in tools if tool.usage != 'inventory' %}<label class="chip"><input type="checkbox" name="available_tool_ids" value="{{ tool.id }}" {% if tool.id in profile.available_tool_ids %}checked{% endif %}{% if _errors.get('available_tool_ids') %} aria-invalid="true"{% endif %}> {{ tool.name }}</label>{% else %}<p class="muted">Справочник оборудования пока пуст. Можно выбрать «Ничего из перечисленного» и сохранить семью.</p>{% endfor %}
+<div class="chips" role="group" aria-label="Доступная кухонная техника"{% if _available_tools_error or _tools_error %} aria-invalid="true" aria-describedby="{{ _available_tools_describedby }}"{% endif %} data-tools-group>
+{% for tool in tools if tool.usage != 'inventory' %}<label class="chip"><input type="checkbox" name="available_tool_ids" value="{{ tool.id }}" {% if tool.id in profile.available_tool_ids %}checked{% endif %}{% if _available_tools_error or _tools_error %} aria-invalid="true"{% endif %}> {{ tool.name }}</label>{% else %}<p class="muted">Справочник оборудования пока пуст. Можно выбрать «Ничего из перечисленного» и сохранить семью.</p>{% endfor %}
 </div>
 {% for tool in tools if tool.usage == 'inventory' %}<input type="hidden" name="available_tool_ids" value="{{ tool.id }}" disabled>{% endfor %}
-<a class="admin-only" href="/catalog">Настроить справочник инструментов</a>
+<a href="/catalog?kind=tool">Настроить справочник инструментов</a>
 </fieldset>
 <fieldset id="repeat-preferences">
 <legend>Повторы блюд</legend>
-<label>Не повторять одно блюдо, дней <input type="number" name="no_repeat_days" min="2" max="14" value="{{ profile.no_repeat_days }}" required{% if _errors.get('no_repeat_days') %} aria-invalid="true" aria-describedby="err-no_repeat_days"{% endif %}></label>
+<label>Не повторять одно блюдо (дней) <input type="number" name="no_repeat_days" min="2" max="14" value="{{ profile.no_repeat_days }}" required{% if _errors.get('no_repeat_days') %} aria-invalid="true" aria-describedby="err-no_repeat_days"{% endif %}></label>
 {% if _errors.get('no_repeat_days') %}<p class="field-error" id="err-no_repeat_days" role="alert">{{ _errors.get('no_repeat_days') }}</p>{% endif %}
 </fieldset>
 <fieldset id="location">
@@ -83,10 +89,14 @@
 <p class="small">Необязательно. Адрес сохраняется локально; сохранение не запускает поиск и не передаёт его внешним сервисам.</p>
 <label>Адрес <input name="address" autocomplete="street-address" value="{{ profile.address if profile.address is defined else (profile.location_query.address if profile.location_query and profile.location_query.address else '') }}"{% if _errors.get('address') %} aria-invalid="true" aria-describedby="err-address"{% endif %}></label>
 {% if _errors.get('address') %}<p class="field-error" id="err-address" role="alert">{{ _errors.get('address') }}</p>{% endif %}
-<div class="form-grid admin-only">
+<div class="form-grid">
+<div class="form-field">
 <label>Широта <input name="latitude" type="number" step="any" min="-90" max="90" value="{{ profile.latitude if profile.latitude is defined else (profile.location_query.coordinates.latitude if profile.location_query and profile.location_query.coordinates else '') }}"{% if _errors.get('latitude') %} aria-invalid="true" aria-describedby="err-latitude"{% endif %}></label>
 {% if _errors.get('latitude') %}<p class="field-error" id="err-latitude" role="alert">{{ _errors.get('latitude') }}</p>{% endif %}
+</div>
+<div class="form-field">
 <label>Долгота <input name="longitude" type="number" step="any" min="-180" max="180" value="{{ profile.longitude if profile.longitude is defined else (profile.location_query.coordinates.longitude if profile.location_query and profile.location_query.coordinates else '') }}"{% if _errors.get('longitude') %} aria-invalid="true" aria-describedby="err-longitude"{% endif %}></label>
 {% if _errors.get('longitude') %}<p class="field-error" id="err-longitude" role="alert">{{ _errors.get('longitude') }}</p>{% endif %}
+</div>
 </div>
 </fieldset>

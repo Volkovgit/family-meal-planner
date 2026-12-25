@@ -64,25 +64,24 @@
 {% if complete_week %}
 {% include "menu_grid.html" %}
 {% elif plan %}
-<details class="card admin-only" id="partial-draft"><summary>Частичный черновик: {{ filled_slots | length }} из {{ period.slot_count }} {{ plural_ru(period.slot_count, 'приёма', 'приёмов', 'приёмов') }}. Не готовое меню</summary>
+<details class="card" id="partial-draft"><summary>Частичный черновик: {{ filled_slots | length }} из {{ period.slot_count }} {{ plural_ru(period.slot_count, 'приёма', 'приёмов', 'приёмов') }}. Не готовое меню</summary>
 {% include "menu_grid.html" %}
 </details>
 {% endif %}
 {% if document %}
 {% set quote = result.plan.basket_quote if result.plan else document.quote %}
 {% if quote %}
-<section class="card {{ 'admin-only' if not complete_week else '' }}">
+<section class="card">
 <h2>{{ 'Стоимость продуктов' if complete_week else 'Стоимость подобранной части, не всего периода' }}</h2>
 <p>{{ 'Расчётная покупка' if complete_week else 'Только подобранная часть' }}: <strong>{{ quote.total_kopecks | money }} ₽</strong>. Бюджет периода {{ quote.budget_kopecks | money }} ₽.</p>
 {% if quote.total_kopecks is none %}<p class="warn">Полная стоимость ещё не подтверждена. Известная часть: {{ quote.known_total_kopecks | money }} ₽.</p>{% endif %}
 {% if quote.overrun_kopecks %}<p class="warn">Превышение {{ quote.overrun_kopecks | money }} ₽; предел с резервом {{ quote.limit_kopecks | money }} ₽.</p>{% endif %}
-<p class="admin-only small">Известно {{ quote.known_total_kopecks | money }} ₽; {{ {'within_budget': 'в пределах бюджета', 'within_allowance': 'использован разрешённый резерв', 'over_limit': 'лимит с резервом превышен', 'unknown': 'стоимость подтверждена не полностью'}.get(quote.budget_status, 'бюджет не подтверждён') }}.</p>
 {% include "budget_trace.html" %}
 {% if quote.home_items %}
 <section id="home-requirements">
 <h3>🏡 Достаточно ли продуктов дома?</h3>
 <p class="small">Подтвердите именно эти количества для всего периода.</p>
-<ul role="status" aria-live="polite">{% for home in quote.home_items %}<li>{{ ingredient_names.get(home.ingredient_id, 'Продукт') }} — {{ quantity(home.needed_qty, home.unit) }}<span class="admin-only"> · {{ {'confirmed': 'подтверждено', 'pending': 'ожидает подтверждения', 'outdated': 'устарело, нужно сверить'}.get(home.confirmation_status, 'не подтверждено') }}</span></li>{% endfor %}</ul>
+<ul role="status" aria-live="polite">{% for home in quote.home_items %}<li>{{ ingredient_names.get(home.ingredient_id, 'Продукт') }} — {{ quantity(home.needed_qty, home.unit) }}<span> · {{ {'confirmed': 'подтверждено', 'pending': 'ожидает подтверждения', 'outdated': 'устарело, нужно сверить'}.get(home.confirmation_status, 'не подтверждено') }}</span></li>{% endfor %}</ul>
 </section>
 {% endif %}
 </section>
@@ -121,7 +120,7 @@
 {% if result.status != 'invalid_request' %}<span id="choose-another"></span>{% include "replace_form.html" %}{% endif %}
 {% endif %}
 {% if result.status not in ['ready', 'needs_confirmation'] and version is defined and not (archive and archive.note) %}
-<section class="card {{ 'admin-only' if not complete_week and result.status != 'timed_out' else '' }}">
+<section class="card">
 <h2>Повторить без изменения анкеты</h2>
 <p class="small">Повторный расчёт создаст отдельный черновик. Если не хватает продуктов или рецептов, сначала уточните данные — повторение само их не добавит.</p>
 {% if is_replacement %}<p class="warn" role="note">Повторный расчёт заменит текущий черновик замены: он станет устаревшим и будет доступен только для чтения. Если вы хотели поправить только одно блюдо — выберите «Заменить блюдо» ниже.</p>{% endif %}
@@ -132,5 +131,5 @@
 </form>
 </section>
 {% endif %}
-<div class="actions admin-only"><a href="/candidates?week={{ week }}">Кандидаты и причины исключения</a></div>
+<div class="actions"><a href="/candidates?week={{ week }}">Кандидаты и причины исключения</a></div>
 {% endblock %}

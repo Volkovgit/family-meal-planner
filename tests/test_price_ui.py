@@ -103,7 +103,7 @@ def test_unpriced_plan_and_shopping_show_plain_cost_hint(client: TestClient) -> 
         assert "Количество продуктов рассчитано по меню" in page
 
 
-def test_unpriced_plan_outside_admin_mode_has_no_store_or_prices_links(client: TestClient) -> None:
+def test_unpriced_plan_has_no_store_or_prices_links(client: TestClient) -> None:
     plan_id, _ = _accepted_unpriced_plan(client)
     for path in (f"/plan?id={plan_id}", f"/shopping?id={plan_id}", "/start"):
         page = client.get(path)

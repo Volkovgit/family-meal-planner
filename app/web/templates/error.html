@@ -24,13 +24,12 @@
 {% endif %}
 {# Возврат к форме/странице, откуда пришёл POST (только тот же origin, см. security._safe_back_url). #}
 {% set back_url = request.state.back_url | default('') %}
-{# P2-10: одна основная кнопка «На главную», «Рецепты» — вторичная; «Каталог» только админу. #}
+{# P2-10: одна основная кнопка «На главную», «Рецепты» — вторичная. #}
 <div class="actions">
   {% if back_url %}<a class="btn secondary" href="{{ back_url }}">← Вернуться назад</a>{% endif %}
   <a class="btn" href="/start">На главную</a>
   <a class="btn secondary" href="/recipes">Рецепты</a>
   <a class="btn secondary" href="/start">К новому расчёту</a>
   <a class="btn secondary" href="/setup">Семья и привычки</a>
-  {% if request.cookies.get('mp_mode') == 'admin' %}<a class="btn secondary" href="/catalog">Каталог</a>{% endif %}
 </div>
 {% endblock %}

@@ -1,14 +1,8 @@
 {% extends "base.html" %}
 {% set page_title = 'Импорт рецепта по ссылке' %}
 {% block content %}
-{% if not admin_mode %}
-<section class="notice user-only">
-<h1>Импорт рецепта по ссылке</h1>
-<p>Это раздел администратора. Откройте <a href="/recipes">рецепты</a> или начните с <a href="/start">нового меню</a>.</p>
-</section>
-{% else %}
-<section class="admin-only">
-<p class="eyebrow">Администрирование · Каталог · Импорт</p>
+<section>
+<p class="eyebrow">Каталог · Импорт</p>
 <h1>Импортировать рецепт по ссылке</h1>
 <p>Укажите полный адрес карточки рецепта — страница загружается один раз, разбираются структурированные данные источника (schema.org Recipe). Новый рецепт попадёт в каталог со статусом «требует проверки», утвердить его можно в <a href="/catalog?kind=recipe">каталоге</a>.</p>
 {% if imported %}
@@ -26,5 +20,4 @@
 </form>
 <p class="small">Карточек в очереди проверки: {{ needs_review_count }}. <a href="/my-recipes">Мои рецепты</a> · <a href="/catalog?kind=recipe">Каталог</a></p>
 </section>
-{% endif %}
 {% endblock %}

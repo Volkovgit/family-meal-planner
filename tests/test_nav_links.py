@@ -2,9 +2,9 @@
 
 Проверяется: «🛒 Покупки» в основной навигации есть только при активном плане
 или черновике (URL `/shopping?id=…` / `/shopping?week=…`); на странице ошибки
-одна основная кнопка «На главную» (`/start`), «Рецепты» — вторичная, «Каталог»
-только администратору, без `javascript:`; ссылки импорта и «Моих рецептов»
-в админ-навигации видны только в админ-режиме.
+одна основная кнопка «На главную» (`/start`), «Рецепты» — вторичная, без
+`javascript:` и без ссылки «Каталог»; админ-навигации и переключателя режимов
+нет, ссылки импорта и «Моих рецептов» в шапке отсутствуют.
 """
 from __future__ import annotations
 
@@ -107,18 +107,6 @@ def _main_nav(html: str) -> str:
     return html.split('aria-label="Основная навигация"', 1)[1].split("</nav>", 1)[0]
 
 
-def _admin_nav(html: str) -> str:
-    return html.split('aria-label="Администрирование"', 1)[1].split("</nav>", 1)[0]
-
-
-def _admin(client: TestClient) -> None:
-    client.cookies.set("mp_mode", "admin")
-
-
-def _user(client: TestClient) -> None:
-    client.cookies.delete("mp_mode")
-
-
 def test_main_nav_shows_shopping_link_for_active_plan(client: TestClient) -> None:
     """При активном плане в шапке есть «🛒 Покупки» с id плана."""
     _seed_catalog(client)
@@ -167,7 +155,6 @@ def test_main_nav_shopping_uses_week_when_only_active_plan_of_period(client: Tes
 
 def test_error_page_has_single_primary_home_button_and_no_javascript(client: TestClient) -> None:
     """error.html: «На главную» — основная кнопка, «Рецепты» — вторичная, без JS."""
-    _user(client)
     response = client.get("/unknown-route", follow_redirects=False)
     assert response.status_code == 404
     body = response.text
@@ -180,26 +167,37 @@ def test_error_page_has_single_primary_home_button_and_no_javascript(client: Tes
     assert 'href="/catalog"' not in body
 
 
-def test_error_page_shows_catalog_only_for_admin(client: TestClient) -> None:
-    _admin(client)
-    try:
-        body = client.get("/unknown-route", follow_redirects=False).text
-    finally:
-        _user(client)
-    assert 'href="/catalog"' in body
+def test_no_admin_nav_or_mode_switch_in_user_pages(client: TestClient) -> None:
+    """В обычных страницах нет админ-навигации, переключателя режимов и админ-ссылок."""
+    for path in ("/start", "/"):
+        response = client.get(path)
+        assert response.status_code == 200
+        body = response.text
+        assert 'aria-label="Администрирование"' not in body
+        assert 'class="mode-switch"' not in body
+        assert "data-mode=" not in body and "data-mode-choice" not in body
+        assert "admin-only" not in body and "user-only" not in body
+        assert 'href="/catalog"' not in body
+        assert 'href="/recipes/import"' not in body
+        assert 'href="/my-recipes"' not in body
+        assert 'href="/stores"' not in body
+        assert 'href="/prices"' not in body
+        nav = _main_nav(body)
+        for href in ("/survey", "/candidates"):
+            assert f'href="{href}' not in nav
 
 
-def test_admin_nav_has_import_and_my_recipes_only_for_admin(client: TestClient) -> None:
-    """Ссылки P2-06 «Импорт по ссылке» и «Мои рецепты» — только в админ-навигации."""
-    _user(client)
-    user_page = client.get("/start").text
-    assert 'href="/recipes/import"' not in user_page
-    assert 'href="/my-recipes"' not in user_page
-    _admin(client)
+def test_legacy_admin_cookie_does_not_enable_admin_ui(client: TestClient) -> None:
+    """Cookie `mp_mode=admin` больше не включает админ-навигацию и ссылку на каталог в ошибке."""
+    client.cookies.set("mp_mode", "admin")
     try:
-        admin_page = client.get("/start").text
+        body = client.get("/start").text
+        error = client.get("/unknown-route", follow_redirects=False).text
     finally:
-        _user(client)
-    admin_nav = _admin_nav(admin_page)
-    assert 'href="/recipes/import">Импорт по ссылке' in admin_nav
-    assert 'href="/my-recipes">Мои рецепты' in admin_nav
+        client.cookies.delete("mp_mode")
+    assert 'aria-label="Администрирование"' not in body
+    assert "data-mode=" not in body
+    assert 'href="/catalog"' not in error
+    assert 'href="/catalog"' not in body
+    assert 'href="/recipes/import"' not in body
+    assert 'href="/my-recipes"' not in body

@@ -438,7 +438,7 @@ def _seed_web_catalog(client: TestClient) -> None:
 
 
 def test_start_page_shows_cook_two_days_checkbox(client: TestClient) -> None:
-    response = client.get("/start")
+    response = client.get("/start?mode=advanced")
     assert response.status_code == 200
     assert 'name="cook_two_days"' in response.text
     assert "Готовить на два дня" in response.text

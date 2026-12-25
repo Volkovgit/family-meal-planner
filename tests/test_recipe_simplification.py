@@ -206,12 +206,8 @@ def test_web_simple_create_edit_and_stale_guard(client) -> None:
         edited = CatalogService(session).get_recipe(recipe.id)
         assert edited.source == recipe.source
         assert edited.title_ru == "Другая каша" and edited.revision == 2
-    # P1-03: список админ-каталога доступен в режиме «Админ» (в user-режиме — заглушка).
-    client.cookies.set("mp_mode", "admin")
-    try:
-        assert "Простой рецепт" in client.get("/catalog?kind=recipe").text
-    finally:
-        client.cookies.delete("mp_mode")
+    # P1-03: каталог доступен как обычная страница без админ-режима.
+    assert "Простой рецепт" in client.get("/catalog?kind=recipe").text
 
 
 def test_web_simple_edit_preserves_legacy_extras(client) -> None:

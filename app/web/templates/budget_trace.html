@@ -1,8 +1,4 @@
 {% if plan.provenance %}
 {% set trace = plan.provenance %}
-<p class="small admin-only">Поиск до исходного бюджета:
-  {% if trace.budget_search_attempted is sameas true %}выполнялся{% elif trace.budget_search_attempted is sameas false %}не выполнялся{% else %}неизвестно{% endif %}.
-  Результат: {{ {'not_attempted': 'не выполнялась', 'found': 'найдено меню в пределах бюджета', 'not_found': 'в ограниченном поиске меню не найдено', 'timed_out': 'исчерпано время бюджетной фазы', 'needs_data': 'недостаточно данных для подтверждения стоимости'}.get(trace.budget_search_outcome, 'неизвестно') }}.
-</p>
 {% if trace.reserve_reason %}<p class="warn">Причина использования резерва: {{ trace.reserve_reason }}</p>{% endif %}
 {% endif %}

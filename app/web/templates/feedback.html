@@ -2,11 +2,9 @@
 {% set page_title = 'Жалобы на состав' if reports_page else ('Подтверждение сброса' if confirm_reset else 'Оценки блюд') %}
 {% block content %}
 {% if reports_page %}
-<p class="eyebrow">Администрирование · Обратная связь</p>
+<p class="eyebrow">Обратная связь</p>
 <h1>Жалобы на состав рецептов</h1>
-{% if not admin_mode %}
-<div class="notice warn" role="status">Раздел доступен только в режиме администратора. Переключите режим в шапке страницы.</div>
-{% elif reports %}
+{% if reports %}
 <p class="small" role="status">Всего сообщений: {{ reports_total }}.</p>
 <div class="feedback-list">
 {% for report in reports %}
@@ -83,30 +81,38 @@
     <input type="hidden" name="recipe_id" value="{{ current.id }}">
     <input type="hidden" name="meal_slot" value="{{ meal_slot }}">
     <input type="hidden" name="verdict" value="dislike">
-    <button class="feedback-dislike" type="submit" aria-label="Не нравится: {{ current.title_ru }}">👎 Не нравится</button>
+    <button class="feedback-dislike" type="submit" aria-pressed="{{ 'true' if current_verdict == 'dislike' else 'false' }}" aria-label="Не нравится: {{ current.title_ru }}">👎 Не нравится</button>
   </form>
   <form method="post" action="/feedback/vote" data-feedback-form="like">
     <input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}">
     <input type="hidden" name="recipe_id" value="{{ current.id }}">
     <input type="hidden" name="meal_slot" value="{{ meal_slot }}">
     <input type="hidden" name="verdict" value="like">
-    <button class="feedback-like" type="submit" aria-label="Нравится: {{ current.title_ru }}">❤️ Нравится</button>
+    <button class="feedback-like" type="submit" aria-pressed="{{ 'true' if current_verdict == 'like' else 'false' }}" aria-label="Нравится: {{ current.title_ru }}">❤️ Нравится</button>
   </form>
 </div>
 <p class="swipe-hint">Свайп влево — не нравится · вправо — нравится</p>
+{% else %}
+{% if total == 0 %}
+<div class="card">
+  <h2>Пока нет рецептов для оценки</h2>
+  <p>Когда рецепты появятся в каталоге, здесь можно будет отметить, что нравится, а что нет.</p>
+  <p class="small"><a href="/recipes">Открыть рецепты</a> · <a href="/recipes/import">Импортировать рецепт по ссылке</a></p>
+</div>
 {% else %}
 <div class="card">
   <h2>Все рецепты оценены</h2>
   <p>Изменить решение можно в списке «Мои оценки» или кнопкой сброса.</p>
 </div>
 {% endif %}
+{% endif %}
 </div>
 
 <div class="actions">
-  <a class="btn secondary" href="/feedback/rated">📋 Мои оценки ({{ rated }})</a>
-  <a class="btn secondary" href="/feedback/reset-confirm">Сбросить все оценки</a>
+  <a class="btn secondary" href="/feedback/rated">📋 Мои оценки ({{ ratings_total }})</a>
+  {% if ratings_total %}<a class="btn secondary" href="/feedback/reset-confirm">Сбросить все оценки</a>{% endif %}
   <a class="btn secondary" href="/start">🍽️ Составить меню</a>
-  {% if admin_mode %}<a class="btn secondary admin-only" href="/feedback/reports">Жалобы на состав{% if reports_total %} ({{ reports_total }}){% endif %}</a>{% endif %}
+  <a class="btn secondary" href="/feedback/reports">Жалобы на состав{% if reports_total %} ({{ reports_total }}){% endif %}</a>
 </div>
 <script src="{{ asset_url('feedback.js') }}" defer></script>
 {% endif %}

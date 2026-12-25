@@ -20,7 +20,6 @@
 </div>
 {% endif %}
 <p><a href="/candidates?week={{ week }}#available-recipes">Посмотреть доступные рецепты</a></p>
-<p class="small admin-only">Ревизия {{ plan.revision }}</p>
 {% if not archive_note %}<p class="small">Хотите изменить продукты или период? Начните новый расчёт: это меню останется принятым, пока вы не примете новый вариант. Заменить одно блюдо можно в разделе «Заменить блюдо» ниже.</p>
 <div class="actions"><a class="btn secondary" href="/start">Новый расчёт</a></div>{% endif %}
 {% include "menu_grid.html" %}
@@ -30,7 +29,6 @@
 <p>Покупка: <strong>{{ quote.total_kopecks | money }} ₽</strong> · бюджет {{ quote.budget_kopecks | money }} ₽.</p>
 {% if quote.overrun_kopecks %}<p class="warn">С резервом бюджета: превышение {{ quote.overrun_kopecks | money }} ₽, предел {{ quote.limit_kopecks | money }} ₽.</p>{% endif %}
 {% include "budget_trace.html" %}
-<p class="admin-only small">Статус бюджета: {{ quote.budget_status }}; предел {{ quote.limit_kopecks | money }} ₽.</p>
 {% else %}
 <p class="small">Количество продуктов рассчитано по меню.</p>
 {% include "quote_note.html" %}
@@ -90,7 +88,4 @@
 </script>
 </div>
 {% if not archive_note %}{% include "replace_form.html" %}{% endif %}
-<details class="card admin-only"><summary>История снимков</summary>
-<ul>{% for record in history %}<li>{% if record.href %}<a href="{{ record.href }}">Ревизия {{ record.revision }} — {{ record.label }}</a>{% else %}Ревизия {{ record.revision }} — {{ record.label }}{% endif %}</li>{% endfor %}</ul>
-</details>
 {% endblock %}

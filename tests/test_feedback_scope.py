@@ -5,6 +5,7 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
+from app.db.models import RecipeFeedbackRow
 from app.services.contracts import MenuRequest
 from app.services.feedback import FeedbackService
 from app.services.planner.search import _build_ctxs
@@ -95,3 +96,46 @@ def test_menu_request_keeps_legacy_defaults_for_old_documents() -> None:
     request = MenuRequest.model_validate(payload)
     assert request.liked_recipe_ids_by_slot == {}
     assert request.disliked_recipe_ids_by_slot == {}
+
+
+def test_aggregate_verdicts_latest_wins_and_effective_slots_stay_independent(session: Session) -> None:
+    first_id, _ = _recipes(session)
+    service = FeedbackService(session)
+    service.set_verdict("s", first_id, "like", meal_slot="zavtrak")
+    service.set_verdict("s", first_id, "dislike")
+    zavtrak = session.get(RecipeFeedbackRow, ("s", first_id, "zavtrak"))
+    any_row = session.get(RecipeFeedbackRow, ("s", first_id, "any"))
+    assert zavtrak is not None and any_row is not None
+    any_row.updated_at = "2026-01-01T10:00:00+00:00"
+    zavtrak.updated_at = "2026-01-01T11:00:00+00:00"
+    session.flush()
+
+    assert service.aggregate_verdicts("s") == {first_id: "like"}
+    assert service.effective_verdicts("s", "zavtrak") == {first_id: "like"}
+    assert service.effective_verdicts("s", "obed") == {first_id: "dislike"}
+    assert service.verdicts("s") == {first_id: "dislike"}
+
+    any_row.updated_at = "2026-01-01T12:00:00+00:00"
+    session.flush()
+    assert service.aggregate_verdicts("s") == {first_id: "dislike"}
+    assert service.effective_verdicts("s", "zavtrak") == {first_id: "like"}
+
+
+def test_remove_verdict_removes_one_scope_or_all_scopes_of_recipe(session: Session) -> None:
+    first_id, second_id = _recipes(session)
+    service = FeedbackService(session)
+    service.set_verdict("s", first_id, "like")
+    service.set_verdict("s", first_id, "dislike", meal_slot="obed")
+    service.set_verdict("s", second_id, "like", meal_slot="zavtrak")
+
+    assert service.remove_verdict("s", first_id, "obed") is True
+    assert service.scoped_verdicts("s") == {
+        (first_id, "any"): "like",
+        (second_id, "zavtrak"): "like",
+    }
+    assert service.remove_verdict("s", first_id, "obed") is False
+
+    assert service.remove_verdict("s", first_id) is True
+    assert service.scoped_verdicts("s") == {(second_id, "zavtrak"): "like"}
+    assert service.aggregate_verdicts("s") == {second_id: "like"}
+    assert service.remove_verdict("s", first_id) is False

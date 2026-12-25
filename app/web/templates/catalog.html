@@ -2,20 +2,20 @@
 {% set page_title = 'Каталог рецептов и продуктов' %}
 {% from "recipe_form.html" import recipe_form %}
 {% block content %}
-{% if not admin_mode %}
-<section class="notice user-only">
-<h1>Настройка каталога</h1>
-<p>Это раздел администратора. Для составления меню он не нужен: откройте рецепты или начните с нового меню.</p>
-<div class="actions"><a class="btn" href="/start">Вернуться к планированию</a><a class="btn secondary" href="/recipes">Рецепты</a></div>
-</section>
-{% else %}
+{% set status_labels = {'approved': 'утверждён', 'needs_review': 'требует проверки', 'raw': 'черновик импорта', 'hidden': 'скрыт'} %}
 {% set search_suffix = ('&q=' ~ (query | urlencode)) if query else '' %}
 {% set list_query = 'kind=' ~ kind ~ search_suffix ~ (('&offset=' ~ offset) if offset else '') %}
 {% set prev_query = 'kind=' ~ kind ~ search_suffix ~ (('&offset=' ~ prev_offset) if prev_offset else '') %}
 {% set next_query = 'kind=' ~ kind ~ search_suffix ~ '&offset=' ~ next_offset %}
-<section class="admin-only">
-<p class="eyebrow">Администрирование · Каталог</p>
+<section>
+<p class="eyebrow">Каталог</p>
 <h1>Каталог рецептов и продуктов</h1>
+{% if kind == 'recipe' %}
+<nav class="actions page-nav" aria-label="Действия с рецептами">
+  <a class="btn secondary" href="/recipes/import">Импортировать рецепт по ссылке</a>
+  <a class="btn secondary" href="/my-recipes">Мои рецепты</a>
+</nav>
+{% endif %}
 <p>Для рецепта достаточно названия, описания, шагов, ингредиентов, числа порций и калорий на порцию. Время необязательно. Неизвестное не заменяется нулём.</p>
 <form method="post" action="/catalog/seed-tools"><input type="hidden" name="csrf_token" value="{{ request.state.csrf_token }}"><button>Добавить стандартный справочник инструментов</button></form>
 <nav class="chips" aria-label="Разделы каталога">
@@ -85,12 +85,11 @@
 <a class="btn" href="/catalog?kind={{ kind }}&amp;edit={{ kind }}:new{{ ('&q=' ~ (query | urlencode)) if query else '' }}">Добавить: {{ kind_titles[kind] }}</a>
 </div>
 {% for item in items %}
-<details class="card catalog-item"><summary>#{{ item.id }} {{ item.title_ru if kind == 'recipe' else item.name }}{% if kind == 'recipe' %} — {{ item.status }}, редакция {{ item.revision }}{% endif %}</summary>
+<details class="card catalog-item"><summary>#{{ item.id }} {{ item.title_ru if kind == 'recipe' else item.name }}{% if kind == 'recipe' %} — {{ status_labels.get(item.status, item.status) }}, версия {{ item.revision }}{% endif %}</summary>
 {% if kind == 'recipe' %}{% if item.description %}<p>{{ item.description }}</p>{% endif %}<p class="small">{% if item.nutrition.per_portion %}{{ item.nutrition.per_portion.kcal }} ккал на порцию · {% endif %}порций: {{ item.base_servings }}{% if item.metadata.tags %} · теги: {{ item.metadata.tags | join(', ') }}{% endif %}</p>{% if item.approval_issues() %}<ul class="warn">{% for issue in item.approval_issues() %}<li>{{ issue }}</li>{% endfor %}</ul>{% endif %}{% endif %}
 {% if kind != 'tool' %}<a class="btn secondary" href="/catalog?{{ list_query }}&amp;edit={{ kind }}:{{ item.id }}">Редактировать</a>{% endif %}
 </details>
 {% endfor %}
 {% endif %}
 </section>
-{% endif %}
 {% endblock %}

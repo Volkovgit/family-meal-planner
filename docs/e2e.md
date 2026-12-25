@@ -39,7 +39,8 @@ scripts/e2e_visual.ps1
 передаётся через `MP_CONFIG`. Готовность — `urllib.request` на `/health`,
 не `httpx` (в тестах живой HTTP через httpx запрещён).
 
-Для 7 дней и одного перекуса сценарий ждёт 28 слотов. Бюджет генерации — 240 с,
+Для 7 дней и одного перекуса сценарий ждёт 28 слотов; перекусы включаются в
+расширенном режиме `/start?mode=advanced`. Бюджет генерации — 240 с,
 таймаут навигации и действий Playwright — 300 000 мс.
 
 ## Артефакты
@@ -61,13 +62,16 @@ start reports/e2e/report.html
 
 ## Что проверяют сценарии
 
-- `test_quick_flow.py`: `/start` с двумя участниками и одним перекусом → 7 дней ×
-  (3 основных + 1 перекус) = 28 слотов, `data-day`/`data-meal`/`data-meal-index`,
+- `test_quick_flow.py`: `/start?mode=advanced` с двумя участниками и одним перекусом →
+  7 дней × (3 основных + 1 перекус) = 28 слотов, `data-day`/`data-meal`/`data-meal-index`,
   подпись «Перекус 1»; `/shopping` (галочка → reload → `.shopping-item.is-bought`);
   `/plan`; `/pdf` и `/shopping/pdf` (сигнатура `%PDF`, текст меню содержит
   «Перекус»); `/feedback?meal=obed` (лайк → reload → счётчик); 404.
-- `test_visual_pages.py`: скриншоты и базовые проверки `/start`, `/setup`,
-  `/survey?week=…`, `/catalog`, `/feedback?meal=any`.
+- `test_visual_pages.py`: скриншоты и базовые проверки простого `/start` (только
+  участники и длительность, активная вкладка «Простой», нет `snacks_per_day`),
+  `/start?mode=advanced` (пресеты, исключения, аллергены, приёмы пищи/перекусы,
+  бюджет, предпочтения, два дня и селект перекусов), `/setup`, `/survey?week=…`,
+  `/catalog`, `/feedback?meal=any`.
 - `test_feedback_scoped.py`: независимые оценки `obed` и `uzhin`, разные рецепты,
   отдельные счётчики и подписи выбранного приёма.
 
@@ -77,7 +81,9 @@ start reports/e2e/report.html
 
 - слот меню: `article.meal-slot`, `data-day`, `data-meal`, `data-meal-index`;
 - число слотов: `[data-slot-count]` (значение связано с `slots_per_day`);
-- старт: `select[name=snacks_per_day]`, `input[name=duration_days]`;
+- старт: переключатель `nav.slot-switch a[href="/start?mode=simple"]` /
+  `a[href="/start?mode=advanced"]` (`aria-current="page"`), `input[name=duration_days]`;
+  в расширенном режиме — `input[name=add_snacks]`, `select[name=snacks_per_day]`;
 - покупки: `form[action=/shopping/check]`, `input[name=bought]`;
 - обратная связь: `form[action=/feedback/vote]`, `input[name=meal_slot]`,
   `input[name=verdict]`.

@@ -215,16 +215,19 @@ def test_quick_menu_works_without_profile(session: Session) -> None:
     assert ProfileService(session).get_week_request("2026-W50") is not None
 
 
-def _seed_allergen_catalog(session: Session) -> None:
+def _seed_allergen_catalog(
+    session: Session, *, breakfast_allergens: list[list[str]] | None = None,
+) -> None:
     """Каталог, где у каждого продукта свой аллерген (молоко/орехи/без)."""
     catalog = CatalogService(session)
     for tool_id in ("stove", "pot"):
         catalog.add_tool(Tool(id=tool_id, name=tool_id, kind="appliance"))
     recipe_id = 1
+    full_allergens = [["milk"], ["milk"], ["tree_nuts"], ["tree_nuts"], [], [], [], []]
     allergens_by_meal = {
-        "zavtrak": [["milk"], ["milk"], ["tree_nuts"], ["tree_nuts"], [], [], [], []],
-        "obed": [["milk"], ["milk"], ["tree_nuts"], ["tree_nuts"], [], [], [], []],
-        "uzhin": [["milk"], ["milk"], ["tree_nuts"], ["tree_nuts"], [], [], [], []],
+        "zavtrak": breakfast_allergens if breakfast_allergens is not None else full_allergens,
+        "obed": full_allergens,
+        "uzhin": full_allergens,
     }
     for meal, kcal in MEAL_KCAL.items():
         for allergens in allergens_by_meal[meal]:
@@ -305,6 +308,47 @@ def test_quick_menu_applies_profile_allergens_normalized(session: Session) -> No
     }
     # Ингредиенты 1–4 содержат milk/tree_nuts — в меню их нет.
     assert used_ingredients.isdisjoint({1, 2, 3, 4})
+
+
+def test_quick_menu_relaxes_repeat_window_when_catalog_is_short(session: Session) -> None:
+    """P06: в простом потоке окно 4 не должно оставлять пустой черновик."""
+    _seed_allergen_catalog(
+        session,
+        breakfast_allergens=[
+            ["milk"], ["milk"], ["tree_nuts"], ["tree_nuts"], [], [],
+        ],
+    )
+    ProfileService(session).save_profile(FamilyProfile(
+        members=MEMBERS, restrictions_answered=True, tools_answered=True,
+        available_tool_ids=["stove", "pot"], allergen_exclusions=["молоко", "орехи"],
+        no_repeat_days=4,
+    ))
+
+    strict = generate_quick_menu(
+        session, members=MEMBERS, excluded_ingredient_ids=[],
+        duration_days=7, start_date=START,
+    )
+    assert strict.result.status == "no_solution_found"
+    assert strict.result.plan is None
+    strict_request = ProfileService(session).get_week_request("2026-W50")
+    assert strict_request is not None
+    assert strict_request[0].no_repeat_days == 4
+
+    relaxed = generate_quick_menu(
+        session, members=MEMBERS, excluded_ingredient_ids=[],
+        duration_days=7, start_date=START, relax_no_repeat=True,
+    )
+
+    assert relaxed.result.status == "ready", relaxed.result.reasons
+    assert relaxed.result.plan is not None
+    assert relaxed.plan_id is not None
+    snapshot = relaxed.result.plan.request_snapshot
+    assert snapshot.no_repeat_days == 2
+    assert len(relaxed.result.plan.entries) == 21
+    assert {entry.day for entry in relaxed.result.plan.entries} == set(range(7))
+    stored = ProfileService(session).get_week_request("2026-W50")
+    assert stored is not None
+    assert stored[0].no_repeat_days == 2
 
 
 def _seed_mixed_cost_catalog(session: Session) -> None:

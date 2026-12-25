@@ -122,12 +122,13 @@ def test_quick_menu_links_open_survey_candidates_and_preview(client: TestClient)
     week = week_key(client, plan_id)
 
     # /plan на принятом меню простого потока: 200, «Новый расчёт» ведёт в /start,
-    # ссылки на анкету и кандидатов присутствуют и открываются.
+    # ссылка на кандидатов присутствует и открывается. Ссылки на анкету из удалённой
+    # админ-навигации в плане больше нет, но сам /survey?week=… остаётся доступен.
     plan = client.get(f"/plan?id={plan_id}")
     assert plan.status_code == 200, plan.text
     links = hrefs(plan.text)
     assert "/start" in links, plan.text
-    assert f"/survey?week={week}" in links
+    assert f"/survey?week={week}" not in links
     assert any(link.startswith(f"/candidates?week={week}") for link in links)
 
     survey = client.get(f"/survey?week={week}")

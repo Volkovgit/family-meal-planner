@@ -28,10 +28,32 @@
       const imported = document.importNode(nextMain, true);
       imported.querySelectorAll("script").forEach((script) => script.remove());
       main.replaceChildren(...Array.from(imported.childNodes));
+      const finalUrl = new URL(response.url, window.location.href);
+      if (finalUrl.origin === window.location.origin) {
+        window.history.replaceState(null, "", finalUrl.pathname + finalUrl.search + finalUrl.hash);
+      }
       window.scrollTo(0, scrollY);
       setup();
+      focusAfterSwap(main);
     } catch (error) {
       form.submit();
+    }
+  }
+
+  // P1-04: после fetch-замены main старый фокус исчезает вместе с узлом;
+  // возвращаем его на новую карточку (или первое действие), не двигая скролл.
+  function focusAfterSwap(root) {
+    if (!root) return;
+    const card = root.querySelector("[data-feedback-card]");
+    const action = root.querySelector(
+      "a[href], button:not([disabled]), input:not([type='hidden']):not([disabled]), select:not([disabled]), textarea:not([disabled])"
+    );
+    const target = card || action || root;
+    if (target === card && !card.hasAttribute("tabindex")) {
+      card.setAttribute("tabindex", "-1");
+    }
+    if (typeof target.focus === "function") {
+      target.focus({ preventScroll: true });
     }
   }
 
@@ -86,8 +108,9 @@
 
     forms.forEach((form) => {
       form.addEventListener("submit", (event) => {
-        if (!mobile.matches || submitting) return;
+        if (!mobile.matches) return;
         event.preventDefault();
+        if (submitting) return;
         submitting = true;
         submitVote(form);
       });

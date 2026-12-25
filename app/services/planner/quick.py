@@ -23,6 +23,7 @@ from app.services.contracts import (
     FEEDBACK_SLOTS,
     FeedbackScope,
     FeedbackSlot,
+    Ingredient,
     Member,
     MenuPeriod,
     MenuRequest,
@@ -30,6 +31,7 @@ from app.services.contracts import (
     PortionRules,
     Recipe,
     ScaleRules,
+    Tool,
 )
 from app.services.diets import parse_diet
 from app.services.feedback import FeedbackService, Verdict
@@ -45,6 +47,7 @@ MAX_QUICK_SERVINGS: Decimal = Decimal("3")
 QUICK_BEAM_WIDTH: int = 8
 QUICK_CANDIDATES_PER_MEAL: int = 8
 _QUICK_DEADLINE_S = 240.0
+_RELAXED_NO_REPEAT_DAYS = 2
 _QUICK_MIN_SERVING = Decimal("0.25")
 _QUICK_STEP = Decimal("0.25")
 _QUICK_SCALE_MIN = Decimal("0.25")
@@ -102,6 +105,7 @@ def generate_quick_menu(
     prefer_light: bool = False,
     avoid_oven: bool = False,
     cook_two_days: bool = False,
+    relax_no_repeat: bool = False,
 ) -> QuickGeneration:
     """Подобрать и сохранить меню простого потока.
 
@@ -127,6 +131,12 @@ def generate_quick_menu(
     день свой), это намеренный повтор — из окна `repeat_window` исключён и
     не участвует в проверке повторов; порции и ингредиенты повтора
     пересчитываются по канону рецепта (`two_days.duplicate_two_days`).
+
+    `relax_no_repeat=True` для простого потока: пользователь не видит окно
+    повторов, поэтому если меню не готово при окне из профиля (> 2 дней),
+    генерация повторяется с окном 2 дня; снимок анкеты сохраняет фактически
+    использованное значение. По умолчанию поведение прежнее.
+
     Анкета недели сохраняется (или перезаписывается) после расчёта, перед
     записью плана: долгий поиск не держит write-транзакцию SQLite, а два
     одновременных запроса не ловят `database is locked`. Read-транзакция
@@ -154,25 +164,29 @@ def generate_quick_menu(
     disliked = sorted(
         recipe_id for recipe_id, verdict in any_verdicts.items() if verdict == "dislike"
     )
-    request = _build_request(
-        profiles, week_key=week_key, period=period, members=members,
-        excluded_ingredient_ids=excluded_ingredient_ids,
-        available_tool_ids=available_tool_ids,
-        liked_recipe_ids=liked, disliked_recipe_ids=disliked,
-        liked_recipe_ids_by_slot=liked_by_slot,
-        disliked_recipe_ids_by_slot=disliked_by_slot,
-        meals_per_day=meals_per_day, snacks_per_day=snacks_per_day,
-        snack_max_kcal=snack_max_kcal,
-        allergen_exclusions=allergen_exclusions,
-        budget_mode=budget_mode,
-        max_total_min=max_total_min,
-        difficulty=difficulty,
-        cook_servings=cook_servings,
-        exclude_spicy=exclude_spicy,
-        prefer_light=prefer_light,
-        avoid_oven=avoid_oven,
-        cook_two_days=cook_two_days,
-    )
+    def build_request(max_repeat_days: int | None = None) -> MenuRequest:
+        return _build_request(
+            profiles, week_key=week_key, period=period, members=members,
+            excluded_ingredient_ids=excluded_ingredient_ids,
+            available_tool_ids=available_tool_ids,
+            liked_recipe_ids=liked, disliked_recipe_ids=disliked,
+            liked_recipe_ids_by_slot=liked_by_slot,
+            disliked_recipe_ids_by_slot=disliked_by_slot,
+            meals_per_day=meals_per_day, snacks_per_day=snacks_per_day,
+            snack_max_kcal=snack_max_kcal,
+            allergen_exclusions=allergen_exclusions,
+            budget_mode=budget_mode,
+            max_total_min=max_total_min,
+            difficulty=difficulty,
+            cook_servings=cook_servings,
+            exclude_spicy=exclude_spicy,
+            prefer_light=prefer_light,
+            avoid_oven=avoid_oven,
+            cook_two_days=cook_two_days,
+            max_repeat_days=max_repeat_days,
+        )
+
+    request = build_request()
     unknown_allergens = unresolved_allergens(request.allergen_exclusions)
     # P1-05: диета из профиля после нормализации (`base.diet` в `_build_request`
     # сохраняет только тег); диета по дням теряет исходную строку — поэтому
@@ -192,29 +206,26 @@ def generate_quick_menu(
     ingredients = {ingredient.id: ingredient for ingredient in catalog.list_ingredients()}
     tools = {tool.id: tool for tool in catalog.list_tools()}
     planner = PlannerService(session)
-    # Пул кандидатов на приём должен покрывать всё окно повторов: один рецепт
-    # нельзя повторять раньше `no_repeat_days`, а роли делят рецепты (особенно
-    # обед/ужин и перекусы). Иначе top-N по весу могут совпасть для ролей и
-    # поиск упрётся в запрет повторов, даже когда в каталоге хватает блюд.
-    slots_per_day = request.slots_per_day
-    extra_slots = max(0, slots_per_day - 3)
-    max_candidates = max(
-        QUICK_CANDIDATES_PER_MEAL, request.no_repeat_days * slots_per_day,
-    )
     # Простой поток не опирается на историю прошлых меню: повторная генерация
     # на те же даты (например, 7 дней, затем 31 день) должна быть достижима.
     # Запрет повторов действует только внутри самого периода (`no_repeat_days`).
-    result = generate(
-        request=request,
-        recipes=recipes,
-        ingredients=ingredients,
-        prices=None,
-        history_recipe_ids={},
-        deadline_s=_QUICK_DEADLINE_S,
-        beam_width=QUICK_BEAM_WIDTH + extra_slots * 2,
-        max_candidates_per_meal=max_candidates,
-        tools=tools,
+    result = _generate_once(
+        request=request, recipes=recipes, ingredients=ingredients, tools=tools,
     )
+    if (
+        relax_no_repeat
+        and request.no_repeat_days > _RELAXED_NO_REPEAT_DAYS
+        and (result.status != "ready" or result.plan is None)
+    ):
+        log.info(
+            "быстрое меню: при окне повторов %s дн. меню не готово (%s), "
+            "повторяю с окном %s дн.",
+            request.no_repeat_days, result.status, _RELAXED_NO_REPEAT_DAYS,
+        )
+        request = build_request(max_repeat_days=_RELAXED_NO_REPEAT_DAYS)
+        result = _generate_once(
+            request=request, recipes=recipes, ingredients=ingredients, tools=tools,
+        )
     # В простом потоке период и его меню самодостаточны: повторной проверки по
     # истории прошлых меню при сохранении не нужно (иначе принятие падает на
     # «рецепт повторяется раньше 4 дней», хотя поиск шёл без истории).
@@ -246,6 +257,33 @@ def generate_quick_menu(
         week_key, result.status, plan_id,
     )
     return QuickGeneration(result=result, plan_id=plan_id)
+
+
+def _generate_once(
+    *, request: MenuRequest, recipes: list[Recipe],
+    ingredients: dict[int, Ingredient], tools: dict[str, Tool],
+) -> PlanResult:
+    """Один прогон поиска меню для быстрого потока."""
+    # Пул кандидатов на приём должен покрывать всё окно повторов: один рецепт
+    # нельзя повторять раньше `no_repeat_days`, а роли делят рецепты (особенно
+    # обед/ужин и перекусы). Иначе top-N по весу могут совпасть для ролей и
+    # поиск упрётся в запрет повторов, даже когда в каталоге хватает блюд.
+    slots_per_day = request.slots_per_day
+    extra_slots = max(0, slots_per_day - 3)
+    max_candidates = max(
+        QUICK_CANDIDATES_PER_MEAL, request.no_repeat_days * slots_per_day,
+    )
+    return generate(
+        request=request,
+        recipes=recipes,
+        ingredients=ingredients,
+        prices=None,
+        history_recipe_ids={},
+        deadline_s=_QUICK_DEADLINE_S,
+        beam_width=QUICK_BEAM_WIDTH + extra_slots * 2,
+        max_candidates_per_meal=max_candidates,
+        tools=tools,
+    )
 
 
 def _effective_feedback(
@@ -296,6 +334,7 @@ def _build_request(
     prefer_light: bool = False,
     avoid_oven: bool = False,
     cook_two_days: bool = False,
+    max_repeat_days: int | None = None,
 ) -> MenuRequest:
     """Анкета недели поверх профиля или с нуля, если профиля нет.
 
@@ -312,6 +351,8 @@ def _build_request(
     дают ровно прежнюю анкету (совместимость сохранённых снапшотов).
     P2-03: `cook_two_days` («готовить на два дня») тоже сохраняется в снимке;
     без флага анкета и генерация прежние.
+    `max_repeat_days` ограничивает окно повторов сверху (для fallback простого
+    потока): в снимок попадает фактически использованное значение.
     """
     try:
         base = profiles.new_week_request(week_key=week_key)
@@ -366,6 +407,10 @@ def _build_request(
         "prefer_light": prefer_light,
         "avoid_oven": avoid_oven,
         "cook_two_days": cook_two_days,
+        "no_repeat_days": (
+            min(base.no_repeat_days, max_repeat_days)
+            if max_repeat_days is not None else base.no_repeat_days
+        ),
         "store_id": None,
         "on_hand": [],
         "wishes": [],
